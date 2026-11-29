@@ -1,11 +1,11 @@
 # Poffo Wallpaper 웹사이트
 
-데스크톱 앱의 배경화면·캐릭터 위젯을 체험하는 SolidStart 정적 사이트다.
+데스크톱 앱의 배경화면·캐릭터 위젯을 체험하는 SolidJS 2 정적 사이트다.
 스크롤로 기능 소개를 전환하며, 음악과 미리 생성한 소개 음성을 재생한다.
 
 저장소 루트에서 `pnpm --filter @apps/wallpaper-web dev`로 실행한다.
 빌드·미리보기·타입 검사 명령은 [package.json](./package.json)에 있다.
-빌드는 `/`를 프리렌더링해 `.output/public`을 생성한다.
+Vite 빌드는 `/`를 프리렌더링하고 배포할 파일을 `dist/client`에 생성한다.
 
 ## 캐릭터 파일
 
@@ -22,7 +22,8 @@ PNG 텍스처는 무손실 WebP로 저장하고, 아틀라스 재배치 시 해�
 표정·행동 메뉴의 **외투 벗기**는 별도 의상 레이어로 적용해 다른 행동과 함께 사용할 수 있다.
 
 모델을 교체할 때는 [표정 목록](./src/data/character-expressions.json)과
-[시선 기준](./src/data/character-look.json)도 해당 모델에 맞춘다.
+[캐릭터 기하 정보](./src/data/character-geometry.json)의 시선 기준과 실루엣도 해당 모델에 맞춘다.
+실루엣은 캔버스 너비에 대한 비율이며, 소개 화면에서 캐릭터의 크기와 크롭을 계산할 때 사용한다.
 다른 공개 배경 모델은 `public/models/`의 `.poffo` 파일로 포함한다.
 
 `design/`의 제작 원본·중간 결과·로컬 검토 자료는 커밋에서 제외하고 로컬에 보존한다.
@@ -37,7 +38,7 @@ PNG 텍스처는 무손실 WebP로 저장하고, 아틀라스 재배치 시 해�
 | Preview | **Deploy Poffo Wallpaper**에서 `dev` 브랜치와 `environment=dev`를 선택한다.                                       |
 | 운영    | `main`에 코드와 워크플로를 반영한 뒤 **Deploy Poffo Wallpaper**에서 `main`과 `environment=production`을 선택한다. |
 
-검증한 `.output/public`을 Vercel Build Output API v3의 정적 에셋으로 포장해 배포한다.
+검증한 `dist/client`를 Vercel Build Output API v3의 정적 에셋으로 포장해 배포한다.
 운영 배포는 도메인을 연결하지 않은 후보를 먼저 생성하며, 페이지와 모델 경로 확인이
 통과하면 `promote`한다. [Vercel Git 자동 배포](./vercel.json)는 끄고 Actions로 실행한다.
 
@@ -59,3 +60,15 @@ pnpm exec playwright test --config apps/wallpaper-web/playwright.config.ts
 기본 출력은 저장소 루트의 `.vercel/output`이다. 기존 배포 결과를 섞지 않도록 출력 경로가
 이미 있으면 실패한다. 별도 경로에서 검사하려면 소스와 출력 디렉터리를 순서대로 전달한다.
 캐릭터 모델이나 필수 에셋이 빠진 경우에도 배포 포장 전에 실패한다.
+
+## 데스크톱 설치 파일 공개
+
+[Build Poffo Wallpaper Desktop](../../.github/workflows/wallpaper-desktop-build.yml)은 Apple Silicon, Intel Mac, Windows x64 설치 파일을 빌드한다.
+`main`에서 정식 공개는 `publish`, 미공증·미서명 베타 공개는 `publish_beta`를 켠다. 기본 실행은 설치 파일만 만든다.
+베타 릴리스는 다운로드 메뉴에 베타와 설치 경고를 표시한다. 정식 공개에서는 macOS 디스크 이미지를 공증하고 플랫폼 서명을 검증한다.
+설치 파일 세 개의 R2 다운로드 검증이 끝나면 `releases/latest.json`을 갱신한다. 사이트를 다시 배포할 필요는 없다.
+
+`Production – wallpaper installers` GitHub 환경에는 [전용 버킷에 권한을 제한한 R2 S3 키](https://developers.cloudflare.com/r2/api/tokens/)를 설정한다.
+정식 빌드에 필요한 [Apple Developer ID와 공증](https://v2.tauri.app/distribute/sign/macos/),
+[Windows Azure Artifact Signing](https://v2.tauri.app/distribute/sign/windows/#azure-artifact-signing)은 `Production – wallpaper`에 설정한다.
+필요한 변수와 시크릿 이름은 워크플로에 있다.

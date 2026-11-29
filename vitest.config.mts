@@ -36,6 +36,7 @@ export default {
           exclude: [
             ...configDefaults.exclude,
             '**/.cache/**',
+            'apps/wallpaper-web/**',
             ...poffoTestSources.map((directory) => `${directory}/**`),
           ],
           include: ['**/*.spec.?(c|m)[jt]s?(x)'],
@@ -43,6 +44,7 @@ export default {
         },
       },
       createPoffoTestProject('unit'),
+      './apps/wallpaper-web/vitest.config.ts',
     ],
   },
 } satisfies ViteUserConfig
