@@ -23,6 +23,7 @@ export default defineConfig({
       'src/cli/**/*.integration.ts',
       'skills/poffo-authoring/scripts/**/*.integration.ts',
       'validation/surface-rebuild/tools/**/*.integration.ts',
+      'src-tauri/**/*.integration.ts',
     ],
     name: 'poffo-backend',
   },

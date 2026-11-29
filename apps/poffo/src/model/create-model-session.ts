@@ -15,16 +15,31 @@ export interface CreateModelSessionOptions {
 /** Connects the common backend to Solid readers; this view does not own another history. */
 export const createModelSession = (options: CreateModelSessionOptions): LocalModelBinding => {
   const backend = createModelBackend(options)
-  const [view, setView] = createSignal(backend.read())
-  const read = () => {
-    view()
-    return backend.read()
-  }
-  onCleanup(backend.subscribe(setView))
+  const initial = backend.read()
+  const [trackView, publishView] = createSignal(initial)
+  const [trackDocument, publishDocument] = createSignal(initial.document)
+  const [trackRevision, publishRevision] = createSignal(initial.revision)
+  onCleanup(
+    backend.subscribe((view) => {
+      publishView(view)
+      publishDocument(view.document)
+      publishRevision(view.revision)
+    }),
+  )
+  // Read the authoritative snapshot even when Solid has not flushed the notifications yet.
   return {
-    document: () => read().document,
-    read,
+    document: () => {
+      trackDocument()
+      return backend.read().document
+    },
+    read: () => {
+      trackView()
+      return backend.read()
+    },
     request: backend.request,
-    revision: () => read().revision,
+    revision: () => {
+      trackRevision()
+      return backend.read().revision
+    },
   }
 }
