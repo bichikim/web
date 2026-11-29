@@ -1,5 +1,6 @@
-import {render} from 'solid-js/web'
-import {createSignal} from 'solid-js'
+import {render} from '@solidjs/web'
+import {createSignal, flush} from 'solid-js'
+
 import {afterEach, expect, test} from 'vitest'
 import {page} from 'vitest/browser'
 
@@ -36,11 +37,11 @@ test('should move a root part into a group on drag and drop', async () => {
   expect(source).not.toBeNull()
   expect(target).not.toBeNull()
   const dataTransfer = new DataTransfer()
-  source!.dispatchEvent(new DragEvent('dragstart', {bubbles: true, dataTransfer}))
+  flush(() => source!.dispatchEvent(new DragEvent('dragstart', {bubbles: true, dataTransfer})))
   const bounds = target!.getBoundingClientRect()
   const clientY = bounds.top + bounds.height / 2
   target!.dispatchEvent(new DragEvent('dragover', {bubbles: true, clientY, dataTransfer}))
-  target!.dispatchEvent(new DragEvent('drop', {bubbles: true, clientY, dataTransfer}))
+  flush(() => target!.dispatchEvent(new DragEvent('drop', {bubbles: true, clientY, dataTransfer})))
   source!.dispatchEvent(new DragEvent('dragend', {bubbles: true, dataTransfer}))
 
   expect(document().scene?.roots).toHaveLength(1)

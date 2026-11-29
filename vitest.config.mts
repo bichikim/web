@@ -1,9 +1,12 @@
 import {fileURLToPath} from 'node:url'
 import {configDefaults, type ViteUserConfig} from 'vitest/config'
+import {createPoffoTestProject, poffoTestSources} from './apps/poffo/vitest.config'
 import baseConfig from './vitest.base.config.mts'
 
 export default {
   test: {
+    // The Poffo project also runs Puppet tests outside its Vite root.
+    coverage: {allowExternal: true},
     // Shared inputs and files read outside the module graph can affect every unit test.
     forceRerunTriggers: [
       ...configDefaults.forceRerunTriggers,
@@ -30,11 +33,17 @@ export default {
         test: {
           ...baseConfig.test,
           environment: 'jsdom',
-          exclude: [...configDefaults.exclude, '**/.cache/**', 'apps/wallpaper-web/**'],
+          exclude: [
+            ...configDefaults.exclude,
+            '**/.cache/**',
+            'apps/wallpaper-web/**',
+            ...poffoTestSources.map((directory) => `${directory}/**`),
+          ],
           include: ['**/*.spec.?(c|m)[jt]s?(x)'],
           name: 'unit',
         },
       },
+      createPoffoTestProject('unit'),
       './apps/wallpaper-web/vitest.config.ts',
     ],
   },
