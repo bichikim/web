@@ -1,0 +1,284 @@
+{
+  "source": {
+    "path": "apps/wallpaper-web/public/models/white-cat/model.poffo",
+    "sha256": "b00d31327c226eb9f28cb50675caaa482244dab07b81ce2f5efc1037145bcd9a"
+  },
+  "referenceSha256": "3c80737089c2ab687780c8476d19ffbe7fa8e4bc3f012051c5365e7a39664af0",
+  "crop": {
+    "x": 1947,
+    "y": 378,
+    "width": 906,
+    "height": 945
+  },
+  "textureCrops": [
+    {
+      "partId": "ArtMesh390",
+      "x": 959,
+      "y": 2522,
+      "width": 320,
+      "height": 406,
+      "sourceWidth": 4096,
+      "sourceHeight": 4096
+    },
+    {
+      "partId": "ArtMesh389",
+      "x": 587,
+      "y": 3194,
+      "width": 67,
+      "height": 65,
+      "sourceWidth": 4096,
+      "sourceHeight": 4096
+    },
+    {
+      "partId": "ArtMesh385",
+      "x": 1747,
+      "y": 2743,
+      "width": 50,
+      "height": 37,
+      "sourceWidth": 4096,
+      "sourceHeight": 4096
+    },
+    {
+      "partId": "ArtMesh387",
+      "x": 809,
+      "y": 2442,
+      "width": 20,
+      "height": 24,
+      "sourceWidth": 4096,
+      "sourceHeight": 4096
+    },
+    {
+      "partId": "ArtMesh386",
+      "x": 727,
+      "y": 2441,
+      "width": 20,
+      "height": 25,
+      "sourceWidth": 4096,
+      "sourceHeight": 4096
+    },
+    {
+      "partId": "ArtMesh383",
+      "x": 488,
+      "y": 2444,
+      "width": 52,
+      "height": 21,
+      "sourceWidth": 4096,
+      "sourceHeight": 4096
+    },
+    {
+      "partId": "ArtMesh384",
+      "x": 368,
+      "y": 2443,
+      "width": 54,
+      "height": 22,
+      "sourceWidth": 4096,
+      "sourceHeight": 4096
+    },
+    {
+      "partId": "ArtMesh381",
+      "x": 2871,
+      "y": 3211,
+      "width": 78,
+      "height": 43,
+      "sourceWidth": 4096,
+      "sourceHeight": 4096
+    },
+    {
+      "partId": "ArtMesh370",
+      "x": 2299,
+      "y": 1737,
+      "width": 320,
+      "height": 406,
+      "sourceWidth": 4096,
+      "sourceHeight": 4096
+    },
+    {
+      "partId": "ArtMesh382",
+      "x": 861,
+      "y": 3210,
+      "width": 79,
+      "height": 39,
+      "sourceWidth": 4096,
+      "sourceHeight": 4096
+    },
+    {
+      "partId": "ArtMesh638",
+      "x": 2301,
+      "y": 3117,
+      "width": 38,
+      "height": 11,
+      "sourceWidth": 4096,
+      "sourceHeight": 4096
+    },
+    {
+      "partId": "ArtMesh378",
+      "x": 2301,
+      "y": 3117,
+      "width": 38,
+      "height": 11,
+      "sourceWidth": 4096,
+      "sourceHeight": 4096
+    },
+    {
+      "partId": "ArtMesh376",
+      "x": 3350,
+      "y": 3122,
+      "width": 28,
+      "height": 28,
+      "sourceWidth": 4096,
+      "sourceHeight": 4096
+    },
+    {
+      "partId": "ArtMesh1000",
+      "x": 3350,
+      "y": 3122,
+      "width": 28,
+      "height": 28,
+      "sourceWidth": 4096,
+      "sourceHeight": 4096
+    }
+  ],
+  "preservation": [
+    {
+      "name": "form--1-open-0",
+      "maximumPositionDifference": 0.0001220703125
+    },
+    {
+      "name": "form--1-open-0.25",
+      "maximumPositionDifference": 0.0001220703125
+    },
+    {
+      "name": "form--1-open-0.5",
+      "maximumPositionDifference": 0.0001220703125
+    },
+    {
+      "name": "form--1-open-1",
+      "maximumPositionDifference": 0.0001220703125
+    },
+    {
+      "name": "form-0-open-0",
+      "maximumPositionDifference": 0.0001220703125
+    },
+    {
+      "name": "form-0-open-0.25",
+      "maximumPositionDifference": 0.0001220703125
+    },
+    {
+      "name": "form-0-open-0.5",
+      "maximumPositionDifference": 0.0001220703125
+    },
+    {
+      "name": "form-0-open-1",
+      "maximumPositionDifference": 0.0001220703125
+    },
+    {
+      "name": "form-1-open-0",
+      "maximumPositionDifference": 0.0001220703125
+    },
+    {
+      "name": "form-1-open-0.25",
+      "maximumPositionDifference": 0.0001220703125
+    },
+    {
+      "name": "form-1-open-0.5",
+      "maximumPositionDifference": 0.0001220703125
+    },
+    {
+      "name": "form-1-open-1",
+      "maximumPositionDifference": 0.0001220703125
+    },
+    {
+      "name": "head-neutral-open-0",
+      "maximumPositionDifference": 0.0001220703125
+    },
+    {
+      "name": "head-x-negative-open-0",
+      "maximumPositionDifference": 0.0001220703125
+    },
+    {
+      "name": "head-x-positive-open-0",
+      "maximumPositionDifference": 0.0001220703125
+    },
+    {
+      "name": "head-y-negative-open-0",
+      "maximumPositionDifference": 0.0001220703125
+    },
+    {
+      "name": "head-y-positive-open-0",
+      "maximumPositionDifference": 0.0001220703125
+    },
+    {
+      "name": "head-z-negative-open-0",
+      "maximumPositionDifference": 0.0001220703125
+    },
+    {
+      "name": "head-z-positive-open-0",
+      "maximumPositionDifference": 0.0001220703125
+    },
+    {
+      "name": "head-xy-negative-negative-open-0",
+      "maximumPositionDifference": 0.0001220703125
+    },
+    {
+      "name": "head-xy-negative-positive-open-0",
+      "maximumPositionDifference": 0.0001220703125
+    },
+    {
+      "name": "head-xy-positive-negative-open-0",
+      "maximumPositionDifference": 0.0001220703125
+    },
+    {
+      "name": "head-xy-positive-positive-open-0",
+      "maximumPositionDifference": 0.0001220703125
+    },
+    {
+      "name": "head-neutral-open-1",
+      "maximumPositionDifference": 0.0001220703125
+    },
+    {
+      "name": "head-x-negative-open-1",
+      "maximumPositionDifference": 0.0001220703125
+    },
+    {
+      "name": "head-x-positive-open-1",
+      "maximumPositionDifference": 0.0001220703125
+    },
+    {
+      "name": "head-y-negative-open-1",
+      "maximumPositionDifference": 0.0001220703125
+    },
+    {
+      "name": "head-y-positive-open-1",
+      "maximumPositionDifference": 0.0001220703125
+    },
+    {
+      "name": "head-z-negative-open-1",
+      "maximumPositionDifference": 0.0001220703125
+    },
+    {
+      "name": "head-z-positive-open-1",
+      "maximumPositionDifference": 0.0001220703125
+    },
+    {
+      "name": "head-xy-negative-negative-open-1",
+      "maximumPositionDifference": 0.0001220703125
+    },
+    {
+      "name": "head-xy-negative-positive-open-1",
+      "maximumPositionDifference": 0.0001220703125
+    },
+    {
+      "name": "head-xy-positive-negative-open-1",
+      "maximumPositionDifference": 0.0001220703125
+    },
+    {
+      "name": "head-xy-positive-positive-open-1",
+      "maximumPositionDifference": 0.0001220703125
+    }
+  ],
+  "partCount": 14,
+  "mouthParts": 12,
+  "sourceVerticesPreserved": true,
+  "atlasCropOnly": true,
+  "poses": 34
+}

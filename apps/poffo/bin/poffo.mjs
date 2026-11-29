@@ -4,6 +4,8 @@ import {fileURLToPath} from 'node:url'
 
 const entry = new URL('../dist/cli/main.js', import.meta.url)
 if (process.argv[2] === 'dev') {
+  const {prepareAuthoringSkill} = await import('./prepare-authoring-skill.mjs')
+  await prepareAuthoringSkill()
   const {build} = await import('vite')
   await build({
     build: {

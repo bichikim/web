@@ -1,0 +1,7561 @@
+{
+  "sourceSha256": "b00d31327c226eb9f28cb50675caaa482244dab07b81ce2f5efc1037145bcd9a",
+  "crop": {
+    "x": 1520,
+    "y": -61,
+    "width": 1757,
+    "height": 2861
+  },
+  "maximumError": 0.0001220703125,
+  "classification": [
+    {
+      "id": "ArtMesh401",
+      "name": "Blue Mesh 401",
+      "groups": [
+        {
+          "id": "Part30",
+          "name": "Separated Artwork"
+        },
+        {
+          "id": "Part61",
+          "name": "Body"
+        },
+        {
+          "id": "Part72",
+          "name": "Shirt"
+        },
+        {
+          "id": "Part73",
+          "name": "Blue"
+        }
+      ],
+      "ancestors": [
+        {
+          "id": "moc3:canvas",
+          "name": "Character Canvas",
+          "kind": "deformer"
+        },
+        {
+          "id": "Part30",
+          "name": "Separated Artwork",
+          "kind": "group"
+        },
+        {
+          "id": "Part61",
+          "name": "Body",
+          "kind": "group"
+        },
+        {
+          "id": "Part72",
+          "name": "Shirt",
+          "kind": "group"
+        },
+        {
+          "id": "Part73",
+          "name": "Blue",
+          "kind": "group"
+        },
+        {
+          "id": "Rotation@Part73",
+          "name": "Blue Rotation",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp92@Part73",
+          "name": "Blue Warp 92",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp91@Part73",
+          "name": "Blue Warp 91",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp90@Part73",
+          "name": "Blue Warp 90",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp89@Part73",
+          "name": "Blue Warp 89",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp86@Part73",
+          "name": "Blue Warp 86",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp97@Part73",
+          "name": "Blue Warp 97",
+          "kind": "deformer"
+        }
+      ],
+      "bounds": [0.0695481076836586, 0.1710870862007141, 0.18213874101638794, 0.8301572799682617],
+      "vertices": 23,
+      "texture": [4096, 4096]
+    },
+    {
+      "id": "ArtMesh402",
+      "name": "Blue Mesh 402",
+      "groups": [
+        {
+          "id": "Part30",
+          "name": "Separated Artwork"
+        },
+        {
+          "id": "Part61",
+          "name": "Body"
+        },
+        {
+          "id": "Part72",
+          "name": "Shirt"
+        },
+        {
+          "id": "Part73",
+          "name": "Blue"
+        }
+      ],
+      "ancestors": [
+        {
+          "id": "moc3:canvas",
+          "name": "Character Canvas",
+          "kind": "deformer"
+        },
+        {
+          "id": "Part30",
+          "name": "Separated Artwork",
+          "kind": "group"
+        },
+        {
+          "id": "Part61",
+          "name": "Body",
+          "kind": "group"
+        },
+        {
+          "id": "Part72",
+          "name": "Shirt",
+          "kind": "group"
+        },
+        {
+          "id": "Part73",
+          "name": "Blue",
+          "kind": "group"
+        },
+        {
+          "id": "Rotation@Part73",
+          "name": "Blue Rotation",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp92@Part73",
+          "name": "Blue Warp 92",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp91@Part73",
+          "name": "Blue Warp 91",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp90@Part73",
+          "name": "Blue Warp 90",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp89@Part73",
+          "name": "Blue Warp 89",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp86@Part73",
+          "name": "Blue Warp 86",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp97@Part73",
+          "name": "Blue Warp 97",
+          "kind": "deformer"
+        }
+      ],
+      "bounds": [0.05163251608610153, 0.06853917986154556, 0.9380186796188354, 0.8631888628005981],
+      "vertices": 116,
+      "texture": [4096, 4096]
+    },
+    {
+      "id": "ArtMesh403",
+      "name": "Black Mesh 403",
+      "groups": [
+        {
+          "id": "Part30",
+          "name": "Separated Artwork"
+        },
+        {
+          "id": "Part61",
+          "name": "Body"
+        },
+        {
+          "id": "Part72",
+          "name": "Shirt"
+        },
+        {
+          "id": "Part74",
+          "name": "Black"
+        }
+      ],
+      "ancestors": [
+        {
+          "id": "moc3:canvas",
+          "name": "Character Canvas",
+          "kind": "deformer"
+        },
+        {
+          "id": "Part30",
+          "name": "Separated Artwork",
+          "kind": "group"
+        },
+        {
+          "id": "Part61",
+          "name": "Body",
+          "kind": "group"
+        },
+        {
+          "id": "Part72",
+          "name": "Shirt",
+          "kind": "group"
+        },
+        {
+          "id": "Part74",
+          "name": "Black",
+          "kind": "group"
+        },
+        {
+          "id": "Rotation@Part74",
+          "name": "Black Rotation",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp92@Part74",
+          "name": "Black Warp 92",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp91@Part74",
+          "name": "Black Warp 91",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp90@Part74",
+          "name": "Black Warp 90",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp89@Part74",
+          "name": "Black Warp 89",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp86@Part74",
+          "name": "Black Warp 86",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp97@Part74",
+          "name": "Black Warp 97",
+          "kind": "deformer"
+        }
+      ],
+      "bounds": [0.06405585259199142, 0.14472727477550507, 0.1903766542673111, 0.8697016835212708],
+      "vertices": 28,
+      "texture": [4096, 4096]
+    },
+    {
+      "id": "ArtMesh404",
+      "name": "Black Mesh 404",
+      "groups": [
+        {
+          "id": "Part30",
+          "name": "Separated Artwork"
+        },
+        {
+          "id": "Part61",
+          "name": "Body"
+        },
+        {
+          "id": "Part72",
+          "name": "Shirt"
+        },
+        {
+          "id": "Part74",
+          "name": "Black"
+        }
+      ],
+      "ancestors": [
+        {
+          "id": "moc3:canvas",
+          "name": "Character Canvas",
+          "kind": "deformer"
+        },
+        {
+          "id": "Part30",
+          "name": "Separated Artwork",
+          "kind": "group"
+        },
+        {
+          "id": "Part61",
+          "name": "Body",
+          "kind": "group"
+        },
+        {
+          "id": "Part72",
+          "name": "Shirt",
+          "kind": "group"
+        },
+        {
+          "id": "Part74",
+          "name": "Black",
+          "kind": "group"
+        },
+        {
+          "id": "Rotation@Part74",
+          "name": "Black Rotation",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp92@Part74",
+          "name": "Black Warp 92",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp91@Part74",
+          "name": "Black Warp 91",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp90@Part74",
+          "name": "Black Warp 90",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp89@Part74",
+          "name": "Black Warp 89",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp86@Part74",
+          "name": "Black Warp 86",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp97@Part74",
+          "name": "Black Warp 97",
+          "kind": "deformer"
+        }
+      ],
+      "bounds": [0.03783704340457916, 0.01886598952114582, 0.9518152475357056, 0.9294107556343079],
+      "vertices": 57,
+      "texture": [4096, 4096]
+    },
+    {
+      "id": "ArtMesh405",
+      "name": "Shirt Buttons Mesh 405",
+      "groups": [
+        {
+          "id": "Part30",
+          "name": "Separated Artwork"
+        },
+        {
+          "id": "Part61",
+          "name": "Body"
+        },
+        {
+          "id": "Part72",
+          "name": "Shirt"
+        },
+        {
+          "id": "Part75",
+          "name": "Shirt Buttons"
+        }
+      ],
+      "ancestors": [
+        {
+          "id": "moc3:canvas",
+          "name": "Character Canvas",
+          "kind": "deformer"
+        },
+        {
+          "id": "Part30",
+          "name": "Separated Artwork",
+          "kind": "group"
+        },
+        {
+          "id": "Part61",
+          "name": "Body",
+          "kind": "group"
+        },
+        {
+          "id": "Part72",
+          "name": "Shirt",
+          "kind": "group"
+        },
+        {
+          "id": "Part75",
+          "name": "Shirt Buttons",
+          "kind": "group"
+        },
+        {
+          "id": "Rotation@Part75",
+          "name": "Shirt Buttons Rotation",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp92@Part75",
+          "name": "Shirt Buttons Warp 92",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp91@Part75",
+          "name": "Shirt Buttons Warp 91",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp90@Part75",
+          "name": "Shirt Buttons Warp 90",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp89@Part75",
+          "name": "Shirt Buttons Warp 89",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp86@Part75",
+          "name": "Shirt Buttons Warp 86",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp96@Part75",
+          "name": "Shirt Buttons Warp 96",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp98@Part75",
+          "name": "Shirt Buttons Warp 98",
+          "kind": "deformer"
+        }
+      ],
+      "bounds": [0.2967557907104492, 0.08619581162929535, 0.6817622780799866, 0.12845948338508606],
+      "vertices": 8,
+      "texture": [4096, 4096]
+    },
+    {
+      "id": "ArtMesh406",
+      "name": "Shirt Buttons Mesh 406",
+      "groups": [
+        {
+          "id": "Part30",
+          "name": "Separated Artwork"
+        },
+        {
+          "id": "Part61",
+          "name": "Body"
+        },
+        {
+          "id": "Part72",
+          "name": "Shirt"
+        },
+        {
+          "id": "Part75",
+          "name": "Shirt Buttons"
+        }
+      ],
+      "ancestors": [
+        {
+          "id": "moc3:canvas",
+          "name": "Character Canvas",
+          "kind": "deformer"
+        },
+        {
+          "id": "Part30",
+          "name": "Separated Artwork",
+          "kind": "group"
+        },
+        {
+          "id": "Part61",
+          "name": "Body",
+          "kind": "group"
+        },
+        {
+          "id": "Part72",
+          "name": "Shirt",
+          "kind": "group"
+        },
+        {
+          "id": "Part75",
+          "name": "Shirt Buttons",
+          "kind": "group"
+        },
+        {
+          "id": "Rotation@Part75",
+          "name": "Shirt Buttons Rotation",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp92@Part75",
+          "name": "Shirt Buttons Warp 92",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp91@Part75",
+          "name": "Shirt Buttons Warp 91",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp90@Part75",
+          "name": "Shirt Buttons Warp 90",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp89@Part75",
+          "name": "Shirt Buttons Warp 89",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp86@Part75",
+          "name": "Shirt Buttons Warp 86",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp96@Part75",
+          "name": "Shirt Buttons Warp 96",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp98@Part75",
+          "name": "Shirt Buttons Warp 98",
+          "kind": "deformer"
+        }
+      ],
+      "bounds": [0.28672677278518677, 0.24654880166053772, 0.6958012580871582, 0.2900557816028595],
+      "vertices": 9,
+      "texture": [4096, 4096]
+    },
+    {
+      "id": "ArtMesh407",
+      "name": "Shirt Buttons Mesh 407",
+      "groups": [
+        {
+          "id": "Part30",
+          "name": "Separated Artwork"
+        },
+        {
+          "id": "Part61",
+          "name": "Body"
+        },
+        {
+          "id": "Part72",
+          "name": "Shirt"
+        },
+        {
+          "id": "Part75",
+          "name": "Shirt Buttons"
+        }
+      ],
+      "ancestors": [
+        {
+          "id": "moc3:canvas",
+          "name": "Character Canvas",
+          "kind": "deformer"
+        },
+        {
+          "id": "Part30",
+          "name": "Separated Artwork",
+          "kind": "group"
+        },
+        {
+          "id": "Part61",
+          "name": "Body",
+          "kind": "group"
+        },
+        {
+          "id": "Part72",
+          "name": "Shirt",
+          "kind": "group"
+        },
+        {
+          "id": "Part75",
+          "name": "Shirt Buttons",
+          "kind": "group"
+        },
+        {
+          "id": "Rotation@Part75",
+          "name": "Shirt Buttons Rotation",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp92@Part75",
+          "name": "Shirt Buttons Warp 92",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp91@Part75",
+          "name": "Shirt Buttons Warp 91",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp90@Part75",
+          "name": "Shirt Buttons Warp 90",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp89@Part75",
+          "name": "Shirt Buttons Warp 89",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp86@Part75",
+          "name": "Shirt Buttons Warp 86",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp96@Part75",
+          "name": "Shirt Buttons Warp 96",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp98@Part75",
+          "name": "Shirt Buttons Warp 98",
+          "kind": "deformer"
+        }
+      ],
+      "bounds": [0.2706860601902008, 0.3930227756500244, 0.7058216333389282, 0.4437810480594635],
+      "vertices": 8,
+      "texture": [4096, 4096]
+    },
+    {
+      "id": "ArtMesh408",
+      "name": "Shirt Buttons Mesh 408",
+      "groups": [
+        {
+          "id": "Part30",
+          "name": "Separated Artwork"
+        },
+        {
+          "id": "Part61",
+          "name": "Body"
+        },
+        {
+          "id": "Part72",
+          "name": "Shirt"
+        },
+        {
+          "id": "Part75",
+          "name": "Shirt Buttons"
+        }
+      ],
+      "ancestors": [
+        {
+          "id": "moc3:canvas",
+          "name": "Character Canvas",
+          "kind": "deformer"
+        },
+        {
+          "id": "Part30",
+          "name": "Separated Artwork",
+          "kind": "group"
+        },
+        {
+          "id": "Part61",
+          "name": "Body",
+          "kind": "group"
+        },
+        {
+          "id": "Part72",
+          "name": "Shirt",
+          "kind": "group"
+        },
+        {
+          "id": "Part75",
+          "name": "Shirt Buttons",
+          "kind": "group"
+        },
+        {
+          "id": "Rotation@Part75",
+          "name": "Shirt Buttons Rotation",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp92@Part75",
+          "name": "Shirt Buttons Warp 92",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp91@Part75",
+          "name": "Shirt Buttons Warp 91",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp90@Part75",
+          "name": "Shirt Buttons Warp 90",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp89@Part75",
+          "name": "Shirt Buttons Warp 89",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp86@Part75",
+          "name": "Shirt Buttons Warp 86",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp96@Part75",
+          "name": "Shirt Buttons Warp 96",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp98@Part75",
+          "name": "Shirt Buttons Warp 98",
+          "kind": "deformer"
+        }
+      ],
+      "bounds": [0.2646675109863281, 0.5736804604530334, 0.724876880645752, 0.6212273836135864],
+      "vertices": 10,
+      "texture": [4096, 4096]
+    },
+    {
+      "id": "ArtMesh409",
+      "name": "Shirt Buttons Mesh 409",
+      "groups": [
+        {
+          "id": "Part30",
+          "name": "Separated Artwork"
+        },
+        {
+          "id": "Part61",
+          "name": "Body"
+        },
+        {
+          "id": "Part72",
+          "name": "Shirt"
+        },
+        {
+          "id": "Part75",
+          "name": "Shirt Buttons"
+        }
+      ],
+      "ancestors": [
+        {
+          "id": "moc3:canvas",
+          "name": "Character Canvas",
+          "kind": "deformer"
+        },
+        {
+          "id": "Part30",
+          "name": "Separated Artwork",
+          "kind": "group"
+        },
+        {
+          "id": "Part61",
+          "name": "Body",
+          "kind": "group"
+        },
+        {
+          "id": "Part72",
+          "name": "Shirt",
+          "kind": "group"
+        },
+        {
+          "id": "Part75",
+          "name": "Shirt Buttons",
+          "kind": "group"
+        },
+        {
+          "id": "Rotation@Part75",
+          "name": "Shirt Buttons Rotation",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp92@Part75",
+          "name": "Shirt Buttons Warp 92",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp91@Part75",
+          "name": "Shirt Buttons Warp 91",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp90@Part75",
+          "name": "Shirt Buttons Warp 90",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp89@Part75",
+          "name": "Shirt Buttons Warp 89",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp86@Part75",
+          "name": "Shirt Buttons Warp 86",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp96@Part75",
+          "name": "Shirt Buttons Warp 96",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp98@Part75",
+          "name": "Shirt Buttons Warp 98",
+          "kind": "deformer"
+        }
+      ],
+      "bounds": [0.26065629720687866, 0.7804423570632935, 0.7238751649856567, 0.8312002420425415],
+      "vertices": 9,
+      "texture": [4096, 4096]
+    },
+    {
+      "id": "ArtMesh410",
+      "name": "Shirt Buttons Mesh 410",
+      "groups": [
+        {
+          "id": "Part30",
+          "name": "Separated Artwork"
+        },
+        {
+          "id": "Part61",
+          "name": "Body"
+        },
+        {
+          "id": "Part72",
+          "name": "Shirt"
+        },
+        {
+          "id": "Part75",
+          "name": "Shirt Buttons"
+        }
+      ],
+      "ancestors": [
+        {
+          "id": "moc3:canvas",
+          "name": "Character Canvas",
+          "kind": "deformer"
+        },
+        {
+          "id": "Part30",
+          "name": "Separated Artwork",
+          "kind": "group"
+        },
+        {
+          "id": "Part61",
+          "name": "Body",
+          "kind": "group"
+        },
+        {
+          "id": "Part72",
+          "name": "Shirt",
+          "kind": "group"
+        },
+        {
+          "id": "Part75",
+          "name": "Shirt Buttons",
+          "kind": "group"
+        },
+        {
+          "id": "Rotation@Part75",
+          "name": "Shirt Buttons Rotation",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp92@Part75",
+          "name": "Shirt Buttons Warp 92",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp91@Part75",
+          "name": "Shirt Buttons Warp 91",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp90@Part75",
+          "name": "Shirt Buttons Warp 90",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp89@Part75",
+          "name": "Shirt Buttons Warp 89",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp86@Part75",
+          "name": "Shirt Buttons Warp 86",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp96@Part75",
+          "name": "Shirt Buttons Warp 96",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp98@Part75",
+          "name": "Shirt Buttons Warp 98",
+          "kind": "deformer"
+        }
+      ],
+      "bounds": [0.06237485259771347, 0.04545462876558304, 0.971466064453125, 0.9545456171035767],
+      "vertices": 93,
+      "texture": [4096, 4096]
+    },
+    {
+      "id": "ArtMesh411",
+      "name": "Shirt Mesh 411",
+      "groups": [
+        {
+          "id": "Part30",
+          "name": "Separated Artwork"
+        },
+        {
+          "id": "Part61",
+          "name": "Body"
+        },
+        {
+          "id": "Part72",
+          "name": "Shirt"
+        }
+      ],
+      "ancestors": [
+        {
+          "id": "moc3:canvas",
+          "name": "Character Canvas",
+          "kind": "deformer"
+        },
+        {
+          "id": "Part30",
+          "name": "Separated Artwork",
+          "kind": "group"
+        },
+        {
+          "id": "Part61",
+          "name": "Body",
+          "kind": "group"
+        },
+        {
+          "id": "Part72",
+          "name": "Shirt",
+          "kind": "group"
+        },
+        {
+          "id": "Rotation@Part72",
+          "name": "Shirt Rotation",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp92@Part72",
+          "name": "Shirt Warp 92",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp91@Part72",
+          "name": "Shirt Warp 91",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp90@Part72",
+          "name": "Shirt Warp 90",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp89@Part72",
+          "name": "Shirt Warp 89",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp86@Part72",
+          "name": "Shirt Warp 86",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp96@Part72",
+          "name": "Shirt Warp 96",
+          "kind": "deformer"
+        }
+      ],
+      "bounds": [
+        0.14370468258857727, 0.045454513281583786, 0.8577749133110046, 0.37949302792549133
+      ],
+      "vertices": 128,
+      "texture": [4096, 4096]
+    },
+    {
+      "id": "ArtMesh413",
+      "name": "Shirt Mesh 413",
+      "groups": [
+        {
+          "id": "Part30",
+          "name": "Separated Artwork"
+        },
+        {
+          "id": "Part61",
+          "name": "Body"
+        },
+        {
+          "id": "Part72",
+          "name": "Shirt"
+        }
+      ],
+      "ancestors": [
+        {
+          "id": "moc3:canvas",
+          "name": "Character Canvas",
+          "kind": "deformer"
+        },
+        {
+          "id": "Part30",
+          "name": "Separated Artwork",
+          "kind": "group"
+        },
+        {
+          "id": "Part61",
+          "name": "Body",
+          "kind": "group"
+        },
+        {
+          "id": "Part72",
+          "name": "Shirt",
+          "kind": "group"
+        },
+        {
+          "id": "Rotation@Part72",
+          "name": "Shirt Rotation",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp92@Part72",
+          "name": "Shirt Warp 92",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp91@Part72",
+          "name": "Shirt Warp 91",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp90@Part72",
+          "name": "Shirt Warp 90",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp89@Part72",
+          "name": "Shirt Warp 89",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp86@Part72",
+          "name": "Shirt Warp 86",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp96@Part72",
+          "name": "Shirt Warp 96",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp192@Part72",
+          "name": "Shirt Warp 192",
+          "kind": "deformer"
+        }
+      ],
+      "bounds": [0.04358898848295212, 0.04545450955629349, 0.9526914358139038, 0.6251212954521179],
+      "vertices": 133,
+      "texture": [4096, 4096]
+    },
+    {
+      "id": "ArtMesh414",
+      "name": "Shirt Mesh 414",
+      "groups": [
+        {
+          "id": "Part30",
+          "name": "Separated Artwork"
+        },
+        {
+          "id": "Part61",
+          "name": "Body"
+        },
+        {
+          "id": "Part72",
+          "name": "Shirt"
+        }
+      ],
+      "ancestors": [
+        {
+          "id": "moc3:canvas",
+          "name": "Character Canvas",
+          "kind": "deformer"
+        },
+        {
+          "id": "Part30",
+          "name": "Separated Artwork",
+          "kind": "group"
+        },
+        {
+          "id": "Part61",
+          "name": "Body",
+          "kind": "group"
+        },
+        {
+          "id": "Part72",
+          "name": "Shirt",
+          "kind": "group"
+        },
+        {
+          "id": "Rotation@Part72",
+          "name": "Shirt Rotation",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp92@Part72",
+          "name": "Shirt Warp 92",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp91@Part72",
+          "name": "Shirt Warp 91",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp90@Part72",
+          "name": "Shirt Warp 90",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp89@Part72",
+          "name": "Shirt Warp 89",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp86@Part72",
+          "name": "Shirt Warp 86",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp96@Part72",
+          "name": "Shirt Warp 96",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp192@Part72",
+          "name": "Shirt Warp 192",
+          "kind": "deformer"
+        }
+      ],
+      "bounds": [0.05339173227548599, 0.38731807470321655, 0.9466221928596497, 0.9545454978942871],
+      "vertices": 124,
+      "texture": [4096, 4096]
+    },
+    {
+      "id": "ArtMesh415",
+      "name": "Shirt Mesh 415",
+      "groups": [
+        {
+          "id": "Part30",
+          "name": "Separated Artwork"
+        },
+        {
+          "id": "Part61",
+          "name": "Body"
+        },
+        {
+          "id": "Part72",
+          "name": "Shirt"
+        }
+      ],
+      "ancestors": [
+        {
+          "id": "moc3:canvas",
+          "name": "Character Canvas",
+          "kind": "deformer"
+        },
+        {
+          "id": "Part30",
+          "name": "Separated Artwork",
+          "kind": "group"
+        },
+        {
+          "id": "Part61",
+          "name": "Body",
+          "kind": "group"
+        },
+        {
+          "id": "Part72",
+          "name": "Shirt",
+          "kind": "group"
+        },
+        {
+          "id": "Rotation@Part72",
+          "name": "Shirt Rotation",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp92@Part72",
+          "name": "Shirt Warp 92",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp91@Part72",
+          "name": "Shirt Warp 91",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp90@Part72",
+          "name": "Shirt Warp 90",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp89@Part72",
+          "name": "Shirt Warp 89",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp86@Part72",
+          "name": "Shirt Warp 86",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp96@Part72",
+          "name": "Shirt Warp 96",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp118@Part72",
+          "name": "Shirt Warp 118",
+          "kind": "deformer"
+        }
+      ],
+      "bounds": [
+        0.044706180691719055, 0.062035590410232544, 0.6868247985839844, 0.7957714200019836
+      ],
+      "vertices": 82,
+      "texture": [4096, 4096]
+    },
+    {
+      "id": "ArtMesh418",
+      "name": "Shirt Mesh 418",
+      "groups": [
+        {
+          "id": "Part30",
+          "name": "Separated Artwork"
+        },
+        {
+          "id": "Part61",
+          "name": "Body"
+        },
+        {
+          "id": "Part72",
+          "name": "Shirt"
+        }
+      ],
+      "ancestors": [
+        {
+          "id": "moc3:canvas",
+          "name": "Character Canvas",
+          "kind": "deformer"
+        },
+        {
+          "id": "Part30",
+          "name": "Separated Artwork",
+          "kind": "group"
+        },
+        {
+          "id": "Part61",
+          "name": "Body",
+          "kind": "group"
+        },
+        {
+          "id": "Part72",
+          "name": "Shirt",
+          "kind": "group"
+        },
+        {
+          "id": "Rotation@Part72",
+          "name": "Shirt Rotation",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp92@Part72",
+          "name": "Shirt Warp 92",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp91@Part72",
+          "name": "Shirt Warp 91",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp90@Part72",
+          "name": "Shirt Warp 90",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp89@Part72",
+          "name": "Shirt Warp 89",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp86@Part72",
+          "name": "Shirt Warp 86",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp96@Part72",
+          "name": "Shirt Warp 96",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp118@Part72",
+          "name": "Shirt Warp 118",
+          "kind": "deformer"
+        }
+      ],
+      "bounds": [0.23915746808052063, 0.0805758461356163, 0.8572447896003723, 0.6989209055900574],
+      "vertices": 59,
+      "texture": [4096, 4096]
+    },
+    {
+      "id": "ArtMesh416",
+      "name": "Shirt Mesh 416",
+      "groups": [
+        {
+          "id": "Part30",
+          "name": "Separated Artwork"
+        },
+        {
+          "id": "Part61",
+          "name": "Body"
+        },
+        {
+          "id": "Part72",
+          "name": "Shirt"
+        }
+      ],
+      "ancestors": [
+        {
+          "id": "moc3:canvas",
+          "name": "Character Canvas",
+          "kind": "deformer"
+        },
+        {
+          "id": "Part30",
+          "name": "Separated Artwork",
+          "kind": "group"
+        },
+        {
+          "id": "Part61",
+          "name": "Body",
+          "kind": "group"
+        },
+        {
+          "id": "Part72",
+          "name": "Shirt",
+          "kind": "group"
+        },
+        {
+          "id": "Rotation@Part72",
+          "name": "Shirt Rotation",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp92@Part72",
+          "name": "Shirt Warp 92",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp91@Part72",
+          "name": "Shirt Warp 91",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp90@Part72",
+          "name": "Shirt Warp 90",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp89@Part72",
+          "name": "Shirt Warp 89",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp86@Part72",
+          "name": "Shirt Warp 86",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp96@Part72",
+          "name": "Shirt Warp 96",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp119@Part72",
+          "name": "Shirt Warp 119",
+          "kind": "deformer"
+        }
+      ],
+      "bounds": [0.04545534402132034, 0.06203395128250122, 0.686832845211029, 0.7998932003974915],
+      "vertices": 79,
+      "texture": [4096, 4096]
+    },
+    {
+      "id": "ArtMesh417",
+      "name": "Shirt Mesh 417",
+      "groups": [
+        {
+          "id": "Part30",
+          "name": "Separated Artwork"
+        },
+        {
+          "id": "Part61",
+          "name": "Body"
+        },
+        {
+          "id": "Part72",
+          "name": "Shirt"
+        }
+      ],
+      "ancestors": [
+        {
+          "id": "moc3:canvas",
+          "name": "Character Canvas",
+          "kind": "deformer"
+        },
+        {
+          "id": "Part30",
+          "name": "Separated Artwork",
+          "kind": "group"
+        },
+        {
+          "id": "Part61",
+          "name": "Body",
+          "kind": "group"
+        },
+        {
+          "id": "Part72",
+          "name": "Shirt",
+          "kind": "group"
+        },
+        {
+          "id": "Rotation@Part72",
+          "name": "Shirt Rotation",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp92@Part72",
+          "name": "Shirt Warp 92",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp91@Part72",
+          "name": "Shirt Warp 91",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp90@Part72",
+          "name": "Shirt Warp 90",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp89@Part72",
+          "name": "Shirt Warp 89",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp86@Part72",
+          "name": "Shirt Warp 86",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp96@Part72",
+          "name": "Shirt Warp 96",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp119@Part72",
+          "name": "Shirt Warp 119",
+          "kind": "deformer"
+        }
+      ],
+      "bounds": [0.239048033952713, 0.08057347685098648, 0.8571232557296753, 0.6948505640029907],
+      "vertices": 59,
+      "texture": [4096, 4096]
+    },
+    {
+      "id": "ArtMesh412",
+      "name": "Shirt Mesh 412",
+      "groups": [
+        {
+          "id": "Part30",
+          "name": "Separated Artwork"
+        },
+        {
+          "id": "Part61",
+          "name": "Body"
+        },
+        {
+          "id": "Part72",
+          "name": "Shirt"
+        }
+      ],
+      "ancestors": [
+        {
+          "id": "moc3:canvas",
+          "name": "Character Canvas",
+          "kind": "deformer"
+        },
+        {
+          "id": "Part30",
+          "name": "Separated Artwork",
+          "kind": "group"
+        },
+        {
+          "id": "Part61",
+          "name": "Body",
+          "kind": "group"
+        },
+        {
+          "id": "Part72",
+          "name": "Shirt",
+          "kind": "group"
+        },
+        {
+          "id": "Rotation@Part72",
+          "name": "Shirt Rotation",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp92@Part72",
+          "name": "Shirt Warp 92",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp91@Part72",
+          "name": "Shirt Warp 91",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp90@Part72",
+          "name": "Shirt Warp 90",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp89@Part72",
+          "name": "Shirt Warp 89",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp86@Part72",
+          "name": "Shirt Warp 86",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp97@Part72",
+          "name": "Shirt Warp 97",
+          "kind": "deformer"
+        }
+      ],
+      "bounds": [0.04339425265789032, 0.045453332364559174, 0.9524852633476257, 0.954544186592102],
+      "vertices": 93,
+      "texture": [4096, 4096]
+    },
+    {
+      "id": "ArtMesh451",
+      "name": "Chest Mesh 451",
+      "groups": [
+        {
+          "id": "Part30",
+          "name": "Separated Artwork"
+        },
+        {
+          "id": "Part61",
+          "name": "Body"
+        },
+        {
+          "id": "Part83",
+          "name": "Chest"
+        }
+      ],
+      "ancestors": [
+        {
+          "id": "moc3:canvas",
+          "name": "Character Canvas",
+          "kind": "deformer"
+        },
+        {
+          "id": "Part30",
+          "name": "Separated Artwork",
+          "kind": "group"
+        },
+        {
+          "id": "Part61",
+          "name": "Body",
+          "kind": "group"
+        },
+        {
+          "id": "Part83",
+          "name": "Chest",
+          "kind": "group"
+        },
+        {
+          "id": "Rotation@Part83",
+          "name": "Chest Rotation",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp92@Part83",
+          "name": "Chest Warp 92",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp91@Part83",
+          "name": "Chest Warp 91",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp90@Part83",
+          "name": "Chest Warp 90",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp89@Part83",
+          "name": "Chest Warp 89",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp86@Part83",
+          "name": "Chest Warp 86",
+          "kind": "deformer"
+        }
+      ],
+      "bounds": [0.24293933808803558, 0.09174460917711258, 0.7549667358398438, 0.264894962310791],
+      "vertices": 74,
+      "texture": [4096, 4096]
+    },
+    {
+      "id": "ArtMesh452",
+      "name": "Chest Mesh 452",
+      "groups": [
+        {
+          "id": "Part30",
+          "name": "Separated Artwork"
+        },
+        {
+          "id": "Part61",
+          "name": "Body"
+        },
+        {
+          "id": "Part83",
+          "name": "Chest"
+        }
+      ],
+      "ancestors": [
+        {
+          "id": "moc3:canvas",
+          "name": "Character Canvas",
+          "kind": "deformer"
+        },
+        {
+          "id": "Part30",
+          "name": "Separated Artwork",
+          "kind": "group"
+        },
+        {
+          "id": "Part61",
+          "name": "Body",
+          "kind": "group"
+        },
+        {
+          "id": "Part83",
+          "name": "Chest",
+          "kind": "group"
+        },
+        {
+          "id": "Rotation@Part83",
+          "name": "Chest Rotation",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp92@Part83",
+          "name": "Chest Warp 92",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp91@Part83",
+          "name": "Chest Warp 91",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp90@Part83",
+          "name": "Chest Warp 90",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp89@Part83",
+          "name": "Chest Warp 89",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp86@Part83",
+          "name": "Chest Warp 86",
+          "kind": "deformer"
+        }
+      ],
+      "bounds": [0.22295084595680237, 0.06537244468927383, 0.7719416618347168, 0.32711654901504517],
+      "vertices": 96,
+      "texture": [4096, 4096]
+    },
+    {
+      "id": "ArtMesh453",
+      "name": "Chest Mesh 453",
+      "groups": [
+        {
+          "id": "Part30",
+          "name": "Separated Artwork"
+        },
+        {
+          "id": "Part61",
+          "name": "Body"
+        },
+        {
+          "id": "Part83",
+          "name": "Chest"
+        }
+      ],
+      "ancestors": [
+        {
+          "id": "moc3:canvas",
+          "name": "Character Canvas",
+          "kind": "deformer"
+        },
+        {
+          "id": "Part30",
+          "name": "Separated Artwork",
+          "kind": "group"
+        },
+        {
+          "id": "Part61",
+          "name": "Body",
+          "kind": "group"
+        },
+        {
+          "id": "Part83",
+          "name": "Chest",
+          "kind": "group"
+        },
+        {
+          "id": "Rotation@Part83",
+          "name": "Chest Rotation",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp92@Part83",
+          "name": "Chest Warp 92",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp91@Part83",
+          "name": "Chest Warp 91",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp90@Part83",
+          "name": "Chest Warp 90",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp89@Part83",
+          "name": "Chest Warp 89",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp86@Part83",
+          "name": "Chest Warp 86",
+          "kind": "deformer"
+        }
+      ],
+      "bounds": [0.2377592921257019, 0.09226392209529877, 0.760145366191864, 0.3343118131160736],
+      "vertices": 109,
+      "texture": [4096, 4096]
+    },
+    {
+      "id": "ArtMesh419",
+      "name": "Body Mesh 419",
+      "groups": [
+        {
+          "id": "Part30",
+          "name": "Separated Artwork"
+        },
+        {
+          "id": "Part61",
+          "name": "Body"
+        }
+      ],
+      "ancestors": [
+        {
+          "id": "moc3:canvas",
+          "name": "Character Canvas",
+          "kind": "deformer"
+        },
+        {
+          "id": "Part30",
+          "name": "Separated Artwork",
+          "kind": "group"
+        },
+        {
+          "id": "Part61",
+          "name": "Body",
+          "kind": "group"
+        },
+        {
+          "id": "Rotation@Part61",
+          "name": "Body Rotation",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp92@Part61",
+          "name": "Body Warp 92",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp91@Part61",
+          "name": "Body Warp 91",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp93@Part61",
+          "name": "Body Warp 93",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp53@Part61",
+          "name": "Body Warp 53",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp45@Part61",
+          "name": "Body Warp 45",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp52@Part61",
+          "name": "Body Warp 52",
+          "kind": "deformer"
+        }
+      ],
+      "bounds": [0.04247557744383812, 0.045454613864421844, 0.9515657424926758, 0.9545450210571289],
+      "vertices": 36,
+      "texture": [4096, 4096]
+    },
+    {
+      "id": "ArtMesh420",
+      "name": "Body Mesh 420",
+      "groups": [
+        {
+          "id": "Part30",
+          "name": "Separated Artwork"
+        },
+        {
+          "id": "Part61",
+          "name": "Body"
+        }
+      ],
+      "ancestors": [
+        {
+          "id": "moc3:canvas",
+          "name": "Character Canvas",
+          "kind": "deformer"
+        },
+        {
+          "id": "Part30",
+          "name": "Separated Artwork",
+          "kind": "group"
+        },
+        {
+          "id": "Part61",
+          "name": "Body",
+          "kind": "group"
+        },
+        {
+          "id": "Rotation@Part61",
+          "name": "Body Rotation",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp92@Part61",
+          "name": "Body Warp 92",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp91@Part61",
+          "name": "Body Warp 91",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp93@Part61",
+          "name": "Body Warp 93",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp53@Part61",
+          "name": "Body Warp 53",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp45@Part61",
+          "name": "Body Warp 45",
+          "kind": "deformer"
+        }
+      ],
+      "bounds": [
+        0.039522476494312286, 0.045454900711774826, 0.9486137628555298, 0.9545464515686035
+      ],
+      "vertices": 130,
+      "texture": [4096, 4096]
+    }
+  ],
+  "parameters": [
+    {
+      "defaultValue": 0,
+      "id": "Param95",
+      "maximum": 1,
+      "minimum": 0,
+      "name": "Shrink",
+      "repeat": false,
+      "groupId": "ParamGroup21"
+    },
+    {
+      "defaultValue": 0,
+      "id": "Param115",
+      "maximum": 1,
+      "minimum": -1,
+      "name": "Walking Body Y",
+      "repeat": false,
+      "groupId": "ParamGroup54"
+    },
+    {
+      "defaultValue": 0,
+      "id": "Param116",
+      "maximum": 1,
+      "minimum": -1,
+      "name": "Walking Body Z",
+      "repeat": false,
+      "groupId": "ParamGroup54"
+    },
+    {
+      "defaultValue": 0,
+      "id": "ParamAngleX",
+      "maximum": 30,
+      "minimum": -30,
+      "name": "Head Angle X",
+      "repeat": false
+    },
+    {
+      "defaultValue": 0,
+      "id": "ParamAngleY",
+      "maximum": 30,
+      "minimum": -30,
+      "name": "Head Angle Y",
+      "repeat": false
+    },
+    {
+      "defaultValue": 0,
+      "id": "ParamAngleZ",
+      "maximum": 30,
+      "minimum": -30,
+      "name": "Head Angle Z",
+      "repeat": false
+    },
+    {
+      "defaultValue": 0,
+      "id": "ParamBodyAngleX",
+      "maximum": 10,
+      "minimum": -10,
+      "name": "Body Angle X",
+      "repeat": false
+    },
+    {
+      "defaultValue": 0,
+      "id": "ParamBodyAngleY",
+      "maximum": 10,
+      "minimum": -10,
+      "name": "Body Angle Y",
+      "repeat": false
+    },
+    {
+      "defaultValue": 0,
+      "id": "ParamBodyAngleZ",
+      "maximum": 10,
+      "minimum": -10,
+      "name": "Body Angle Z",
+      "repeat": false
+    },
+    {
+      "defaultValue": 0,
+      "id": "ParamBreath",
+      "maximum": 1,
+      "minimum": 0,
+      "name": "Breathing",
+      "repeat": false
+    },
+    {
+      "defaultValue": 0,
+      "id": "Param64",
+      "maximum": 1,
+      "minimum": -1,
+      "name": "Mouth Offset X",
+      "repeat": false,
+      "groupId": "ParamGroup40"
+    },
+    {
+      "defaultValue": 0,
+      "id": "Param102",
+      "maximum": 1,
+      "minimum": 0,
+      "name": "Puffed Cheeks",
+      "repeat": false,
+      "groupId": "ParamGroup40"
+    },
+    {
+      "defaultValue": 0,
+      "id": "Param50",
+      "maximum": 1,
+      "minimum": -1,
+      "name": "Head Physics Z",
+      "repeat": false,
+      "groupId": "ParamGroup27"
+    },
+    {
+      "defaultValue": 0,
+      "id": "Param57",
+      "maximum": 1,
+      "minimum": -1,
+      "name": "Body Physics Z 1",
+      "repeat": false,
+      "groupId": "ParamGroup27"
+    },
+    {
+      "defaultValue": 0,
+      "id": "Param58",
+      "maximum": 1,
+      "minimum": -1,
+      "name": "Body Physics Z 2",
+      "repeat": false,
+      "groupId": "ParamGroup27"
+    },
+    {
+      "defaultValue": 0,
+      "id": "Param61",
+      "maximum": 1,
+      "minimum": -1,
+      "name": "Body Physics Z 3",
+      "repeat": false,
+      "groupId": "ParamGroup27"
+    },
+    {
+      "defaultValue": 0,
+      "id": "Param20",
+      "maximum": 1,
+      "minimum": -1,
+      "name": "Right Hair Sway 2",
+      "repeat": false,
+      "groupId": "ParamGroup3"
+    },
+    {
+      "defaultValue": 0,
+      "id": "Param24",
+      "maximum": 1,
+      "minimum": -1,
+      "name": "Left Hair Sway 2",
+      "repeat": false,
+      "groupId": "ParamGroup3"
+    },
+    {
+      "defaultValue": 0,
+      "id": "Param28",
+      "maximum": 1,
+      "minimum": -1,
+      "name": "Hair Physics Y 1",
+      "repeat": false,
+      "groupId": "ParamGroup4"
+    },
+    {
+      "defaultValue": 0,
+      "id": "Param53",
+      "maximum": 1,
+      "minimum": -1,
+      "name": "Chest Physics X 1",
+      "repeat": false,
+      "groupId": "ParamGroup30"
+    },
+    {
+      "defaultValue": 0,
+      "id": "Param54",
+      "maximum": 1,
+      "minimum": -1,
+      "name": "Chest Physics X 2",
+      "repeat": false,
+      "groupId": "ParamGroup30"
+    },
+    {
+      "defaultValue": 0,
+      "id": "Param55",
+      "maximum": 1,
+      "minimum": -1,
+      "name": "Chest Physics Y 1",
+      "repeat": false,
+      "groupId": "ParamGroup30"
+    },
+    {
+      "defaultValue": 0,
+      "id": "Param56",
+      "maximum": 1,
+      "minimum": -1,
+      "name": "Chest Physics Y 2",
+      "repeat": false,
+      "groupId": "ParamGroup30"
+    }
+  ],
+  "parts": [
+    {
+      "id": "ArtMesh401",
+      "name": "Blue Mesh 401",
+      "groups": [
+        {
+          "id": "Part30",
+          "name": "Separated Artwork"
+        },
+        {
+          "id": "Part61",
+          "name": "Body"
+        },
+        {
+          "id": "Part72",
+          "name": "Shirt"
+        },
+        {
+          "id": "Part73",
+          "name": "Blue"
+        }
+      ],
+      "ancestors": [
+        {
+          "id": "moc3:canvas",
+          "name": "Character Canvas",
+          "kind": "deformer"
+        },
+        {
+          "id": "Part30",
+          "name": "Separated Artwork",
+          "kind": "group"
+        },
+        {
+          "id": "Part61",
+          "name": "Body",
+          "kind": "group"
+        },
+        {
+          "id": "Part72",
+          "name": "Shirt",
+          "kind": "group"
+        },
+        {
+          "id": "Part73",
+          "name": "Blue",
+          "kind": "group"
+        },
+        {
+          "id": "Rotation@Part73",
+          "name": "Blue Rotation",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp92@Part73",
+          "name": "Blue Warp 92",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp91@Part73",
+          "name": "Blue Warp 91",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp90@Part73",
+          "name": "Blue Warp 90",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp89@Part73",
+          "name": "Blue Warp 89",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp86@Part73",
+          "name": "Blue Warp 86",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp97@Part73",
+          "name": "Blue Warp 97",
+          "kind": "deformer"
+        }
+      ],
+      "bounds": [0.0695481076836586, 0.1710870862007141, 0.18213874101638794, 0.8301572799682617],
+      "vertices": 23,
+      "texture": [4096, 4096],
+      "bindings": [
+        {
+          "id": "moc3:Warp92@Part73",
+          "parameterIds": ["ParamBodyAngleZ", "ParamBodyAngleY"],
+          "targetDeformerIds": ["Warp92@Part73"],
+          "keyCount": 9,
+          "keys": [
+            [-10, -10],
+            [-10, 0],
+            [-10, 10],
+            [0, -10],
+            [0, 0],
+            [0, 10],
+            [10, -10],
+            [10, 0],
+            [10, 10]
+          ]
+        },
+        {
+          "id": "moc3:Warp91@Part73",
+          "parameterIds": ["ParamBreath"],
+          "targetDeformerIds": ["Warp91@Part73"],
+          "keyCount": 2,
+          "keys": [[0], [1]]
+        },
+        {
+          "id": "moc3:Warp90@Part73",
+          "parameterIds": ["ParamBodyAngleX"],
+          "targetDeformerIds": ["Warp90@Part73"],
+          "keyCount": 3,
+          "keys": [[-10], [0], [10]]
+        },
+        {
+          "id": "moc3:Warp97@Part73",
+          "parameterIds": ["ParamBodyAngleX"],
+          "targetDeformerIds": ["Warp97@Part73"],
+          "keyCount": 3,
+          "keys": [[-10], [0], [10]]
+        },
+        {
+          "id": "moc3:blend:Rotation@Part73:754",
+          "parameterIds": ["Param95"],
+          "targetDeformerIds": ["Rotation@Part73"],
+          "keyCount": 2,
+          "keys": [[0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part73:0",
+          "parameterIds": ["Param95"],
+          "targetDeformerIds": ["Warp92@Part73"],
+          "keyCount": 2,
+          "keys": [[0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part73:1",
+          "parameterIds": ["Param115"],
+          "targetDeformerIds": ["Warp92@Part73"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part73:2",
+          "parameterIds": ["Param116"],
+          "targetDeformerIds": ["Warp92@Part73"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part73:3",
+          "parameterIds": ["Param57"],
+          "targetDeformerIds": ["Warp92@Part73"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part73:4",
+          "parameterIds": ["Param58"],
+          "targetDeformerIds": ["Warp92@Part73"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part73:5",
+          "parameterIds": ["Param61"],
+          "targetDeformerIds": ["Warp92@Part73"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp86@Part73:52",
+          "parameterIds": ["Param53"],
+          "targetDeformerIds": ["Warp86@Part73"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp86@Part73:53",
+          "parameterIds": ["Param54"],
+          "targetDeformerIds": ["Warp86@Part73"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp86@Part73:54",
+          "parameterIds": ["Param55"],
+          "targetDeformerIds": ["Warp86@Part73"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp86@Part73:55",
+          "parameterIds": ["Param56"],
+          "targetDeformerIds": ["Warp86@Part73"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        }
+      ]
+    },
+    {
+      "id": "ArtMesh402",
+      "name": "Blue Mesh 402",
+      "groups": [
+        {
+          "id": "Part30",
+          "name": "Separated Artwork"
+        },
+        {
+          "id": "Part61",
+          "name": "Body"
+        },
+        {
+          "id": "Part72",
+          "name": "Shirt"
+        },
+        {
+          "id": "Part73",
+          "name": "Blue"
+        }
+      ],
+      "ancestors": [
+        {
+          "id": "moc3:canvas",
+          "name": "Character Canvas",
+          "kind": "deformer"
+        },
+        {
+          "id": "Part30",
+          "name": "Separated Artwork",
+          "kind": "group"
+        },
+        {
+          "id": "Part61",
+          "name": "Body",
+          "kind": "group"
+        },
+        {
+          "id": "Part72",
+          "name": "Shirt",
+          "kind": "group"
+        },
+        {
+          "id": "Part73",
+          "name": "Blue",
+          "kind": "group"
+        },
+        {
+          "id": "Rotation@Part73",
+          "name": "Blue Rotation",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp92@Part73",
+          "name": "Blue Warp 92",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp91@Part73",
+          "name": "Blue Warp 91",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp90@Part73",
+          "name": "Blue Warp 90",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp89@Part73",
+          "name": "Blue Warp 89",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp86@Part73",
+          "name": "Blue Warp 86",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp97@Part73",
+          "name": "Blue Warp 97",
+          "kind": "deformer"
+        }
+      ],
+      "bounds": [0.05163251608610153, 0.06853917986154556, 0.9380186796188354, 0.8631888628005981],
+      "vertices": 116,
+      "texture": [4096, 4096],
+      "bindings": [
+        {
+          "id": "moc3:Warp92@Part73",
+          "parameterIds": ["ParamBodyAngleZ", "ParamBodyAngleY"],
+          "targetDeformerIds": ["Warp92@Part73"],
+          "keyCount": 9,
+          "keys": [
+            [-10, -10],
+            [-10, 0],
+            [-10, 10],
+            [0, -10],
+            [0, 0],
+            [0, 10],
+            [10, -10],
+            [10, 0],
+            [10, 10]
+          ]
+        },
+        {
+          "id": "moc3:Warp91@Part73",
+          "parameterIds": ["ParamBreath"],
+          "targetDeformerIds": ["Warp91@Part73"],
+          "keyCount": 2,
+          "keys": [[0], [1]]
+        },
+        {
+          "id": "moc3:Warp90@Part73",
+          "parameterIds": ["ParamBodyAngleX"],
+          "targetDeformerIds": ["Warp90@Part73"],
+          "keyCount": 3,
+          "keys": [[-10], [0], [10]]
+        },
+        {
+          "id": "moc3:Warp97@Part73",
+          "parameterIds": ["ParamBodyAngleX"],
+          "targetDeformerIds": ["Warp97@Part73"],
+          "keyCount": 3,
+          "keys": [[-10], [0], [10]]
+        },
+        {
+          "id": "moc3:blend:Rotation@Part73:754",
+          "parameterIds": ["Param95"],
+          "targetDeformerIds": ["Rotation@Part73"],
+          "keyCount": 2,
+          "keys": [[0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part73:0",
+          "parameterIds": ["Param95"],
+          "targetDeformerIds": ["Warp92@Part73"],
+          "keyCount": 2,
+          "keys": [[0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part73:1",
+          "parameterIds": ["Param115"],
+          "targetDeformerIds": ["Warp92@Part73"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part73:2",
+          "parameterIds": ["Param116"],
+          "targetDeformerIds": ["Warp92@Part73"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part73:3",
+          "parameterIds": ["Param57"],
+          "targetDeformerIds": ["Warp92@Part73"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part73:4",
+          "parameterIds": ["Param58"],
+          "targetDeformerIds": ["Warp92@Part73"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part73:5",
+          "parameterIds": ["Param61"],
+          "targetDeformerIds": ["Warp92@Part73"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp86@Part73:52",
+          "parameterIds": ["Param53"],
+          "targetDeformerIds": ["Warp86@Part73"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp86@Part73:53",
+          "parameterIds": ["Param54"],
+          "targetDeformerIds": ["Warp86@Part73"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp86@Part73:54",
+          "parameterIds": ["Param55"],
+          "targetDeformerIds": ["Warp86@Part73"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp86@Part73:55",
+          "parameterIds": ["Param56"],
+          "targetDeformerIds": ["Warp86@Part73"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        }
+      ]
+    },
+    {
+      "id": "ArtMesh403",
+      "name": "Black Mesh 403",
+      "groups": [
+        {
+          "id": "Part30",
+          "name": "Separated Artwork"
+        },
+        {
+          "id": "Part61",
+          "name": "Body"
+        },
+        {
+          "id": "Part72",
+          "name": "Shirt"
+        },
+        {
+          "id": "Part74",
+          "name": "Black"
+        }
+      ],
+      "ancestors": [
+        {
+          "id": "moc3:canvas",
+          "name": "Character Canvas",
+          "kind": "deformer"
+        },
+        {
+          "id": "Part30",
+          "name": "Separated Artwork",
+          "kind": "group"
+        },
+        {
+          "id": "Part61",
+          "name": "Body",
+          "kind": "group"
+        },
+        {
+          "id": "Part72",
+          "name": "Shirt",
+          "kind": "group"
+        },
+        {
+          "id": "Part74",
+          "name": "Black",
+          "kind": "group"
+        },
+        {
+          "id": "Rotation@Part74",
+          "name": "Black Rotation",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp92@Part74",
+          "name": "Black Warp 92",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp91@Part74",
+          "name": "Black Warp 91",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp90@Part74",
+          "name": "Black Warp 90",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp89@Part74",
+          "name": "Black Warp 89",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp86@Part74",
+          "name": "Black Warp 86",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp97@Part74",
+          "name": "Black Warp 97",
+          "kind": "deformer"
+        }
+      ],
+      "bounds": [0.06405585259199142, 0.14472727477550507, 0.1903766542673111, 0.8697016835212708],
+      "vertices": 28,
+      "texture": [4096, 4096],
+      "bindings": [
+        {
+          "id": "moc3:Warp92@Part74",
+          "parameterIds": ["ParamBodyAngleZ", "ParamBodyAngleY"],
+          "targetDeformerIds": ["Warp92@Part74"],
+          "keyCount": 9,
+          "keys": [
+            [-10, -10],
+            [-10, 0],
+            [-10, 10],
+            [0, -10],
+            [0, 0],
+            [0, 10],
+            [10, -10],
+            [10, 0],
+            [10, 10]
+          ]
+        },
+        {
+          "id": "moc3:Warp91@Part74",
+          "parameterIds": ["ParamBreath"],
+          "targetDeformerIds": ["Warp91@Part74"],
+          "keyCount": 2,
+          "keys": [[0], [1]]
+        },
+        {
+          "id": "moc3:Warp90@Part74",
+          "parameterIds": ["ParamBodyAngleX"],
+          "targetDeformerIds": ["Warp90@Part74"],
+          "keyCount": 3,
+          "keys": [[-10], [0], [10]]
+        },
+        {
+          "id": "moc3:Warp97@Part74",
+          "parameterIds": ["ParamBodyAngleX"],
+          "targetDeformerIds": ["Warp97@Part74"],
+          "keyCount": 3,
+          "keys": [[-10], [0], [10]]
+        },
+        {
+          "id": "moc3:blend:Rotation@Part74:754",
+          "parameterIds": ["Param95"],
+          "targetDeformerIds": ["Rotation@Part74"],
+          "keyCount": 2,
+          "keys": [[0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part74:0",
+          "parameterIds": ["Param95"],
+          "targetDeformerIds": ["Warp92@Part74"],
+          "keyCount": 2,
+          "keys": [[0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part74:1",
+          "parameterIds": ["Param115"],
+          "targetDeformerIds": ["Warp92@Part74"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part74:2",
+          "parameterIds": ["Param116"],
+          "targetDeformerIds": ["Warp92@Part74"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part74:3",
+          "parameterIds": ["Param57"],
+          "targetDeformerIds": ["Warp92@Part74"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part74:4",
+          "parameterIds": ["Param58"],
+          "targetDeformerIds": ["Warp92@Part74"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part74:5",
+          "parameterIds": ["Param61"],
+          "targetDeformerIds": ["Warp92@Part74"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp86@Part74:52",
+          "parameterIds": ["Param53"],
+          "targetDeformerIds": ["Warp86@Part74"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp86@Part74:53",
+          "parameterIds": ["Param54"],
+          "targetDeformerIds": ["Warp86@Part74"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp86@Part74:54",
+          "parameterIds": ["Param55"],
+          "targetDeformerIds": ["Warp86@Part74"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp86@Part74:55",
+          "parameterIds": ["Param56"],
+          "targetDeformerIds": ["Warp86@Part74"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        }
+      ]
+    },
+    {
+      "id": "ArtMesh404",
+      "name": "Black Mesh 404",
+      "groups": [
+        {
+          "id": "Part30",
+          "name": "Separated Artwork"
+        },
+        {
+          "id": "Part61",
+          "name": "Body"
+        },
+        {
+          "id": "Part72",
+          "name": "Shirt"
+        },
+        {
+          "id": "Part74",
+          "name": "Black"
+        }
+      ],
+      "ancestors": [
+        {
+          "id": "moc3:canvas",
+          "name": "Character Canvas",
+          "kind": "deformer"
+        },
+        {
+          "id": "Part30",
+          "name": "Separated Artwork",
+          "kind": "group"
+        },
+        {
+          "id": "Part61",
+          "name": "Body",
+          "kind": "group"
+        },
+        {
+          "id": "Part72",
+          "name": "Shirt",
+          "kind": "group"
+        },
+        {
+          "id": "Part74",
+          "name": "Black",
+          "kind": "group"
+        },
+        {
+          "id": "Rotation@Part74",
+          "name": "Black Rotation",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp92@Part74",
+          "name": "Black Warp 92",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp91@Part74",
+          "name": "Black Warp 91",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp90@Part74",
+          "name": "Black Warp 90",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp89@Part74",
+          "name": "Black Warp 89",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp86@Part74",
+          "name": "Black Warp 86",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp97@Part74",
+          "name": "Black Warp 97",
+          "kind": "deformer"
+        }
+      ],
+      "bounds": [0.03783704340457916, 0.01886598952114582, 0.9518152475357056, 0.9294107556343079],
+      "vertices": 57,
+      "texture": [4096, 4096],
+      "bindings": [
+        {
+          "id": "moc3:Warp92@Part74",
+          "parameterIds": ["ParamBodyAngleZ", "ParamBodyAngleY"],
+          "targetDeformerIds": ["Warp92@Part74"],
+          "keyCount": 9,
+          "keys": [
+            [-10, -10],
+            [-10, 0],
+            [-10, 10],
+            [0, -10],
+            [0, 0],
+            [0, 10],
+            [10, -10],
+            [10, 0],
+            [10, 10]
+          ]
+        },
+        {
+          "id": "moc3:Warp91@Part74",
+          "parameterIds": ["ParamBreath"],
+          "targetDeformerIds": ["Warp91@Part74"],
+          "keyCount": 2,
+          "keys": [[0], [1]]
+        },
+        {
+          "id": "moc3:Warp90@Part74",
+          "parameterIds": ["ParamBodyAngleX"],
+          "targetDeformerIds": ["Warp90@Part74"],
+          "keyCount": 3,
+          "keys": [[-10], [0], [10]]
+        },
+        {
+          "id": "moc3:Warp97@Part74",
+          "parameterIds": ["ParamBodyAngleX"],
+          "targetDeformerIds": ["Warp97@Part74"],
+          "keyCount": 3,
+          "keys": [[-10], [0], [10]]
+        },
+        {
+          "id": "moc3:blend:Rotation@Part74:754",
+          "parameterIds": ["Param95"],
+          "targetDeformerIds": ["Rotation@Part74"],
+          "keyCount": 2,
+          "keys": [[0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part74:0",
+          "parameterIds": ["Param95"],
+          "targetDeformerIds": ["Warp92@Part74"],
+          "keyCount": 2,
+          "keys": [[0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part74:1",
+          "parameterIds": ["Param115"],
+          "targetDeformerIds": ["Warp92@Part74"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part74:2",
+          "parameterIds": ["Param116"],
+          "targetDeformerIds": ["Warp92@Part74"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part74:3",
+          "parameterIds": ["Param57"],
+          "targetDeformerIds": ["Warp92@Part74"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part74:4",
+          "parameterIds": ["Param58"],
+          "targetDeformerIds": ["Warp92@Part74"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part74:5",
+          "parameterIds": ["Param61"],
+          "targetDeformerIds": ["Warp92@Part74"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp86@Part74:52",
+          "parameterIds": ["Param53"],
+          "targetDeformerIds": ["Warp86@Part74"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp86@Part74:53",
+          "parameterIds": ["Param54"],
+          "targetDeformerIds": ["Warp86@Part74"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp86@Part74:54",
+          "parameterIds": ["Param55"],
+          "targetDeformerIds": ["Warp86@Part74"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp86@Part74:55",
+          "parameterIds": ["Param56"],
+          "targetDeformerIds": ["Warp86@Part74"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        }
+      ]
+    },
+    {
+      "id": "ArtMesh405",
+      "name": "Shirt Buttons Mesh 405",
+      "groups": [
+        {
+          "id": "Part30",
+          "name": "Separated Artwork"
+        },
+        {
+          "id": "Part61",
+          "name": "Body"
+        },
+        {
+          "id": "Part72",
+          "name": "Shirt"
+        },
+        {
+          "id": "Part75",
+          "name": "Shirt Buttons"
+        }
+      ],
+      "ancestors": [
+        {
+          "id": "moc3:canvas",
+          "name": "Character Canvas",
+          "kind": "deformer"
+        },
+        {
+          "id": "Part30",
+          "name": "Separated Artwork",
+          "kind": "group"
+        },
+        {
+          "id": "Part61",
+          "name": "Body",
+          "kind": "group"
+        },
+        {
+          "id": "Part72",
+          "name": "Shirt",
+          "kind": "group"
+        },
+        {
+          "id": "Part75",
+          "name": "Shirt Buttons",
+          "kind": "group"
+        },
+        {
+          "id": "Rotation@Part75",
+          "name": "Shirt Buttons Rotation",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp92@Part75",
+          "name": "Shirt Buttons Warp 92",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp91@Part75",
+          "name": "Shirt Buttons Warp 91",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp90@Part75",
+          "name": "Shirt Buttons Warp 90",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp89@Part75",
+          "name": "Shirt Buttons Warp 89",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp86@Part75",
+          "name": "Shirt Buttons Warp 86",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp96@Part75",
+          "name": "Shirt Buttons Warp 96",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp98@Part75",
+          "name": "Shirt Buttons Warp 98",
+          "kind": "deformer"
+        }
+      ],
+      "bounds": [0.2967557907104492, 0.08619581162929535, 0.6817622780799866, 0.12845948338508606],
+      "vertices": 8,
+      "texture": [4096, 4096],
+      "bindings": [
+        {
+          "id": "moc3:Warp92@Part75",
+          "parameterIds": ["ParamBodyAngleZ", "ParamBodyAngleY"],
+          "targetDeformerIds": ["Warp92@Part75"],
+          "keyCount": 9,
+          "keys": [
+            [-10, -10],
+            [-10, 0],
+            [-10, 10],
+            [0, -10],
+            [0, 0],
+            [0, 10],
+            [10, -10],
+            [10, 0],
+            [10, 10]
+          ]
+        },
+        {
+          "id": "moc3:Warp91@Part75",
+          "parameterIds": ["ParamBreath"],
+          "targetDeformerIds": ["Warp91@Part75"],
+          "keyCount": 2,
+          "keys": [[0], [1]]
+        },
+        {
+          "id": "moc3:Warp90@Part75",
+          "parameterIds": ["ParamBodyAngleX"],
+          "targetDeformerIds": ["Warp90@Part75"],
+          "keyCount": 3,
+          "keys": [[-10], [0], [10]]
+        },
+        {
+          "id": "moc3:Warp96@Part75",
+          "parameterIds": ["ParamBodyAngleX"],
+          "targetDeformerIds": ["Warp96@Part75"],
+          "keyCount": 3,
+          "keys": [[-10], [0], [10]]
+        },
+        {
+          "id": "moc3:Warp98@Part75",
+          "parameterIds": ["ParamBodyAngleX"],
+          "targetDeformerIds": ["Warp98@Part75"],
+          "keyCount": 3,
+          "keys": [[-10], [0], [10]]
+        },
+        {
+          "id": "moc3:blend:Rotation@Part75:754",
+          "parameterIds": ["Param95"],
+          "targetDeformerIds": ["Rotation@Part75"],
+          "keyCount": 2,
+          "keys": [[0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part75:0",
+          "parameterIds": ["Param95"],
+          "targetDeformerIds": ["Warp92@Part75"],
+          "keyCount": 2,
+          "keys": [[0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part75:1",
+          "parameterIds": ["Param115"],
+          "targetDeformerIds": ["Warp92@Part75"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part75:2",
+          "parameterIds": ["Param116"],
+          "targetDeformerIds": ["Warp92@Part75"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part75:3",
+          "parameterIds": ["Param57"],
+          "targetDeformerIds": ["Warp92@Part75"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part75:4",
+          "parameterIds": ["Param58"],
+          "targetDeformerIds": ["Warp92@Part75"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part75:5",
+          "parameterIds": ["Param61"],
+          "targetDeformerIds": ["Warp92@Part75"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp86@Part75:52",
+          "parameterIds": ["Param53"],
+          "targetDeformerIds": ["Warp86@Part75"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp86@Part75:53",
+          "parameterIds": ["Param54"],
+          "targetDeformerIds": ["Warp86@Part75"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp86@Part75:54",
+          "parameterIds": ["Param55"],
+          "targetDeformerIds": ["Warp86@Part75"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp86@Part75:55",
+          "parameterIds": ["Param56"],
+          "targetDeformerIds": ["Warp86@Part75"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        }
+      ]
+    },
+    {
+      "id": "ArtMesh406",
+      "name": "Shirt Buttons Mesh 406",
+      "groups": [
+        {
+          "id": "Part30",
+          "name": "Separated Artwork"
+        },
+        {
+          "id": "Part61",
+          "name": "Body"
+        },
+        {
+          "id": "Part72",
+          "name": "Shirt"
+        },
+        {
+          "id": "Part75",
+          "name": "Shirt Buttons"
+        }
+      ],
+      "ancestors": [
+        {
+          "id": "moc3:canvas",
+          "name": "Character Canvas",
+          "kind": "deformer"
+        },
+        {
+          "id": "Part30",
+          "name": "Separated Artwork",
+          "kind": "group"
+        },
+        {
+          "id": "Part61",
+          "name": "Body",
+          "kind": "group"
+        },
+        {
+          "id": "Part72",
+          "name": "Shirt",
+          "kind": "group"
+        },
+        {
+          "id": "Part75",
+          "name": "Shirt Buttons",
+          "kind": "group"
+        },
+        {
+          "id": "Rotation@Part75",
+          "name": "Shirt Buttons Rotation",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp92@Part75",
+          "name": "Shirt Buttons Warp 92",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp91@Part75",
+          "name": "Shirt Buttons Warp 91",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp90@Part75",
+          "name": "Shirt Buttons Warp 90",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp89@Part75",
+          "name": "Shirt Buttons Warp 89",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp86@Part75",
+          "name": "Shirt Buttons Warp 86",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp96@Part75",
+          "name": "Shirt Buttons Warp 96",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp98@Part75",
+          "name": "Shirt Buttons Warp 98",
+          "kind": "deformer"
+        }
+      ],
+      "bounds": [0.28672677278518677, 0.24654880166053772, 0.6958012580871582, 0.2900557816028595],
+      "vertices": 9,
+      "texture": [4096, 4096],
+      "bindings": [
+        {
+          "id": "moc3:Warp92@Part75",
+          "parameterIds": ["ParamBodyAngleZ", "ParamBodyAngleY"],
+          "targetDeformerIds": ["Warp92@Part75"],
+          "keyCount": 9,
+          "keys": [
+            [-10, -10],
+            [-10, 0],
+            [-10, 10],
+            [0, -10],
+            [0, 0],
+            [0, 10],
+            [10, -10],
+            [10, 0],
+            [10, 10]
+          ]
+        },
+        {
+          "id": "moc3:Warp91@Part75",
+          "parameterIds": ["ParamBreath"],
+          "targetDeformerIds": ["Warp91@Part75"],
+          "keyCount": 2,
+          "keys": [[0], [1]]
+        },
+        {
+          "id": "moc3:Warp90@Part75",
+          "parameterIds": ["ParamBodyAngleX"],
+          "targetDeformerIds": ["Warp90@Part75"],
+          "keyCount": 3,
+          "keys": [[-10], [0], [10]]
+        },
+        {
+          "id": "moc3:Warp96@Part75",
+          "parameterIds": ["ParamBodyAngleX"],
+          "targetDeformerIds": ["Warp96@Part75"],
+          "keyCount": 3,
+          "keys": [[-10], [0], [10]]
+        },
+        {
+          "id": "moc3:Warp98@Part75",
+          "parameterIds": ["ParamBodyAngleX"],
+          "targetDeformerIds": ["Warp98@Part75"],
+          "keyCount": 3,
+          "keys": [[-10], [0], [10]]
+        },
+        {
+          "id": "moc3:blend:Rotation@Part75:754",
+          "parameterIds": ["Param95"],
+          "targetDeformerIds": ["Rotation@Part75"],
+          "keyCount": 2,
+          "keys": [[0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part75:0",
+          "parameterIds": ["Param95"],
+          "targetDeformerIds": ["Warp92@Part75"],
+          "keyCount": 2,
+          "keys": [[0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part75:1",
+          "parameterIds": ["Param115"],
+          "targetDeformerIds": ["Warp92@Part75"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part75:2",
+          "parameterIds": ["Param116"],
+          "targetDeformerIds": ["Warp92@Part75"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part75:3",
+          "parameterIds": ["Param57"],
+          "targetDeformerIds": ["Warp92@Part75"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part75:4",
+          "parameterIds": ["Param58"],
+          "targetDeformerIds": ["Warp92@Part75"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part75:5",
+          "parameterIds": ["Param61"],
+          "targetDeformerIds": ["Warp92@Part75"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp86@Part75:52",
+          "parameterIds": ["Param53"],
+          "targetDeformerIds": ["Warp86@Part75"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp86@Part75:53",
+          "parameterIds": ["Param54"],
+          "targetDeformerIds": ["Warp86@Part75"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp86@Part75:54",
+          "parameterIds": ["Param55"],
+          "targetDeformerIds": ["Warp86@Part75"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp86@Part75:55",
+          "parameterIds": ["Param56"],
+          "targetDeformerIds": ["Warp86@Part75"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        }
+      ]
+    },
+    {
+      "id": "ArtMesh407",
+      "name": "Shirt Buttons Mesh 407",
+      "groups": [
+        {
+          "id": "Part30",
+          "name": "Separated Artwork"
+        },
+        {
+          "id": "Part61",
+          "name": "Body"
+        },
+        {
+          "id": "Part72",
+          "name": "Shirt"
+        },
+        {
+          "id": "Part75",
+          "name": "Shirt Buttons"
+        }
+      ],
+      "ancestors": [
+        {
+          "id": "moc3:canvas",
+          "name": "Character Canvas",
+          "kind": "deformer"
+        },
+        {
+          "id": "Part30",
+          "name": "Separated Artwork",
+          "kind": "group"
+        },
+        {
+          "id": "Part61",
+          "name": "Body",
+          "kind": "group"
+        },
+        {
+          "id": "Part72",
+          "name": "Shirt",
+          "kind": "group"
+        },
+        {
+          "id": "Part75",
+          "name": "Shirt Buttons",
+          "kind": "group"
+        },
+        {
+          "id": "Rotation@Part75",
+          "name": "Shirt Buttons Rotation",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp92@Part75",
+          "name": "Shirt Buttons Warp 92",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp91@Part75",
+          "name": "Shirt Buttons Warp 91",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp90@Part75",
+          "name": "Shirt Buttons Warp 90",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp89@Part75",
+          "name": "Shirt Buttons Warp 89",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp86@Part75",
+          "name": "Shirt Buttons Warp 86",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp96@Part75",
+          "name": "Shirt Buttons Warp 96",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp98@Part75",
+          "name": "Shirt Buttons Warp 98",
+          "kind": "deformer"
+        }
+      ],
+      "bounds": [0.2706860601902008, 0.3930227756500244, 0.7058216333389282, 0.4437810480594635],
+      "vertices": 8,
+      "texture": [4096, 4096],
+      "bindings": [
+        {
+          "id": "moc3:Warp92@Part75",
+          "parameterIds": ["ParamBodyAngleZ", "ParamBodyAngleY"],
+          "targetDeformerIds": ["Warp92@Part75"],
+          "keyCount": 9,
+          "keys": [
+            [-10, -10],
+            [-10, 0],
+            [-10, 10],
+            [0, -10],
+            [0, 0],
+            [0, 10],
+            [10, -10],
+            [10, 0],
+            [10, 10]
+          ]
+        },
+        {
+          "id": "moc3:Warp91@Part75",
+          "parameterIds": ["ParamBreath"],
+          "targetDeformerIds": ["Warp91@Part75"],
+          "keyCount": 2,
+          "keys": [[0], [1]]
+        },
+        {
+          "id": "moc3:Warp90@Part75",
+          "parameterIds": ["ParamBodyAngleX"],
+          "targetDeformerIds": ["Warp90@Part75"],
+          "keyCount": 3,
+          "keys": [[-10], [0], [10]]
+        },
+        {
+          "id": "moc3:Warp96@Part75",
+          "parameterIds": ["ParamBodyAngleX"],
+          "targetDeformerIds": ["Warp96@Part75"],
+          "keyCount": 3,
+          "keys": [[-10], [0], [10]]
+        },
+        {
+          "id": "moc3:Warp98@Part75",
+          "parameterIds": ["ParamBodyAngleX"],
+          "targetDeformerIds": ["Warp98@Part75"],
+          "keyCount": 3,
+          "keys": [[-10], [0], [10]]
+        },
+        {
+          "id": "moc3:blend:Rotation@Part75:754",
+          "parameterIds": ["Param95"],
+          "targetDeformerIds": ["Rotation@Part75"],
+          "keyCount": 2,
+          "keys": [[0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part75:0",
+          "parameterIds": ["Param95"],
+          "targetDeformerIds": ["Warp92@Part75"],
+          "keyCount": 2,
+          "keys": [[0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part75:1",
+          "parameterIds": ["Param115"],
+          "targetDeformerIds": ["Warp92@Part75"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part75:2",
+          "parameterIds": ["Param116"],
+          "targetDeformerIds": ["Warp92@Part75"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part75:3",
+          "parameterIds": ["Param57"],
+          "targetDeformerIds": ["Warp92@Part75"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part75:4",
+          "parameterIds": ["Param58"],
+          "targetDeformerIds": ["Warp92@Part75"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part75:5",
+          "parameterIds": ["Param61"],
+          "targetDeformerIds": ["Warp92@Part75"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp86@Part75:52",
+          "parameterIds": ["Param53"],
+          "targetDeformerIds": ["Warp86@Part75"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp86@Part75:53",
+          "parameterIds": ["Param54"],
+          "targetDeformerIds": ["Warp86@Part75"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp86@Part75:54",
+          "parameterIds": ["Param55"],
+          "targetDeformerIds": ["Warp86@Part75"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp86@Part75:55",
+          "parameterIds": ["Param56"],
+          "targetDeformerIds": ["Warp86@Part75"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        }
+      ]
+    },
+    {
+      "id": "ArtMesh408",
+      "name": "Shirt Buttons Mesh 408",
+      "groups": [
+        {
+          "id": "Part30",
+          "name": "Separated Artwork"
+        },
+        {
+          "id": "Part61",
+          "name": "Body"
+        },
+        {
+          "id": "Part72",
+          "name": "Shirt"
+        },
+        {
+          "id": "Part75",
+          "name": "Shirt Buttons"
+        }
+      ],
+      "ancestors": [
+        {
+          "id": "moc3:canvas",
+          "name": "Character Canvas",
+          "kind": "deformer"
+        },
+        {
+          "id": "Part30",
+          "name": "Separated Artwork",
+          "kind": "group"
+        },
+        {
+          "id": "Part61",
+          "name": "Body",
+          "kind": "group"
+        },
+        {
+          "id": "Part72",
+          "name": "Shirt",
+          "kind": "group"
+        },
+        {
+          "id": "Part75",
+          "name": "Shirt Buttons",
+          "kind": "group"
+        },
+        {
+          "id": "Rotation@Part75",
+          "name": "Shirt Buttons Rotation",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp92@Part75",
+          "name": "Shirt Buttons Warp 92",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp91@Part75",
+          "name": "Shirt Buttons Warp 91",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp90@Part75",
+          "name": "Shirt Buttons Warp 90",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp89@Part75",
+          "name": "Shirt Buttons Warp 89",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp86@Part75",
+          "name": "Shirt Buttons Warp 86",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp96@Part75",
+          "name": "Shirt Buttons Warp 96",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp98@Part75",
+          "name": "Shirt Buttons Warp 98",
+          "kind": "deformer"
+        }
+      ],
+      "bounds": [0.2646675109863281, 0.5736804604530334, 0.724876880645752, 0.6212273836135864],
+      "vertices": 10,
+      "texture": [4096, 4096],
+      "bindings": [
+        {
+          "id": "moc3:Warp92@Part75",
+          "parameterIds": ["ParamBodyAngleZ", "ParamBodyAngleY"],
+          "targetDeformerIds": ["Warp92@Part75"],
+          "keyCount": 9,
+          "keys": [
+            [-10, -10],
+            [-10, 0],
+            [-10, 10],
+            [0, -10],
+            [0, 0],
+            [0, 10],
+            [10, -10],
+            [10, 0],
+            [10, 10]
+          ]
+        },
+        {
+          "id": "moc3:Warp91@Part75",
+          "parameterIds": ["ParamBreath"],
+          "targetDeformerIds": ["Warp91@Part75"],
+          "keyCount": 2,
+          "keys": [[0], [1]]
+        },
+        {
+          "id": "moc3:Warp90@Part75",
+          "parameterIds": ["ParamBodyAngleX"],
+          "targetDeformerIds": ["Warp90@Part75"],
+          "keyCount": 3,
+          "keys": [[-10], [0], [10]]
+        },
+        {
+          "id": "moc3:Warp96@Part75",
+          "parameterIds": ["ParamBodyAngleX"],
+          "targetDeformerIds": ["Warp96@Part75"],
+          "keyCount": 3,
+          "keys": [[-10], [0], [10]]
+        },
+        {
+          "id": "moc3:Warp98@Part75",
+          "parameterIds": ["ParamBodyAngleX"],
+          "targetDeformerIds": ["Warp98@Part75"],
+          "keyCount": 3,
+          "keys": [[-10], [0], [10]]
+        },
+        {
+          "id": "moc3:blend:Rotation@Part75:754",
+          "parameterIds": ["Param95"],
+          "targetDeformerIds": ["Rotation@Part75"],
+          "keyCount": 2,
+          "keys": [[0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part75:0",
+          "parameterIds": ["Param95"],
+          "targetDeformerIds": ["Warp92@Part75"],
+          "keyCount": 2,
+          "keys": [[0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part75:1",
+          "parameterIds": ["Param115"],
+          "targetDeformerIds": ["Warp92@Part75"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part75:2",
+          "parameterIds": ["Param116"],
+          "targetDeformerIds": ["Warp92@Part75"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part75:3",
+          "parameterIds": ["Param57"],
+          "targetDeformerIds": ["Warp92@Part75"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part75:4",
+          "parameterIds": ["Param58"],
+          "targetDeformerIds": ["Warp92@Part75"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part75:5",
+          "parameterIds": ["Param61"],
+          "targetDeformerIds": ["Warp92@Part75"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp86@Part75:52",
+          "parameterIds": ["Param53"],
+          "targetDeformerIds": ["Warp86@Part75"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp86@Part75:53",
+          "parameterIds": ["Param54"],
+          "targetDeformerIds": ["Warp86@Part75"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp86@Part75:54",
+          "parameterIds": ["Param55"],
+          "targetDeformerIds": ["Warp86@Part75"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp86@Part75:55",
+          "parameterIds": ["Param56"],
+          "targetDeformerIds": ["Warp86@Part75"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        }
+      ]
+    },
+    {
+      "id": "ArtMesh409",
+      "name": "Shirt Buttons Mesh 409",
+      "groups": [
+        {
+          "id": "Part30",
+          "name": "Separated Artwork"
+        },
+        {
+          "id": "Part61",
+          "name": "Body"
+        },
+        {
+          "id": "Part72",
+          "name": "Shirt"
+        },
+        {
+          "id": "Part75",
+          "name": "Shirt Buttons"
+        }
+      ],
+      "ancestors": [
+        {
+          "id": "moc3:canvas",
+          "name": "Character Canvas",
+          "kind": "deformer"
+        },
+        {
+          "id": "Part30",
+          "name": "Separated Artwork",
+          "kind": "group"
+        },
+        {
+          "id": "Part61",
+          "name": "Body",
+          "kind": "group"
+        },
+        {
+          "id": "Part72",
+          "name": "Shirt",
+          "kind": "group"
+        },
+        {
+          "id": "Part75",
+          "name": "Shirt Buttons",
+          "kind": "group"
+        },
+        {
+          "id": "Rotation@Part75",
+          "name": "Shirt Buttons Rotation",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp92@Part75",
+          "name": "Shirt Buttons Warp 92",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp91@Part75",
+          "name": "Shirt Buttons Warp 91",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp90@Part75",
+          "name": "Shirt Buttons Warp 90",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp89@Part75",
+          "name": "Shirt Buttons Warp 89",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp86@Part75",
+          "name": "Shirt Buttons Warp 86",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp96@Part75",
+          "name": "Shirt Buttons Warp 96",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp98@Part75",
+          "name": "Shirt Buttons Warp 98",
+          "kind": "deformer"
+        }
+      ],
+      "bounds": [0.26065629720687866, 0.7804423570632935, 0.7238751649856567, 0.8312002420425415],
+      "vertices": 9,
+      "texture": [4096, 4096],
+      "bindings": [
+        {
+          "id": "moc3:Warp92@Part75",
+          "parameterIds": ["ParamBodyAngleZ", "ParamBodyAngleY"],
+          "targetDeformerIds": ["Warp92@Part75"],
+          "keyCount": 9,
+          "keys": [
+            [-10, -10],
+            [-10, 0],
+            [-10, 10],
+            [0, -10],
+            [0, 0],
+            [0, 10],
+            [10, -10],
+            [10, 0],
+            [10, 10]
+          ]
+        },
+        {
+          "id": "moc3:Warp91@Part75",
+          "parameterIds": ["ParamBreath"],
+          "targetDeformerIds": ["Warp91@Part75"],
+          "keyCount": 2,
+          "keys": [[0], [1]]
+        },
+        {
+          "id": "moc3:Warp90@Part75",
+          "parameterIds": ["ParamBodyAngleX"],
+          "targetDeformerIds": ["Warp90@Part75"],
+          "keyCount": 3,
+          "keys": [[-10], [0], [10]]
+        },
+        {
+          "id": "moc3:Warp96@Part75",
+          "parameterIds": ["ParamBodyAngleX"],
+          "targetDeformerIds": ["Warp96@Part75"],
+          "keyCount": 3,
+          "keys": [[-10], [0], [10]]
+        },
+        {
+          "id": "moc3:Warp98@Part75",
+          "parameterIds": ["ParamBodyAngleX"],
+          "targetDeformerIds": ["Warp98@Part75"],
+          "keyCount": 3,
+          "keys": [[-10], [0], [10]]
+        },
+        {
+          "id": "moc3:blend:Rotation@Part75:754",
+          "parameterIds": ["Param95"],
+          "targetDeformerIds": ["Rotation@Part75"],
+          "keyCount": 2,
+          "keys": [[0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part75:0",
+          "parameterIds": ["Param95"],
+          "targetDeformerIds": ["Warp92@Part75"],
+          "keyCount": 2,
+          "keys": [[0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part75:1",
+          "parameterIds": ["Param115"],
+          "targetDeformerIds": ["Warp92@Part75"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part75:2",
+          "parameterIds": ["Param116"],
+          "targetDeformerIds": ["Warp92@Part75"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part75:3",
+          "parameterIds": ["Param57"],
+          "targetDeformerIds": ["Warp92@Part75"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part75:4",
+          "parameterIds": ["Param58"],
+          "targetDeformerIds": ["Warp92@Part75"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part75:5",
+          "parameterIds": ["Param61"],
+          "targetDeformerIds": ["Warp92@Part75"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp86@Part75:52",
+          "parameterIds": ["Param53"],
+          "targetDeformerIds": ["Warp86@Part75"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp86@Part75:53",
+          "parameterIds": ["Param54"],
+          "targetDeformerIds": ["Warp86@Part75"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp86@Part75:54",
+          "parameterIds": ["Param55"],
+          "targetDeformerIds": ["Warp86@Part75"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp86@Part75:55",
+          "parameterIds": ["Param56"],
+          "targetDeformerIds": ["Warp86@Part75"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        }
+      ]
+    },
+    {
+      "id": "ArtMesh410",
+      "name": "Shirt Buttons Mesh 410",
+      "groups": [
+        {
+          "id": "Part30",
+          "name": "Separated Artwork"
+        },
+        {
+          "id": "Part61",
+          "name": "Body"
+        },
+        {
+          "id": "Part72",
+          "name": "Shirt"
+        },
+        {
+          "id": "Part75",
+          "name": "Shirt Buttons"
+        }
+      ],
+      "ancestors": [
+        {
+          "id": "moc3:canvas",
+          "name": "Character Canvas",
+          "kind": "deformer"
+        },
+        {
+          "id": "Part30",
+          "name": "Separated Artwork",
+          "kind": "group"
+        },
+        {
+          "id": "Part61",
+          "name": "Body",
+          "kind": "group"
+        },
+        {
+          "id": "Part72",
+          "name": "Shirt",
+          "kind": "group"
+        },
+        {
+          "id": "Part75",
+          "name": "Shirt Buttons",
+          "kind": "group"
+        },
+        {
+          "id": "Rotation@Part75",
+          "name": "Shirt Buttons Rotation",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp92@Part75",
+          "name": "Shirt Buttons Warp 92",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp91@Part75",
+          "name": "Shirt Buttons Warp 91",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp90@Part75",
+          "name": "Shirt Buttons Warp 90",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp89@Part75",
+          "name": "Shirt Buttons Warp 89",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp86@Part75",
+          "name": "Shirt Buttons Warp 86",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp96@Part75",
+          "name": "Shirt Buttons Warp 96",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp98@Part75",
+          "name": "Shirt Buttons Warp 98",
+          "kind": "deformer"
+        }
+      ],
+      "bounds": [0.06237485259771347, 0.04545462876558304, 0.971466064453125, 0.9545456171035767],
+      "vertices": 93,
+      "texture": [4096, 4096],
+      "bindings": [
+        {
+          "id": "moc3:Warp92@Part75",
+          "parameterIds": ["ParamBodyAngleZ", "ParamBodyAngleY"],
+          "targetDeformerIds": ["Warp92@Part75"],
+          "keyCount": 9,
+          "keys": [
+            [-10, -10],
+            [-10, 0],
+            [-10, 10],
+            [0, -10],
+            [0, 0],
+            [0, 10],
+            [10, -10],
+            [10, 0],
+            [10, 10]
+          ]
+        },
+        {
+          "id": "moc3:Warp91@Part75",
+          "parameterIds": ["ParamBreath"],
+          "targetDeformerIds": ["Warp91@Part75"],
+          "keyCount": 2,
+          "keys": [[0], [1]]
+        },
+        {
+          "id": "moc3:Warp90@Part75",
+          "parameterIds": ["ParamBodyAngleX"],
+          "targetDeformerIds": ["Warp90@Part75"],
+          "keyCount": 3,
+          "keys": [[-10], [0], [10]]
+        },
+        {
+          "id": "moc3:Warp96@Part75",
+          "parameterIds": ["ParamBodyAngleX"],
+          "targetDeformerIds": ["Warp96@Part75"],
+          "keyCount": 3,
+          "keys": [[-10], [0], [10]]
+        },
+        {
+          "id": "moc3:Warp98@Part75",
+          "parameterIds": ["ParamBodyAngleX"],
+          "targetDeformerIds": ["Warp98@Part75"],
+          "keyCount": 3,
+          "keys": [[-10], [0], [10]]
+        },
+        {
+          "id": "moc3:blend:Rotation@Part75:754",
+          "parameterIds": ["Param95"],
+          "targetDeformerIds": ["Rotation@Part75"],
+          "keyCount": 2,
+          "keys": [[0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part75:0",
+          "parameterIds": ["Param95"],
+          "targetDeformerIds": ["Warp92@Part75"],
+          "keyCount": 2,
+          "keys": [[0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part75:1",
+          "parameterIds": ["Param115"],
+          "targetDeformerIds": ["Warp92@Part75"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part75:2",
+          "parameterIds": ["Param116"],
+          "targetDeformerIds": ["Warp92@Part75"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part75:3",
+          "parameterIds": ["Param57"],
+          "targetDeformerIds": ["Warp92@Part75"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part75:4",
+          "parameterIds": ["Param58"],
+          "targetDeformerIds": ["Warp92@Part75"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part75:5",
+          "parameterIds": ["Param61"],
+          "targetDeformerIds": ["Warp92@Part75"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp86@Part75:52",
+          "parameterIds": ["Param53"],
+          "targetDeformerIds": ["Warp86@Part75"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp86@Part75:53",
+          "parameterIds": ["Param54"],
+          "targetDeformerIds": ["Warp86@Part75"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp86@Part75:54",
+          "parameterIds": ["Param55"],
+          "targetDeformerIds": ["Warp86@Part75"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp86@Part75:55",
+          "parameterIds": ["Param56"],
+          "targetDeformerIds": ["Warp86@Part75"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        }
+      ]
+    },
+    {
+      "id": "ArtMesh411",
+      "name": "Shirt Mesh 411",
+      "groups": [
+        {
+          "id": "Part30",
+          "name": "Separated Artwork"
+        },
+        {
+          "id": "Part61",
+          "name": "Body"
+        },
+        {
+          "id": "Part72",
+          "name": "Shirt"
+        }
+      ],
+      "ancestors": [
+        {
+          "id": "moc3:canvas",
+          "name": "Character Canvas",
+          "kind": "deformer"
+        },
+        {
+          "id": "Part30",
+          "name": "Separated Artwork",
+          "kind": "group"
+        },
+        {
+          "id": "Part61",
+          "name": "Body",
+          "kind": "group"
+        },
+        {
+          "id": "Part72",
+          "name": "Shirt",
+          "kind": "group"
+        },
+        {
+          "id": "Rotation@Part72",
+          "name": "Shirt Rotation",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp92@Part72",
+          "name": "Shirt Warp 92",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp91@Part72",
+          "name": "Shirt Warp 91",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp90@Part72",
+          "name": "Shirt Warp 90",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp89@Part72",
+          "name": "Shirt Warp 89",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp86@Part72",
+          "name": "Shirt Warp 86",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp96@Part72",
+          "name": "Shirt Warp 96",
+          "kind": "deformer"
+        }
+      ],
+      "bounds": [
+        0.14370468258857727, 0.045454513281583786, 0.8577749133110046, 0.37949302792549133
+      ],
+      "vertices": 128,
+      "texture": [4096, 4096],
+      "bindings": [
+        {
+          "id": "moc3:Warp92@Part72",
+          "parameterIds": ["ParamBodyAngleZ", "ParamBodyAngleY"],
+          "targetDeformerIds": ["Warp92@Part72"],
+          "keyCount": 9,
+          "keys": [
+            [-10, -10],
+            [-10, 0],
+            [-10, 10],
+            [0, -10],
+            [0, 0],
+            [0, 10],
+            [10, -10],
+            [10, 0],
+            [10, 10]
+          ]
+        },
+        {
+          "id": "moc3:Warp91@Part72",
+          "parameterIds": ["ParamBreath"],
+          "targetDeformerIds": ["Warp91@Part72"],
+          "keyCount": 2,
+          "keys": [[0], [1]]
+        },
+        {
+          "id": "moc3:Warp90@Part72",
+          "parameterIds": ["ParamBodyAngleX"],
+          "targetDeformerIds": ["Warp90@Part72"],
+          "keyCount": 3,
+          "keys": [[-10], [0], [10]]
+        },
+        {
+          "id": "moc3:Warp96@Part72",
+          "parameterIds": ["ParamBodyAngleX"],
+          "targetDeformerIds": ["Warp96@Part72"],
+          "keyCount": 3,
+          "keys": [[-10], [0], [10]]
+        },
+        {
+          "id": "moc3:blend:Rotation@Part72:754",
+          "parameterIds": ["Param95"],
+          "targetDeformerIds": ["Rotation@Part72"],
+          "keyCount": 2,
+          "keys": [[0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part72:0",
+          "parameterIds": ["Param95"],
+          "targetDeformerIds": ["Warp92@Part72"],
+          "keyCount": 2,
+          "keys": [[0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part72:1",
+          "parameterIds": ["Param115"],
+          "targetDeformerIds": ["Warp92@Part72"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part72:2",
+          "parameterIds": ["Param116"],
+          "targetDeformerIds": ["Warp92@Part72"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part72:3",
+          "parameterIds": ["Param57"],
+          "targetDeformerIds": ["Warp92@Part72"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part72:4",
+          "parameterIds": ["Param58"],
+          "targetDeformerIds": ["Warp92@Part72"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part72:5",
+          "parameterIds": ["Param61"],
+          "targetDeformerIds": ["Warp92@Part72"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp86@Part72:52",
+          "parameterIds": ["Param53"],
+          "targetDeformerIds": ["Warp86@Part72"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp86@Part72:53",
+          "parameterIds": ["Param54"],
+          "targetDeformerIds": ["Warp86@Part72"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp86@Part72:54",
+          "parameterIds": ["Param55"],
+          "targetDeformerIds": ["Warp86@Part72"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp86@Part72:55",
+          "parameterIds": ["Param56"],
+          "targetDeformerIds": ["Warp86@Part72"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        }
+      ]
+    },
+    {
+      "id": "ArtMesh413",
+      "name": "Shirt Mesh 413",
+      "groups": [
+        {
+          "id": "Part30",
+          "name": "Separated Artwork"
+        },
+        {
+          "id": "Part61",
+          "name": "Body"
+        },
+        {
+          "id": "Part72",
+          "name": "Shirt"
+        }
+      ],
+      "ancestors": [
+        {
+          "id": "moc3:canvas",
+          "name": "Character Canvas",
+          "kind": "deformer"
+        },
+        {
+          "id": "Part30",
+          "name": "Separated Artwork",
+          "kind": "group"
+        },
+        {
+          "id": "Part61",
+          "name": "Body",
+          "kind": "group"
+        },
+        {
+          "id": "Part72",
+          "name": "Shirt",
+          "kind": "group"
+        },
+        {
+          "id": "Rotation@Part72",
+          "name": "Shirt Rotation",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp92@Part72",
+          "name": "Shirt Warp 92",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp91@Part72",
+          "name": "Shirt Warp 91",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp90@Part72",
+          "name": "Shirt Warp 90",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp89@Part72",
+          "name": "Shirt Warp 89",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp86@Part72",
+          "name": "Shirt Warp 86",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp96@Part72",
+          "name": "Shirt Warp 96",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp192@Part72",
+          "name": "Shirt Warp 192",
+          "kind": "deformer"
+        }
+      ],
+      "bounds": [0.04358898848295212, 0.04545450955629349, 0.9526914358139038, 0.6251212954521179],
+      "vertices": 133,
+      "texture": [4096, 4096],
+      "bindings": [
+        {
+          "id": "moc3:Warp92@Part72",
+          "parameterIds": ["ParamBodyAngleZ", "ParamBodyAngleY"],
+          "targetDeformerIds": ["Warp92@Part72"],
+          "keyCount": 9,
+          "keys": [
+            [-10, -10],
+            [-10, 0],
+            [-10, 10],
+            [0, -10],
+            [0, 0],
+            [0, 10],
+            [10, -10],
+            [10, 0],
+            [10, 10]
+          ]
+        },
+        {
+          "id": "moc3:Warp91@Part72",
+          "parameterIds": ["ParamBreath"],
+          "targetDeformerIds": ["Warp91@Part72"],
+          "keyCount": 2,
+          "keys": [[0], [1]]
+        },
+        {
+          "id": "moc3:Warp90@Part72",
+          "parameterIds": ["ParamBodyAngleX"],
+          "targetDeformerIds": ["Warp90@Part72"],
+          "keyCount": 3,
+          "keys": [[-10], [0], [10]]
+        },
+        {
+          "id": "moc3:Warp96@Part72",
+          "parameterIds": ["ParamBodyAngleX"],
+          "targetDeformerIds": ["Warp96@Part72"],
+          "keyCount": 3,
+          "keys": [[-10], [0], [10]]
+        },
+        {
+          "id": "moc3:blend:Rotation@Part72:754",
+          "parameterIds": ["Param95"],
+          "targetDeformerIds": ["Rotation@Part72"],
+          "keyCount": 2,
+          "keys": [[0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part72:0",
+          "parameterIds": ["Param95"],
+          "targetDeformerIds": ["Warp92@Part72"],
+          "keyCount": 2,
+          "keys": [[0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part72:1",
+          "parameterIds": ["Param115"],
+          "targetDeformerIds": ["Warp92@Part72"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part72:2",
+          "parameterIds": ["Param116"],
+          "targetDeformerIds": ["Warp92@Part72"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part72:3",
+          "parameterIds": ["Param57"],
+          "targetDeformerIds": ["Warp92@Part72"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part72:4",
+          "parameterIds": ["Param58"],
+          "targetDeformerIds": ["Warp92@Part72"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part72:5",
+          "parameterIds": ["Param61"],
+          "targetDeformerIds": ["Warp92@Part72"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp86@Part72:52",
+          "parameterIds": ["Param53"],
+          "targetDeformerIds": ["Warp86@Part72"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp86@Part72:53",
+          "parameterIds": ["Param54"],
+          "targetDeformerIds": ["Warp86@Part72"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp86@Part72:54",
+          "parameterIds": ["Param55"],
+          "targetDeformerIds": ["Warp86@Part72"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp86@Part72:55",
+          "parameterIds": ["Param56"],
+          "targetDeformerIds": ["Warp86@Part72"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp192@Part72:72",
+          "parameterIds": ["Param95"],
+          "targetDeformerIds": ["Warp192@Part72"],
+          "keyCount": 2,
+          "keys": [[0], [1]]
+        }
+      ]
+    },
+    {
+      "id": "ArtMesh414",
+      "name": "Shirt Mesh 414",
+      "groups": [
+        {
+          "id": "Part30",
+          "name": "Separated Artwork"
+        },
+        {
+          "id": "Part61",
+          "name": "Body"
+        },
+        {
+          "id": "Part72",
+          "name": "Shirt"
+        }
+      ],
+      "ancestors": [
+        {
+          "id": "moc3:canvas",
+          "name": "Character Canvas",
+          "kind": "deformer"
+        },
+        {
+          "id": "Part30",
+          "name": "Separated Artwork",
+          "kind": "group"
+        },
+        {
+          "id": "Part61",
+          "name": "Body",
+          "kind": "group"
+        },
+        {
+          "id": "Part72",
+          "name": "Shirt",
+          "kind": "group"
+        },
+        {
+          "id": "Rotation@Part72",
+          "name": "Shirt Rotation",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp92@Part72",
+          "name": "Shirt Warp 92",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp91@Part72",
+          "name": "Shirt Warp 91",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp90@Part72",
+          "name": "Shirt Warp 90",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp89@Part72",
+          "name": "Shirt Warp 89",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp86@Part72",
+          "name": "Shirt Warp 86",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp96@Part72",
+          "name": "Shirt Warp 96",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp192@Part72",
+          "name": "Shirt Warp 192",
+          "kind": "deformer"
+        }
+      ],
+      "bounds": [0.05339173227548599, 0.38731807470321655, 0.9466221928596497, 0.9545454978942871],
+      "vertices": 124,
+      "texture": [4096, 4096],
+      "bindings": [
+        {
+          "id": "moc3:Warp92@Part72",
+          "parameterIds": ["ParamBodyAngleZ", "ParamBodyAngleY"],
+          "targetDeformerIds": ["Warp92@Part72"],
+          "keyCount": 9,
+          "keys": [
+            [-10, -10],
+            [-10, 0],
+            [-10, 10],
+            [0, -10],
+            [0, 0],
+            [0, 10],
+            [10, -10],
+            [10, 0],
+            [10, 10]
+          ]
+        },
+        {
+          "id": "moc3:Warp91@Part72",
+          "parameterIds": ["ParamBreath"],
+          "targetDeformerIds": ["Warp91@Part72"],
+          "keyCount": 2,
+          "keys": [[0], [1]]
+        },
+        {
+          "id": "moc3:Warp90@Part72",
+          "parameterIds": ["ParamBodyAngleX"],
+          "targetDeformerIds": ["Warp90@Part72"],
+          "keyCount": 3,
+          "keys": [[-10], [0], [10]]
+        },
+        {
+          "id": "moc3:Warp96@Part72",
+          "parameterIds": ["ParamBodyAngleX"],
+          "targetDeformerIds": ["Warp96@Part72"],
+          "keyCount": 3,
+          "keys": [[-10], [0], [10]]
+        },
+        {
+          "id": "moc3:blend:Rotation@Part72:754",
+          "parameterIds": ["Param95"],
+          "targetDeformerIds": ["Rotation@Part72"],
+          "keyCount": 2,
+          "keys": [[0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part72:0",
+          "parameterIds": ["Param95"],
+          "targetDeformerIds": ["Warp92@Part72"],
+          "keyCount": 2,
+          "keys": [[0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part72:1",
+          "parameterIds": ["Param115"],
+          "targetDeformerIds": ["Warp92@Part72"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part72:2",
+          "parameterIds": ["Param116"],
+          "targetDeformerIds": ["Warp92@Part72"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part72:3",
+          "parameterIds": ["Param57"],
+          "targetDeformerIds": ["Warp92@Part72"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part72:4",
+          "parameterIds": ["Param58"],
+          "targetDeformerIds": ["Warp92@Part72"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part72:5",
+          "parameterIds": ["Param61"],
+          "targetDeformerIds": ["Warp92@Part72"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp86@Part72:52",
+          "parameterIds": ["Param53"],
+          "targetDeformerIds": ["Warp86@Part72"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp86@Part72:53",
+          "parameterIds": ["Param54"],
+          "targetDeformerIds": ["Warp86@Part72"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp86@Part72:54",
+          "parameterIds": ["Param55"],
+          "targetDeformerIds": ["Warp86@Part72"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp86@Part72:55",
+          "parameterIds": ["Param56"],
+          "targetDeformerIds": ["Warp86@Part72"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp192@Part72:72",
+          "parameterIds": ["Param95"],
+          "targetDeformerIds": ["Warp192@Part72"],
+          "keyCount": 2,
+          "keys": [[0], [1]]
+        }
+      ]
+    },
+    {
+      "id": "ArtMesh415",
+      "name": "Shirt Mesh 415",
+      "groups": [
+        {
+          "id": "Part30",
+          "name": "Separated Artwork"
+        },
+        {
+          "id": "Part61",
+          "name": "Body"
+        },
+        {
+          "id": "Part72",
+          "name": "Shirt"
+        }
+      ],
+      "ancestors": [
+        {
+          "id": "moc3:canvas",
+          "name": "Character Canvas",
+          "kind": "deformer"
+        },
+        {
+          "id": "Part30",
+          "name": "Separated Artwork",
+          "kind": "group"
+        },
+        {
+          "id": "Part61",
+          "name": "Body",
+          "kind": "group"
+        },
+        {
+          "id": "Part72",
+          "name": "Shirt",
+          "kind": "group"
+        },
+        {
+          "id": "Rotation@Part72",
+          "name": "Shirt Rotation",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp92@Part72",
+          "name": "Shirt Warp 92",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp91@Part72",
+          "name": "Shirt Warp 91",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp90@Part72",
+          "name": "Shirt Warp 90",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp89@Part72",
+          "name": "Shirt Warp 89",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp86@Part72",
+          "name": "Shirt Warp 86",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp96@Part72",
+          "name": "Shirt Warp 96",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp118@Part72",
+          "name": "Shirt Warp 118",
+          "kind": "deformer"
+        }
+      ],
+      "bounds": [
+        0.044706180691719055, 0.062035590410232544, 0.6868247985839844, 0.7957714200019836
+      ],
+      "vertices": 82,
+      "texture": [4096, 4096],
+      "bindings": [
+        {
+          "id": "moc3:Warp92@Part72",
+          "parameterIds": ["ParamBodyAngleZ", "ParamBodyAngleY"],
+          "targetDeformerIds": ["Warp92@Part72"],
+          "keyCount": 9,
+          "keys": [
+            [-10, -10],
+            [-10, 0],
+            [-10, 10],
+            [0, -10],
+            [0, 0],
+            [0, 10],
+            [10, -10],
+            [10, 0],
+            [10, 10]
+          ]
+        },
+        {
+          "id": "moc3:Warp91@Part72",
+          "parameterIds": ["ParamBreath"],
+          "targetDeformerIds": ["Warp91@Part72"],
+          "keyCount": 2,
+          "keys": [[0], [1]]
+        },
+        {
+          "id": "moc3:Warp90@Part72",
+          "parameterIds": ["ParamBodyAngleX"],
+          "targetDeformerIds": ["Warp90@Part72"],
+          "keyCount": 3,
+          "keys": [[-10], [0], [10]]
+        },
+        {
+          "id": "moc3:Warp96@Part72",
+          "parameterIds": ["ParamBodyAngleX"],
+          "targetDeformerIds": ["Warp96@Part72"],
+          "keyCount": 3,
+          "keys": [[-10], [0], [10]]
+        },
+        {
+          "id": "moc3:blend:Rotation@Part72:754",
+          "parameterIds": ["Param95"],
+          "targetDeformerIds": ["Rotation@Part72"],
+          "keyCount": 2,
+          "keys": [[0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part72:0",
+          "parameterIds": ["Param95"],
+          "targetDeformerIds": ["Warp92@Part72"],
+          "keyCount": 2,
+          "keys": [[0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part72:1",
+          "parameterIds": ["Param115"],
+          "targetDeformerIds": ["Warp92@Part72"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part72:2",
+          "parameterIds": ["Param116"],
+          "targetDeformerIds": ["Warp92@Part72"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part72:3",
+          "parameterIds": ["Param57"],
+          "targetDeformerIds": ["Warp92@Part72"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part72:4",
+          "parameterIds": ["Param58"],
+          "targetDeformerIds": ["Warp92@Part72"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part72:5",
+          "parameterIds": ["Param61"],
+          "targetDeformerIds": ["Warp92@Part72"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp86@Part72:52",
+          "parameterIds": ["Param53"],
+          "targetDeformerIds": ["Warp86@Part72"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp86@Part72:53",
+          "parameterIds": ["Param54"],
+          "targetDeformerIds": ["Warp86@Part72"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp86@Part72:54",
+          "parameterIds": ["Param55"],
+          "targetDeformerIds": ["Warp86@Part72"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp86@Part72:55",
+          "parameterIds": ["Param56"],
+          "targetDeformerIds": ["Warp86@Part72"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp118@Part72:68",
+          "parameterIds": ["Param20"],
+          "targetDeformerIds": ["Warp118@Part72"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp118@Part72:69",
+          "parameterIds": ["Param28"],
+          "targetDeformerIds": ["Warp118@Part72"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        }
+      ]
+    },
+    {
+      "id": "ArtMesh418",
+      "name": "Shirt Mesh 418",
+      "groups": [
+        {
+          "id": "Part30",
+          "name": "Separated Artwork"
+        },
+        {
+          "id": "Part61",
+          "name": "Body"
+        },
+        {
+          "id": "Part72",
+          "name": "Shirt"
+        }
+      ],
+      "ancestors": [
+        {
+          "id": "moc3:canvas",
+          "name": "Character Canvas",
+          "kind": "deformer"
+        },
+        {
+          "id": "Part30",
+          "name": "Separated Artwork",
+          "kind": "group"
+        },
+        {
+          "id": "Part61",
+          "name": "Body",
+          "kind": "group"
+        },
+        {
+          "id": "Part72",
+          "name": "Shirt",
+          "kind": "group"
+        },
+        {
+          "id": "Rotation@Part72",
+          "name": "Shirt Rotation",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp92@Part72",
+          "name": "Shirt Warp 92",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp91@Part72",
+          "name": "Shirt Warp 91",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp90@Part72",
+          "name": "Shirt Warp 90",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp89@Part72",
+          "name": "Shirt Warp 89",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp86@Part72",
+          "name": "Shirt Warp 86",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp96@Part72",
+          "name": "Shirt Warp 96",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp118@Part72",
+          "name": "Shirt Warp 118",
+          "kind": "deformer"
+        }
+      ],
+      "bounds": [0.23915746808052063, 0.0805758461356163, 0.8572447896003723, 0.6989209055900574],
+      "vertices": 59,
+      "texture": [4096, 4096],
+      "bindings": [
+        {
+          "id": "moc3:Warp92@Part72",
+          "parameterIds": ["ParamBodyAngleZ", "ParamBodyAngleY"],
+          "targetDeformerIds": ["Warp92@Part72"],
+          "keyCount": 9,
+          "keys": [
+            [-10, -10],
+            [-10, 0],
+            [-10, 10],
+            [0, -10],
+            [0, 0],
+            [0, 10],
+            [10, -10],
+            [10, 0],
+            [10, 10]
+          ]
+        },
+        {
+          "id": "moc3:Warp91@Part72",
+          "parameterIds": ["ParamBreath"],
+          "targetDeformerIds": ["Warp91@Part72"],
+          "keyCount": 2,
+          "keys": [[0], [1]]
+        },
+        {
+          "id": "moc3:Warp90@Part72",
+          "parameterIds": ["ParamBodyAngleX"],
+          "targetDeformerIds": ["Warp90@Part72"],
+          "keyCount": 3,
+          "keys": [[-10], [0], [10]]
+        },
+        {
+          "id": "moc3:Warp96@Part72",
+          "parameterIds": ["ParamBodyAngleX"],
+          "targetDeformerIds": ["Warp96@Part72"],
+          "keyCount": 3,
+          "keys": [[-10], [0], [10]]
+        },
+        {
+          "id": "moc3:blend:Rotation@Part72:754",
+          "parameterIds": ["Param95"],
+          "targetDeformerIds": ["Rotation@Part72"],
+          "keyCount": 2,
+          "keys": [[0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part72:0",
+          "parameterIds": ["Param95"],
+          "targetDeformerIds": ["Warp92@Part72"],
+          "keyCount": 2,
+          "keys": [[0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part72:1",
+          "parameterIds": ["Param115"],
+          "targetDeformerIds": ["Warp92@Part72"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part72:2",
+          "parameterIds": ["Param116"],
+          "targetDeformerIds": ["Warp92@Part72"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part72:3",
+          "parameterIds": ["Param57"],
+          "targetDeformerIds": ["Warp92@Part72"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part72:4",
+          "parameterIds": ["Param58"],
+          "targetDeformerIds": ["Warp92@Part72"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part72:5",
+          "parameterIds": ["Param61"],
+          "targetDeformerIds": ["Warp92@Part72"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp86@Part72:52",
+          "parameterIds": ["Param53"],
+          "targetDeformerIds": ["Warp86@Part72"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp86@Part72:53",
+          "parameterIds": ["Param54"],
+          "targetDeformerIds": ["Warp86@Part72"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp86@Part72:54",
+          "parameterIds": ["Param55"],
+          "targetDeformerIds": ["Warp86@Part72"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp86@Part72:55",
+          "parameterIds": ["Param56"],
+          "targetDeformerIds": ["Warp86@Part72"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp118@Part72:68",
+          "parameterIds": ["Param20"],
+          "targetDeformerIds": ["Warp118@Part72"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp118@Part72:69",
+          "parameterIds": ["Param28"],
+          "targetDeformerIds": ["Warp118@Part72"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        }
+      ]
+    },
+    {
+      "id": "ArtMesh416",
+      "name": "Shirt Mesh 416",
+      "groups": [
+        {
+          "id": "Part30",
+          "name": "Separated Artwork"
+        },
+        {
+          "id": "Part61",
+          "name": "Body"
+        },
+        {
+          "id": "Part72",
+          "name": "Shirt"
+        }
+      ],
+      "ancestors": [
+        {
+          "id": "moc3:canvas",
+          "name": "Character Canvas",
+          "kind": "deformer"
+        },
+        {
+          "id": "Part30",
+          "name": "Separated Artwork",
+          "kind": "group"
+        },
+        {
+          "id": "Part61",
+          "name": "Body",
+          "kind": "group"
+        },
+        {
+          "id": "Part72",
+          "name": "Shirt",
+          "kind": "group"
+        },
+        {
+          "id": "Rotation@Part72",
+          "name": "Shirt Rotation",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp92@Part72",
+          "name": "Shirt Warp 92",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp91@Part72",
+          "name": "Shirt Warp 91",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp90@Part72",
+          "name": "Shirt Warp 90",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp89@Part72",
+          "name": "Shirt Warp 89",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp86@Part72",
+          "name": "Shirt Warp 86",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp96@Part72",
+          "name": "Shirt Warp 96",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp119@Part72",
+          "name": "Shirt Warp 119",
+          "kind": "deformer"
+        }
+      ],
+      "bounds": [0.04545534402132034, 0.06203395128250122, 0.686832845211029, 0.7998932003974915],
+      "vertices": 79,
+      "texture": [4096, 4096],
+      "bindings": [
+        {
+          "id": "moc3:Warp92@Part72",
+          "parameterIds": ["ParamBodyAngleZ", "ParamBodyAngleY"],
+          "targetDeformerIds": ["Warp92@Part72"],
+          "keyCount": 9,
+          "keys": [
+            [-10, -10],
+            [-10, 0],
+            [-10, 10],
+            [0, -10],
+            [0, 0],
+            [0, 10],
+            [10, -10],
+            [10, 0],
+            [10, 10]
+          ]
+        },
+        {
+          "id": "moc3:Warp91@Part72",
+          "parameterIds": ["ParamBreath"],
+          "targetDeformerIds": ["Warp91@Part72"],
+          "keyCount": 2,
+          "keys": [[0], [1]]
+        },
+        {
+          "id": "moc3:Warp90@Part72",
+          "parameterIds": ["ParamBodyAngleX"],
+          "targetDeformerIds": ["Warp90@Part72"],
+          "keyCount": 3,
+          "keys": [[-10], [0], [10]]
+        },
+        {
+          "id": "moc3:Warp96@Part72",
+          "parameterIds": ["ParamBodyAngleX"],
+          "targetDeformerIds": ["Warp96@Part72"],
+          "keyCount": 3,
+          "keys": [[-10], [0], [10]]
+        },
+        {
+          "id": "moc3:blend:Rotation@Part72:754",
+          "parameterIds": ["Param95"],
+          "targetDeformerIds": ["Rotation@Part72"],
+          "keyCount": 2,
+          "keys": [[0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part72:0",
+          "parameterIds": ["Param95"],
+          "targetDeformerIds": ["Warp92@Part72"],
+          "keyCount": 2,
+          "keys": [[0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part72:1",
+          "parameterIds": ["Param115"],
+          "targetDeformerIds": ["Warp92@Part72"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part72:2",
+          "parameterIds": ["Param116"],
+          "targetDeformerIds": ["Warp92@Part72"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part72:3",
+          "parameterIds": ["Param57"],
+          "targetDeformerIds": ["Warp92@Part72"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part72:4",
+          "parameterIds": ["Param58"],
+          "targetDeformerIds": ["Warp92@Part72"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part72:5",
+          "parameterIds": ["Param61"],
+          "targetDeformerIds": ["Warp92@Part72"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp86@Part72:52",
+          "parameterIds": ["Param53"],
+          "targetDeformerIds": ["Warp86@Part72"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp86@Part72:53",
+          "parameterIds": ["Param54"],
+          "targetDeformerIds": ["Warp86@Part72"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp86@Part72:54",
+          "parameterIds": ["Param55"],
+          "targetDeformerIds": ["Warp86@Part72"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp86@Part72:55",
+          "parameterIds": ["Param56"],
+          "targetDeformerIds": ["Warp86@Part72"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp119@Part72:70",
+          "parameterIds": ["Param24"],
+          "targetDeformerIds": ["Warp119@Part72"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp119@Part72:71",
+          "parameterIds": ["Param28"],
+          "targetDeformerIds": ["Warp119@Part72"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        }
+      ]
+    },
+    {
+      "id": "ArtMesh417",
+      "name": "Shirt Mesh 417",
+      "groups": [
+        {
+          "id": "Part30",
+          "name": "Separated Artwork"
+        },
+        {
+          "id": "Part61",
+          "name": "Body"
+        },
+        {
+          "id": "Part72",
+          "name": "Shirt"
+        }
+      ],
+      "ancestors": [
+        {
+          "id": "moc3:canvas",
+          "name": "Character Canvas",
+          "kind": "deformer"
+        },
+        {
+          "id": "Part30",
+          "name": "Separated Artwork",
+          "kind": "group"
+        },
+        {
+          "id": "Part61",
+          "name": "Body",
+          "kind": "group"
+        },
+        {
+          "id": "Part72",
+          "name": "Shirt",
+          "kind": "group"
+        },
+        {
+          "id": "Rotation@Part72",
+          "name": "Shirt Rotation",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp92@Part72",
+          "name": "Shirt Warp 92",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp91@Part72",
+          "name": "Shirt Warp 91",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp90@Part72",
+          "name": "Shirt Warp 90",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp89@Part72",
+          "name": "Shirt Warp 89",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp86@Part72",
+          "name": "Shirt Warp 86",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp96@Part72",
+          "name": "Shirt Warp 96",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp119@Part72",
+          "name": "Shirt Warp 119",
+          "kind": "deformer"
+        }
+      ],
+      "bounds": [0.239048033952713, 0.08057347685098648, 0.8571232557296753, 0.6948505640029907],
+      "vertices": 59,
+      "texture": [4096, 4096],
+      "bindings": [
+        {
+          "id": "moc3:Warp92@Part72",
+          "parameterIds": ["ParamBodyAngleZ", "ParamBodyAngleY"],
+          "targetDeformerIds": ["Warp92@Part72"],
+          "keyCount": 9,
+          "keys": [
+            [-10, -10],
+            [-10, 0],
+            [-10, 10],
+            [0, -10],
+            [0, 0],
+            [0, 10],
+            [10, -10],
+            [10, 0],
+            [10, 10]
+          ]
+        },
+        {
+          "id": "moc3:Warp91@Part72",
+          "parameterIds": ["ParamBreath"],
+          "targetDeformerIds": ["Warp91@Part72"],
+          "keyCount": 2,
+          "keys": [[0], [1]]
+        },
+        {
+          "id": "moc3:Warp90@Part72",
+          "parameterIds": ["ParamBodyAngleX"],
+          "targetDeformerIds": ["Warp90@Part72"],
+          "keyCount": 3,
+          "keys": [[-10], [0], [10]]
+        },
+        {
+          "id": "moc3:Warp96@Part72",
+          "parameterIds": ["ParamBodyAngleX"],
+          "targetDeformerIds": ["Warp96@Part72"],
+          "keyCount": 3,
+          "keys": [[-10], [0], [10]]
+        },
+        {
+          "id": "moc3:blend:Rotation@Part72:754",
+          "parameterIds": ["Param95"],
+          "targetDeformerIds": ["Rotation@Part72"],
+          "keyCount": 2,
+          "keys": [[0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part72:0",
+          "parameterIds": ["Param95"],
+          "targetDeformerIds": ["Warp92@Part72"],
+          "keyCount": 2,
+          "keys": [[0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part72:1",
+          "parameterIds": ["Param115"],
+          "targetDeformerIds": ["Warp92@Part72"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part72:2",
+          "parameterIds": ["Param116"],
+          "targetDeformerIds": ["Warp92@Part72"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part72:3",
+          "parameterIds": ["Param57"],
+          "targetDeformerIds": ["Warp92@Part72"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part72:4",
+          "parameterIds": ["Param58"],
+          "targetDeformerIds": ["Warp92@Part72"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part72:5",
+          "parameterIds": ["Param61"],
+          "targetDeformerIds": ["Warp92@Part72"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp86@Part72:52",
+          "parameterIds": ["Param53"],
+          "targetDeformerIds": ["Warp86@Part72"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp86@Part72:53",
+          "parameterIds": ["Param54"],
+          "targetDeformerIds": ["Warp86@Part72"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp86@Part72:54",
+          "parameterIds": ["Param55"],
+          "targetDeformerIds": ["Warp86@Part72"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp86@Part72:55",
+          "parameterIds": ["Param56"],
+          "targetDeformerIds": ["Warp86@Part72"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp119@Part72:70",
+          "parameterIds": ["Param24"],
+          "targetDeformerIds": ["Warp119@Part72"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp119@Part72:71",
+          "parameterIds": ["Param28"],
+          "targetDeformerIds": ["Warp119@Part72"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        }
+      ]
+    },
+    {
+      "id": "ArtMesh412",
+      "name": "Shirt Mesh 412",
+      "groups": [
+        {
+          "id": "Part30",
+          "name": "Separated Artwork"
+        },
+        {
+          "id": "Part61",
+          "name": "Body"
+        },
+        {
+          "id": "Part72",
+          "name": "Shirt"
+        }
+      ],
+      "ancestors": [
+        {
+          "id": "moc3:canvas",
+          "name": "Character Canvas",
+          "kind": "deformer"
+        },
+        {
+          "id": "Part30",
+          "name": "Separated Artwork",
+          "kind": "group"
+        },
+        {
+          "id": "Part61",
+          "name": "Body",
+          "kind": "group"
+        },
+        {
+          "id": "Part72",
+          "name": "Shirt",
+          "kind": "group"
+        },
+        {
+          "id": "Rotation@Part72",
+          "name": "Shirt Rotation",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp92@Part72",
+          "name": "Shirt Warp 92",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp91@Part72",
+          "name": "Shirt Warp 91",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp90@Part72",
+          "name": "Shirt Warp 90",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp89@Part72",
+          "name": "Shirt Warp 89",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp86@Part72",
+          "name": "Shirt Warp 86",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp97@Part72",
+          "name": "Shirt Warp 97",
+          "kind": "deformer"
+        }
+      ],
+      "bounds": [0.04339425265789032, 0.045453332364559174, 0.9524852633476257, 0.954544186592102],
+      "vertices": 93,
+      "texture": [4096, 4096],
+      "bindings": [
+        {
+          "id": "moc3:Warp92@Part72",
+          "parameterIds": ["ParamBodyAngleZ", "ParamBodyAngleY"],
+          "targetDeformerIds": ["Warp92@Part72"],
+          "keyCount": 9,
+          "keys": [
+            [-10, -10],
+            [-10, 0],
+            [-10, 10],
+            [0, -10],
+            [0, 0],
+            [0, 10],
+            [10, -10],
+            [10, 0],
+            [10, 10]
+          ]
+        },
+        {
+          "id": "moc3:Warp91@Part72",
+          "parameterIds": ["ParamBreath"],
+          "targetDeformerIds": ["Warp91@Part72"],
+          "keyCount": 2,
+          "keys": [[0], [1]]
+        },
+        {
+          "id": "moc3:Warp90@Part72",
+          "parameterIds": ["ParamBodyAngleX"],
+          "targetDeformerIds": ["Warp90@Part72"],
+          "keyCount": 3,
+          "keys": [[-10], [0], [10]]
+        },
+        {
+          "id": "moc3:Warp97@Part72",
+          "parameterIds": ["ParamBodyAngleX"],
+          "targetDeformerIds": ["Warp97@Part72"],
+          "keyCount": 3,
+          "keys": [[-10], [0], [10]]
+        },
+        {
+          "id": "moc3:blend:Rotation@Part72:754",
+          "parameterIds": ["Param95"],
+          "targetDeformerIds": ["Rotation@Part72"],
+          "keyCount": 2,
+          "keys": [[0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part72:0",
+          "parameterIds": ["Param95"],
+          "targetDeformerIds": ["Warp92@Part72"],
+          "keyCount": 2,
+          "keys": [[0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part72:1",
+          "parameterIds": ["Param115"],
+          "targetDeformerIds": ["Warp92@Part72"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part72:2",
+          "parameterIds": ["Param116"],
+          "targetDeformerIds": ["Warp92@Part72"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part72:3",
+          "parameterIds": ["Param57"],
+          "targetDeformerIds": ["Warp92@Part72"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part72:4",
+          "parameterIds": ["Param58"],
+          "targetDeformerIds": ["Warp92@Part72"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part72:5",
+          "parameterIds": ["Param61"],
+          "targetDeformerIds": ["Warp92@Part72"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp86@Part72:52",
+          "parameterIds": ["Param53"],
+          "targetDeformerIds": ["Warp86@Part72"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp86@Part72:53",
+          "parameterIds": ["Param54"],
+          "targetDeformerIds": ["Warp86@Part72"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp86@Part72:54",
+          "parameterIds": ["Param55"],
+          "targetDeformerIds": ["Warp86@Part72"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp86@Part72:55",
+          "parameterIds": ["Param56"],
+          "targetDeformerIds": ["Warp86@Part72"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        }
+      ]
+    },
+    {
+      "id": "ArtMesh451",
+      "name": "Chest Mesh 451",
+      "groups": [
+        {
+          "id": "Part30",
+          "name": "Separated Artwork"
+        },
+        {
+          "id": "Part61",
+          "name": "Body"
+        },
+        {
+          "id": "Part83",
+          "name": "Chest"
+        }
+      ],
+      "ancestors": [
+        {
+          "id": "moc3:canvas",
+          "name": "Character Canvas",
+          "kind": "deformer"
+        },
+        {
+          "id": "Part30",
+          "name": "Separated Artwork",
+          "kind": "group"
+        },
+        {
+          "id": "Part61",
+          "name": "Body",
+          "kind": "group"
+        },
+        {
+          "id": "Part83",
+          "name": "Chest",
+          "kind": "group"
+        },
+        {
+          "id": "Rotation@Part83",
+          "name": "Chest Rotation",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp92@Part83",
+          "name": "Chest Warp 92",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp91@Part83",
+          "name": "Chest Warp 91",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp90@Part83",
+          "name": "Chest Warp 90",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp89@Part83",
+          "name": "Chest Warp 89",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp86@Part83",
+          "name": "Chest Warp 86",
+          "kind": "deformer"
+        }
+      ],
+      "bounds": [0.24293933808803558, 0.09174460917711258, 0.7549667358398438, 0.264894962310791],
+      "vertices": 74,
+      "texture": [4096, 4096],
+      "bindings": [
+        {
+          "id": "moc3:Warp92@Part83",
+          "parameterIds": ["ParamBodyAngleZ", "ParamBodyAngleY"],
+          "targetDeformerIds": ["Warp92@Part83"],
+          "keyCount": 9,
+          "keys": [
+            [-10, -10],
+            [-10, 0],
+            [-10, 10],
+            [0, -10],
+            [0, 0],
+            [0, 10],
+            [10, -10],
+            [10, 0],
+            [10, 10]
+          ]
+        },
+        {
+          "id": "moc3:Warp91@Part83",
+          "parameterIds": ["ParamBreath"],
+          "targetDeformerIds": ["Warp91@Part83"],
+          "keyCount": 2,
+          "keys": [[0], [1]]
+        },
+        {
+          "id": "moc3:Warp90@Part83",
+          "parameterIds": ["ParamBodyAngleX"],
+          "targetDeformerIds": ["Warp90@Part83"],
+          "keyCount": 3,
+          "keys": [[-10], [0], [10]]
+        },
+        {
+          "id": "moc3:blend:Rotation@Part83:754",
+          "parameterIds": ["Param95"],
+          "targetDeformerIds": ["Rotation@Part83"],
+          "keyCount": 2,
+          "keys": [[0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part83:0",
+          "parameterIds": ["Param95"],
+          "targetDeformerIds": ["Warp92@Part83"],
+          "keyCount": 2,
+          "keys": [[0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part83:1",
+          "parameterIds": ["Param115"],
+          "targetDeformerIds": ["Warp92@Part83"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part83:2",
+          "parameterIds": ["Param116"],
+          "targetDeformerIds": ["Warp92@Part83"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part83:3",
+          "parameterIds": ["Param57"],
+          "targetDeformerIds": ["Warp92@Part83"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part83:4",
+          "parameterIds": ["Param58"],
+          "targetDeformerIds": ["Warp92@Part83"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part83:5",
+          "parameterIds": ["Param61"],
+          "targetDeformerIds": ["Warp92@Part83"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp86@Part83:52",
+          "parameterIds": ["Param53"],
+          "targetDeformerIds": ["Warp86@Part83"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp86@Part83:53",
+          "parameterIds": ["Param54"],
+          "targetDeformerIds": ["Warp86@Part83"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp86@Part83:54",
+          "parameterIds": ["Param55"],
+          "targetDeformerIds": ["Warp86@Part83"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp86@Part83:55",
+          "parameterIds": ["Param56"],
+          "targetDeformerIds": ["Warp86@Part83"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        }
+      ]
+    },
+    {
+      "id": "ArtMesh452",
+      "name": "Chest Mesh 452",
+      "groups": [
+        {
+          "id": "Part30",
+          "name": "Separated Artwork"
+        },
+        {
+          "id": "Part61",
+          "name": "Body"
+        },
+        {
+          "id": "Part83",
+          "name": "Chest"
+        }
+      ],
+      "ancestors": [
+        {
+          "id": "moc3:canvas",
+          "name": "Character Canvas",
+          "kind": "deformer"
+        },
+        {
+          "id": "Part30",
+          "name": "Separated Artwork",
+          "kind": "group"
+        },
+        {
+          "id": "Part61",
+          "name": "Body",
+          "kind": "group"
+        },
+        {
+          "id": "Part83",
+          "name": "Chest",
+          "kind": "group"
+        },
+        {
+          "id": "Rotation@Part83",
+          "name": "Chest Rotation",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp92@Part83",
+          "name": "Chest Warp 92",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp91@Part83",
+          "name": "Chest Warp 91",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp90@Part83",
+          "name": "Chest Warp 90",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp89@Part83",
+          "name": "Chest Warp 89",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp86@Part83",
+          "name": "Chest Warp 86",
+          "kind": "deformer"
+        }
+      ],
+      "bounds": [0.22295084595680237, 0.06537244468927383, 0.7719416618347168, 0.32711654901504517],
+      "vertices": 96,
+      "texture": [4096, 4096],
+      "bindings": [
+        {
+          "id": "moc3:Warp92@Part83",
+          "parameterIds": ["ParamBodyAngleZ", "ParamBodyAngleY"],
+          "targetDeformerIds": ["Warp92@Part83"],
+          "keyCount": 9,
+          "keys": [
+            [-10, -10],
+            [-10, 0],
+            [-10, 10],
+            [0, -10],
+            [0, 0],
+            [0, 10],
+            [10, -10],
+            [10, 0],
+            [10, 10]
+          ]
+        },
+        {
+          "id": "moc3:Warp91@Part83",
+          "parameterIds": ["ParamBreath"],
+          "targetDeformerIds": ["Warp91@Part83"],
+          "keyCount": 2,
+          "keys": [[0], [1]]
+        },
+        {
+          "id": "moc3:Warp90@Part83",
+          "parameterIds": ["ParamBodyAngleX"],
+          "targetDeformerIds": ["Warp90@Part83"],
+          "keyCount": 3,
+          "keys": [[-10], [0], [10]]
+        },
+        {
+          "id": "moc3:blend:Rotation@Part83:754",
+          "parameterIds": ["Param95"],
+          "targetDeformerIds": ["Rotation@Part83"],
+          "keyCount": 2,
+          "keys": [[0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part83:0",
+          "parameterIds": ["Param95"],
+          "targetDeformerIds": ["Warp92@Part83"],
+          "keyCount": 2,
+          "keys": [[0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part83:1",
+          "parameterIds": ["Param115"],
+          "targetDeformerIds": ["Warp92@Part83"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part83:2",
+          "parameterIds": ["Param116"],
+          "targetDeformerIds": ["Warp92@Part83"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part83:3",
+          "parameterIds": ["Param57"],
+          "targetDeformerIds": ["Warp92@Part83"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part83:4",
+          "parameterIds": ["Param58"],
+          "targetDeformerIds": ["Warp92@Part83"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part83:5",
+          "parameterIds": ["Param61"],
+          "targetDeformerIds": ["Warp92@Part83"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp86@Part83:52",
+          "parameterIds": ["Param53"],
+          "targetDeformerIds": ["Warp86@Part83"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp86@Part83:53",
+          "parameterIds": ["Param54"],
+          "targetDeformerIds": ["Warp86@Part83"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp86@Part83:54",
+          "parameterIds": ["Param55"],
+          "targetDeformerIds": ["Warp86@Part83"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp86@Part83:55",
+          "parameterIds": ["Param56"],
+          "targetDeformerIds": ["Warp86@Part83"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        }
+      ]
+    },
+    {
+      "id": "ArtMesh453",
+      "name": "Chest Mesh 453",
+      "groups": [
+        {
+          "id": "Part30",
+          "name": "Separated Artwork"
+        },
+        {
+          "id": "Part61",
+          "name": "Body"
+        },
+        {
+          "id": "Part83",
+          "name": "Chest"
+        }
+      ],
+      "ancestors": [
+        {
+          "id": "moc3:canvas",
+          "name": "Character Canvas",
+          "kind": "deformer"
+        },
+        {
+          "id": "Part30",
+          "name": "Separated Artwork",
+          "kind": "group"
+        },
+        {
+          "id": "Part61",
+          "name": "Body",
+          "kind": "group"
+        },
+        {
+          "id": "Part83",
+          "name": "Chest",
+          "kind": "group"
+        },
+        {
+          "id": "Rotation@Part83",
+          "name": "Chest Rotation",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp92@Part83",
+          "name": "Chest Warp 92",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp91@Part83",
+          "name": "Chest Warp 91",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp90@Part83",
+          "name": "Chest Warp 90",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp89@Part83",
+          "name": "Chest Warp 89",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp86@Part83",
+          "name": "Chest Warp 86",
+          "kind": "deformer"
+        }
+      ],
+      "bounds": [0.2377592921257019, 0.09226392209529877, 0.760145366191864, 0.3343118131160736],
+      "vertices": 109,
+      "texture": [4096, 4096],
+      "bindings": [
+        {
+          "id": "moc3:Warp92@Part83",
+          "parameterIds": ["ParamBodyAngleZ", "ParamBodyAngleY"],
+          "targetDeformerIds": ["Warp92@Part83"],
+          "keyCount": 9,
+          "keys": [
+            [-10, -10],
+            [-10, 0],
+            [-10, 10],
+            [0, -10],
+            [0, 0],
+            [0, 10],
+            [10, -10],
+            [10, 0],
+            [10, 10]
+          ]
+        },
+        {
+          "id": "moc3:Warp91@Part83",
+          "parameterIds": ["ParamBreath"],
+          "targetDeformerIds": ["Warp91@Part83"],
+          "keyCount": 2,
+          "keys": [[0], [1]]
+        },
+        {
+          "id": "moc3:Warp90@Part83",
+          "parameterIds": ["ParamBodyAngleX"],
+          "targetDeformerIds": ["Warp90@Part83"],
+          "keyCount": 3,
+          "keys": [[-10], [0], [10]]
+        },
+        {
+          "id": "moc3:blend:Rotation@Part83:754",
+          "parameterIds": ["Param95"],
+          "targetDeformerIds": ["Rotation@Part83"],
+          "keyCount": 2,
+          "keys": [[0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part83:0",
+          "parameterIds": ["Param95"],
+          "targetDeformerIds": ["Warp92@Part83"],
+          "keyCount": 2,
+          "keys": [[0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part83:1",
+          "parameterIds": ["Param115"],
+          "targetDeformerIds": ["Warp92@Part83"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part83:2",
+          "parameterIds": ["Param116"],
+          "targetDeformerIds": ["Warp92@Part83"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part83:3",
+          "parameterIds": ["Param57"],
+          "targetDeformerIds": ["Warp92@Part83"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part83:4",
+          "parameterIds": ["Param58"],
+          "targetDeformerIds": ["Warp92@Part83"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part83:5",
+          "parameterIds": ["Param61"],
+          "targetDeformerIds": ["Warp92@Part83"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp86@Part83:52",
+          "parameterIds": ["Param53"],
+          "targetDeformerIds": ["Warp86@Part83"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp86@Part83:53",
+          "parameterIds": ["Param54"],
+          "targetDeformerIds": ["Warp86@Part83"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp86@Part83:54",
+          "parameterIds": ["Param55"],
+          "targetDeformerIds": ["Warp86@Part83"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp86@Part83:55",
+          "parameterIds": ["Param56"],
+          "targetDeformerIds": ["Warp86@Part83"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        }
+      ]
+    },
+    {
+      "id": "ArtMesh419",
+      "name": "Body Mesh 419",
+      "groups": [
+        {
+          "id": "Part30",
+          "name": "Separated Artwork"
+        },
+        {
+          "id": "Part61",
+          "name": "Body"
+        }
+      ],
+      "ancestors": [
+        {
+          "id": "moc3:canvas",
+          "name": "Character Canvas",
+          "kind": "deformer"
+        },
+        {
+          "id": "Part30",
+          "name": "Separated Artwork",
+          "kind": "group"
+        },
+        {
+          "id": "Part61",
+          "name": "Body",
+          "kind": "group"
+        },
+        {
+          "id": "Rotation@Part61",
+          "name": "Body Rotation",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp92@Part61",
+          "name": "Body Warp 92",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp91@Part61",
+          "name": "Body Warp 91",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp93@Part61",
+          "name": "Body Warp 93",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp53@Part61",
+          "name": "Body Warp 53",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp45@Part61",
+          "name": "Body Warp 45",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp52@Part61",
+          "name": "Body Warp 52",
+          "kind": "deformer"
+        }
+      ],
+      "bounds": [0.04247557744383812, 0.045454613864421844, 0.9515657424926758, 0.9545450210571289],
+      "vertices": 36,
+      "texture": [4096, 4096],
+      "bindings": [
+        {
+          "id": "moc3:Warp92@Part61",
+          "parameterIds": ["ParamBodyAngleZ", "ParamBodyAngleY"],
+          "targetDeformerIds": ["Warp92@Part61"],
+          "keyCount": 9,
+          "keys": [
+            [-10, -10],
+            [-10, 0],
+            [-10, 10],
+            [0, -10],
+            [0, 0],
+            [0, 10],
+            [10, -10],
+            [10, 0],
+            [10, 10]
+          ]
+        },
+        {
+          "id": "moc3:Warp91@Part61",
+          "parameterIds": ["ParamBreath"],
+          "targetDeformerIds": ["Warp91@Part61"],
+          "keyCount": 2,
+          "keys": [[0], [1]]
+        },
+        {
+          "id": "moc3:Warp93@Part61",
+          "parameterIds": ["ParamBodyAngleX"],
+          "targetDeformerIds": ["Warp93@Part61"],
+          "keyCount": 3,
+          "keys": [[-10], [0], [10]]
+        },
+        {
+          "id": "moc3:Warp53@Part61",
+          "parameterIds": ["ParamAngleZ"],
+          "targetDeformerIds": ["Warp53@Part61"],
+          "keyCount": 3,
+          "keys": [[-30], [0], [30]]
+        },
+        {
+          "id": "moc3:Warp45@Part61",
+          "parameterIds": ["ParamAngleY"],
+          "targetDeformerIds": ["Warp45@Part61"],
+          "keyCount": 3,
+          "keys": [[-30], [0], [30]]
+        },
+        {
+          "id": "moc3:Warp52@Part61",
+          "parameterIds": ["ParamAngleX", "ParamAngleY"],
+          "targetDeformerIds": ["Warp52@Part61"],
+          "keyCount": 9,
+          "keys": [
+            [-30, -30],
+            [-30, 0],
+            [-30, 30],
+            [0, -30],
+            [0, 0],
+            [0, 30],
+            [30, -30],
+            [30, 0],
+            [30, 30]
+          ]
+        },
+        {
+          "id": "moc3:blend:Rotation@Part61:754",
+          "parameterIds": ["Param95"],
+          "targetDeformerIds": ["Rotation@Part61"],
+          "keyCount": 2,
+          "keys": [[0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part61:0",
+          "parameterIds": ["Param95"],
+          "targetDeformerIds": ["Warp92@Part61"],
+          "keyCount": 2,
+          "keys": [[0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part61:1",
+          "parameterIds": ["Param115"],
+          "targetDeformerIds": ["Warp92@Part61"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part61:2",
+          "parameterIds": ["Param116"],
+          "targetDeformerIds": ["Warp92@Part61"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part61:3",
+          "parameterIds": ["Param57"],
+          "targetDeformerIds": ["Warp92@Part61"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part61:4",
+          "parameterIds": ["Param58"],
+          "targetDeformerIds": ["Warp92@Part61"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part61:5",
+          "parameterIds": ["Param61"],
+          "targetDeformerIds": ["Warp92@Part61"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp93@Part61:13",
+          "parameterIds": ["Param95"],
+          "targetDeformerIds": ["Warp93@Part61"],
+          "keyCount": 2,
+          "keys": [[0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp53@Part61:88",
+          "parameterIds": ["Param50"],
+          "targetDeformerIds": ["Warp53@Part61"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp52@Part61:89",
+          "parameterIds": ["Param64"],
+          "targetDeformerIds": ["Warp52@Part61"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp52@Part61:90",
+          "parameterIds": ["Param102"],
+          "targetDeformerIds": ["Warp52@Part61"],
+          "keyCount": 2,
+          "keys": [[0], [1]]
+        }
+      ]
+    },
+    {
+      "id": "ArtMesh420",
+      "name": "Body Mesh 420",
+      "groups": [
+        {
+          "id": "Part30",
+          "name": "Separated Artwork"
+        },
+        {
+          "id": "Part61",
+          "name": "Body"
+        }
+      ],
+      "ancestors": [
+        {
+          "id": "moc3:canvas",
+          "name": "Character Canvas",
+          "kind": "deformer"
+        },
+        {
+          "id": "Part30",
+          "name": "Separated Artwork",
+          "kind": "group"
+        },
+        {
+          "id": "Part61",
+          "name": "Body",
+          "kind": "group"
+        },
+        {
+          "id": "Rotation@Part61",
+          "name": "Body Rotation",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp92@Part61",
+          "name": "Body Warp 92",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp91@Part61",
+          "name": "Body Warp 91",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp93@Part61",
+          "name": "Body Warp 93",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp53@Part61",
+          "name": "Body Warp 53",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp45@Part61",
+          "name": "Body Warp 45",
+          "kind": "deformer"
+        }
+      ],
+      "bounds": [
+        0.039522476494312286, 0.045454900711774826, 0.9486137628555298, 0.9545464515686035
+      ],
+      "vertices": 130,
+      "texture": [4096, 4096],
+      "bindings": [
+        {
+          "id": "moc3:Warp92@Part61",
+          "parameterIds": ["ParamBodyAngleZ", "ParamBodyAngleY"],
+          "targetDeformerIds": ["Warp92@Part61"],
+          "keyCount": 9,
+          "keys": [
+            [-10, -10],
+            [-10, 0],
+            [-10, 10],
+            [0, -10],
+            [0, 0],
+            [0, 10],
+            [10, -10],
+            [10, 0],
+            [10, 10]
+          ]
+        },
+        {
+          "id": "moc3:Warp91@Part61",
+          "parameterIds": ["ParamBreath"],
+          "targetDeformerIds": ["Warp91@Part61"],
+          "keyCount": 2,
+          "keys": [[0], [1]]
+        },
+        {
+          "id": "moc3:Warp93@Part61",
+          "parameterIds": ["ParamBodyAngleX"],
+          "targetDeformerIds": ["Warp93@Part61"],
+          "keyCount": 3,
+          "keys": [[-10], [0], [10]]
+        },
+        {
+          "id": "moc3:Warp53@Part61",
+          "parameterIds": ["ParamAngleZ"],
+          "targetDeformerIds": ["Warp53@Part61"],
+          "keyCount": 3,
+          "keys": [[-30], [0], [30]]
+        },
+        {
+          "id": "moc3:Warp45@Part61",
+          "parameterIds": ["ParamAngleY"],
+          "targetDeformerIds": ["Warp45@Part61"],
+          "keyCount": 3,
+          "keys": [[-30], [0], [30]]
+        },
+        {
+          "id": "moc3:blend:Rotation@Part61:754",
+          "parameterIds": ["Param95"],
+          "targetDeformerIds": ["Rotation@Part61"],
+          "keyCount": 2,
+          "keys": [[0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part61:0",
+          "parameterIds": ["Param95"],
+          "targetDeformerIds": ["Warp92@Part61"],
+          "keyCount": 2,
+          "keys": [[0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part61:1",
+          "parameterIds": ["Param115"],
+          "targetDeformerIds": ["Warp92@Part61"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part61:2",
+          "parameterIds": ["Param116"],
+          "targetDeformerIds": ["Warp92@Part61"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part61:3",
+          "parameterIds": ["Param57"],
+          "targetDeformerIds": ["Warp92@Part61"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part61:4",
+          "parameterIds": ["Param58"],
+          "targetDeformerIds": ["Warp92@Part61"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp92@Part61:5",
+          "parameterIds": ["Param61"],
+          "targetDeformerIds": ["Warp92@Part61"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp93@Part61:13",
+          "parameterIds": ["Param95"],
+          "targetDeformerIds": ["Warp93@Part61"],
+          "keyCount": 2,
+          "keys": [[0], [1]]
+        },
+        {
+          "id": "moc3:blend:Warp53@Part61:88",
+          "parameterIds": ["Param50"],
+          "targetDeformerIds": ["Warp53@Part61"],
+          "keyCount": 3,
+          "keys": [[-1], [0], [1]]
+        }
+      ]
+    }
+  ],
+  "sourcePhysics": [
+    {
+      "id": "PhysicsSetting1",
+      "inputs": [
+        {
+          "axis": "x",
+          "parameterId": "ParamAngleX",
+          "reflect": false,
+          "weight": 0.3
+        },
+        {
+          "axis": "x",
+          "parameterId": "ParamAngleY",
+          "reflect": false,
+          "weight": 0.3
+        },
+        {
+          "axis": "angle",
+          "parameterId": "ParamAngleZ",
+          "reflect": false,
+          "weight": 0.6
+        },
+        {
+          "axis": "angle",
+          "parameterId": "ParamBreath",
+          "reflect": false,
+          "weight": 0.05
+        },
+        {
+          "axis": "x",
+          "parameterId": "Param115",
+          "reflect": false,
+          "weight": 0.4
+        }
+      ],
+      "normalization": {
+        "angle": {
+          "center": 0,
+          "maximum": 40,
+          "minimum": -40
+        },
+        "position": {
+          "center": 0,
+          "maximum": 30,
+          "minimum": -30
+        }
+      },
+      "outputs": [
+        {
+          "axis": "angle",
+          "parameterId": "Param22",
+          "pendulumIndex": 0,
+          "reflect": false,
+          "scale": 1,
+          "weight": 1
+        },
+        {
+          "axis": "angle",
+          "parameterId": "Param24",
+          "pendulumIndex": 1,
+          "reflect": false,
+          "scale": 1,
+          "weight": 1
+        },
+        {
+          "axis": "angle",
+          "parameterId": "Param23",
+          "pendulumIndex": 2,
+          "reflect": false,
+          "scale": 1,
+          "weight": 1
+        },
+        {
+          "axis": "angle",
+          "parameterId": "Param_Angle_Rotation2",
+          "pendulumIndex": 0,
+          "reflect": false,
+          "scale": 20,
+          "weight": 1
+        },
+        {
+          "axis": "angle",
+          "parameterId": "Param_Angle_Rotation7",
+          "pendulumIndex": 1,
+          "reflect": false,
+          "scale": 20,
+          "weight": 1
+        },
+        {
+          "axis": "angle",
+          "parameterId": "Param_Angle_Rotation8",
+          "pendulumIndex": 1,
+          "reflect": false,
+          "scale": 20,
+          "weight": 1
+        },
+        {
+          "axis": "angle",
+          "parameterId": "Param_Angle_Rotation9",
+          "pendulumIndex": 2,
+          "reflect": false,
+          "scale": 20,
+          "weight": 1
+        },
+        {
+          "axis": "angle",
+          "parameterId": "Param_Angle_Rotation10",
+          "pendulumIndex": 2,
+          "reflect": false,
+          "scale": 20,
+          "weight": 1
+        }
+      ],
+      "pendulums": [
+        {
+          "acceleration": 0.9,
+          "length": 10,
+          "mobility": 0.9,
+          "reaction": 0.9
+        },
+        {
+          "acceleration": 0.9,
+          "length": 10,
+          "mobility": 0.9,
+          "reaction": 0.9
+        },
+        {
+          "acceleration": 0.9,
+          "length": 10,
+          "mobility": 0.9,
+          "reaction": 0.9
+        },
+        {
+          "acceleration": 0.9,
+          "length": 10,
+          "mobility": 0.9,
+          "reaction": 0.9
+        },
+        {
+          "acceleration": 0.9,
+          "length": 10,
+          "mobility": 0.9,
+          "reaction": 0.9
+        }
+      ]
+    },
+    {
+      "id": "PhysicsSetting4",
+      "inputs": [
+        {
+          "axis": "x",
+          "parameterId": "ParamAngleX",
+          "reflect": false,
+          "weight": 0.3
+        },
+        {
+          "axis": "x",
+          "parameterId": "ParamAngleY",
+          "reflect": true,
+          "weight": 0.3
+        },
+        {
+          "axis": "angle",
+          "parameterId": "ParamAngleZ",
+          "reflect": false,
+          "weight": 0.6
+        },
+        {
+          "axis": "angle",
+          "parameterId": "ParamBreath",
+          "reflect": true,
+          "weight": 0.05
+        },
+        {
+          "axis": "x",
+          "parameterId": "Param115",
+          "reflect": true,
+          "weight": 0.4
+        }
+      ],
+      "normalization": {
+        "angle": {
+          "center": 0,
+          "maximum": 40,
+          "minimum": -40
+        },
+        "position": {
+          "center": 0,
+          "maximum": 30,
+          "minimum": -30
+        }
+      },
+      "outputs": [
+        {
+          "axis": "angle",
+          "parameterId": "Param19",
+          "pendulumIndex": 0,
+          "reflect": false,
+          "scale": 1,
+          "weight": 1
+        },
+        {
+          "axis": "angle",
+          "parameterId": "Param20",
+          "pendulumIndex": 1,
+          "reflect": false,
+          "scale": 1,
+          "weight": 1
+        },
+        {
+          "axis": "angle",
+          "parameterId": "Param21",
+          "pendulumIndex": 2,
+          "reflect": false,
+          "scale": 1,
+          "weight": 1
+        },
+        {
+          "axis": "angle",
+          "parameterId": "Param_Angle_Rotation11",
+          "pendulumIndex": 0,
+          "reflect": false,
+          "scale": 20,
+          "weight": 1
+        },
+        {
+          "axis": "angle",
+          "parameterId": "Param_Angle_Rotation12",
+          "pendulumIndex": 1,
+          "reflect": false,
+          "scale": 20,
+          "weight": 1
+        },
+        {
+          "axis": "angle",
+          "parameterId": "Param_Angle_Rotation13",
+          "pendulumIndex": 1,
+          "reflect": false,
+          "scale": 20,
+          "weight": 1
+        },
+        {
+          "axis": "angle",
+          "parameterId": "Param_Angle_Rotation14",
+          "pendulumIndex": 2,
+          "reflect": false,
+          "scale": 20,
+          "weight": 1
+        },
+        {
+          "axis": "angle",
+          "parameterId": "Param_Angle_Rotation15",
+          "pendulumIndex": 2,
+          "reflect": false,
+          "scale": 20,
+          "weight": 1
+        }
+      ],
+      "pendulums": [
+        {
+          "acceleration": 0.9,
+          "length": 10,
+          "mobility": 0.9,
+          "reaction": 0.9
+        },
+        {
+          "acceleration": 0.9,
+          "length": 10,
+          "mobility": 0.9,
+          "reaction": 0.9
+        },
+        {
+          "acceleration": 0.9,
+          "length": 10,
+          "mobility": 0.9,
+          "reaction": 0.9
+        },
+        {
+          "acceleration": 0.9,
+          "length": 10,
+          "mobility": 0.9,
+          "reaction": 0.9
+        },
+        {
+          "acceleration": 0.9,
+          "length": 10,
+          "mobility": 0.9,
+          "reaction": 0.9
+        }
+      ]
+    },
+    {
+      "id": "PhysicsSetting10",
+      "inputs": [
+        {
+          "axis": "x",
+          "parameterId": "ParamAngleY",
+          "reflect": false,
+          "weight": 0.7
+        },
+        {
+          "axis": "angle",
+          "parameterId": "ParamBreath",
+          "reflect": false,
+          "weight": 0.1
+        }
+      ],
+      "normalization": {
+        "angle": {
+          "center": 0,
+          "maximum": 20,
+          "minimum": -20
+        },
+        "position": {
+          "center": 0,
+          "maximum": 20,
+          "minimum": -20
+        }
+      },
+      "outputs": [
+        {
+          "axis": "angle",
+          "parameterId": "Param28",
+          "pendulumIndex": 0,
+          "reflect": false,
+          "scale": 1,
+          "weight": 1
+        },
+        {
+          "axis": "angle",
+          "parameterId": "Param29",
+          "pendulumIndex": 1,
+          "reflect": false,
+          "scale": 1,
+          "weight": 1
+        },
+        {
+          "axis": "angle",
+          "parameterId": "Param30",
+          "pendulumIndex": 2,
+          "reflect": false,
+          "scale": 1,
+          "weight": 1
+        },
+        {
+          "axis": "angle",
+          "parameterId": "Param42",
+          "pendulumIndex": 0,
+          "reflect": false,
+          "scale": 1,
+          "weight": 1
+        },
+        {
+          "axis": "angle",
+          "parameterId": "Param44",
+          "pendulumIndex": 0,
+          "reflect": false,
+          "scale": 1,
+          "weight": 1
+        },
+        {
+          "axis": "angle",
+          "parameterId": "Param79",
+          "pendulumIndex": 0,
+          "reflect": false,
+          "scale": 1,
+          "weight": 1
+        },
+        {
+          "axis": "angle",
+          "parameterId": "Param82",
+          "pendulumIndex": 0,
+          "reflect": false,
+          "scale": 1,
+          "weight": 1
+        }
+      ],
+      "pendulums": [
+        {
+          "acceleration": 1.1,
+          "length": 10,
+          "mobility": 0.9,
+          "reaction": 0.9
+        },
+        {
+          "acceleration": 1.1,
+          "length": 10,
+          "mobility": 0.9,
+          "reaction": 0.9
+        },
+        {
+          "acceleration": 1.1,
+          "length": 10,
+          "mobility": 0.9,
+          "reaction": 0.9
+        },
+        {
+          "acceleration": 1.1,
+          "length": 10,
+          "mobility": 0.9,
+          "reaction": 0.9
+        }
+      ]
+    },
+    {
+      "id": "PhysicsSetting15",
+      "inputs": [
+        {
+          "axis": "angle",
+          "parameterId": "ParamAngleZ",
+          "reflect": false,
+          "weight": 0.6
+        },
+        {
+          "axis": "x",
+          "parameterId": "ParamAngleX",
+          "reflect": false,
+          "weight": 0.3
+        }
+      ],
+      "normalization": {
+        "angle": {
+          "center": 0,
+          "maximum": 10,
+          "minimum": -10
+        },
+        "position": {
+          "center": 0,
+          "maximum": 5,
+          "minimum": -5
+        }
+      },
+      "outputs": [
+        {
+          "axis": "angle",
+          "parameterId": "Param50",
+          "pendulumIndex": 0,
+          "reflect": false,
+          "scale": 5,
+          "weight": 1
+        },
+        {
+          "axis": "angle",
+          "parameterId": "Param57",
+          "pendulumIndex": 0,
+          "reflect": false,
+          "scale": 7,
+          "weight": 1
+        },
+        {
+          "axis": "angle",
+          "parameterId": "Param58",
+          "pendulumIndex": 0,
+          "reflect": false,
+          "scale": 5,
+          "weight": 1
+        },
+        {
+          "axis": "angle",
+          "parameterId": "Param61",
+          "pendulumIndex": 0,
+          "reflect": false,
+          "scale": 7,
+          "weight": 1
+        }
+      ],
+      "pendulums": [
+        {
+          "acceleration": 0.95,
+          "length": 15,
+          "mobility": 0.85,
+          "reaction": 0.9
+        }
+      ]
+    },
+    {
+      "id": "PhysicsSetting22",
+      "inputs": [
+        {
+          "axis": "x",
+          "parameterId": "ParamAngleX",
+          "reflect": false,
+          "weight": 1
+        }
+      ],
+      "normalization": {
+        "angle": {
+          "center": 0,
+          "maximum": 10,
+          "minimum": -10
+        },
+        "position": {
+          "center": 0,
+          "maximum": 10,
+          "minimum": -10
+        }
+      },
+      "outputs": [
+        {
+          "axis": "angle",
+          "parameterId": "Param53",
+          "pendulumIndex": 0,
+          "reflect": false,
+          "scale": 1.5,
+          "weight": 1
+        },
+        {
+          "axis": "angle",
+          "parameterId": "Param54",
+          "pendulumIndex": 1,
+          "reflect": true,
+          "scale": 0.7,
+          "weight": 1
+        }
+      ],
+      "pendulums": [
+        {
+          "acceleration": 1.5,
+          "length": 10,
+          "mobility": 0.9,
+          "reaction": 0.9
+        },
+        {
+          "acceleration": 1,
+          "length": 10,
+          "mobility": 0.95,
+          "reaction": 1
+        }
+      ]
+    },
+    {
+      "id": "PhysicsSetting23",
+      "inputs": [
+        {
+          "axis": "x",
+          "parameterId": "ParamAngleY",
+          "reflect": false,
+          "weight": 1
+        }
+      ],
+      "normalization": {
+        "angle": {
+          "center": 0,
+          "maximum": 10,
+          "minimum": -10
+        },
+        "position": {
+          "center": 0,
+          "maximum": 10,
+          "minimum": -10
+        }
+      },
+      "outputs": [
+        {
+          "axis": "angle",
+          "parameterId": "Param55",
+          "pendulumIndex": 0,
+          "reflect": false,
+          "scale": 1.5,
+          "weight": 1
+        },
+        {
+          "axis": "angle",
+          "parameterId": "Param56",
+          "pendulumIndex": 1,
+          "reflect": false,
+          "scale": 1,
+          "weight": 1
+        }
+      ],
+      "pendulums": [
+        {
+          "acceleration": 1.1,
+          "length": 10,
+          "mobility": 0.9,
+          "reaction": 0.9
+        },
+        {
+          "acceleration": 0.9,
+          "length": 10,
+          "mobility": 0.95,
+          "reaction": 1
+        }
+      ]
+    }
+  ],
+  "targetGlueCount": 0,
+  "contextGlueCount": 99,
+  "sourceAutomaticBreath": null,
+  "sourceMotionBreath": [
+    {
+      "id": "Idle:0",
+      "duration": 4.983,
+      "tracks": [
+        {
+          "parameterId": "ParamBreath",
+          "keyframes": [
+            {
+              "time": 0,
+              "value": 0.2,
+              "easing": "bezier"
+            },
+            {
+              "time": 1.25,
+              "value": 0.55,
+              "easing": "bezier"
+            },
+            {
+              "time": 2.5,
+              "value": 0.8,
+              "easing": "bezier"
+            },
+            {
+              "time": 3.75,
+              "value": 0.45,
+              "easing": "bezier"
+            },
+            {
+              "time": 4.983,
+              "value": 0.2,
+              "easing": "bezier"
+            }
+          ],
+          "kind": "parameter"
+        },
+        {
+          "parameterId": "ParamBodyAngleX",
+          "keyframes": [
+            {
+              "time": 0,
+              "value": 0,
+              "easing": "bezier"
+            },
+            {
+              "time": 1.25,
+              "value": 0.3,
+              "easing": "bezier"
+            },
+            {
+              "time": 2.5,
+              "value": 0,
+              "easing": "bezier"
+            },
+            {
+              "time": 3.75,
+              "value": -0.25,
+              "easing": "bezier"
+            },
+            {
+              "time": 4.983,
+              "value": 0,
+              "easing": "bezier"
+            }
+          ],
+          "kind": "parameter"
+        },
+        {
+          "parameterId": "ParamBodyAngleY",
+          "keyframes": [
+            {
+              "time": 0,
+              "value": 0,
+              "easing": "bezier"
+            },
+            {
+              "time": 1.25,
+              "value": -0.3,
+              "easing": "bezier"
+            },
+            {
+              "time": 2.5,
+              "value": 0.25,
+              "easing": "bezier"
+            },
+            {
+              "time": 3.75,
+              "value": -0.2,
+              "easing": "bezier"
+            },
+            {
+              "time": 4.983,
+              "value": 0,
+              "easing": "bezier"
+            }
+          ],
+          "kind": "parameter"
+        },
+        {
+          "parameterId": "ParamBodyAngleZ",
+          "keyframes": [
+            {
+              "time": 0,
+              "value": 0,
+              "easing": "bezier"
+            },
+            {
+              "time": 1.25,
+              "value": 0.45,
+              "easing": "bezier"
+            },
+            {
+              "time": 2.5,
+              "value": -0.35,
+              "easing": "bezier"
+            },
+            {
+              "time": 3.75,
+              "value": 0.25,
+              "easing": "bezier"
+            },
+            {
+              "time": 4.983,
+              "value": 0,
+              "easing": "bezier"
+            }
+          ],
+          "kind": "parameter"
+        }
+      ]
+    }
+  ],
+  "scope": "Full original binding context retained. Static body/head/breath evidence does not enable unrelated chest,walking,shrink or cloth physics in target."
+}

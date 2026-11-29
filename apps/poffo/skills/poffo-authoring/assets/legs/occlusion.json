@@ -1,0 +1,709 @@
+{
+  "format": "poffo-occlusion-reference",
+  "version": 1,
+  "source": {
+    "native": "../waist-hips/reference.poffo",
+    "sha256": "b00d31327c226eb9f28cb50675caaa482244dab07b81ce2f5efc1037145bcd9a",
+    "defaultDrawOrder": 500,
+    "drawOrderRounding": "cubism",
+    "drawOrderTieBreak": "parts",
+    "renders": ["../waist-hips/renders/index.json", "renders/index.json"]
+  },
+  "roles": {
+    "frontGarment": ["ArtMesh423", "ArtMesh424"],
+    "maskedHipSurfaces": ["ArtMesh427", "ArtMesh428", "ArtMesh429"],
+    "upperLegs": ["ArtMesh435", "ArtMesh443"]
+  },
+  "nodes": [
+    {
+      "id": "moc3:canvas",
+      "kind": "deformer",
+      "name": "Character Canvas",
+      "visible": true
+    },
+    {
+      "id": "Part30",
+      "kind": "group",
+      "name": "Separated Artwork",
+      "parentId": "moc3:canvas",
+      "properties": {
+        "opacity": 1
+      },
+      "visible": true
+    },
+    {
+      "id": "Part61",
+      "kind": "group",
+      "name": "Body",
+      "parentId": "Part30",
+      "properties": {
+        "opacity": 1
+      },
+      "visible": true
+    },
+    {
+      "id": "Part76",
+      "kind": "group",
+      "name": "Leggings",
+      "parentId": "Part61",
+      "properties": {
+        "opacity": 1
+      },
+      "visible": true
+    },
+    {
+      "id": "Rotation@Part76",
+      "kind": "deformer",
+      "name": "Leggings Rotation",
+      "parentId": "Part76",
+      "properties": {
+        "opacity": 1
+      },
+      "visible": true
+    },
+    {
+      "id": "Warp92@Part76",
+      "kind": "deformer",
+      "name": "Leggings Warp 92",
+      "parentId": "Rotation@Part76",
+      "properties": {
+        "opacity": 1
+      },
+      "visible": true
+    },
+    {
+      "id": "Warp91@Part76",
+      "kind": "deformer",
+      "name": "Leggings Warp 91",
+      "parentId": "Warp92@Part76",
+      "properties": {
+        "opacity": 1
+      },
+      "visible": true
+    },
+    {
+      "id": "Warp90@Part76",
+      "kind": "deformer",
+      "name": "Leggings Warp 90",
+      "parentId": "Warp91@Part76",
+      "properties": {
+        "opacity": 1
+      },
+      "visible": true
+    },
+    {
+      "id": "Warp89@Part76",
+      "kind": "deformer",
+      "name": "Leggings Warp 89",
+      "parentId": "Warp90@Part76",
+      "properties": {
+        "opacity": 1
+      },
+      "visible": true
+    },
+    {
+      "id": "Warp86@Part76",
+      "kind": "deformer",
+      "name": "Leggings Warp 86",
+      "parentId": "Warp89@Part76",
+      "properties": {
+        "opacity": 1
+      },
+      "visible": true
+    },
+    {
+      "id": "Warp135@Part76",
+      "kind": "deformer",
+      "name": "Leggings Warp 135",
+      "parentId": "Warp86@Part76",
+      "properties": {
+        "opacity": 1
+      },
+      "visible": true
+    },
+    {
+      "id": "Warp125@Part76",
+      "kind": "deformer",
+      "name": "Leggings Warp 125",
+      "parentId": "Warp135@Part76",
+      "properties": {
+        "opacity": 1
+      },
+      "visible": true
+    },
+    {
+      "id": "ArtMesh423",
+      "kind": "part",
+      "name": "Leggings Mesh 423",
+      "parentId": "Warp125@Part76",
+      "visible": true
+    },
+    {
+      "id": "ArtMesh424",
+      "kind": "part",
+      "name": "Leggings Mesh 424",
+      "parentId": "Warp125@Part76",
+      "visible": true
+    },
+    {
+      "id": "Part77",
+      "kind": "group",
+      "name": "Legs",
+      "parentId": "Part61",
+      "properties": {
+        "opacity": 1
+      },
+      "visible": true
+    },
+    {
+      "id": "Part78",
+      "kind": "group",
+      "name": "Right Leg",
+      "parentId": "Part77",
+      "properties": {
+        "opacity": 1
+      },
+      "visible": true
+    },
+    {
+      "id": "Rotation@Part78",
+      "kind": "deformer",
+      "name": "Right Leg Rotation",
+      "parentId": "Part78",
+      "properties": {
+        "opacity": 1
+      },
+      "visible": true
+    },
+    {
+      "id": "Warp94@Part78",
+      "kind": "deformer",
+      "name": "Right Leg Warp 94",
+      "parentId": "Rotation@Part78",
+      "properties": {
+        "opacity": 1
+      },
+      "visible": true
+    },
+    {
+      "id": "Warp54@Part78",
+      "kind": "deformer",
+      "name": "Right Leg Warp 54",
+      "parentId": "Warp94@Part78",
+      "properties": {
+        "opacity": 1
+      },
+      "visible": true
+    },
+    {
+      "id": "Warp216@Part78",
+      "kind": "deformer",
+      "name": "Right Leg Warp 216",
+      "parentId": "Warp54@Part78",
+      "properties": {
+        "opacity": 1
+      },
+      "visible": true
+    },
+    {
+      "id": "Warp127@Part78",
+      "kind": "deformer",
+      "name": "Right Leg Warp 127",
+      "parentId": "Warp216@Part78",
+      "properties": {
+        "opacity": 1
+      },
+      "visible": true
+    },
+    {
+      "id": "Warp129@Part78",
+      "kind": "deformer",
+      "name": "Right Leg Warp 129",
+      "parentId": "Warp127@Part78",
+      "properties": {
+        "opacity": 1
+      },
+      "visible": true
+    },
+    {
+      "id": "ArtMesh435",
+      "kind": "part",
+      "name": "Right Leg Mesh 435",
+      "parentId": "Warp129@Part78",
+      "visible": true
+    },
+    {
+      "id": "Part81",
+      "kind": "group",
+      "name": "Left Leg",
+      "parentId": "Part77",
+      "properties": {
+        "opacity": 1
+      },
+      "visible": true
+    },
+    {
+      "id": "Rotation@Part81",
+      "kind": "deformer",
+      "name": "Left Leg Rotation",
+      "parentId": "Part81",
+      "properties": {
+        "opacity": 1
+      },
+      "visible": true
+    },
+    {
+      "id": "Warp94@Part81",
+      "kind": "deformer",
+      "name": "Left Leg Warp 94",
+      "parentId": "Rotation@Part81",
+      "properties": {
+        "opacity": 1
+      },
+      "visible": true
+    },
+    {
+      "id": "Warp54@Part81",
+      "kind": "deformer",
+      "name": "Left Leg Warp 54",
+      "parentId": "Warp94@Part81",
+      "properties": {
+        "opacity": 1
+      },
+      "visible": true
+    },
+    {
+      "id": "Warp217@Part81",
+      "kind": "deformer",
+      "name": "Left Leg Warp 217",
+      "parentId": "Warp54@Part81",
+      "properties": {
+        "opacity": 1
+      },
+      "visible": true
+    },
+    {
+      "id": "Warp126@Part81",
+      "kind": "deformer",
+      "name": "Left Leg Warp 126",
+      "parentId": "Warp217@Part81",
+      "properties": {
+        "opacity": 1
+      },
+      "visible": true
+    },
+    {
+      "id": "Warp128@Part81",
+      "kind": "deformer",
+      "name": "Left Leg Warp 128",
+      "parentId": "Warp126@Part81",
+      "properties": {
+        "opacity": 1
+      },
+      "visible": true
+    },
+    {
+      "id": "ArtMesh443",
+      "kind": "part",
+      "name": "Left Leg Mesh 443",
+      "parentId": "Warp128@Part81",
+      "visible": true
+    },
+    {
+      "id": "Rotation@Part61",
+      "kind": "deformer",
+      "name": "Body Rotation",
+      "parentId": "Part61",
+      "properties": {
+        "opacity": 1
+      },
+      "visible": true
+    },
+    {
+      "id": "Warp92@Part61",
+      "kind": "deformer",
+      "name": "Body Warp 92",
+      "parentId": "Rotation@Part61",
+      "properties": {
+        "opacity": 1
+      },
+      "visible": true
+    },
+    {
+      "id": "Warp91@Part61",
+      "kind": "deformer",
+      "name": "Body Warp 91",
+      "parentId": "Warp92@Part61",
+      "properties": {
+        "opacity": 1
+      },
+      "visible": true
+    },
+    {
+      "id": "Warp90@Part61",
+      "kind": "deformer",
+      "name": "Body Warp 90",
+      "parentId": "Warp91@Part61",
+      "properties": {
+        "opacity": 1
+      },
+      "visible": true
+    },
+    {
+      "id": "Warp89@Part61",
+      "kind": "deformer",
+      "name": "Body Warp 89",
+      "parentId": "Warp90@Part61",
+      "properties": {
+        "opacity": 1
+      },
+      "visible": true
+    },
+    {
+      "id": "Warp86@Part61",
+      "kind": "deformer",
+      "name": "Body Warp 86",
+      "parentId": "Warp89@Part61",
+      "properties": {
+        "opacity": 1
+      },
+      "visible": true
+    },
+    {
+      "id": "Warp135@Part61",
+      "kind": "deformer",
+      "name": "Body Warp 135",
+      "parentId": "Warp86@Part61",
+      "properties": {
+        "opacity": 1
+      },
+      "visible": true
+    },
+    {
+      "id": "Warp125@Part61",
+      "kind": "deformer",
+      "name": "Body Warp 125",
+      "parentId": "Warp135@Part61",
+      "properties": {
+        "opacity": 1
+      },
+      "visible": true
+    },
+    {
+      "id": "ArtMesh427",
+      "kind": "part",
+      "name": "Body Mesh 427",
+      "parentId": "Warp125@Part61",
+      "visible": true
+    },
+    {
+      "id": "Warp100@Part61",
+      "kind": "deformer",
+      "name": "Body Warp 100",
+      "parentId": "Warp89@Part61",
+      "properties": {
+        "opacity": 1
+      },
+      "visible": true
+    },
+    {
+      "id": "Warp56@Part61",
+      "kind": "deformer",
+      "name": "Body Warp 56",
+      "parentId": "Warp100@Part61",
+      "properties": {
+        "opacity": 1
+      },
+      "visible": true
+    },
+    {
+      "id": "Warp105@Part61",
+      "kind": "deformer",
+      "name": "Body Warp 105",
+      "parentId": "Warp56@Part61",
+      "properties": {
+        "opacity": 1
+      },
+      "visible": true
+    },
+    {
+      "id": "Warp114@Part61",
+      "kind": "deformer",
+      "name": "Body Warp 114",
+      "parentId": "Warp105@Part61",
+      "properties": {
+        "opacity": 1
+      },
+      "visible": true
+    },
+    {
+      "id": "Warp107@Part61",
+      "kind": "deformer",
+      "name": "Body Warp 107",
+      "parentId": "Warp114@Part61",
+      "properties": {
+        "opacity": 1
+      },
+      "visible": true
+    },
+    {
+      "id": "Warp112@Part61",
+      "kind": "deformer",
+      "name": "Body Warp 112",
+      "parentId": "Warp107@Part61",
+      "properties": {
+        "opacity": 1
+      },
+      "visible": true
+    },
+    {
+      "id": "Warp113@Part61",
+      "kind": "deformer",
+      "name": "Body Warp 113",
+      "parentId": "Warp112@Part61",
+      "properties": {
+        "opacity": 1
+      },
+      "visible": true
+    },
+    {
+      "id": "ArtMesh428",
+      "kind": "part",
+      "name": "Body Mesh 428",
+      "parentId": "Warp113@Part61",
+      "visible": true
+    },
+    {
+      "id": "Warp110@Part61",
+      "kind": "deformer",
+      "name": "Body Warp 110",
+      "parentId": "Warp107@Part61",
+      "properties": {
+        "opacity": 1
+      },
+      "visible": true
+    },
+    {
+      "id": "Warp109@Part61",
+      "kind": "deformer",
+      "name": "Body Warp 109",
+      "parentId": "Warp110@Part61",
+      "properties": {
+        "opacity": 1
+      },
+      "visible": true
+    },
+    {
+      "id": "Warp130@Part61",
+      "kind": "deformer",
+      "name": "Body Warp 130",
+      "parentId": "Warp109@Part61",
+      "properties": {
+        "opacity": 1
+      },
+      "visible": true
+    },
+    {
+      "id": "ArtMesh429",
+      "kind": "part",
+      "name": "Body Mesh 429",
+      "parentId": "Warp130@Part61",
+      "visible": true
+    }
+  ],
+  "parts": [
+    {
+      "id": "ArtMesh423",
+      "name": "Leggings Mesh 423",
+      "parentPath": [
+        "moc3:canvas",
+        "Part30",
+        "Part61",
+        "Part76",
+        "Rotation@Part76",
+        "Warp92@Part76",
+        "Warp91@Part76",
+        "Warp90@Part76",
+        "Warp89@Part76",
+        "Warp86@Part76",
+        "Warp135@Part76",
+        "Warp125@Part76"
+      ],
+      "properties": {
+        "drawOrder": 500,
+        "renderWhenUsedAsMask": true,
+        "opacity": 1,
+        "blendMode": "normal"
+      },
+      "sourcePartIndex": 177,
+      "orderBindings": []
+    },
+    {
+      "id": "ArtMesh424",
+      "name": "Leggings Mesh 424",
+      "parentPath": [
+        "moc3:canvas",
+        "Part30",
+        "Part61",
+        "Part76",
+        "Rotation@Part76",
+        "Warp92@Part76",
+        "Warp91@Part76",
+        "Warp90@Part76",
+        "Warp89@Part76",
+        "Warp86@Part76",
+        "Warp135@Part76",
+        "Warp125@Part76"
+      ],
+      "properties": {
+        "drawOrder": 500,
+        "renderWhenUsedAsMask": true,
+        "opacity": 1,
+        "blendMode": "normal"
+      },
+      "sourcePartIndex": 176,
+      "orderBindings": []
+    },
+    {
+      "id": "ArtMesh427",
+      "name": "Body Mesh 427",
+      "parentPath": [
+        "moc3:canvas",
+        "Part30",
+        "Part61",
+        "Rotation@Part61",
+        "Warp92@Part61",
+        "Warp91@Part61",
+        "Warp90@Part61",
+        "Warp89@Part61",
+        "Warp86@Part61",
+        "Warp135@Part61",
+        "Warp125@Part61"
+      ],
+      "properties": {
+        "drawOrder": 500,
+        "clippingMaskIds": ["ArtMesh435", "ArtMesh443"],
+        "invertedMask": false,
+        "renderWhenUsedAsMask": true,
+        "opacity": 1,
+        "blendMode": "multiply-compatible"
+      },
+      "sourcePartIndex": 173,
+      "orderBindings": []
+    },
+    {
+      "id": "ArtMesh428",
+      "name": "Body Mesh 428",
+      "parentPath": [
+        "moc3:canvas",
+        "Part30",
+        "Part61",
+        "Rotation@Part61",
+        "Warp92@Part61",
+        "Warp91@Part61",
+        "Warp90@Part61",
+        "Warp89@Part61",
+        "Warp100@Part61",
+        "Warp56@Part61",
+        "Warp105@Part61",
+        "Warp114@Part61",
+        "Warp107@Part61",
+        "Warp112@Part61",
+        "Warp113@Part61"
+      ],
+      "properties": {
+        "drawOrder": 500,
+        "clippingMaskIds": ["ArtMesh443"],
+        "invertedMask": false,
+        "renderWhenUsedAsMask": true,
+        "opacity": 1,
+        "blendMode": "multiply-compatible"
+      },
+      "sourcePartIndex": 172,
+      "orderBindings": []
+    },
+    {
+      "id": "ArtMesh429",
+      "name": "Body Mesh 429",
+      "parentPath": [
+        "moc3:canvas",
+        "Part30",
+        "Part61",
+        "Rotation@Part61",
+        "Warp92@Part61",
+        "Warp91@Part61",
+        "Warp90@Part61",
+        "Warp89@Part61",
+        "Warp100@Part61",
+        "Warp56@Part61",
+        "Warp105@Part61",
+        "Warp114@Part61",
+        "Warp107@Part61",
+        "Warp110@Part61",
+        "Warp109@Part61",
+        "Warp130@Part61"
+      ],
+      "properties": {
+        "drawOrder": 500,
+        "clippingMaskIds": ["ArtMesh435"],
+        "invertedMask": false,
+        "renderWhenUsedAsMask": true,
+        "opacity": 1,
+        "blendMode": "multiply-compatible"
+      },
+      "sourcePartIndex": 171,
+      "orderBindings": []
+    },
+    {
+      "id": "ArtMesh435",
+      "name": "Right Leg Mesh 435",
+      "parentPath": [
+        "moc3:canvas",
+        "Part30",
+        "Part61",
+        "Part77",
+        "Part78",
+        "Rotation@Part78",
+        "Warp94@Part78",
+        "Warp54@Part78",
+        "Warp216@Part78",
+        "Warp127@Part78",
+        "Warp129@Part78"
+      ],
+      "properties": {
+        "drawOrder": 500,
+        "renderWhenUsedAsMask": true,
+        "opacity": 1,
+        "blendMode": "normal"
+      },
+      "sourcePartIndex": 165,
+      "orderBindings": []
+    },
+    {
+      "id": "ArtMesh443",
+      "name": "Left Leg Mesh 443",
+      "parentPath": [
+        "moc3:canvas",
+        "Part30",
+        "Part61",
+        "Part77",
+        "Part81",
+        "Rotation@Part81",
+        "Warp94@Part81",
+        "Warp54@Part81",
+        "Warp217@Part81",
+        "Warp126@Part81",
+        "Warp128@Part81"
+      ],
+      "properties": {
+        "drawOrder": 500,
+        "renderWhenUsedAsMask": true,
+        "opacity": 1,
+        "blendMode": "normal"
+      },
+      "sourcePartIndex": 156,
+      "orderBindings": []
+    }
+  ],
+  "scope": "Original native metadata only. Visible coverage is checked against the original render sets; no completed target rig is included."
+}

@@ -40,6 +40,9 @@ export default defineConfig({
     'apps/*/dist/**',
     'packages/*/dist/**',
     'pane-validation-files/**',
+    // Byte-verified bundle generated from the Puppet sampler build.
+    'apps/poffo/skills/poffo-authoring/scripts/sample.mjs',
+    '.agents/skills/poffo-authoring/scripts/sample.mjs',
     // wasm-bindgen generates this adapter together with its WASM module.
     'packages/puppet/src/player/rendering/wgpu/wasm/**',
     'packages/puppet/src/player/internal/wasm/parallel/**',

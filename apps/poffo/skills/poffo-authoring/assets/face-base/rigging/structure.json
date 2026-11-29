@@ -1,0 +1,667 @@
+{
+  "version": 1,
+  "scope": "Measured White Cat face-base case study. Case-specific node IDs, grids, and values are not a universal rig template.",
+  "reference": {
+    "path": "../reference.poffo",
+    "sha256": "f6f67bd8b03a9e968872437969b5ee1fc161674e476b332f52ede018485c2507"
+  },
+  "viewport": {
+    "width": 1421.371776383366,
+    "height": 1593.6136908582641
+  },
+  "parameters": [
+    {
+      "defaultValue": 0,
+      "id": "Param95",
+      "maximum": 1,
+      "minimum": 0,
+      "name": "Shrink",
+      "repeat": false,
+      "groupId": "ParamGroup21"
+    },
+    {
+      "defaultValue": 0,
+      "id": "Param115",
+      "maximum": 1,
+      "minimum": -1,
+      "name": "Walking Body Y",
+      "repeat": false,
+      "groupId": "ParamGroup54"
+    },
+    {
+      "defaultValue": 0,
+      "id": "Param116",
+      "maximum": 1,
+      "minimum": -1,
+      "name": "Walking Body Z",
+      "repeat": false,
+      "groupId": "ParamGroup54"
+    },
+    {
+      "defaultValue": 0,
+      "id": "ParamAngleX",
+      "maximum": 30,
+      "minimum": -30,
+      "name": "Head Angle X",
+      "repeat": false
+    },
+    {
+      "defaultValue": 0,
+      "id": "ParamAngleY",
+      "maximum": 30,
+      "minimum": -30,
+      "name": "Head Angle Y",
+      "repeat": false
+    },
+    {
+      "defaultValue": 0,
+      "id": "ParamAngleZ",
+      "maximum": 30,
+      "minimum": -30,
+      "name": "Head Angle Z",
+      "repeat": false
+    },
+    {
+      "defaultValue": 0,
+      "id": "ParamMouthOpenY",
+      "maximum": 1,
+      "minimum": 0,
+      "name": "Mouth Open",
+      "repeat": false
+    },
+    {
+      "defaultValue": 0,
+      "id": "ParamBodyAngleX",
+      "maximum": 10,
+      "minimum": -10,
+      "name": "Body Angle X",
+      "repeat": false
+    },
+    {
+      "defaultValue": 0,
+      "id": "ParamBodyAngleY",
+      "maximum": 10,
+      "minimum": -10,
+      "name": "Body Angle Y",
+      "repeat": false
+    },
+    {
+      "defaultValue": 0,
+      "id": "ParamBodyAngleZ",
+      "maximum": 10,
+      "minimum": -10,
+      "name": "Body Angle Z",
+      "repeat": false
+    },
+    {
+      "defaultValue": 0,
+      "id": "ParamBreath",
+      "maximum": 1,
+      "minimum": 0,
+      "name": "Breathing",
+      "repeat": false
+    },
+    {
+      "defaultValue": 0,
+      "id": "Param64",
+      "maximum": 1,
+      "minimum": -1,
+      "name": "Mouth Offset X",
+      "repeat": false,
+      "groupId": "ParamGroup40"
+    },
+    {
+      "defaultValue": 0,
+      "id": "Param102",
+      "maximum": 1,
+      "minimum": 0,
+      "name": "Puffed Cheeks",
+      "repeat": false,
+      "groupId": "ParamGroup40"
+    },
+    {
+      "defaultValue": 0,
+      "id": "Param103",
+      "maximum": 1,
+      "minimum": 0,
+      "name": "Mouth Shrug",
+      "repeat": false,
+      "groupId": "ParamGroup40"
+    },
+    {
+      "defaultValue": 0,
+      "id": "Param106",
+      "maximum": 1,
+      "minimum": 0,
+      "name": "Jaw Open",
+      "repeat": false,
+      "groupId": "ParamGroup40"
+    },
+    {
+      "defaultValue": 0,
+      "id": "Param50",
+      "maximum": 1,
+      "minimum": -1,
+      "name": "Head Physics Z",
+      "repeat": false,
+      "groupId": "ParamGroup27"
+    },
+    {
+      "defaultValue": 0,
+      "id": "Param57",
+      "maximum": 1,
+      "minimum": -1,
+      "name": "Body Physics Z 1",
+      "repeat": false,
+      "groupId": "ParamGroup27"
+    },
+    {
+      "defaultValue": 0,
+      "id": "Param58",
+      "maximum": 1,
+      "minimum": -1,
+      "name": "Body Physics Z 2",
+      "repeat": false,
+      "groupId": "ParamGroup27"
+    },
+    {
+      "defaultValue": 0,
+      "id": "Param61",
+      "maximum": 1,
+      "minimum": -1,
+      "name": "Body Physics Z 3",
+      "repeat": false,
+      "groupId": "ParamGroup27"
+    }
+  ],
+  "hierarchy": [
+    {
+      "id": "moc3:canvas",
+      "name": "Character Canvas",
+      "parentId": null,
+      "kind": "deformer",
+      "deformerType": "warp",
+      "coordinateSpace": "parent",
+      "cells": {
+        "columns": 1,
+        "rows": 1
+      },
+      "controlPointCount": 4,
+      "bindingIds": []
+    },
+    {
+      "id": "Part30",
+      "name": "Separated Artwork",
+      "parentId": "moc3:canvas",
+      "kind": "group"
+    },
+    {
+      "id": "Part61",
+      "name": "Body",
+      "parentId": "Part30",
+      "kind": "group"
+    },
+    {
+      "id": "Part62",
+      "name": "Head",
+      "parentId": "Part61",
+      "kind": "group"
+    },
+    {
+      "id": "Rotation@Part62",
+      "name": "Head Rotation",
+      "parentId": "Part62",
+      "kind": "deformer",
+      "deformerType": "rotation",
+      "coordinateSpace": "parent",
+      "controlPointCount": 2,
+      "bindingIds": ["moc3:blend:Rotation@Part62:754"]
+    },
+    {
+      "id": "Warp92@Part62",
+      "name": "Head Warp 92",
+      "parentId": "Rotation@Part62",
+      "kind": "deformer",
+      "deformerType": "warp",
+      "coordinateSpace": "parent",
+      "cells": {
+        "columns": 20,
+        "rows": 40
+      },
+      "controlPointCount": 861,
+      "bindingIds": [
+        "moc3:Warp92@Part62",
+        "moc3:blend:Warp92@Part62:0",
+        "moc3:blend:Warp92@Part62:1",
+        "moc3:blend:Warp92@Part62:2",
+        "moc3:blend:Warp92@Part62:3",
+        "moc3:blend:Warp92@Part62:4",
+        "moc3:blend:Warp92@Part62:5"
+      ]
+    },
+    {
+      "id": "Warp91@Part62",
+      "name": "Head Warp 91",
+      "parentId": "Warp92@Part62",
+      "kind": "deformer",
+      "deformerType": "warp",
+      "coordinateSpace": "parent",
+      "cells": {
+        "columns": 20,
+        "rows": 40
+      },
+      "controlPointCount": 861,
+      "bindingIds": ["moc3:Warp91@Part62"]
+    },
+    {
+      "id": "Warp93@Part62",
+      "name": "Head Warp 93",
+      "parentId": "Warp91@Part62",
+      "kind": "deformer",
+      "deformerType": "warp",
+      "coordinateSpace": "parent",
+      "cells": {
+        "columns": 10,
+        "rows": 12
+      },
+      "controlPointCount": 143,
+      "bindingIds": ["moc3:Warp93@Part62", "moc3:blend:Warp93@Part62:13"]
+    },
+    {
+      "id": "Warp53@Part62",
+      "name": "Head Warp 53",
+      "parentId": "Warp93@Part62",
+      "kind": "deformer",
+      "deformerType": "warp",
+      "coordinateSpace": "parent",
+      "cells": {
+        "columns": 10,
+        "rows": 12
+      },
+      "controlPointCount": 143,
+      "bindingIds": ["moc3:Warp53@Part62", "moc3:blend:Warp53@Part62:88"]
+    },
+    {
+      "id": "Rotation4@Part62",
+      "name": "Head Rotation 4",
+      "parentId": "Warp53@Part62",
+      "kind": "deformer",
+      "deformerType": "rotation",
+      "coordinateSpace": "parent",
+      "controlPointCount": 2,
+      "bindingIds": ["moc3:Rotation4@Part62"]
+    },
+    {
+      "id": "Rotation34@Part62",
+      "name": "Head Rotation 34",
+      "parentId": "Rotation4@Part62",
+      "kind": "deformer",
+      "deformerType": "rotation",
+      "coordinateSpace": "parent",
+      "controlPointCount": 2,
+      "bindingIds": ["moc3:Rotation34@Part62"]
+    },
+    {
+      "id": "Rotation97@Part62",
+      "name": "Head Rotation 97",
+      "parentId": "Rotation34@Part62",
+      "kind": "deformer",
+      "deformerType": "rotation",
+      "coordinateSpace": "parent",
+      "controlPointCount": 2,
+      "bindingIds": ["moc3:blend:Rotation97@Part62:781"]
+    },
+    {
+      "id": "Warp@Part62",
+      "name": "Head Warp",
+      "parentId": "Rotation97@Part62",
+      "kind": "deformer",
+      "deformerType": "warp",
+      "coordinateSpace": "parent",
+      "cells": {
+        "columns": 20,
+        "rows": 40
+      },
+      "controlPointCount": 861,
+      "bindingIds": [
+        "moc3:Warp@Part62",
+        "moc3:blend:Warp@Part62:92",
+        "moc3:blend:Warp@Part62:93",
+        "moc3:blend:Warp@Part62:94",
+        "moc3:blend:Warp@Part62:95",
+        "moc3:blend:Warp@Part62:96"
+      ]
+    },
+    {
+      "id": "Warp140@Part62",
+      "name": "Head Warp 140",
+      "parentId": "Warp@Part62",
+      "kind": "deformer",
+      "deformerType": "warp",
+      "coordinateSpace": "parent",
+      "cells": {
+        "columns": 20,
+        "rows": 42
+      },
+      "controlPointCount": 903,
+      "bindingIds": ["moc3:Warp140@Part62"]
+    },
+    {
+      "id": "ArtMesh370",
+      "name": "Head Mesh 370",
+      "parentId": "Warp140@Part62",
+      "kind": "part",
+      "role": "outline"
+    },
+    {
+      "id": "ArtMesh390",
+      "name": "Head Mesh 390",
+      "parentId": "Warp140@Part62",
+      "kind": "part",
+      "role": "skin"
+    }
+  ],
+  "bindings": [
+    {
+      "id": "moc3:Warp92@Part62",
+      "parameterIds": ["ParamBodyAngleZ", "ParamBodyAngleY"],
+      "targetDeformerIds": ["Warp92@Part62"],
+      "interpolation": "grid",
+      "keyformCount": 9,
+      "values": [
+        [-10, -10],
+        [-10, 0],
+        [-10, 10],
+        [0, -10],
+        [0, 0],
+        [0, 10],
+        [10, -10],
+        [10, 0],
+        [10, 10]
+      ]
+    },
+    {
+      "id": "moc3:Warp91@Part62",
+      "parameterIds": ["ParamBreath"],
+      "targetDeformerIds": ["Warp91@Part62"],
+      "interpolation": "grid",
+      "keyformCount": 2,
+      "values": [[0], [1]]
+    },
+    {
+      "id": "moc3:Warp93@Part62",
+      "parameterIds": ["ParamBodyAngleX"],
+      "targetDeformerIds": ["Warp93@Part62"],
+      "interpolation": "grid",
+      "keyformCount": 3,
+      "values": [[-10], [0], [10]]
+    },
+    {
+      "id": "moc3:Warp53@Part62",
+      "parameterIds": ["ParamAngleZ"],
+      "targetDeformerIds": ["Warp53@Part62"],
+      "interpolation": "grid",
+      "keyformCount": 3,
+      "values": [[-30], [0], [30]]
+    },
+    {
+      "id": "moc3:Rotation4@Part62",
+      "parameterIds": ["ParamAngleX"],
+      "targetDeformerIds": ["Rotation4@Part62"],
+      "interpolation": "grid",
+      "keyformCount": 3,
+      "values": [[-30], [0], [30]]
+    },
+    {
+      "id": "moc3:Rotation34@Part62",
+      "parameterIds": ["ParamAngleZ"],
+      "targetDeformerIds": ["Rotation34@Part62"],
+      "interpolation": "grid",
+      "keyformCount": 3,
+      "values": [[-30], [0], [30]]
+    },
+    {
+      "id": "moc3:Warp@Part62",
+      "parameterIds": ["ParamAngleX", "ParamAngleY"],
+      "targetDeformerIds": ["Warp@Part62"],
+      "interpolation": "grid",
+      "keyformCount": 9,
+      "values": [
+        [-30, -30],
+        [-30, 0],
+        [-30, 30],
+        [0, -30],
+        [0, 0],
+        [0, 30],
+        [30, -30],
+        [30, 0],
+        [30, 30]
+      ]
+    },
+    {
+      "id": "moc3:Warp140@Part62",
+      "parameterIds": ["ParamMouthOpenY"],
+      "targetDeformerIds": ["Warp140@Part62"],
+      "interpolation": "grid",
+      "keyformCount": 3,
+      "values": [[0], [0.25], [1]]
+    },
+    {
+      "id": "moc3:blend:Rotation@Part62:754",
+      "parameterIds": ["Param95"],
+      "targetDeformerIds": ["Rotation@Part62"],
+      "interpolation": "grid",
+      "keyformCount": 2,
+      "values": [[0], [1]]
+    },
+    {
+      "id": "moc3:blend:Warp92@Part62:0",
+      "parameterIds": ["Param95"],
+      "targetDeformerIds": ["Warp92@Part62"],
+      "interpolation": "grid",
+      "keyformCount": 2,
+      "values": [[0], [1]]
+    },
+    {
+      "id": "moc3:blend:Warp92@Part62:1",
+      "parameterIds": ["Param115"],
+      "targetDeformerIds": ["Warp92@Part62"],
+      "interpolation": "grid",
+      "keyformCount": 3,
+      "values": [[-1], [0], [1]]
+    },
+    {
+      "id": "moc3:blend:Warp92@Part62:2",
+      "parameterIds": ["Param116"],
+      "targetDeformerIds": ["Warp92@Part62"],
+      "interpolation": "grid",
+      "keyformCount": 3,
+      "values": [[-1], [0], [1]]
+    },
+    {
+      "id": "moc3:blend:Warp92@Part62:3",
+      "parameterIds": ["Param57"],
+      "targetDeformerIds": ["Warp92@Part62"],
+      "interpolation": "grid",
+      "keyformCount": 3,
+      "values": [[-1], [0], [1]]
+    },
+    {
+      "id": "moc3:blend:Warp92@Part62:4",
+      "parameterIds": ["Param58"],
+      "targetDeformerIds": ["Warp92@Part62"],
+      "interpolation": "grid",
+      "keyformCount": 3,
+      "values": [[-1], [0], [1]]
+    },
+    {
+      "id": "moc3:blend:Warp92@Part62:5",
+      "parameterIds": ["Param61"],
+      "targetDeformerIds": ["Warp92@Part62"],
+      "interpolation": "grid",
+      "keyformCount": 3,
+      "values": [[-1], [0], [1]]
+    },
+    {
+      "id": "moc3:blend:Warp93@Part62:13",
+      "parameterIds": ["Param95"],
+      "targetDeformerIds": ["Warp93@Part62"],
+      "interpolation": "grid",
+      "keyformCount": 2,
+      "values": [[0], [1]]
+    },
+    {
+      "id": "moc3:blend:Warp53@Part62:88",
+      "parameterIds": ["Param50"],
+      "targetDeformerIds": ["Warp53@Part62"],
+      "interpolation": "grid",
+      "keyformCount": 3,
+      "values": [[-1], [0], [1]]
+    },
+    {
+      "id": "moc3:blend:Rotation97@Part62:781",
+      "parameterIds": ["Param95"],
+      "targetDeformerIds": ["Rotation97@Part62"],
+      "interpolation": "grid",
+      "keyformCount": 2,
+      "values": [[0], [1]]
+    },
+    {
+      "id": "moc3:blend:Warp@Part62:92",
+      "parameterIds": ["Param95"],
+      "targetDeformerIds": ["Warp@Part62"],
+      "interpolation": "grid",
+      "keyformCount": 2,
+      "values": [[0], [1]]
+    },
+    {
+      "id": "moc3:blend:Warp@Part62:93",
+      "parameterIds": ["Param64"],
+      "targetDeformerIds": ["Warp@Part62"],
+      "interpolation": "grid",
+      "keyformCount": 3,
+      "values": [[-1], [0], [1]]
+    },
+    {
+      "id": "moc3:blend:Warp@Part62:94",
+      "parameterIds": ["Param102"],
+      "targetDeformerIds": ["Warp@Part62"],
+      "interpolation": "grid",
+      "keyformCount": 2,
+      "values": [[0], [1]]
+    },
+    {
+      "id": "moc3:blend:Warp@Part62:95",
+      "parameterIds": ["Param103"],
+      "targetDeformerIds": ["Warp@Part62"],
+      "interpolation": "grid",
+      "keyformCount": 2,
+      "values": [[0], [1]]
+    },
+    {
+      "id": "moc3:blend:Warp@Part62:96",
+      "parameterIds": ["Param106"],
+      "targetDeformerIds": ["Warp@Part62"],
+      "interpolation": "grid",
+      "keyformCount": 2,
+      "values": [[0], [1]]
+    }
+  ],
+  "parts": [
+    {
+      "id": "ArtMesh390",
+      "role": "skin",
+      "vertexCount": 404,
+      "triangleCount": 670
+    },
+    {
+      "id": "ArtMesh370",
+      "role": "outline",
+      "vertexCount": 404,
+      "triangleCount": 670
+    }
+  ],
+  "axes": {
+    "x": {
+      "parameterId": "ParamAngleX",
+      "nodes": ["Rotation4@Part62", "Warp@Part62"]
+    },
+    "y": {
+      "parameterId": "ParamAngleY",
+      "nodes": ["Warp@Part62"]
+    },
+    "z": {
+      "parameterId": "ParamAngleZ",
+      "nodes": ["Warp53@Part62", "Rotation34@Part62"]
+    }
+  },
+  "xOriginKeys": {
+    "coordinateSpace": "parent",
+    "keys": [
+      {
+        "value": -30,
+        "origin": [0.4663691520690918, 0.40181347727775574],
+        "rotationAngle": 0,
+        "rotationScale": 1
+      },
+      {
+        "value": 0,
+        "origin": [0.5003899335861206, 0.401812881231308],
+        "rotationAngle": -0.000005955660394621214,
+        "rotationScale": 1
+      },
+      {
+        "value": 30,
+        "origin": [0.5344104766845703, 0.4018135964870453],
+        "rotationAngle": 0,
+        "rotationScale": 1
+      }
+    ]
+  },
+  "meshImage": {
+    "path": "mesh.png",
+    "poses": [
+      "neutral",
+      "x-negative",
+      "x-positive",
+      "y-negative",
+      "y-positive",
+      "z-negative",
+      "z-positive",
+      "xy-positive-positive"
+    ],
+    "otherParameters": "document defaults",
+    "sourceRenderSize": {
+      "width": 913,
+      "height": 1024
+    },
+    "documentToPixel": {
+      "scale": 0.6425647607535988,
+      "offset": [0, 0],
+      "note": "Poffo export resolution = 1024 / viewport.height; the backing canvas width is rounded."
+    },
+    "commonCrop": {
+      "x": 176,
+      "y": 234,
+      "width": 561,
+      "height": 582
+    },
+    "wire": {
+      "partId": "ArtMesh390",
+      "edges": 1073
+    },
+    "markers": {
+      "partId": "ArtMesh390",
+      "vertexIndices": [199, 103, 307, 130, 204],
+      "note": "Same source mesh vertices in every pose. These are correspondence markers, not anatomical or recovered 3D landmarks."
+    }
+  },
+  "notes": [
+    "All deformer control points use parent coordinates. Evaluate the whole ancestor chain before comparing document-space positions.",
+    "X-linked Rotation4 has almost zero angle at its three keys; its origin shifts. A rotation-type node does not imply that the binding rotates the image.",
+    "The XY warp has nine joint keyforms. Z changes both a warp and a rotation-type node.",
+    "Both parts share the ancestor chain, but retain their own vertex buffers. Do not force the arrays to be equal.",
+    "Body, breathing, mouth, and physics bindings survive in the source ancestor rig. Their inputs are held at defaults in the pose images.",
+    "The source is a 2D mesh/deformer rig. It does not supply a unique 3D volume or anatomical centerline."
+  ]
+}

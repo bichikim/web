@@ -5,7 +5,7 @@ export default defineConfig({
   resolve: {
     alias: [
       {
-        find: /^@winter-love\/puppet\/(?<entry>player|model|converter)$/u,
+        find: /^@winter-love\/puppet\/(?<entry>player|model|converter|sampler)$/u,
         replacement: fileURLToPath(new URL('../../packages/puppet/dist/$1.js', import.meta.url)),
       },
     ],
@@ -21,6 +21,8 @@ export default defineConfig({
       'src/backend/**/*.integration.ts',
       'src/cli/**/*.spec.ts',
       'src/cli/**/*.integration.ts',
+      'skills/poffo-authoring/scripts/**/*.integration.ts',
+      'validation/surface-rebuild/tools/**/*.integration.ts',
     ],
     name: 'poffo-backend',
   },

@@ -12,6 +12,11 @@
     "./dist/*.js"
   ],
   "exports": {
+    "./sampler": {
+      "types": "./dist/types/deformation/sample-vertices.d.ts",
+      "development": "./src/deformation/sample-vertices.ts",
+      "import": "./dist/sampler.js"
+    },
     "./model": {
       "types": "./dist/types/editor/model/index.d.ts",
       "development": "./src/editor/model/index.ts",

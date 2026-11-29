@@ -1,0 +1,197 @@
+{
+  "version": 1,
+  "scope": "Head XYZ changes with gaze fixed at zero; no motion or physics.",
+  "otherParameters": "Document defaults; eye smile zero; both eyes default-open.",
+  "groups": {
+    "xy": [
+      "xy-negative-positive",
+      "y-positive",
+      "xy-positive-positive",
+      "x-negative",
+      "neutral",
+      "x-positive",
+      "xy-negative-negative",
+      "y-negative",
+      "xy-positive-negative"
+    ],
+    "z": ["z-negative", "neutral", "z-positive"]
+  },
+  "poses": [
+    {
+      "name": "neutral",
+      "head": "neutral",
+      "openness": 1,
+      "parameters": {
+        "ParamAngleX": 0,
+        "ParamAngleY": 0,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamEyeLSmile": 0,
+        "ParamEyeRSmile": 0,
+        "ParamEyeBallX": 0,
+        "ParamEyeBallY": 0
+      }
+    },
+    {
+      "name": "x-negative",
+      "head": "x-negative",
+      "openness": 1,
+      "parameters": {
+        "ParamAngleX": -30,
+        "ParamAngleY": 0,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamEyeLSmile": 0,
+        "ParamEyeRSmile": 0,
+        "ParamEyeBallX": 0,
+        "ParamEyeBallY": 0
+      }
+    },
+    {
+      "name": "x-positive",
+      "head": "x-positive",
+      "openness": 1,
+      "parameters": {
+        "ParamAngleX": 30,
+        "ParamAngleY": 0,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamEyeLSmile": 0,
+        "ParamEyeRSmile": 0,
+        "ParamEyeBallX": 0,
+        "ParamEyeBallY": 0
+      }
+    },
+    {
+      "name": "y-negative",
+      "head": "y-negative",
+      "openness": 1,
+      "parameters": {
+        "ParamAngleX": 0,
+        "ParamAngleY": -30,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamEyeLSmile": 0,
+        "ParamEyeRSmile": 0,
+        "ParamEyeBallX": 0,
+        "ParamEyeBallY": 0
+      }
+    },
+    {
+      "name": "y-positive",
+      "head": "y-positive",
+      "openness": 1,
+      "parameters": {
+        "ParamAngleX": 0,
+        "ParamAngleY": 30,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamEyeLSmile": 0,
+        "ParamEyeRSmile": 0,
+        "ParamEyeBallX": 0,
+        "ParamEyeBallY": 0
+      }
+    },
+    {
+      "name": "z-negative",
+      "head": "z-negative",
+      "openness": 1,
+      "parameters": {
+        "ParamAngleX": 0,
+        "ParamAngleY": 0,
+        "ParamAngleZ": -30,
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamEyeLSmile": 0,
+        "ParamEyeRSmile": 0,
+        "ParamEyeBallX": 0,
+        "ParamEyeBallY": 0
+      }
+    },
+    {
+      "name": "z-positive",
+      "head": "z-positive",
+      "openness": 1,
+      "parameters": {
+        "ParamAngleX": 0,
+        "ParamAngleY": 0,
+        "ParamAngleZ": 30,
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamEyeLSmile": 0,
+        "ParamEyeRSmile": 0,
+        "ParamEyeBallX": 0,
+        "ParamEyeBallY": 0
+      }
+    },
+    {
+      "name": "xy-negative-negative",
+      "head": "xy-negative-negative",
+      "openness": 1,
+      "parameters": {
+        "ParamAngleX": -30,
+        "ParamAngleY": -30,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamEyeLSmile": 0,
+        "ParamEyeRSmile": 0,
+        "ParamEyeBallX": 0,
+        "ParamEyeBallY": 0
+      }
+    },
+    {
+      "name": "xy-negative-positive",
+      "head": "xy-negative-positive",
+      "openness": 1,
+      "parameters": {
+        "ParamAngleX": -30,
+        "ParamAngleY": 30,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamEyeLSmile": 0,
+        "ParamEyeRSmile": 0,
+        "ParamEyeBallX": 0,
+        "ParamEyeBallY": 0
+      }
+    },
+    {
+      "name": "xy-positive-negative",
+      "head": "xy-positive-negative",
+      "openness": 1,
+      "parameters": {
+        "ParamAngleX": 30,
+        "ParamAngleY": -30,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamEyeLSmile": 0,
+        "ParamEyeRSmile": 0,
+        "ParamEyeBallX": 0,
+        "ParamEyeBallY": 0
+      }
+    },
+    {
+      "name": "xy-positive-positive",
+      "head": "xy-positive-positive",
+      "openness": 1,
+      "parameters": {
+        "ParamAngleX": 30,
+        "ParamAngleY": 30,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamEyeLSmile": 0,
+        "ParamEyeRSmile": 0,
+        "ParamEyeBallX": 0,
+        "ParamEyeBallY": 0
+      }
+    }
+  ]
+}

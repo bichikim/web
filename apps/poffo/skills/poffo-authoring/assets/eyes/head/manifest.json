@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "scope": "Static head-rotation reference: 11 head poses at gaze zero, eye-only and face context; all 11 at half and closed too. No continuous playback proof.",
+  "source": {
+    "path": "apps/wallpaper-web/public/models/white-cat/model.poffo",
+    "sha256": "b00d31327c226eb9f28cb50675caaa482244dab07b81ce2f5efc1037145bcd9a"
+  },
+  "documents": {
+    "reference": "reference.poffo"
+  },
+  "poses": "poses.json",
+  "structure": "structure.json",
+  "mesh": "mesh.json",
+  "verification": "verification.json",
+  "contextPartIds": ["ArtMesh390", "ArtMesh370"],
+  "eyePartCount": 44,
+  "cameraCrop": {
+    "x": 1947,
+    "y": 378,
+    "width": 906,
+    "height": 939
+  },
+  "render": {
+    "width": 1812,
+    "height": 1878,
+    "size": 1878
+  },
+  "images": {
+    "xy": "xy.png",
+    "z": "z.png",
+    "face": "face.png",
+    "mesh": "mesh.png",
+    "openness": "openness.png",
+    "zOpenness": "z-openness.png"
+  },
+  "comparisonWithEyeStateSet": "Head reference has its own wider fixed camera and skin/outline context. Do not compare raw PNG coordinates directly with ../poses; use the recorded viewport/camera transform.",
+  "sha256": {
+    "reference.poffo": "c2d8aa55ad343db198a410d780fe9950db73e8a56e8419906db5d9db923d1f49",
+    "poses.json": "517ff413b3ded431dcd552b6c793a0c37f2b57ec01fdf87b3068491470f42784",
+    "structure.json": "4495125825be1c8133f904c237640ceab803848502b63c86f3d9de45acd694c9",
+    "mesh.json": "8949515a0fe0552f85db4945afe7646e9a55a6a7551618c4f33a4bcef25d7017",
+    "verification.json": "2b436422b7dab96482b45faccfa7b9eee0903a82ddefd373de22c38a50adaff8",
+    "xy.png": "8986498f426ec50f223b5f2d6312f5a92ed4ac4f329c152795129c6ceaa93f35",
+    "z.png": "de0b9e44322e176483076495a40fe8b4f5ce5171e91b72c43657805ff9d73198",
+    "face.png": "d6edc8111c18a30d0c71892dba7e1a007dd907c2c2dbe831cb9a2cd20fc38213",
+    "mesh.png": "f539f160a2dfe9f0647cc00587cf1b5f3135f131d21313d615cb0cae6e07a77b",
+    "openness.png": "350b645374f9de10fd5baf05059baf3e09bca530fea0f6f189525d07af487787",
+    "z-openness.png": "3c369f877ebb44d8dc613ea361d1e3c10fa2fc70427ef01338e275386e7e087a",
+    "poses/face/neutral.png": "92e2a5b59da610ead342bed758479721b773d6661ff1a679cb0339ff8adadd01",
+    "poses/eyes/neutral.png": "68d0f1d1d3ecd90c431d57d4fdf5d4921a23e24d49a32d5330b1e97c0803a7e2",
+    "poses/face/x-negative.png": "e4e2fc73461f035ff3bced5a1d03b9cbf3ec4969c0065dd432efe2acf48473d5",
+    "poses/eyes/x-negative.png": "52ee8bd101657b08302c2362c8cea79a0929aba596102f87cc44f3484c040155",
+    "poses/face/x-positive.png": "c8c4e8c45ca619c993d21aa89f827a2d7dc3230437a0c1bfd93235725a6c27ae",
+    "poses/eyes/x-positive.png": "d6afefc4b5d57749dba7176e77739bd85c1d181fa74686c22aea0566114b2213",
+    "poses/face/y-negative.png": "b9660aa9aa459886855b2ba030896fc77f9a451a0145afbcb4a45c154873e935",
+    "poses/eyes/y-negative.png": "80c52eedaea43bf2f6a1295572289a3d6030c13b720052956132d044d2d849f8",
+    "poses/face/y-positive.png": "d0b544de663b3fdd9fc9e7baddc718fb83bcddde586b0aa802253644852747e7",
+    "poses/eyes/y-positive.png": "562482f3779dc1b44e868d88ef3cbbb19fdb54c626ddc030aa7a5abbcc33bf72",
+    "poses/face/z-negative.png": "e3dae446891768345bfa8ee13b89e4b74af5fd5bb20b8e69c187435b77cc9789",
+    "poses/eyes/z-negative.png": "bdfd7a3ae455104117d0ddcbfefcc82ba823a43d811e7ae7f365c3835a24b922",
+    "poses/face/z-positive.png": "4c9cf005368f8347bfaa2217ba6adbb0b544d0a728563e22ddece1161a87b5c7",
+    "poses/eyes/z-positive.png": "77e0911dbc6ab3fc905a2381491cf05ce5001b6905eaba029242e2d6b9d7c634",
+    "poses/face/xy-negative-negative.png": "e6497d65c8eeb83dbab7ba962ca7a5bfe5ad1d919bdf7326163ae51762cd4a1a",
+    "poses/eyes/xy-negative-negative.png": "3cf865a518bdb3f16ceb1646e6ae0364aa4c6f9fe3073b048799524cf6fc2ec2",
+    "poses/face/xy-negative-positive.png": "66342ec21ca79f317cf6de1ad7d027f6b879ce83b57a3f196722d5625a2f3031",
+    "poses/eyes/xy-negative-positive.png": "82949a470529a995ec54a253fb87c1fd9211e5691850ccea0a2935cf2fd7fa80",
+    "poses/face/xy-positive-negative.png": "eaf5d55cc5c00ec9375bcb8232f395dcdede311959cdcf56a8d0a8404f796f7e",
+    "poses/eyes/xy-positive-negative.png": "ab3aec9bee67f925fa9329fea4153efb7ebbb4383b98fe3b5eb0f6833eb0b78c",
+    "poses/face/xy-positive-positive.png": "a459fece75a69c8676c6100b2b5d715c92c0a448649021b2aba923b05a58a222",
+    "poses/eyes/xy-positive-positive.png": "4893f0ff53c03d7ec0204d8e4300b1f6c1997663dd2e2044865087992fafd62f"
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "version": 1,
+  "scope": "White Cat eye-region reference: default-open, halfway input, closed; nine gaze directions; maximum-open and independent-eye supplements.",
+  "source": {
+    "path": "apps/wallpaper-web/public/models/white-cat/model.poffo",
+    "sha256": "b00d31327c226eb9f28cb50675caaa482244dab07b81ce2f5efc1037145bcd9a"
+  },
+  "documents": {
+    "reference": "reference.poffo"
+  },
+  "guide": "../../references/rigging/eyes.md",
+  "poses": "poses.json",
+  "structure": "structure.json",
+  "images": {
+    "openness": "openness.png",
+    "gaze": "gaze.png",
+    "supplementary": "supplementary.png",
+    "combinations": "combinations.png"
+  },
+  "preparation": {
+    "partCount": 44,
+    "sourceGroup": "Part63",
+    "bindingCount": 337,
+    "cameraCrop": {
+      "x": 2072,
+      "y": 745,
+      "width": 656,
+      "height": 357
+    },
+    "textures": "Source WebP atlas regions decoded to PNG with four-pixel UV margin; UVs remapped, vertex order and all retained keyforms unchanged.",
+    "masks": "All transitive clipping masks and ancestor deformers retained.",
+    "motion": "Removed; physics disabled; parameters other than the listed overrides use document defaults."
+  },
+  "render": {
+    "width": 1312,
+    "height": 714,
+    "size": 1312,
+    "sheetCrop": {
+      "x": 96,
+      "y": 89,
+      "width": 1120,
+      "height": 442
+    }
+  },
+  "verification": {
+    "renderedPoseCount": 30,
+    "uniqueOpenGazePoses": 9,
+    "closedGazePosesWithoutCyanIris": 9,
+    "roundtripDocumentMatch": true,
+    "screenDirectionsVerified": true,
+    "method": "Actual GUI renders, image inspection, cyan-region centroids for both eyes; all 27 openness/gaze combinations plus three supplements.",
+    "data": "verification.json",
+    "sourcePoseCount": 30,
+    "maximumSourceVertexDifference": 0.0001220703125
+  },
+  "limits": [
+    "Cyan marker verifies visible gaze direction and excludes cyan leakage at closure; it is not an anatomical landmark or proof of all clipping edges.",
+    "The images retain source WebP texture detail; upscaling does not restore original PSD resolution.",
+    "Other facial expression variants and head XYZ combinations are not covered by this eye-state set."
+  ],
+  "sha256": {
+    "reference.poffo": "549f79003a1b8509e7b980342b281142f4c0c151768dad2245a048531dc20813",
+    "poses.json": "00fb1fc66e66c07341b003fc24993f5b03ff4cffb736744465f6249902a0e3d5",
+    "structure.json": "0260cf3087804aa9684f0b766429d84f057ca83968d0b206afb091e99a66c178",
+    "openness.png": "d6ca52900cff2a7300661c213da088c031099583050d5448ec8e445c1cc64813",
+    "gaze.png": "92b37dbe613e58f3d656ca819aaf2731002f4c5d97b83fb529a18c219dfef906",
+    "supplementary.png": "af2647a82944ff7fb49fe9c3b4a2e6a64057c2b26be2518668929d906d3fe8d3",
+    "poses/open-up-left.png": "6b02694d1ed663acd93b6c1322b2c277e7311980cad7ab3617f41e0eeb719821",
+    "poses/open-up.png": "c3132bf5a8c1471654d68db7ebc7bf96a75ebd9fee0da497d8115de3920938f2",
+    "poses/open-up-right.png": "1eeed92763c5432ec9e002b9f48d732c08eed37f1f54dba140877b9df0170592",
+    "poses/open-left.png": "6a681c69151ff4b719fcb42eeec131d8137ce8889189ed2c39523ef039948b5e",
+    "poses/open-center.png": "49f7243f056f8d17cf870217eab91cfd75b91553bf46148c4d0492629cc00314",
+    "poses/open-right.png": "720b299f400bc394fe2ce46d305155e59b8a0c437f75b2a7bd01c0a0c54db11b",
+    "poses/open-down-left.png": "b5ca33192e4543bd22006db61cad675286044d20858092a5790f1a8654aea208",
+    "poses/open-down.png": "79a626e4f7ec12d0711deb186c3fb51b319073399a59db199cd703f6d017f769",
+    "poses/open-down-right.png": "904e87eb64d47bf235b672388f625ac0cd0df0addf8108a85e16b7317e4bbb8e",
+    "poses/half-center.png": "f79f70943af97612b076239e623563a189823df10350e09c80fd63891ba0a182",
+    "poses/closed-center.png": "cf98007b797cb27bade29252786d88773a85545e031ce2cc16ee2d98cec5f296",
+    "poses/wide-center.png": "eae73d62c9de7abb554779cf96783494f6b7207105f1fbef69fe0850483caed3",
+    "poses/left-input-closed.png": "928b2b56ba70974b64741927670e20f7ccdfdb6d99bf6d8feb0762741c562372",
+    "poses/right-input-closed.png": "6d6f29cdc96669ac9d504ff5aee605020cf0e121aec2966a169fc0c4fcdea892",
+    "combinations.png": "8a4bf8cde8b5fa82613cd6125f11f17250f7fb1aaf1abfd4f2c68349594bfb6c",
+    "verification.json": "793d4fe0370b74847178ce577d44719d4b1fc3d8429a15e739960523b8f5e77c"
+  },
+  "headRotation": {
+    "guide": "../../references/rigging/eyes-head.md",
+    "manifest": "head/manifest.json",
+    "scope": "Head XY nine poses and Z two endpoints; gaze fixed at zero. Separate camera with face context."
+  }
+}

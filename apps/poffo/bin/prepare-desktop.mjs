@@ -9,6 +9,7 @@ import {parseArgs} from 'node:util'
 import {build} from 'vite'
 import {downloadNode} from './download-node.mjs'
 import {collectNotices} from './collect-notices.mjs'
+import {prepareAuthoringSkill} from './prepare-authoring-skill.mjs'
 import {prepareFrontend} from './prepare-frontend.mjs'
 
 const application = fileURLToPath(new URL('../', import.meta.url))
@@ -33,6 +34,7 @@ if (values['skip-build'] !== true) {
     shell: process.platform === 'win32',
   })
 }
+await prepareAuthoringSkill()
 const frontend = await prepareFrontend(join(application, 'dist'))
 await rm(runtime, {force: true, recursive: true})
 await cp(join(application, 'dist'), runtime, {

@@ -1,0 +1,68 @@
+[
+  {
+    "name": "neutral",
+    "x": 0,
+    "y": 0,
+    "z": 0
+  },
+  {
+    "name": "x-negative",
+    "x": -30,
+    "y": 0,
+    "z": 0
+  },
+  {
+    "name": "x-positive",
+    "x": 30,
+    "y": 0,
+    "z": 0
+  },
+  {
+    "name": "y-negative",
+    "x": 0,
+    "y": -30,
+    "z": 0
+  },
+  {
+    "name": "y-positive",
+    "x": 0,
+    "y": 30,
+    "z": 0
+  },
+  {
+    "name": "z-negative",
+    "x": 0,
+    "y": 0,
+    "z": -30
+  },
+  {
+    "name": "z-positive",
+    "x": 0,
+    "y": 0,
+    "z": 30
+  },
+  {
+    "name": "xy-negative-negative",
+    "x": -30,
+    "y": -30,
+    "z": 0
+  },
+  {
+    "name": "xy-negative-positive",
+    "x": -30,
+    "y": 30,
+    "z": 0
+  },
+  {
+    "name": "xy-positive-negative",
+    "x": 30,
+    "y": -30,
+    "z": 0
+  },
+  {
+    "name": "xy-positive-positive",
+    "x": 30,
+    "y": 30,
+    "z": 0
+  }
+]

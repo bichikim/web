@@ -1,0 +1,2288 @@
+{
+  "version": 1,
+  "method": "Discover active inputs from retained binding dependencies, including inherited deformation and property drivers; do not filter by parameter ID text.",
+  "sourceSha256": "3c80737089c2ab687780c8476d19ffbe7fa8e4bc3f012051c5365e7a39664af0",
+  "basic": [
+    {
+      "defaultValue": 0,
+      "id": "ParamMouthOpenY",
+      "maximum": 1,
+      "minimum": 0,
+      "name": "Mouth Open",
+      "repeat": false,
+      "bindings": [
+        {
+          "id": "moc3:Warp81@Part70",
+          "parameterIds": ["ParamMouthOpenY", "ParamMouthForm"],
+          "targetDeformerIds": ["Warp81@Part70"],
+          "axes": [
+            {
+              "id": "ParamMouthOpenY",
+              "values": [0, 0.25, 0.5, 1]
+            },
+            {
+              "id": "ParamMouthForm",
+              "values": [-1, 0, 1]
+            }
+          ],
+          "keyformCount": 12,
+          "interpolation": "grid",
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0.001,
+            "keyToleranceUnit": "parameter"
+          }
+        },
+        {
+          "id": "moc3:Warp82@Part70",
+          "parameterIds": ["ParamMouthOpenY", "ParamMouthForm"],
+          "targetDeformerIds": ["Warp82@Part70"],
+          "axes": [
+            {
+              "id": "ParamMouthOpenY",
+              "values": [0, 0.25, 1]
+            },
+            {
+              "id": "ParamMouthForm",
+              "values": [-1, 0, 1]
+            }
+          ],
+          "keyformCount": 9,
+          "interpolation": "grid",
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0.001,
+            "keyToleranceUnit": "parameter"
+          }
+        },
+        {
+          "id": "moc3:Warp140@Part62",
+          "parameterIds": ["ParamMouthOpenY"],
+          "targetDeformerIds": ["Warp140@Part62"],
+          "axes": [
+            {
+              "id": "ParamMouthOpenY",
+              "values": [0, 0.25, 1]
+            }
+          ],
+          "keyformCount": 3,
+          "interpolation": "grid",
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0.001,
+            "keyToleranceUnit": "parameter"
+          }
+        },
+        {
+          "id": "moc3:ArtMesh378",
+          "parameterIds": ["ParamMouthOpenY", "ParamMouthForm"],
+          "targetPartIds": ["ArtMesh378"],
+          "axes": [
+            {
+              "id": "ParamMouthOpenY",
+              "values": [0, 0.25, 0.5, 1]
+            },
+            {
+              "id": "ParamMouthForm",
+              "values": [-1, 0, 1]
+            }
+          ],
+          "keyformCount": 12,
+          "interpolation": "grid",
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0.001,
+            "keyToleranceUnit": "parameter"
+          }
+        },
+        {
+          "id": "moc3:ArtMesh638",
+          "parameterIds": ["ParamMouthOpenY", "ParamMouthForm"],
+          "targetPartIds": ["ArtMesh638"],
+          "axes": [
+            {
+              "id": "ParamMouthOpenY",
+              "values": [0, 0.25, 0.5, 1]
+            },
+            {
+              "id": "ParamMouthForm",
+              "values": [-1, 0, 1]
+            }
+          ],
+          "keyformCount": 12,
+          "interpolation": "grid",
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0.001,
+            "keyToleranceUnit": "parameter"
+          }
+        },
+        {
+          "id": "moc3:Warp80@Part70",
+          "parameterIds": ["ParamMouthOpenY", "ParamMouthForm"],
+          "targetDeformerIds": ["Warp80@Part70"],
+          "axes": [
+            {
+              "id": "ParamMouthOpenY",
+              "values": [0, 0.25, 0.5, 1]
+            },
+            {
+              "id": "ParamMouthForm",
+              "values": [-1, 0, 1]
+            }
+          ],
+          "keyformCount": 12,
+          "interpolation": "grid",
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0.001,
+            "keyToleranceUnit": "parameter"
+          }
+        },
+        {
+          "id": "moc3:Warp209@Part70",
+          "parameterIds": ["ParamMouthOpenY", "ParamMouthForm"],
+          "targetDeformerIds": ["Warp209@Part70"],
+          "axes": [
+            {
+              "id": "ParamMouthOpenY",
+              "values": [0, 0.25, 0.5, 1]
+            },
+            {
+              "id": "ParamMouthForm",
+              "values": [-1, 0, 1]
+            }
+          ],
+          "keyformCount": 12,
+          "interpolation": "grid",
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0.001,
+            "keyToleranceUnit": "parameter"
+          }
+        }
+      ]
+    },
+    {
+      "defaultValue": 0,
+      "id": "ParamMouthForm",
+      "maximum": 1,
+      "minimum": -1,
+      "name": "Mouth Form",
+      "repeat": false,
+      "bindings": [
+        {
+          "id": "moc3:Warp81@Part70",
+          "parameterIds": ["ParamMouthOpenY", "ParamMouthForm"],
+          "targetDeformerIds": ["Warp81@Part70"],
+          "axes": [
+            {
+              "id": "ParamMouthOpenY",
+              "values": [0, 0.25, 0.5, 1]
+            },
+            {
+              "id": "ParamMouthForm",
+              "values": [-1, 0, 1]
+            }
+          ],
+          "keyformCount": 12,
+          "interpolation": "grid",
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0.001,
+            "keyToleranceUnit": "parameter"
+          }
+        },
+        {
+          "id": "moc3:Warp82@Part70",
+          "parameterIds": ["ParamMouthOpenY", "ParamMouthForm"],
+          "targetDeformerIds": ["Warp82@Part70"],
+          "axes": [
+            {
+              "id": "ParamMouthOpenY",
+              "values": [0, 0.25, 1]
+            },
+            {
+              "id": "ParamMouthForm",
+              "values": [-1, 0, 1]
+            }
+          ],
+          "keyformCount": 9,
+          "interpolation": "grid",
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0.001,
+            "keyToleranceUnit": "parameter"
+          }
+        },
+        {
+          "id": "moc3:ArtMesh378",
+          "parameterIds": ["ParamMouthOpenY", "ParamMouthForm"],
+          "targetPartIds": ["ArtMesh378"],
+          "axes": [
+            {
+              "id": "ParamMouthOpenY",
+              "values": [0, 0.25, 0.5, 1]
+            },
+            {
+              "id": "ParamMouthForm",
+              "values": [-1, 0, 1]
+            }
+          ],
+          "keyformCount": 12,
+          "interpolation": "grid",
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0.001,
+            "keyToleranceUnit": "parameter"
+          }
+        },
+        {
+          "id": "moc3:ArtMesh638",
+          "parameterIds": ["ParamMouthOpenY", "ParamMouthForm"],
+          "targetPartIds": ["ArtMesh638"],
+          "axes": [
+            {
+              "id": "ParamMouthOpenY",
+              "values": [0, 0.25, 0.5, 1]
+            },
+            {
+              "id": "ParamMouthForm",
+              "values": [-1, 0, 1]
+            }
+          ],
+          "keyformCount": 12,
+          "interpolation": "grid",
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0.001,
+            "keyToleranceUnit": "parameter"
+          }
+        },
+        {
+          "id": "moc3:Warp80@Part70",
+          "parameterIds": ["ParamMouthOpenY", "ParamMouthForm"],
+          "targetDeformerIds": ["Warp80@Part70"],
+          "axes": [
+            {
+              "id": "ParamMouthOpenY",
+              "values": [0, 0.25, 0.5, 1]
+            },
+            {
+              "id": "ParamMouthForm",
+              "values": [-1, 0, 1]
+            }
+          ],
+          "keyformCount": 12,
+          "interpolation": "grid",
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0.001,
+            "keyToleranceUnit": "parameter"
+          }
+        },
+        {
+          "id": "moc3:Warp209@Part70",
+          "parameterIds": ["ParamMouthOpenY", "ParamMouthForm"],
+          "targetDeformerIds": ["Warp209@Part70"],
+          "axes": [
+            {
+              "id": "ParamMouthOpenY",
+              "values": [0, 0.25, 0.5, 1]
+            },
+            {
+              "id": "ParamMouthForm",
+              "values": [-1, 0, 1]
+            }
+          ],
+          "keyformCount": 12,
+          "interpolation": "grid",
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0.001,
+            "keyToleranceUnit": "parameter"
+          }
+        }
+      ]
+    }
+  ],
+  "additional": [
+    {
+      "defaultValue": 0,
+      "id": "Param64",
+      "maximum": 1,
+      "minimum": -1,
+      "name": "Mouth Offset X",
+      "repeat": false,
+      "groupId": "ParamGroup40",
+      "bindings": [
+        {
+          "id": "moc3:blend:Warp40@Part70:105",
+          "parameterIds": ["Param64"],
+          "targetDeformerIds": ["Warp40@Part70"],
+          "axes": [
+            {
+              "id": "Param64",
+              "values": [-1, 0, 1]
+            }
+          ],
+          "keyformCount": 3,
+          "interpolation": "grid",
+          "influences": [],
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0,
+            "keyToleranceUnit": "parameter"
+          }
+        },
+        {
+          "id": "moc3:blend:Warp40@Part69:105",
+          "parameterIds": ["Param64"],
+          "targetDeformerIds": ["Warp40@Part69"],
+          "axes": [
+            {
+              "id": "Param64",
+              "values": [-1, 0, 1]
+            }
+          ],
+          "keyformCount": 3,
+          "interpolation": "grid",
+          "influences": [],
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0,
+            "keyToleranceUnit": "parameter"
+          }
+        },
+        {
+          "id": "moc3:blend:Warp@Part62:93",
+          "parameterIds": ["Param64"],
+          "targetDeformerIds": ["Warp@Part62"],
+          "axes": [
+            {
+              "id": "Param64",
+              "values": [-1, 0, 1]
+            }
+          ],
+          "keyformCount": 3,
+          "interpolation": "grid",
+          "influences": [],
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0,
+            "keyToleranceUnit": "parameter"
+          }
+        }
+      ]
+    },
+    {
+      "defaultValue": 0,
+      "id": "Param102",
+      "maximum": 1,
+      "minimum": 0,
+      "name": "Puffed Cheeks",
+      "repeat": false,
+      "groupId": "ParamGroup40",
+      "bindings": [
+        {
+          "id": "moc3:blend:Warp40@Part70:106",
+          "parameterIds": ["Param102"],
+          "targetDeformerIds": ["Warp40@Part70"],
+          "axes": [
+            {
+              "id": "Param102",
+              "values": [0, 1]
+            }
+          ],
+          "keyformCount": 2,
+          "interpolation": "grid",
+          "influences": [
+            {
+              "parameterId": "ParamMouthOpenY",
+              "points": [
+                {
+                  "value": 0,
+                  "weight": 1
+                },
+                {
+                  "value": 0.20000000298023224,
+                  "weight": 0
+                },
+                {
+                  "value": 1,
+                  "weight": 0
+                }
+              ]
+            }
+          ],
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0,
+            "keyToleranceUnit": "parameter"
+          }
+        },
+        {
+          "id": "moc3:blend:Warp40@Part69:106",
+          "parameterIds": ["Param102"],
+          "targetDeformerIds": ["Warp40@Part69"],
+          "axes": [
+            {
+              "id": "Param102",
+              "values": [0, 1]
+            }
+          ],
+          "keyformCount": 2,
+          "interpolation": "grid",
+          "influences": [
+            {
+              "parameterId": "ParamMouthOpenY",
+              "points": [
+                {
+                  "value": 0,
+                  "weight": 1
+                },
+                {
+                  "value": 0.20000000298023224,
+                  "weight": 0
+                },
+                {
+                  "value": 1,
+                  "weight": 0
+                }
+              ]
+            }
+          ],
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0,
+            "keyToleranceUnit": "parameter"
+          }
+        },
+        {
+          "id": "moc3:blend:ArtMesh376:380",
+          "parameterIds": ["Param102"],
+          "targetPartIds": ["ArtMesh376"],
+          "axes": [
+            {
+              "id": "Param102",
+              "values": [0, 0.08999999612569809, 0.10000000149011612, 1]
+            }
+          ],
+          "keyformCount": 4,
+          "interpolation": "grid",
+          "influences": [
+            {
+              "parameterId": "ParamMouthOpenY",
+              "points": [
+                {
+                  "value": 0,
+                  "weight": 1
+                },
+                {
+                  "value": 1,
+                  "weight": 0
+                }
+              ]
+            }
+          ],
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0,
+            "keyToleranceUnit": "parameter"
+          }
+        },
+        {
+          "id": "moc3:blend:Warp@Part62:94",
+          "parameterIds": ["Param102"],
+          "targetDeformerIds": ["Warp@Part62"],
+          "axes": [
+            {
+              "id": "Param102",
+              "values": [0, 1]
+            }
+          ],
+          "keyformCount": 2,
+          "interpolation": "grid",
+          "influences": [
+            {
+              "parameterId": "ParamMouthOpenY",
+              "points": [
+                {
+                  "value": 0,
+                  "weight": 1
+                },
+                {
+                  "value": 0.20000000298023224,
+                  "weight": 0
+                },
+                {
+                  "value": 1,
+                  "weight": 0
+                }
+              ]
+            }
+          ],
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0,
+            "keyToleranceUnit": "parameter"
+          }
+        },
+        {
+          "id": "moc3:blend:ArtMesh1000:753",
+          "parameterIds": ["Param102"],
+          "targetPartIds": ["ArtMesh1000"],
+          "axes": [
+            {
+              "id": "Param102",
+              "values": [0, 0.08999999612569809, 0.10000000149011612, 1]
+            }
+          ],
+          "keyformCount": 4,
+          "interpolation": "grid",
+          "influences": [
+            {
+              "parameterId": "ParamMouthOpenY",
+              "points": [
+                {
+                  "value": 0,
+                  "weight": 1
+                },
+                {
+                  "value": 1,
+                  "weight": 0
+                }
+              ]
+            }
+          ],
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0,
+            "keyToleranceUnit": "parameter"
+          }
+        }
+      ]
+    },
+    {
+      "defaultValue": 0,
+      "id": "Param103",
+      "maximum": 1,
+      "minimum": 0,
+      "name": "Mouth Shrug",
+      "repeat": false,
+      "groupId": "ParamGroup40",
+      "bindings": [
+        {
+          "id": "moc3:blend:Warp40@Part70:107",
+          "parameterIds": ["Param103"],
+          "targetDeformerIds": ["Warp40@Part70"],
+          "axes": [
+            {
+              "id": "Param103",
+              "values": [0, 1]
+            }
+          ],
+          "keyformCount": 2,
+          "interpolation": "grid",
+          "influences": [],
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0,
+            "keyToleranceUnit": "parameter"
+          }
+        },
+        {
+          "id": "moc3:blend:Warp40@Part69:107",
+          "parameterIds": ["Param103"],
+          "targetDeformerIds": ["Warp40@Part69"],
+          "axes": [
+            {
+              "id": "Param103",
+              "values": [0, 1]
+            }
+          ],
+          "keyformCount": 2,
+          "interpolation": "grid",
+          "influences": [],
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0,
+            "keyToleranceUnit": "parameter"
+          }
+        },
+        {
+          "id": "moc3:blend:Warp@Part62:95",
+          "parameterIds": ["Param103"],
+          "targetDeformerIds": ["Warp@Part62"],
+          "axes": [
+            {
+              "id": "Param103",
+              "values": [0, 1]
+            }
+          ],
+          "keyformCount": 2,
+          "interpolation": "grid",
+          "influences": [],
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0,
+            "keyToleranceUnit": "parameter"
+          }
+        },
+        {
+          "id": "moc3:blend:ArtMesh378:464",
+          "parameterIds": ["Param103"],
+          "targetPartIds": ["ArtMesh378"],
+          "axes": [
+            {
+              "id": "Param103",
+              "values": [0, 1]
+            }
+          ],
+          "keyformCount": 2,
+          "interpolation": "grid",
+          "influences": [],
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0,
+            "keyToleranceUnit": "parameter"
+          }
+        },
+        {
+          "id": "moc3:blend:ArtMesh638:465",
+          "parameterIds": ["Param103"],
+          "targetPartIds": ["ArtMesh638"],
+          "axes": [
+            {
+              "id": "Param103",
+              "values": [0, 1]
+            }
+          ],
+          "keyformCount": 2,
+          "interpolation": "grid",
+          "influences": [],
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0,
+            "keyToleranceUnit": "parameter"
+          }
+        }
+      ]
+    },
+    {
+      "defaultValue": 0,
+      "id": "Param106",
+      "maximum": 1,
+      "minimum": 0,
+      "name": "Jaw Open",
+      "repeat": false,
+      "groupId": "ParamGroup40",
+      "bindings": [
+        {
+          "id": "moc3:blend:Warp40@Part70:108",
+          "parameterIds": ["Param106"],
+          "targetDeformerIds": ["Warp40@Part70"],
+          "axes": [
+            {
+              "id": "Param106",
+              "values": [0, 1]
+            }
+          ],
+          "keyformCount": 2,
+          "interpolation": "grid",
+          "influences": [
+            {
+              "parameterId": "ParamMouthOpenY",
+              "points": [
+                {
+                  "value": 0,
+                  "weight": 1
+                },
+                {
+                  "value": 1,
+                  "weight": 0
+                }
+              ]
+            }
+          ],
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0,
+            "keyToleranceUnit": "parameter"
+          }
+        },
+        {
+          "id": "moc3:blend:Warp40@Part69:108",
+          "parameterIds": ["Param106"],
+          "targetDeformerIds": ["Warp40@Part69"],
+          "axes": [
+            {
+              "id": "Param106",
+              "values": [0, 1]
+            }
+          ],
+          "keyformCount": 2,
+          "interpolation": "grid",
+          "influences": [
+            {
+              "parameterId": "ParamMouthOpenY",
+              "points": [
+                {
+                  "value": 0,
+                  "weight": 1
+                },
+                {
+                  "value": 1,
+                  "weight": 0
+                }
+              ]
+            }
+          ],
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0,
+            "keyToleranceUnit": "parameter"
+          }
+        },
+        {
+          "id": "moc3:blend:Warp@Part62:96",
+          "parameterIds": ["Param106"],
+          "targetDeformerIds": ["Warp@Part62"],
+          "axes": [
+            {
+              "id": "Param106",
+              "values": [0, 1]
+            }
+          ],
+          "keyformCount": 2,
+          "interpolation": "grid",
+          "influences": [
+            {
+              "parameterId": "ParamMouthOpenY",
+              "points": [
+                {
+                  "value": 0,
+                  "weight": 1
+                },
+                {
+                  "value": 1,
+                  "weight": 0
+                }
+              ]
+            }
+          ],
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0,
+            "keyToleranceUnit": "parameter"
+          }
+        }
+      ]
+    }
+  ],
+  "head": [
+    {
+      "defaultValue": 0,
+      "id": "ParamAngleX",
+      "maximum": 30,
+      "minimum": -30,
+      "name": "Head Angle X",
+      "repeat": false,
+      "bindings": [
+        {
+          "id": "moc3:Rotation4@Part70",
+          "parameterIds": ["ParamAngleX"],
+          "targetDeformerIds": ["Rotation4@Part70"],
+          "axes": [
+            {
+              "id": "ParamAngleX",
+              "values": [-30, 0, 30]
+            }
+          ],
+          "keyformCount": 3,
+          "interpolation": "grid",
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0.001,
+            "keyToleranceUnit": "parameter"
+          }
+        },
+        {
+          "id": "moc3:Warp40@Part70",
+          "parameterIds": ["ParamAngleX", "ParamAngleY"],
+          "targetDeformerIds": ["Warp40@Part70"],
+          "axes": [
+            {
+              "id": "ParamAngleX",
+              "values": [-30, 0, 30]
+            },
+            {
+              "id": "ParamAngleY",
+              "values": [-30, 0, 30]
+            }
+          ],
+          "keyformCount": 9,
+          "interpolation": "grid",
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0.001,
+            "keyToleranceUnit": "parameter"
+          }
+        },
+        {
+          "id": "moc3:Warp83@Part70",
+          "parameterIds": ["ParamAngleX", "ParamAngleY"],
+          "targetDeformerIds": ["Warp83@Part70"],
+          "axes": [
+            {
+              "id": "ParamAngleX",
+              "values": [-30, 0, 30]
+            },
+            {
+              "id": "ParamAngleY",
+              "values": [-30, 0, 30]
+            }
+          ],
+          "keyformCount": 9,
+          "interpolation": "grid",
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0.001,
+            "keyToleranceUnit": "parameter"
+          }
+        },
+        {
+          "id": "moc3:Warp84@Part70",
+          "parameterIds": ["ParamAngleX"],
+          "targetDeformerIds": ["Warp84@Part70"],
+          "axes": [
+            {
+              "id": "ParamAngleX",
+              "values": [-30, 0, 30]
+            }
+          ],
+          "keyformCount": 3,
+          "interpolation": "grid",
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0.001,
+            "keyToleranceUnit": "parameter"
+          }
+        },
+        {
+          "id": "moc3:Rotation4@Part69",
+          "parameterIds": ["ParamAngleX"],
+          "targetDeformerIds": ["Rotation4@Part69"],
+          "axes": [
+            {
+              "id": "ParamAngleX",
+              "values": [-30, 0, 30]
+            }
+          ],
+          "keyformCount": 3,
+          "interpolation": "grid",
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0.001,
+            "keyToleranceUnit": "parameter"
+          }
+        },
+        {
+          "id": "moc3:Warp40@Part69",
+          "parameterIds": ["ParamAngleX", "ParamAngleY"],
+          "targetDeformerIds": ["Warp40@Part69"],
+          "axes": [
+            {
+              "id": "ParamAngleX",
+              "values": [-30, 0, 30]
+            },
+            {
+              "id": "ParamAngleY",
+              "values": [-30, 0, 30]
+            }
+          ],
+          "keyformCount": 9,
+          "interpolation": "grid",
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0.001,
+            "keyToleranceUnit": "parameter"
+          }
+        },
+        {
+          "id": "moc3:Warp197@Part69",
+          "parameterIds": ["ParamAngleX"],
+          "targetDeformerIds": ["Warp197@Part69"],
+          "axes": [
+            {
+              "id": "ParamAngleX",
+              "values": [-30, -10.100000381469727, -10, 0, 10, 10.100000381469727, 30]
+            }
+          ],
+          "keyformCount": 7,
+          "interpolation": "grid",
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0.001,
+            "keyToleranceUnit": "parameter"
+          }
+        },
+        {
+          "id": "moc3:Rotation4@Part62",
+          "parameterIds": ["ParamAngleX"],
+          "targetDeformerIds": ["Rotation4@Part62"],
+          "axes": [
+            {
+              "id": "ParamAngleX",
+              "values": [-30, 0, 30]
+            }
+          ],
+          "keyformCount": 3,
+          "interpolation": "grid",
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0.001,
+            "keyToleranceUnit": "parameter"
+          }
+        },
+        {
+          "id": "moc3:Warp@Part62",
+          "parameterIds": ["ParamAngleX", "ParamAngleY"],
+          "targetDeformerIds": ["Warp@Part62"],
+          "axes": [
+            {
+              "id": "ParamAngleX",
+              "values": [-30, 0, 30]
+            },
+            {
+              "id": "ParamAngleY",
+              "values": [-30, 0, 30]
+            }
+          ],
+          "keyformCount": 9,
+          "interpolation": "grid",
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0.001,
+            "keyToleranceUnit": "parameter"
+          }
+        },
+        {
+          "id": "moc3:Warp198@Part69",
+          "parameterIds": ["ParamAngleX"],
+          "targetDeformerIds": ["Warp198@Part69"],
+          "axes": [
+            {
+              "id": "ParamAngleX",
+              "values": [-30, 0, 10, 10.100000381469727, 30]
+            }
+          ],
+          "keyformCount": 5,
+          "interpolation": "grid",
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0.001,
+            "keyToleranceUnit": "parameter"
+          }
+        }
+      ]
+    },
+    {
+      "defaultValue": 0,
+      "id": "ParamAngleY",
+      "maximum": 30,
+      "minimum": -30,
+      "name": "Head Angle Y",
+      "repeat": false,
+      "bindings": [
+        {
+          "id": "moc3:Warp40@Part70",
+          "parameterIds": ["ParamAngleX", "ParamAngleY"],
+          "targetDeformerIds": ["Warp40@Part70"],
+          "axes": [
+            {
+              "id": "ParamAngleX",
+              "values": [-30, 0, 30]
+            },
+            {
+              "id": "ParamAngleY",
+              "values": [-30, 0, 30]
+            }
+          ],
+          "keyformCount": 9,
+          "interpolation": "grid",
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0.001,
+            "keyToleranceUnit": "parameter"
+          }
+        },
+        {
+          "id": "moc3:Warp83@Part70",
+          "parameterIds": ["ParamAngleX", "ParamAngleY"],
+          "targetDeformerIds": ["Warp83@Part70"],
+          "axes": [
+            {
+              "id": "ParamAngleX",
+              "values": [-30, 0, 30]
+            },
+            {
+              "id": "ParamAngleY",
+              "values": [-30, 0, 30]
+            }
+          ],
+          "keyformCount": 9,
+          "interpolation": "grid",
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0.001,
+            "keyToleranceUnit": "parameter"
+          }
+        },
+        {
+          "id": "moc3:Warp40@Part69",
+          "parameterIds": ["ParamAngleX", "ParamAngleY"],
+          "targetDeformerIds": ["Warp40@Part69"],
+          "axes": [
+            {
+              "id": "ParamAngleX",
+              "values": [-30, 0, 30]
+            },
+            {
+              "id": "ParamAngleY",
+              "values": [-30, 0, 30]
+            }
+          ],
+          "keyformCount": 9,
+          "interpolation": "grid",
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0.001,
+            "keyToleranceUnit": "parameter"
+          }
+        },
+        {
+          "id": "moc3:Warp@Part62",
+          "parameterIds": ["ParamAngleX", "ParamAngleY"],
+          "targetDeformerIds": ["Warp@Part62"],
+          "axes": [
+            {
+              "id": "ParamAngleX",
+              "values": [-30, 0, 30]
+            },
+            {
+              "id": "ParamAngleY",
+              "values": [-30, 0, 30]
+            }
+          ],
+          "keyformCount": 9,
+          "interpolation": "grid",
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0.001,
+            "keyToleranceUnit": "parameter"
+          }
+        }
+      ]
+    },
+    {
+      "defaultValue": 0,
+      "id": "ParamAngleZ",
+      "maximum": 30,
+      "minimum": -30,
+      "name": "Head Angle Z",
+      "repeat": false,
+      "bindings": [
+        {
+          "id": "moc3:Warp53@Part70",
+          "parameterIds": ["ParamAngleZ"],
+          "targetDeformerIds": ["Warp53@Part70"],
+          "axes": [
+            {
+              "id": "ParamAngleZ",
+              "values": [-30, 0, 30]
+            }
+          ],
+          "keyformCount": 3,
+          "interpolation": "grid",
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0.001,
+            "keyToleranceUnit": "parameter"
+          }
+        },
+        {
+          "id": "moc3:Rotation34@Part70",
+          "parameterIds": ["ParamAngleZ"],
+          "targetDeformerIds": ["Rotation34@Part70"],
+          "axes": [
+            {
+              "id": "ParamAngleZ",
+              "values": [-30, 0, 30]
+            }
+          ],
+          "keyformCount": 3,
+          "interpolation": "grid",
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0.001,
+            "keyToleranceUnit": "parameter"
+          }
+        },
+        {
+          "id": "moc3:Warp53@Part69",
+          "parameterIds": ["ParamAngleZ"],
+          "targetDeformerIds": ["Warp53@Part69"],
+          "axes": [
+            {
+              "id": "ParamAngleZ",
+              "values": [-30, 0, 30]
+            }
+          ],
+          "keyformCount": 3,
+          "interpolation": "grid",
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0.001,
+            "keyToleranceUnit": "parameter"
+          }
+        },
+        {
+          "id": "moc3:Rotation34@Part69",
+          "parameterIds": ["ParamAngleZ"],
+          "targetDeformerIds": ["Rotation34@Part69"],
+          "axes": [
+            {
+              "id": "ParamAngleZ",
+              "values": [-30, 0, 30]
+            }
+          ],
+          "keyformCount": 3,
+          "interpolation": "grid",
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0.001,
+            "keyToleranceUnit": "parameter"
+          }
+        },
+        {
+          "id": "moc3:Warp53@Part62",
+          "parameterIds": ["ParamAngleZ"],
+          "targetDeformerIds": ["Warp53@Part62"],
+          "axes": [
+            {
+              "id": "ParamAngleZ",
+              "values": [-30, 0, 30]
+            }
+          ],
+          "keyformCount": 3,
+          "interpolation": "grid",
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0.001,
+            "keyToleranceUnit": "parameter"
+          }
+        },
+        {
+          "id": "moc3:Rotation34@Part62",
+          "parameterIds": ["ParamAngleZ"],
+          "targetDeformerIds": ["Rotation34@Part62"],
+          "axes": [
+            {
+              "id": "ParamAngleZ",
+              "values": [-30, 0, 30]
+            }
+          ],
+          "keyformCount": 3,
+          "interpolation": "grid",
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0.001,
+            "keyToleranceUnit": "parameter"
+          }
+        }
+      ]
+    }
+  ],
+  "shared": [
+    {
+      "defaultValue": 0,
+      "id": "Param95",
+      "maximum": 1,
+      "minimum": 0,
+      "name": "Shrink",
+      "repeat": false,
+      "groupId": "ParamGroup21",
+      "bindings": [
+        {
+          "id": "moc3:blend:Rotation@Part70:754",
+          "parameterIds": ["Param95"],
+          "targetDeformerIds": ["Rotation@Part70"],
+          "axes": [
+            {
+              "id": "Param95",
+              "values": [0, 1]
+            }
+          ],
+          "keyformCount": 2,
+          "interpolation": "grid",
+          "influences": [],
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0,
+            "keyToleranceUnit": "parameter"
+          }
+        },
+        {
+          "id": "moc3:blend:Warp92@Part70:0",
+          "parameterIds": ["Param95"],
+          "targetDeformerIds": ["Warp92@Part70"],
+          "axes": [
+            {
+              "id": "Param95",
+              "values": [0, 1]
+            }
+          ],
+          "keyformCount": 2,
+          "interpolation": "grid",
+          "influences": [],
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0,
+            "keyToleranceUnit": "parameter"
+          }
+        },
+        {
+          "id": "moc3:blend:Warp93@Part70:13",
+          "parameterIds": ["Param95"],
+          "targetDeformerIds": ["Warp93@Part70"],
+          "axes": [
+            {
+              "id": "Param95",
+              "values": [0, 1]
+            }
+          ],
+          "keyformCount": 2,
+          "interpolation": "grid",
+          "influences": [],
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0,
+            "keyToleranceUnit": "parameter"
+          }
+        },
+        {
+          "id": "moc3:blend:Rotation97@Part70:781",
+          "parameterIds": ["Param95"],
+          "targetDeformerIds": ["Rotation97@Part70"],
+          "axes": [
+            {
+              "id": "Param95",
+              "values": [0, 1]
+            }
+          ],
+          "keyformCount": 2,
+          "interpolation": "grid",
+          "influences": [],
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0,
+            "keyToleranceUnit": "parameter"
+          }
+        },
+        {
+          "id": "moc3:blend:Warp40@Part70:104",
+          "parameterIds": ["Param95"],
+          "targetDeformerIds": ["Warp40@Part70"],
+          "axes": [
+            {
+              "id": "Param95",
+              "values": [0, 1]
+            }
+          ],
+          "keyformCount": 2,
+          "interpolation": "grid",
+          "influences": [],
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0,
+            "keyToleranceUnit": "parameter"
+          }
+        },
+        {
+          "id": "moc3:blend:Rotation@Part69:754",
+          "parameterIds": ["Param95"],
+          "targetDeformerIds": ["Rotation@Part69"],
+          "axes": [
+            {
+              "id": "Param95",
+              "values": [0, 1]
+            }
+          ],
+          "keyformCount": 2,
+          "interpolation": "grid",
+          "influences": [],
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0,
+            "keyToleranceUnit": "parameter"
+          }
+        },
+        {
+          "id": "moc3:blend:Warp92@Part69:0",
+          "parameterIds": ["Param95"],
+          "targetDeformerIds": ["Warp92@Part69"],
+          "axes": [
+            {
+              "id": "Param95",
+              "values": [0, 1]
+            }
+          ],
+          "keyformCount": 2,
+          "interpolation": "grid",
+          "influences": [],
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0,
+            "keyToleranceUnit": "parameter"
+          }
+        },
+        {
+          "id": "moc3:blend:Warp93@Part69:13",
+          "parameterIds": ["Param95"],
+          "targetDeformerIds": ["Warp93@Part69"],
+          "axes": [
+            {
+              "id": "Param95",
+              "values": [0, 1]
+            }
+          ],
+          "keyformCount": 2,
+          "interpolation": "grid",
+          "influences": [],
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0,
+            "keyToleranceUnit": "parameter"
+          }
+        },
+        {
+          "id": "moc3:blend:Rotation97@Part69:781",
+          "parameterIds": ["Param95"],
+          "targetDeformerIds": ["Rotation97@Part69"],
+          "axes": [
+            {
+              "id": "Param95",
+              "values": [0, 1]
+            }
+          ],
+          "keyformCount": 2,
+          "interpolation": "grid",
+          "influences": [],
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0,
+            "keyToleranceUnit": "parameter"
+          }
+        },
+        {
+          "id": "moc3:blend:Warp40@Part69:104",
+          "parameterIds": ["Param95"],
+          "targetDeformerIds": ["Warp40@Part69"],
+          "axes": [
+            {
+              "id": "Param95",
+              "values": [0, 1]
+            }
+          ],
+          "keyformCount": 2,
+          "interpolation": "grid",
+          "influences": [],
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0,
+            "keyToleranceUnit": "parameter"
+          }
+        },
+        {
+          "id": "moc3:blend:Rotation@Part62:754",
+          "parameterIds": ["Param95"],
+          "targetDeformerIds": ["Rotation@Part62"],
+          "axes": [
+            {
+              "id": "Param95",
+              "values": [0, 1]
+            }
+          ],
+          "keyformCount": 2,
+          "interpolation": "grid",
+          "influences": [],
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0,
+            "keyToleranceUnit": "parameter"
+          }
+        },
+        {
+          "id": "moc3:blend:Warp92@Part62:0",
+          "parameterIds": ["Param95"],
+          "targetDeformerIds": ["Warp92@Part62"],
+          "axes": [
+            {
+              "id": "Param95",
+              "values": [0, 1]
+            }
+          ],
+          "keyformCount": 2,
+          "interpolation": "grid",
+          "influences": [],
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0,
+            "keyToleranceUnit": "parameter"
+          }
+        },
+        {
+          "id": "moc3:blend:Warp93@Part62:13",
+          "parameterIds": ["Param95"],
+          "targetDeformerIds": ["Warp93@Part62"],
+          "axes": [
+            {
+              "id": "Param95",
+              "values": [0, 1]
+            }
+          ],
+          "keyformCount": 2,
+          "interpolation": "grid",
+          "influences": [],
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0,
+            "keyToleranceUnit": "parameter"
+          }
+        },
+        {
+          "id": "moc3:blend:Rotation97@Part62:781",
+          "parameterIds": ["Param95"],
+          "targetDeformerIds": ["Rotation97@Part62"],
+          "axes": [
+            {
+              "id": "Param95",
+              "values": [0, 1]
+            }
+          ],
+          "keyformCount": 2,
+          "interpolation": "grid",
+          "influences": [],
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0,
+            "keyToleranceUnit": "parameter"
+          }
+        },
+        {
+          "id": "moc3:blend:Warp@Part62:92",
+          "parameterIds": ["Param95"],
+          "targetDeformerIds": ["Warp@Part62"],
+          "axes": [
+            {
+              "id": "Param95",
+              "values": [0, 1]
+            }
+          ],
+          "keyformCount": 2,
+          "interpolation": "grid",
+          "influences": [],
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0,
+            "keyToleranceUnit": "parameter"
+          }
+        }
+      ]
+    },
+    {
+      "defaultValue": 0,
+      "id": "Param115",
+      "maximum": 1,
+      "minimum": -1,
+      "name": "Walking Body Y",
+      "repeat": false,
+      "groupId": "ParamGroup54",
+      "bindings": [
+        {
+          "id": "moc3:blend:Warp92@Part70:1",
+          "parameterIds": ["Param115"],
+          "targetDeformerIds": ["Warp92@Part70"],
+          "axes": [
+            {
+              "id": "Param115",
+              "values": [-1, 0, 1]
+            }
+          ],
+          "keyformCount": 3,
+          "interpolation": "grid",
+          "influences": [],
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0,
+            "keyToleranceUnit": "parameter"
+          }
+        },
+        {
+          "id": "moc3:blend:Warp92@Part69:1",
+          "parameterIds": ["Param115"],
+          "targetDeformerIds": ["Warp92@Part69"],
+          "axes": [
+            {
+              "id": "Param115",
+              "values": [-1, 0, 1]
+            }
+          ],
+          "keyformCount": 3,
+          "interpolation": "grid",
+          "influences": [],
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0,
+            "keyToleranceUnit": "parameter"
+          }
+        },
+        {
+          "id": "moc3:blend:Warp92@Part62:1",
+          "parameterIds": ["Param115"],
+          "targetDeformerIds": ["Warp92@Part62"],
+          "axes": [
+            {
+              "id": "Param115",
+              "values": [-1, 0, 1]
+            }
+          ],
+          "keyformCount": 3,
+          "interpolation": "grid",
+          "influences": [],
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0,
+            "keyToleranceUnit": "parameter"
+          }
+        }
+      ]
+    },
+    {
+      "defaultValue": 0,
+      "id": "Param116",
+      "maximum": 1,
+      "minimum": -1,
+      "name": "Walking Body Z",
+      "repeat": false,
+      "groupId": "ParamGroup54",
+      "bindings": [
+        {
+          "id": "moc3:blend:Warp92@Part70:2",
+          "parameterIds": ["Param116"],
+          "targetDeformerIds": ["Warp92@Part70"],
+          "axes": [
+            {
+              "id": "Param116",
+              "values": [-1, 0, 1]
+            }
+          ],
+          "keyformCount": 3,
+          "interpolation": "grid",
+          "influences": [],
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0,
+            "keyToleranceUnit": "parameter"
+          }
+        },
+        {
+          "id": "moc3:blend:Warp92@Part69:2",
+          "parameterIds": ["Param116"],
+          "targetDeformerIds": ["Warp92@Part69"],
+          "axes": [
+            {
+              "id": "Param116",
+              "values": [-1, 0, 1]
+            }
+          ],
+          "keyformCount": 3,
+          "interpolation": "grid",
+          "influences": [],
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0,
+            "keyToleranceUnit": "parameter"
+          }
+        },
+        {
+          "id": "moc3:blend:Warp92@Part62:2",
+          "parameterIds": ["Param116"],
+          "targetDeformerIds": ["Warp92@Part62"],
+          "axes": [
+            {
+              "id": "Param116",
+              "values": [-1, 0, 1]
+            }
+          ],
+          "keyformCount": 3,
+          "interpolation": "grid",
+          "influences": [],
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0,
+            "keyToleranceUnit": "parameter"
+          }
+        }
+      ]
+    },
+    {
+      "defaultValue": 0,
+      "id": "ParamBodyAngleX",
+      "maximum": 10,
+      "minimum": -10,
+      "name": "Body Angle X",
+      "repeat": false,
+      "bindings": [
+        {
+          "id": "moc3:Warp93@Part70",
+          "parameterIds": ["ParamBodyAngleX"],
+          "targetDeformerIds": ["Warp93@Part70"],
+          "axes": [
+            {
+              "id": "ParamBodyAngleX",
+              "values": [-10, 0, 10]
+            }
+          ],
+          "keyformCount": 3,
+          "interpolation": "grid",
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0.001,
+            "keyToleranceUnit": "parameter"
+          }
+        },
+        {
+          "id": "moc3:Warp93@Part69",
+          "parameterIds": ["ParamBodyAngleX"],
+          "targetDeformerIds": ["Warp93@Part69"],
+          "axes": [
+            {
+              "id": "ParamBodyAngleX",
+              "values": [-10, 0, 10]
+            }
+          ],
+          "keyformCount": 3,
+          "interpolation": "grid",
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0.001,
+            "keyToleranceUnit": "parameter"
+          }
+        },
+        {
+          "id": "moc3:Warp93@Part62",
+          "parameterIds": ["ParamBodyAngleX"],
+          "targetDeformerIds": ["Warp93@Part62"],
+          "axes": [
+            {
+              "id": "ParamBodyAngleX",
+              "values": [-10, 0, 10]
+            }
+          ],
+          "keyformCount": 3,
+          "interpolation": "grid",
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0.001,
+            "keyToleranceUnit": "parameter"
+          }
+        }
+      ]
+    },
+    {
+      "defaultValue": 0,
+      "id": "ParamBodyAngleY",
+      "maximum": 10,
+      "minimum": -10,
+      "name": "Body Angle Y",
+      "repeat": false,
+      "bindings": [
+        {
+          "id": "moc3:Warp92@Part70",
+          "parameterIds": ["ParamBodyAngleZ", "ParamBodyAngleY"],
+          "targetDeformerIds": ["Warp92@Part70"],
+          "axes": [
+            {
+              "id": "ParamBodyAngleZ",
+              "values": [-10, 0, 10]
+            },
+            {
+              "id": "ParamBodyAngleY",
+              "values": [-10, 0, 10]
+            }
+          ],
+          "keyformCount": 9,
+          "interpolation": "grid",
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0.001,
+            "keyToleranceUnit": "parameter"
+          }
+        },
+        {
+          "id": "moc3:Warp92@Part69",
+          "parameterIds": ["ParamBodyAngleZ", "ParamBodyAngleY"],
+          "targetDeformerIds": ["Warp92@Part69"],
+          "axes": [
+            {
+              "id": "ParamBodyAngleZ",
+              "values": [-10, 0, 10]
+            },
+            {
+              "id": "ParamBodyAngleY",
+              "values": [-10, 0, 10]
+            }
+          ],
+          "keyformCount": 9,
+          "interpolation": "grid",
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0.001,
+            "keyToleranceUnit": "parameter"
+          }
+        },
+        {
+          "id": "moc3:Warp92@Part62",
+          "parameterIds": ["ParamBodyAngleZ", "ParamBodyAngleY"],
+          "targetDeformerIds": ["Warp92@Part62"],
+          "axes": [
+            {
+              "id": "ParamBodyAngleZ",
+              "values": [-10, 0, 10]
+            },
+            {
+              "id": "ParamBodyAngleY",
+              "values": [-10, 0, 10]
+            }
+          ],
+          "keyformCount": 9,
+          "interpolation": "grid",
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0.001,
+            "keyToleranceUnit": "parameter"
+          }
+        }
+      ]
+    },
+    {
+      "defaultValue": 0,
+      "id": "ParamBodyAngleZ",
+      "maximum": 10,
+      "minimum": -10,
+      "name": "Body Angle Z",
+      "repeat": false,
+      "bindings": [
+        {
+          "id": "moc3:Warp92@Part70",
+          "parameterIds": ["ParamBodyAngleZ", "ParamBodyAngleY"],
+          "targetDeformerIds": ["Warp92@Part70"],
+          "axes": [
+            {
+              "id": "ParamBodyAngleZ",
+              "values": [-10, 0, 10]
+            },
+            {
+              "id": "ParamBodyAngleY",
+              "values": [-10, 0, 10]
+            }
+          ],
+          "keyformCount": 9,
+          "interpolation": "grid",
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0.001,
+            "keyToleranceUnit": "parameter"
+          }
+        },
+        {
+          "id": "moc3:Warp92@Part69",
+          "parameterIds": ["ParamBodyAngleZ", "ParamBodyAngleY"],
+          "targetDeformerIds": ["Warp92@Part69"],
+          "axes": [
+            {
+              "id": "ParamBodyAngleZ",
+              "values": [-10, 0, 10]
+            },
+            {
+              "id": "ParamBodyAngleY",
+              "values": [-10, 0, 10]
+            }
+          ],
+          "keyformCount": 9,
+          "interpolation": "grid",
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0.001,
+            "keyToleranceUnit": "parameter"
+          }
+        },
+        {
+          "id": "moc3:Warp92@Part62",
+          "parameterIds": ["ParamBodyAngleZ", "ParamBodyAngleY"],
+          "targetDeformerIds": ["Warp92@Part62"],
+          "axes": [
+            {
+              "id": "ParamBodyAngleZ",
+              "values": [-10, 0, 10]
+            },
+            {
+              "id": "ParamBodyAngleY",
+              "values": [-10, 0, 10]
+            }
+          ],
+          "keyformCount": 9,
+          "interpolation": "grid",
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0.001,
+            "keyToleranceUnit": "parameter"
+          }
+        }
+      ]
+    },
+    {
+      "defaultValue": 0,
+      "id": "ParamBreath",
+      "maximum": 1,
+      "minimum": 0,
+      "name": "Breathing",
+      "repeat": false,
+      "bindings": [
+        {
+          "id": "moc3:Warp91@Part70",
+          "parameterIds": ["ParamBreath"],
+          "targetDeformerIds": ["Warp91@Part70"],
+          "axes": [
+            {
+              "id": "ParamBreath",
+              "values": [0, 1]
+            }
+          ],
+          "keyformCount": 2,
+          "interpolation": "grid",
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0.001,
+            "keyToleranceUnit": "parameter"
+          }
+        },
+        {
+          "id": "moc3:Warp91@Part69",
+          "parameterIds": ["ParamBreath"],
+          "targetDeformerIds": ["Warp91@Part69"],
+          "axes": [
+            {
+              "id": "ParamBreath",
+              "values": [0, 1]
+            }
+          ],
+          "keyformCount": 2,
+          "interpolation": "grid",
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0.001,
+            "keyToleranceUnit": "parameter"
+          }
+        },
+        {
+          "id": "moc3:Warp91@Part62",
+          "parameterIds": ["ParamBreath"],
+          "targetDeformerIds": ["Warp91@Part62"],
+          "axes": [
+            {
+              "id": "ParamBreath",
+              "values": [0, 1]
+            }
+          ],
+          "keyformCount": 2,
+          "interpolation": "grid",
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0.001,
+            "keyToleranceUnit": "parameter"
+          }
+        }
+      ]
+    },
+    {
+      "defaultValue": 0,
+      "id": "Param50",
+      "maximum": 1,
+      "minimum": -1,
+      "name": "Head Physics Z",
+      "repeat": false,
+      "groupId": "ParamGroup27",
+      "bindings": [
+        {
+          "id": "moc3:blend:Warp53@Part70:88",
+          "parameterIds": ["Param50"],
+          "targetDeformerIds": ["Warp53@Part70"],
+          "axes": [
+            {
+              "id": "Param50",
+              "values": [-1, 0, 1]
+            }
+          ],
+          "keyformCount": 3,
+          "interpolation": "grid",
+          "influences": [],
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0,
+            "keyToleranceUnit": "parameter"
+          }
+        },
+        {
+          "id": "moc3:blend:Warp53@Part69:88",
+          "parameterIds": ["Param50"],
+          "targetDeformerIds": ["Warp53@Part69"],
+          "axes": [
+            {
+              "id": "Param50",
+              "values": [-1, 0, 1]
+            }
+          ],
+          "keyformCount": 3,
+          "interpolation": "grid",
+          "influences": [],
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0,
+            "keyToleranceUnit": "parameter"
+          }
+        },
+        {
+          "id": "moc3:blend:Warp53@Part62:88",
+          "parameterIds": ["Param50"],
+          "targetDeformerIds": ["Warp53@Part62"],
+          "axes": [
+            {
+              "id": "Param50",
+              "values": [-1, 0, 1]
+            }
+          ],
+          "keyformCount": 3,
+          "interpolation": "grid",
+          "influences": [],
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0,
+            "keyToleranceUnit": "parameter"
+          }
+        }
+      ]
+    },
+    {
+      "defaultValue": 0,
+      "id": "Param57",
+      "maximum": 1,
+      "minimum": -1,
+      "name": "Body Physics Z 1",
+      "repeat": false,
+      "groupId": "ParamGroup27",
+      "bindings": [
+        {
+          "id": "moc3:blend:Warp92@Part70:3",
+          "parameterIds": ["Param57"],
+          "targetDeformerIds": ["Warp92@Part70"],
+          "axes": [
+            {
+              "id": "Param57",
+              "values": [-1, 0, 1]
+            }
+          ],
+          "keyformCount": 3,
+          "interpolation": "grid",
+          "influences": [],
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0,
+            "keyToleranceUnit": "parameter"
+          }
+        },
+        {
+          "id": "moc3:blend:Warp92@Part69:3",
+          "parameterIds": ["Param57"],
+          "targetDeformerIds": ["Warp92@Part69"],
+          "axes": [
+            {
+              "id": "Param57",
+              "values": [-1, 0, 1]
+            }
+          ],
+          "keyformCount": 3,
+          "interpolation": "grid",
+          "influences": [],
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0,
+            "keyToleranceUnit": "parameter"
+          }
+        },
+        {
+          "id": "moc3:blend:Warp92@Part62:3",
+          "parameterIds": ["Param57"],
+          "targetDeformerIds": ["Warp92@Part62"],
+          "axes": [
+            {
+              "id": "Param57",
+              "values": [-1, 0, 1]
+            }
+          ],
+          "keyformCount": 3,
+          "interpolation": "grid",
+          "influences": [],
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0,
+            "keyToleranceUnit": "parameter"
+          }
+        }
+      ]
+    },
+    {
+      "defaultValue": 0,
+      "id": "Param58",
+      "maximum": 1,
+      "minimum": -1,
+      "name": "Body Physics Z 2",
+      "repeat": false,
+      "groupId": "ParamGroup27",
+      "bindings": [
+        {
+          "id": "moc3:blend:Warp92@Part70:4",
+          "parameterIds": ["Param58"],
+          "targetDeformerIds": ["Warp92@Part70"],
+          "axes": [
+            {
+              "id": "Param58",
+              "values": [-1, 0, 1]
+            }
+          ],
+          "keyformCount": 3,
+          "interpolation": "grid",
+          "influences": [],
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0,
+            "keyToleranceUnit": "parameter"
+          }
+        },
+        {
+          "id": "moc3:blend:Warp92@Part69:4",
+          "parameterIds": ["Param58"],
+          "targetDeformerIds": ["Warp92@Part69"],
+          "axes": [
+            {
+              "id": "Param58",
+              "values": [-1, 0, 1]
+            }
+          ],
+          "keyformCount": 3,
+          "interpolation": "grid",
+          "influences": [],
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0,
+            "keyToleranceUnit": "parameter"
+          }
+        },
+        {
+          "id": "moc3:blend:Warp92@Part62:4",
+          "parameterIds": ["Param58"],
+          "targetDeformerIds": ["Warp92@Part62"],
+          "axes": [
+            {
+              "id": "Param58",
+              "values": [-1, 0, 1]
+            }
+          ],
+          "keyformCount": 3,
+          "interpolation": "grid",
+          "influences": [],
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0,
+            "keyToleranceUnit": "parameter"
+          }
+        }
+      ]
+    },
+    {
+      "defaultValue": 0,
+      "id": "Param61",
+      "maximum": 1,
+      "minimum": -1,
+      "name": "Body Physics Z 3",
+      "repeat": false,
+      "groupId": "ParamGroup27",
+      "bindings": [
+        {
+          "id": "moc3:blend:Warp92@Part70:5",
+          "parameterIds": ["Param61"],
+          "targetDeformerIds": ["Warp92@Part70"],
+          "axes": [
+            {
+              "id": "Param61",
+              "values": [-1, 0, 1]
+            }
+          ],
+          "keyformCount": 3,
+          "interpolation": "grid",
+          "influences": [],
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0,
+            "keyToleranceUnit": "parameter"
+          }
+        },
+        {
+          "id": "moc3:blend:Warp92@Part69:5",
+          "parameterIds": ["Param61"],
+          "targetDeformerIds": ["Warp92@Part69"],
+          "axes": [
+            {
+              "id": "Param61",
+              "values": [-1, 0, 1]
+            }
+          ],
+          "keyformCount": 3,
+          "interpolation": "grid",
+          "influences": [],
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0,
+            "keyToleranceUnit": "parameter"
+          }
+        },
+        {
+          "id": "moc3:blend:Warp92@Part62:5",
+          "parameterIds": ["Param61"],
+          "targetDeformerIds": ["Warp92@Part62"],
+          "axes": [
+            {
+              "id": "Param61",
+              "values": [-1, 0, 1]
+            }
+          ],
+          "keyformCount": 3,
+          "interpolation": "grid",
+          "influences": [],
+          "sampling": {
+            "continuousPrecision": "float32",
+            "discretePrecision": "float32",
+            "keyTolerance": 0,
+            "keyToleranceUnit": "parameter"
+          }
+        }
+      ]
+    }
+  ],
+  "note": "Shared body, expression and physics inputs are retained reference context; reproduce only the requested scope and keep other reference inputs at their defaults during comparison."
+}

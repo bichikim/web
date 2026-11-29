@@ -1,0 +1,331 @@
+[
+  {
+    "name": "xy-negative-negative",
+    "kind": "head",
+    "parameters": {
+      "ParamAngleX": -30,
+      "ParamAngleY": -30,
+      "ParamAngleZ": 0,
+      "ParamEyeLOpen": 1,
+      "ParamEyeROpen": 1
+    }
+  },
+  {
+    "name": "x-negative",
+    "kind": "head",
+    "parameters": {
+      "ParamAngleX": -30,
+      "ParamAngleY": 0,
+      "ParamAngleZ": 0,
+      "ParamEyeLOpen": 1,
+      "ParamEyeROpen": 1
+    }
+  },
+  {
+    "name": "xy-negative-positive",
+    "kind": "head",
+    "parameters": {
+      "ParamAngleX": -30,
+      "ParamAngleY": 30,
+      "ParamAngleZ": 0,
+      "ParamEyeLOpen": 1,
+      "ParamEyeROpen": 1
+    }
+  },
+  {
+    "name": "y-negative",
+    "kind": "head",
+    "parameters": {
+      "ParamAngleX": 0,
+      "ParamAngleY": -30,
+      "ParamAngleZ": 0,
+      "ParamEyeLOpen": 1,
+      "ParamEyeROpen": 1
+    }
+  },
+  {
+    "name": "neutral",
+    "kind": "head",
+    "parameters": {
+      "ParamAngleX": 0,
+      "ParamAngleY": 0,
+      "ParamAngleZ": 0,
+      "ParamEyeLOpen": 1,
+      "ParamEyeROpen": 1
+    }
+  },
+  {
+    "name": "y-positive",
+    "kind": "head",
+    "parameters": {
+      "ParamAngleX": 0,
+      "ParamAngleY": 30,
+      "ParamAngleZ": 0,
+      "ParamEyeLOpen": 1,
+      "ParamEyeROpen": 1
+    }
+  },
+  {
+    "name": "xy-positive-negative",
+    "kind": "head",
+    "parameters": {
+      "ParamAngleX": 30,
+      "ParamAngleY": -30,
+      "ParamAngleZ": 0,
+      "ParamEyeLOpen": 1,
+      "ParamEyeROpen": 1
+    }
+  },
+  {
+    "name": "x-positive",
+    "kind": "head",
+    "parameters": {
+      "ParamAngleX": 30,
+      "ParamAngleY": 0,
+      "ParamAngleZ": 0,
+      "ParamEyeLOpen": 1,
+      "ParamEyeROpen": 1
+    }
+  },
+  {
+    "name": "xy-positive-positive",
+    "kind": "head",
+    "parameters": {
+      "ParamAngleX": 30,
+      "ParamAngleY": 30,
+      "ParamAngleZ": 0,
+      "ParamEyeLOpen": 1,
+      "ParamEyeROpen": 1
+    }
+  },
+  {
+    "name": "z-negative",
+    "kind": "head",
+    "parameters": {
+      "ParamAngleX": 0,
+      "ParamAngleY": 0,
+      "ParamAngleZ": -30,
+      "ParamEyeLOpen": 1,
+      "ParamEyeROpen": 1
+    }
+  },
+  {
+    "name": "z-positive",
+    "kind": "head",
+    "parameters": {
+      "ParamAngleX": 0,
+      "ParamAngleY": 0,
+      "ParamAngleZ": 30,
+      "ParamEyeLOpen": 1,
+      "ParamEyeROpen": 1
+    }
+  },
+  {
+    "name": "body-xy-negative-negative",
+    "kind": "body",
+    "parameters": {
+      "ParamEyeLOpen": 1,
+      "ParamEyeROpen": 1,
+      "ParamBodyAngleX": -10,
+      "ParamBodyAngleY": -10,
+      "ParamBodyAngleZ": 0
+    }
+  },
+  {
+    "name": "body-x-negative",
+    "kind": "body",
+    "parameters": {
+      "ParamEyeLOpen": 1,
+      "ParamEyeROpen": 1,
+      "ParamBodyAngleX": -10,
+      "ParamBodyAngleY": 0,
+      "ParamBodyAngleZ": 0
+    }
+  },
+  {
+    "name": "body-xy-negative-positive",
+    "kind": "body",
+    "parameters": {
+      "ParamEyeLOpen": 1,
+      "ParamEyeROpen": 1,
+      "ParamBodyAngleX": -10,
+      "ParamBodyAngleY": 10,
+      "ParamBodyAngleZ": 0
+    }
+  },
+  {
+    "name": "body-y-negative",
+    "kind": "body",
+    "parameters": {
+      "ParamEyeLOpen": 1,
+      "ParamEyeROpen": 1,
+      "ParamBodyAngleX": 0,
+      "ParamBodyAngleY": -10,
+      "ParamBodyAngleZ": 0
+    }
+  },
+  {
+    "name": "body-neutral",
+    "kind": "body",
+    "parameters": {
+      "ParamEyeLOpen": 1,
+      "ParamEyeROpen": 1,
+      "ParamBodyAngleX": 0,
+      "ParamBodyAngleY": 0,
+      "ParamBodyAngleZ": 0
+    }
+  },
+  {
+    "name": "body-y-positive",
+    "kind": "body",
+    "parameters": {
+      "ParamEyeLOpen": 1,
+      "ParamEyeROpen": 1,
+      "ParamBodyAngleX": 0,
+      "ParamBodyAngleY": 10,
+      "ParamBodyAngleZ": 0
+    }
+  },
+  {
+    "name": "body-xy-positive-negative",
+    "kind": "body",
+    "parameters": {
+      "ParamEyeLOpen": 1,
+      "ParamEyeROpen": 1,
+      "ParamBodyAngleX": 10,
+      "ParamBodyAngleY": -10,
+      "ParamBodyAngleZ": 0
+    }
+  },
+  {
+    "name": "body-x-positive",
+    "kind": "body",
+    "parameters": {
+      "ParamEyeLOpen": 1,
+      "ParamEyeROpen": 1,
+      "ParamBodyAngleX": 10,
+      "ParamBodyAngleY": 0,
+      "ParamBodyAngleZ": 0
+    }
+  },
+  {
+    "name": "body-xy-positive-positive",
+    "kind": "body",
+    "parameters": {
+      "ParamEyeLOpen": 1,
+      "ParamEyeROpen": 1,
+      "ParamBodyAngleX": 10,
+      "ParamBodyAngleY": 10,
+      "ParamBodyAngleZ": 0
+    }
+  },
+  {
+    "name": "body-z-negative",
+    "kind": "body",
+    "parameters": {
+      "ParamEyeLOpen": 1,
+      "ParamEyeROpen": 1,
+      "ParamBodyAngleX": 0,
+      "ParamBodyAngleY": 0,
+      "ParamBodyAngleZ": -10
+    }
+  },
+  {
+    "name": "body-z-positive",
+    "kind": "body",
+    "parameters": {
+      "ParamEyeLOpen": 1,
+      "ParamEyeROpen": 1,
+      "ParamBodyAngleX": 0,
+      "ParamBodyAngleY": 0,
+      "ParamBodyAngleZ": 10
+    }
+  },
+  {
+    "name": "breath-rest",
+    "kind": "breath",
+    "parameters": {
+      "ParamEyeLOpen": 1,
+      "ParamEyeROpen": 1,
+      "ParamBreath": 0
+    }
+  },
+  {
+    "name": "breath-middle",
+    "kind": "breath",
+    "parameters": {
+      "ParamEyeLOpen": 1,
+      "ParamEyeROpen": 1,
+      "ParamBreath": 0.5
+    }
+  },
+  {
+    "name": "breath-full",
+    "kind": "breath",
+    "parameters": {
+      "ParamEyeLOpen": 1,
+      "ParamEyeROpen": 1,
+      "ParamBreath": 1
+    }
+  },
+  {
+    "name": "combined--1--1",
+    "kind": "combined",
+    "parameters": {
+      "ParamEyeLOpen": 1,
+      "ParamEyeROpen": 1,
+      "ParamAngleX": -30,
+      "ParamAngleY": -30,
+      "ParamAngleZ": -15,
+      "ParamBodyAngleX": 10,
+      "ParamBodyAngleY": -10,
+      "ParamBodyAngleZ": 10,
+      "ParamBreath": 1
+    }
+  },
+  {
+    "name": "combined--1-1",
+    "kind": "combined",
+    "parameters": {
+      "ParamEyeLOpen": 1,
+      "ParamEyeROpen": 1,
+      "ParamAngleX": -30,
+      "ParamAngleY": 30,
+      "ParamAngleZ": -15,
+      "ParamBodyAngleX": 10,
+      "ParamBodyAngleY": 10,
+      "ParamBodyAngleZ": 10,
+      "ParamBreath": 1
+    }
+  },
+  {
+    "name": "combined-1--1",
+    "kind": "combined",
+    "parameters": {
+      "ParamEyeLOpen": 1,
+      "ParamEyeROpen": 1,
+      "ParamAngleX": 30,
+      "ParamAngleY": -30,
+      "ParamAngleZ": 15,
+      "ParamBodyAngleX": -10,
+      "ParamBodyAngleY": -10,
+      "ParamBodyAngleZ": -10,
+      "ParamBreath": 1
+    }
+  },
+  {
+    "name": "combined-1-1",
+    "kind": "combined",
+    "parameters": {
+      "ParamEyeLOpen": 1,
+      "ParamEyeROpen": 1,
+      "ParamAngleX": 30,
+      "ParamAngleY": 30,
+      "ParamAngleZ": 15,
+      "ParamBodyAngleX": -10,
+      "ParamBodyAngleY": 10,
+      "ParamBodyAngleZ": -10,
+      "ParamBreath": 1
+    }
+  }
+]

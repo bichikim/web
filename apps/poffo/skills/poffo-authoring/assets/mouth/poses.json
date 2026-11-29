@@ -1,0 +1,340 @@
+[
+  {
+    "name": "form--1-open-0",
+    "category": "expression",
+    "parameters": {
+      "ParamMouthForm": -1,
+      "ParamMouthOpenY": 0
+    }
+  },
+  {
+    "name": "form--1-open-0.25",
+    "category": "expression",
+    "parameters": {
+      "ParamMouthForm": -1,
+      "ParamMouthOpenY": 0.25
+    }
+  },
+  {
+    "name": "form--1-open-0.5",
+    "category": "expression",
+    "parameters": {
+      "ParamMouthForm": -1,
+      "ParamMouthOpenY": 0.5
+    }
+  },
+  {
+    "name": "form--1-open-1",
+    "category": "expression",
+    "parameters": {
+      "ParamMouthForm": -1,
+      "ParamMouthOpenY": 1
+    }
+  },
+  {
+    "name": "form-0-open-0",
+    "category": "expression",
+    "parameters": {
+      "ParamMouthForm": 0,
+      "ParamMouthOpenY": 0
+    }
+  },
+  {
+    "name": "form-0-open-0.25",
+    "category": "expression",
+    "parameters": {
+      "ParamMouthForm": 0,
+      "ParamMouthOpenY": 0.25
+    }
+  },
+  {
+    "name": "form-0-open-0.5",
+    "category": "expression",
+    "parameters": {
+      "ParamMouthForm": 0,
+      "ParamMouthOpenY": 0.5
+    }
+  },
+  {
+    "name": "form-0-open-1",
+    "category": "expression",
+    "parameters": {
+      "ParamMouthForm": 0,
+      "ParamMouthOpenY": 1
+    }
+  },
+  {
+    "name": "form-1-open-0",
+    "category": "expression",
+    "parameters": {
+      "ParamMouthForm": 1,
+      "ParamMouthOpenY": 0
+    }
+  },
+  {
+    "name": "form-1-open-0.25",
+    "category": "expression",
+    "parameters": {
+      "ParamMouthForm": 1,
+      "ParamMouthOpenY": 0.25
+    }
+  },
+  {
+    "name": "form-1-open-0.5",
+    "category": "expression",
+    "parameters": {
+      "ParamMouthForm": 1,
+      "ParamMouthOpenY": 0.5
+    }
+  },
+  {
+    "name": "form-1-open-1",
+    "category": "expression",
+    "parameters": {
+      "ParamMouthForm": 1,
+      "ParamMouthOpenY": 1
+    }
+  },
+  {
+    "name": "head-neutral-open-0",
+    "category": "head",
+    "parameters": {
+      "ParamAngleX": 0,
+      "ParamAngleY": 0,
+      "ParamAngleZ": 0,
+      "ParamMouthOpenY": 0,
+      "ParamMouthForm": 0
+    }
+  },
+  {
+    "name": "head-x-negative-open-0",
+    "category": "head",
+    "parameters": {
+      "ParamAngleX": -30,
+      "ParamAngleY": 0,
+      "ParamAngleZ": 0,
+      "ParamMouthOpenY": 0,
+      "ParamMouthForm": 0
+    }
+  },
+  {
+    "name": "head-x-positive-open-0",
+    "category": "head",
+    "parameters": {
+      "ParamAngleX": 30,
+      "ParamAngleY": 0,
+      "ParamAngleZ": 0,
+      "ParamMouthOpenY": 0,
+      "ParamMouthForm": 0
+    }
+  },
+  {
+    "name": "head-y-negative-open-0",
+    "category": "head",
+    "parameters": {
+      "ParamAngleX": 0,
+      "ParamAngleY": -30,
+      "ParamAngleZ": 0,
+      "ParamMouthOpenY": 0,
+      "ParamMouthForm": 0
+    }
+  },
+  {
+    "name": "head-y-positive-open-0",
+    "category": "head",
+    "parameters": {
+      "ParamAngleX": 0,
+      "ParamAngleY": 30,
+      "ParamAngleZ": 0,
+      "ParamMouthOpenY": 0,
+      "ParamMouthForm": 0
+    }
+  },
+  {
+    "name": "head-z-negative-open-0",
+    "category": "head",
+    "parameters": {
+      "ParamAngleX": 0,
+      "ParamAngleY": 0,
+      "ParamAngleZ": -30,
+      "ParamMouthOpenY": 0,
+      "ParamMouthForm": 0
+    }
+  },
+  {
+    "name": "head-z-positive-open-0",
+    "category": "head",
+    "parameters": {
+      "ParamAngleX": 0,
+      "ParamAngleY": 0,
+      "ParamAngleZ": 30,
+      "ParamMouthOpenY": 0,
+      "ParamMouthForm": 0
+    }
+  },
+  {
+    "name": "head-xy-negative-negative-open-0",
+    "category": "head",
+    "parameters": {
+      "ParamAngleX": -30,
+      "ParamAngleY": -30,
+      "ParamAngleZ": 0,
+      "ParamMouthOpenY": 0,
+      "ParamMouthForm": 0
+    }
+  },
+  {
+    "name": "head-xy-negative-positive-open-0",
+    "category": "head",
+    "parameters": {
+      "ParamAngleX": -30,
+      "ParamAngleY": 30,
+      "ParamAngleZ": 0,
+      "ParamMouthOpenY": 0,
+      "ParamMouthForm": 0
+    }
+  },
+  {
+    "name": "head-xy-positive-negative-open-0",
+    "category": "head",
+    "parameters": {
+      "ParamAngleX": 30,
+      "ParamAngleY": -30,
+      "ParamAngleZ": 0,
+      "ParamMouthOpenY": 0,
+      "ParamMouthForm": 0
+    }
+  },
+  {
+    "name": "head-xy-positive-positive-open-0",
+    "category": "head",
+    "parameters": {
+      "ParamAngleX": 30,
+      "ParamAngleY": 30,
+      "ParamAngleZ": 0,
+      "ParamMouthOpenY": 0,
+      "ParamMouthForm": 0
+    }
+  },
+  {
+    "name": "head-neutral-open-1",
+    "category": "head",
+    "parameters": {
+      "ParamAngleX": 0,
+      "ParamAngleY": 0,
+      "ParamAngleZ": 0,
+      "ParamMouthOpenY": 1,
+      "ParamMouthForm": 0
+    }
+  },
+  {
+    "name": "head-x-negative-open-1",
+    "category": "head",
+    "parameters": {
+      "ParamAngleX": -30,
+      "ParamAngleY": 0,
+      "ParamAngleZ": 0,
+      "ParamMouthOpenY": 1,
+      "ParamMouthForm": 0
+    }
+  },
+  {
+    "name": "head-x-positive-open-1",
+    "category": "head",
+    "parameters": {
+      "ParamAngleX": 30,
+      "ParamAngleY": 0,
+      "ParamAngleZ": 0,
+      "ParamMouthOpenY": 1,
+      "ParamMouthForm": 0
+    }
+  },
+  {
+    "name": "head-y-negative-open-1",
+    "category": "head",
+    "parameters": {
+      "ParamAngleX": 0,
+      "ParamAngleY": -30,
+      "ParamAngleZ": 0,
+      "ParamMouthOpenY": 1,
+      "ParamMouthForm": 0
+    }
+  },
+  {
+    "name": "head-y-positive-open-1",
+    "category": "head",
+    "parameters": {
+      "ParamAngleX": 0,
+      "ParamAngleY": 30,
+      "ParamAngleZ": 0,
+      "ParamMouthOpenY": 1,
+      "ParamMouthForm": 0
+    }
+  },
+  {
+    "name": "head-z-negative-open-1",
+    "category": "head",
+    "parameters": {
+      "ParamAngleX": 0,
+      "ParamAngleY": 0,
+      "ParamAngleZ": -30,
+      "ParamMouthOpenY": 1,
+      "ParamMouthForm": 0
+    }
+  },
+  {
+    "name": "head-z-positive-open-1",
+    "category": "head",
+    "parameters": {
+      "ParamAngleX": 0,
+      "ParamAngleY": 0,
+      "ParamAngleZ": 30,
+      "ParamMouthOpenY": 1,
+      "ParamMouthForm": 0
+    }
+  },
+  {
+    "name": "head-xy-negative-negative-open-1",
+    "category": "head",
+    "parameters": {
+      "ParamAngleX": -30,
+      "ParamAngleY": -30,
+      "ParamAngleZ": 0,
+      "ParamMouthOpenY": 1,
+      "ParamMouthForm": 0
+    }
+  },
+  {
+    "name": "head-xy-negative-positive-open-1",
+    "category": "head",
+    "parameters": {
+      "ParamAngleX": -30,
+      "ParamAngleY": 30,
+      "ParamAngleZ": 0,
+      "ParamMouthOpenY": 1,
+      "ParamMouthForm": 0
+    }
+  },
+  {
+    "name": "head-xy-positive-negative-open-1",
+    "category": "head",
+    "parameters": {
+      "ParamAngleX": 30,
+      "ParamAngleY": -30,
+      "ParamAngleZ": 0,
+      "ParamMouthOpenY": 1,
+      "ParamMouthForm": 0
+    }
+  },
+  {
+    "name": "head-xy-positive-positive-open-1",
+    "category": "head",
+    "parameters": {
+      "ParamAngleX": 30,
+      "ParamAngleY": 30,
+      "ParamAngleZ": 0,
+      "ParamMouthOpenY": 1,
+      "ParamMouthForm": 0
+    }
+  }
+]

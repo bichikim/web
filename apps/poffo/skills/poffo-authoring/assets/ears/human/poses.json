@@ -1,0 +1,123 @@
+[
+  {
+    "name": "xy-negative-negative",
+    "kind": "head",
+    "parameters": {
+      "ParamAngleX": -30,
+      "ParamAngleY": -30,
+      "ParamAngleZ": 0,
+      "ParamEyeLOpen": 1,
+      "ParamEyeROpen": 1
+    }
+  },
+  {
+    "name": "x-negative",
+    "kind": "head",
+    "parameters": {
+      "ParamAngleX": -30,
+      "ParamAngleY": 0,
+      "ParamAngleZ": 0,
+      "ParamEyeLOpen": 1,
+      "ParamEyeROpen": 1
+    }
+  },
+  {
+    "name": "xy-negative-positive",
+    "kind": "head",
+    "parameters": {
+      "ParamAngleX": -30,
+      "ParamAngleY": 30,
+      "ParamAngleZ": 0,
+      "ParamEyeLOpen": 1,
+      "ParamEyeROpen": 1
+    }
+  },
+  {
+    "name": "y-negative",
+    "kind": "head",
+    "parameters": {
+      "ParamAngleX": 0,
+      "ParamAngleY": -30,
+      "ParamAngleZ": 0,
+      "ParamEyeLOpen": 1,
+      "ParamEyeROpen": 1
+    }
+  },
+  {
+    "name": "neutral",
+    "kind": "head",
+    "parameters": {
+      "ParamAngleX": 0,
+      "ParamAngleY": 0,
+      "ParamAngleZ": 0,
+      "ParamEyeLOpen": 1,
+      "ParamEyeROpen": 1
+    }
+  },
+  {
+    "name": "y-positive",
+    "kind": "head",
+    "parameters": {
+      "ParamAngleX": 0,
+      "ParamAngleY": 30,
+      "ParamAngleZ": 0,
+      "ParamEyeLOpen": 1,
+      "ParamEyeROpen": 1
+    }
+  },
+  {
+    "name": "xy-positive-negative",
+    "kind": "head",
+    "parameters": {
+      "ParamAngleX": 30,
+      "ParamAngleY": -30,
+      "ParamAngleZ": 0,
+      "ParamEyeLOpen": 1,
+      "ParamEyeROpen": 1
+    }
+  },
+  {
+    "name": "x-positive",
+    "kind": "head",
+    "parameters": {
+      "ParamAngleX": 30,
+      "ParamAngleY": 0,
+      "ParamAngleZ": 0,
+      "ParamEyeLOpen": 1,
+      "ParamEyeROpen": 1
+    }
+  },
+  {
+    "name": "xy-positive-positive",
+    "kind": "head",
+    "parameters": {
+      "ParamAngleX": 30,
+      "ParamAngleY": 30,
+      "ParamAngleZ": 0,
+      "ParamEyeLOpen": 1,
+      "ParamEyeROpen": 1
+    }
+  },
+  {
+    "name": "z-negative",
+    "kind": "head",
+    "parameters": {
+      "ParamAngleX": 0,
+      "ParamAngleY": 0,
+      "ParamAngleZ": -30,
+      "ParamEyeLOpen": 1,
+      "ParamEyeROpen": 1
+    }
+  },
+  {
+    "name": "z-positive",
+    "kind": "head",
+    "parameters": {
+      "ParamAngleX": 0,
+      "ParamAngleY": 0,
+      "ParamAngleZ": 30,
+      "ParamEyeLOpen": 1,
+      "ParamEyeROpen": 1
+    }
+  }
+]

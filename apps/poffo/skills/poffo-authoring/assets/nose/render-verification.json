@@ -1,0 +1,134 @@
+{
+  "referenceSha256": "da8622968a8e269d96091293550188c76d93fb63045ad198845776f00e92ae50",
+  "complete": true,
+  "poses": [
+    {
+      "name": "head--30--30",
+      "parameters": {
+        "ParamAngleX": -30,
+        "ParamAngleY": -30
+      }
+    },
+    {
+      "name": "head--30-0",
+      "parameters": {
+        "ParamAngleX": -30,
+        "ParamAngleY": 0
+      }
+    },
+    {
+      "name": "head--30-30",
+      "parameters": {
+        "ParamAngleX": -30,
+        "ParamAngleY": 30
+      }
+    },
+    {
+      "name": "head-0--30",
+      "parameters": {
+        "ParamAngleX": 0,
+        "ParamAngleY": -30
+      }
+    },
+    {
+      "name": "head-0-0",
+      "parameters": {
+        "ParamAngleX": 0,
+        "ParamAngleY": 0
+      }
+    },
+    {
+      "name": "head-0-30",
+      "parameters": {
+        "ParamAngleX": 0,
+        "ParamAngleY": 30
+      }
+    },
+    {
+      "name": "head-30--30",
+      "parameters": {
+        "ParamAngleX": 30,
+        "ParamAngleY": -30
+      }
+    },
+    {
+      "name": "head-30-0",
+      "parameters": {
+        "ParamAngleX": 30,
+        "ParamAngleY": 0
+      }
+    },
+    {
+      "name": "head-30-30",
+      "parameters": {
+        "ParamAngleX": 30,
+        "ParamAngleY": 30
+      }
+    },
+    {
+      "name": "tilt--30",
+      "parameters": {
+        "ParamAngleZ": -30
+      }
+    },
+    {
+      "name": "tilt-30",
+      "parameters": {
+        "ParamAngleZ": 30
+      }
+    }
+  ],
+  "artifacts": [
+    {
+      "hash": "d8acfbffa4b50a8b8f851c925c3b1f5acbd1b7d5eb658d0e98591e441b9bb186",
+      "path": "reference-renders/head--30--30.png"
+    },
+    {
+      "hash": "fe4d2402314fe4095f9b58a5ce6fcb09805fde9e29ebf024b0be6f2725463016",
+      "path": "reference-renders/head--30-0.png"
+    },
+    {
+      "hash": "49a124a97266d4740e3bb53c5129f2e877391cf769940099a10d14e4ee9f9d96",
+      "path": "reference-renders/head--30-30.png"
+    },
+    {
+      "hash": "adea57b4bfad556a0fe4ad877ce813e282c9d8205c73981efbcabf03afb4648c",
+      "path": "reference-renders/head-0--30.png"
+    },
+    {
+      "hash": "1f430b0d17938a8c27444acbe3435342ee4e67403d338edabc53ba02713eb321",
+      "path": "reference-renders/head-0-0.png"
+    },
+    {
+      "hash": "5f2fdc0b20899c93eb4e77c115f31a5645437548bcc2bea2595936ec8c0c6f52",
+      "path": "reference-renders/head-0-30.png"
+    },
+    {
+      "hash": "f3465e91d4d4ccfb513d1d75aa196eb800f293e418dfcd6e0b4680617e534c85",
+      "path": "reference-renders/head-30--30.png"
+    },
+    {
+      "hash": "5e76cd75b5b8dd414f236cb3ebfba56eff3fa93b6919242b2ba0330b1678ad4b",
+      "path": "reference-renders/head-30-0.png"
+    },
+    {
+      "hash": "be21970899ac869294f4ffbc0d102956f6ad2c2d2d4ffa89fbbbd8e239d5c11b",
+      "path": "reference-renders/head-30-30.png"
+    },
+    {
+      "hash": "6cbf20fab32ffa309887f85df84484d681691ed99120e51a9b415c0f643cdd09",
+      "path": "reference-renders/tilt--30.png"
+    },
+    {
+      "hash": "3b7da70fd15332e4d75a054786ae16b7e61482c8f74719fd8a2d58c2e771ef81",
+      "path": "reference-renders/tilt-30.png"
+    }
+  ],
+  "fixedCrop": {
+    "x": 150,
+    "y": 400,
+    "width": 620,
+    "height": 486
+  },
+  "poseSpecificNormalization": false
+}

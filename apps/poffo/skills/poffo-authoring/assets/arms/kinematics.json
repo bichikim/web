@@ -1,0 +1,2454 @@
+{
+  "scope": "Original rotation-bone origins evaluated through all retained ancestors; source joint angles in reference world coordinates, not guaranteed independent of torso corrections. Use shoulder-relative directions and body frame when adapting.",
+  "poses": [
+    {
+      "name": "neutral",
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1826.560302734375,
+            1449.4444580078125
+          ],
+          "elbow": [
+            1547.560302734375,
+            2105.22705078125
+          ],
+          "wrist": [
+            1241.5621337890625,
+            2822.537109375
+          ],
+          "upperLength": 712.6652853792249,
+          "forearmLength": 779.8516522760294,
+          "upperAngleDegrees": 113.04712694151344,
+          "forearmAngleDegrees": 113.10266945071123,
+          "elbowAngleDegrees": 0.05554250919783499
+        },
+        "right": {
+          "shoulder": [
+            2437.297119140625,
+            1449.4443359375
+          ],
+          "elbow": [
+            2716.29296875,
+            2105.228759765625
+          ],
+          "wrist": [
+            3022.286376953125,
+            2822.540771484375
+          ],
+          "upperLength": 712.6653454706794,
+          "forearmLength": 779.8515807637788,
+          "upperAngleDegrees": 66.95323773332433,
+          "forearmAngleDegrees": 66.89770857599643,
+          "elbowAngleDegrees": -0.05552915732789643
+        }
+      }
+    },
+    {
+      "name": "bare-neutral",
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param49": 1
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1826.7828369140625,
+            1449.07373046875
+          ],
+          "elbow": [
+            1625.005615234375,
+            2132.57763671875
+          ],
+          "wrist": [
+            1403.48095703125,
+            2880.304443359375
+          ],
+          "upperLength": 712.6651647497459,
+          "forearmLength": 779.8516215030894,
+          "upperAngleDegrees": 106.44713002526231,
+          "forearmAngleDegrees": 106.50266897143172,
+          "elbowAngleDegrees": 0.05553894616946309
+        },
+        "right": {
+          "shoulder": [
+            2437.07470703125,
+            1449.0736083984375
+          ],
+          "elbow": [
+            2638.847412109375,
+            2132.578857421875
+          ],
+          "wrist": [
+            2860.3671875,
+            2880.30712890625
+          ],
+          "upperLength": 712.6651738068414,
+          "forearmLength": 779.8516390097055,
+          "upperAngleDegrees": 73.55324880048362,
+          "forearmAngleDegrees": 73.49770556268466,
+          "elbowAngleDegrees": -0.05554323779892911
+        }
+      }
+    },
+    {
+      "name": "body-xy-negative-negative",
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": -10,
+        "ParamBodyAngleY": -10,
+        "ParamBodyAngleZ": 0
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1757.919677734375,
+            1939.521240234375
+          ],
+          "elbow": [
+            1489.059326171875,
+            2599.52587890625
+          ],
+          "wrist": [
+            1194.15234375,
+            3321.46630859375
+          ],
+          "upperLength": 712.6654276101117,
+          "forearmLength": 779.8513398709707,
+          "upperAngleDegrees": 112.16408038190112,
+          "forearmAngleDegrees": 112.21962830170929,
+          "elbowAngleDegrees": 0.05554791980819118
+        },
+        "right": {
+          "shoulder": [
+            2331.461181640625,
+            1942.4578857421875
+          ],
+          "elbow": [
+            2622.9287109375,
+            2592.795166015625
+          ],
+          "wrist": [
+            2942.563720703125,
+            3304.133056640625
+          ],
+          "upperLength": 712.665348356349,
+          "forearmLength": 779.851353853217,
+          "upperAngleDegrees": 65.85907809284237,
+          "forearmAngleDegrees": 65.80354596019758,
+          "elbowAngleDegrees": -0.05553213264477108
+        }
+      }
+    },
+    {
+      "name": "body-x-negative",
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": -10,
+        "ParamBodyAngleY": 0,
+        "ParamBodyAngleZ": 0
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1757.924072265625,
+            1449.3963623046875
+          ],
+          "elbow": [
+            1489.0655517578125,
+            2109.401611328125
+          ],
+          "wrist": [
+            1194.160400390625,
+            2831.343017578125
+          ],
+          "upperLength": 712.6653020795524,
+          "forearmLength": 779.8515514898533,
+          "upperAngleDegrees": 112.16392553712353,
+          "forearmAngleDegrees": 112.2194766316715,
+          "elbowAngleDegrees": 0.05555109454792273
+        },
+        "right": {
+          "shoulder": [
+            2331.459228515625,
+            1449.5030517578125
+          ],
+          "elbow": [
+            2622.923583984375,
+            2099.841796875
+          ],
+          "wrist": [
+            2942.555419921875,
+            2811.181396484375
+          ],
+          "upperLength": 712.6653870572164,
+          "forearmLength": 779.8516118577962,
+          "upperAngleDegrees": 65.8593591064443,
+          "forearmAngleDegrees": 65.80381011818073,
+          "elbowAngleDegrees": -0.05554898826358112
+        }
+      }
+    },
+    {
+      "name": "body-xy-negative-positive",
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": -10,
+        "ParamBodyAngleY": 10,
+        "ParamBodyAngleZ": 0
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1757.91943359375,
+            1299.757080078125
+          ],
+          "elbow": [
+            1489.403076171875,
+            1959.901611328125
+          ],
+          "wrist": [
+            1194.8721923828125,
+            2681.995849609375
+          ],
+          "upperLength": 712.6653045731878,
+          "forearmLength": 779.851607977149,
+          "upperAngleDegrees": 112.13422503730199,
+          "forearmAngleDegrees": 112.18977490602003,
+          "elbowAngleDegrees": 0.05554986871800338
+        },
+        "right": {
+          "shoulder": [
+            2331.463623046875,
+            1296.81201171875
+          ],
+          "elbow": [
+            2623.40771484375,
+            1946.9354248046875
+          ],
+          "wrist": [
+            2943.564208984375,
+            2658.038818359375
+          ],
+          "upperLength": 712.6652825679182,
+          "forearmLength": 779.8514070420139,
+          "upperAngleDegrees": 65.81708288034655,
+          "forearmAngleDegrees": 65.76153705244366,
+          "elbowAngleDegrees": -0.05554582790284712
+        }
+      }
+    },
+    {
+      "name": "body-y-negative",
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": 0,
+        "ParamBodyAngleY": -10,
+        "ParamBodyAngleZ": 0
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1826.55615234375,
+            1940.8436279296875
+          ],
+          "elbow": [
+            1547.5572509765625,
+            2596.626708984375
+          ],
+          "wrist": [
+            1241.5601806640625,
+            3313.93701171875
+          ],
+          "upperLength": 712.6653045867158,
+          "forearmLength": 779.8514457566349,
+          "upperAngleDegrees": 113.04703029693106,
+          "forearmAngleDegrees": 113.10258816910917,
+          "elbowAngleDegrees": 0.055557872178155776
+        },
+        "right": {
+          "shoulder": [
+            2437.2998046875,
+            1940.8460693359375
+          ],
+          "elbow": [
+            2716.294921875,
+            2596.630859375
+          ],
+          "wrist": [
+            3022.287353515625,
+            3313.943115234375
+          ],
+          "upperLength": 712.6653957230168,
+          "forearmLength": 779.8514221487374,
+          "upperAngleDegrees": 66.95330344370298,
+          "forearmAngleDegrees": 66.89778160840358,
+          "elbowAngleDegrees": -0.05552183529937338
+        }
+      }
+    },
+    {
+      "name": "body-neutral",
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": 0,
+        "ParamBodyAngleY": 0,
+        "ParamBodyAngleZ": 0
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1826.560302734375,
+            1449.4444580078125
+          ],
+          "elbow": [
+            1547.560302734375,
+            2105.22705078125
+          ],
+          "wrist": [
+            1241.5621337890625,
+            2822.537109375
+          ],
+          "upperLength": 712.6652853792249,
+          "forearmLength": 779.8516522760294,
+          "upperAngleDegrees": 113.04712694151344,
+          "forearmAngleDegrees": 113.10266945071123,
+          "elbowAngleDegrees": 0.05554250919783499
+        },
+        "right": {
+          "shoulder": [
+            2437.297119140625,
+            1449.4443359375
+          ],
+          "elbow": [
+            2716.29296875,
+            2105.228759765625
+          ],
+          "wrist": [
+            3022.286376953125,
+            2822.540771484375
+          ],
+          "upperLength": 712.6653454706794,
+          "forearmLength": 779.8515807637788,
+          "upperAngleDegrees": 66.95323773332433,
+          "forearmAngleDegrees": 66.89770857599643,
+          "elbowAngleDegrees": -0.05552915732789643
+        }
+      }
+    },
+    {
+      "name": "body-y-positive",
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": 0,
+        "ParamBodyAngleY": 10,
+        "ParamBodyAngleZ": 0
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1826.5548095703125,
+            1298.4188232421875
+          ],
+          "elbow": [
+            1547.55224609375,
+            1954.2003173828125
+          ],
+          "wrist": [
+            1241.5513916015625,
+            2671.509033203125
+          ],
+          "upperLength": 712.6652780119176,
+          "forearmLength": 779.8514709492665,
+          "upperAngleDegrees": 113.04735116485624,
+          "forearmAngleDegrees": 113.10288964447928,
+          "elbowAngleDegrees": 0.05553847962301006
+        },
+        "right": {
+          "shoulder": [
+            2437.301025390625,
+            1298.415283203125
+          ],
+          "elbow": [
+            2716.294677734375,
+            1954.2005615234375
+          ],
+          "wrist": [
+            3022.285888671875,
+            2671.513427734375
+          ],
+          "upperLength": 712.6652715754816,
+          "forearmLength": 779.8515045845254,
+          "upperAngleDegrees": 66.9534271804622,
+          "forearmAngleDegrees": 66.89788169642797,
+          "elbowAngleDegrees": -0.055545484034269066
+        }
+      }
+    },
+    {
+      "name": "body-xy-positive-negative",
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": 10,
+        "ParamBodyAngleY": -10,
+        "ParamBodyAngleZ": 0
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1932.3948974609375,
+            1942.456298828125
+          ],
+          "elbow": [
+            1640.92724609375,
+            2592.79345703125
+          ],
+          "wrist": [
+            1321.291748046875,
+            3304.13134765625
+          ],
+          "upperLength": 712.6652868866427,
+          "forearmLength": 779.851553983512,
+          "upperAngleDegrees": 114.14093487663109,
+          "forearmAngleDegrees": 114.19648676217992,
+          "elbowAngleDegrees": 0.05555188554876622
+        },
+        "right": {
+          "shoulder": [
+            2505.936279296875,
+            1939.5240478515625
+          ],
+          "elbow": [
+            2774.796630859375,
+            2599.528564453125
+          ],
+          "wrist": [
+            3069.703857421875,
+            3321.468994140625
+          ],
+          "upperLength": 712.6653145599086,
+          "forearmLength": 779.8514321947212,
+          "upperAngleDegrees": 67.83591591565798,
+          "forearmAngleDegrees": 67.78035509323446,
+          "elbowAngleDegrees": -0.05556082242355842
+        }
+      }
+    },
+    {
+      "name": "body-x-positive",
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": 10,
+        "ParamBodyAngleY": 0,
+        "ParamBodyAngleZ": 0
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1932.398193359375,
+            1449.503173828125
+          ],
+          "elbow": [
+            1640.93310546875,
+            2099.841552734375
+          ],
+          "wrist": [
+            1321.300537109375,
+            2811.1806640625
+          ],
+          "upperLength": 712.6653524182993,
+          "forearmLength": 779.851466665991,
+          "upperAngleDegrees": 114.14070666909066,
+          "forearmAngleDegrees": 114.1962536689289,
+          "elbowAngleDegrees": 0.055546999838270494
+        },
+        "right": {
+          "shoulder": [
+            2505.933349609375,
+            1449.3963623046875
+          ],
+          "elbow": [
+            2774.790771484375,
+            2109.40185546875
+          ],
+          "wrist": [
+            3069.694580078125,
+            2831.34375
+          ],
+          "upperLength": 712.6651137133127,
+          "forearmLength": 779.8514957365085,
+          "upperAngleDegrees": 67.83616366736653,
+          "forearmAngleDegrees": 67.78062826220976,
+          "elbowAngleDegrees": -0.055535405156774686
+        }
+      }
+    },
+    {
+      "name": "body-xy-positive-positive",
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": 10,
+        "ParamBodyAngleY": 10,
+        "ParamBodyAngleZ": 0
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1932.3922119140625,
+            1296.814208984375
+          ],
+          "elbow": [
+            1640.444091796875,
+            1946.935791015625
+          ],
+          "wrist": [
+            1320.2830810546875,
+            2658.037353515625
+          ],
+          "upperLength": 712.6652624218295,
+          "forearmLength": 779.8515916438208,
+          "upperAngleDegrees": 114.1832728658567,
+          "forearmAngleDegrees": 114.23882075812922,
+          "elbowAngleDegrees": 0.055547892272556965
+        },
+        "right": {
+          "shoulder": [
+            2505.9365234375,
+            1299.75341796875
+          ],
+          "elbow": [
+            2774.44677734375,
+            1959.900390625
+          ],
+          "wrist": [
+            3068.970947265625,
+            2681.997314453125
+          ],
+          "upperLength": 712.6652664189622,
+          "forearmLength": 779.851558997102,
+          "upperAngleDegrees": 67.86630345512445,
+          "forearmAngleDegrees": 67.8107563482715,
+          "elbowAngleDegrees": -0.0555471068529414
+        }
+      }
+    },
+    {
+      "name": "body-z-negative",
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": 0,
+        "ParamBodyAngleY": 0,
+        "ParamBodyAngleZ": -10
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1682.734130859375,
+            1497.8040771484375
+          ],
+          "elbow": [
+            1496.4268798828125,
+            2185.685791015625
+          ],
+          "wrist": [
+            1291.825927734375,
+            2938.219482421875
+          ],
+          "upperLength": 712.6651696549391,
+          "forearmLength": 779.8515924979345,
+          "upperAngleDegrees": 105.15453004449886,
+          "forearmAngleDegrees": 105.21007298370832,
+          "elbowAngleDegrees": 0.0555429392094311
+        },
+        "right": {
+          "shoulder": [
+            2289.47509765625,
+            1431.7576904296875
+          ],
+          "elbow": [
+            2666.206298828125,
+            2036.7083740234375
+          ],
+          "wrist": [
+            3079.095458984375,
+            2698.29052734375
+          ],
+          "upperLength": 712.6652282221642,
+          "forearmLength": 779.8515270014383,
+          "upperAngleDegrees": 58.08753920281166,
+          "forearmAngleDegrees": 58.0319787294805,
+          "elbowAngleDegrees": -0.05556047333118386
+        }
+      }
+    },
+    {
+      "name": "body-z-positive",
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": 0,
+        "ParamBodyAngleY": 0,
+        "ParamBodyAngleZ": 10
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1974.3839111328125,
+            1431.7427978515625
+          ],
+          "elbow": [
+            1597.643798828125,
+            2036.68798828125
+          ],
+          "wrist": [
+            1184.7451171875,
+            2698.26416015625
+          ],
+          "upperLength": 712.6652760190856,
+          "forearmLength": 779.8514938713305,
+          "upperAngleDegrees": 121.91330239459852,
+          "forearmAngleDegrees": 121.96884739370195,
+          "elbowAngleDegrees": 0.055544999103403825
+        },
+        "right": {
+          "shoulder": [
+            2581.12353515625,
+            1497.787353515625
+          ],
+          "elbow": [
+            2767.427734375,
+            2185.669921875
+          ],
+          "wrist": [
+            2972.025146484375,
+            2938.20458984375
+          ],
+          "upperLength": 712.6651966381056,
+          "forearmLength": 779.8516060999619,
+          "upperAngleDegrees": 74.84572473316575,
+          "forearmAngleDegrees": 74.79019681634557,
+          "elbowAngleDegrees": -0.05552791682021052
+        }
+      }
+    },
+    {
+      "name": "left-shoulder-negative",
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation24": -30
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1854.66796875,
+            1453.68896484375
+          ],
+          "elbow": [
+            1285.155517578125,
+            1882.1134033203125
+          ],
+          "wrist": [
+            661.4984741210938,
+            2350.322998046875
+          ],
+          "upperLength": 712.665371351629,
+          "forearmLength": 779.8514810190318,
+          "upperAngleDegrees": 143.04712673103296,
+          "forearmAngleDegrees": 143.10266495945726,
+          "elbowAngleDegrees": 0.0555382284243251
+        },
+        "right": {
+          "shoulder": [
+            2437.297119140625,
+            1449.4443359375
+          ],
+          "elbow": [
+            2716.29296875,
+            2105.228759765625
+          ],
+          "wrist": [
+            3022.286376953125,
+            2822.540771484375
+          ],
+          "upperLength": 712.6653454706794,
+          "forearmLength": 779.8515807637788,
+          "upperAngleDegrees": 66.95323773332433,
+          "forearmAngleDegrees": 66.89770857599643,
+          "elbowAngleDegrees": -0.05552915732789643
+        }
+      }
+    },
+    {
+      "name": "left-elbow-negative",
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation25": -30
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1826.560302734375,
+            1449.4444580078125
+          ],
+          "elbow": [
+            1547.560302734375,
+            2105.22705078125
+          ],
+          "wrist": [
+            923.9031372070312,
+            2573.436767578125
+          ],
+          "upperLength": 712.6652853792249,
+          "forearmLength": 779.8516519291412,
+          "upperAngleDegrees": 113.04712694151344,
+          "forearmAngleDegrees": 143.10266317176655,
+          "elbowAngleDegrees": 30.055536230253097
+        },
+        "right": {
+          "shoulder": [
+            2437.297119140625,
+            1449.4443359375
+          ],
+          "elbow": [
+            2716.29296875,
+            2105.228759765625
+          ],
+          "wrist": [
+            3022.286376953125,
+            2822.540771484375
+          ],
+          "upperLength": 712.6653454706794,
+          "forearmLength": 779.8515807637788,
+          "upperAngleDegrees": 66.95323773332433,
+          "forearmAngleDegrees": 66.89770857599643,
+          "elbowAngleDegrees": -0.05552915732789643
+        }
+      }
+    },
+    {
+      "name": "left-wrist-negative",
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation26": -30
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1826.560302734375,
+            1449.4444580078125
+          ],
+          "elbow": [
+            1547.560302734375,
+            2105.22705078125
+          ],
+          "wrist": [
+            1241.5621337890625,
+            2822.537109375
+          ],
+          "upperLength": 712.6652853792249,
+          "forearmLength": 779.8516522760294,
+          "upperAngleDegrees": 113.04712694151344,
+          "forearmAngleDegrees": 113.10266945071123,
+          "elbowAngleDegrees": 0.05554250919783499
+        },
+        "right": {
+          "shoulder": [
+            2437.297119140625,
+            1449.4443359375
+          ],
+          "elbow": [
+            2716.29296875,
+            2105.228759765625
+          ],
+          "wrist": [
+            3022.286376953125,
+            2822.540771484375
+          ],
+          "upperLength": 712.6653454706794,
+          "forearmLength": 779.8515807637788,
+          "upperAngleDegrees": 66.95323773332433,
+          "forearmAngleDegrees": 66.89770857599643,
+          "elbowAngleDegrees": -0.05552915732789643
+        }
+      }
+    },
+    {
+      "name": "right-shoulder-negative",
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation21": -30
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1826.560302734375,
+            1449.4444580078125
+          ],
+          "elbow": [
+            1547.560302734375,
+            2105.22705078125
+          ],
+          "wrist": [
+            1241.5621337890625,
+            2822.537109375
+          ],
+          "upperLength": 712.6652853792249,
+          "forearmLength": 779.8516522760294,
+          "upperAngleDegrees": 113.04712694151344,
+          "forearmAngleDegrees": 113.10266945071123,
+          "elbowAngleDegrees": 0.05554250919783499
+        },
+        "right": {
+          "shoulder": [
+            2437.297119140625,
+            1449.4443359375
+          ],
+          "elbow": [
+            2351.0224609375,
+            2156.8681640625
+          ],
+          "wrist": [
+            2257.364501953125,
+            2931.0751953125
+          ],
+          "upperLength": 712.6652715315204,
+          "forearmLength": 779.8514861934016,
+          "upperAngleDegrees": 96.95323356645795,
+          "forearmAngleDegrees": 96.89771075007248,
+          "elbowAngleDegrees": -0.055522816385519036
+        }
+      }
+    },
+    {
+      "name": "right-elbow-negative",
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation22": -30
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1826.560302734375,
+            1449.4444580078125
+          ],
+          "elbow": [
+            1547.560302734375,
+            2105.22705078125
+          ],
+          "wrist": [
+            1241.5621337890625,
+            2822.537109375
+          ],
+          "upperLength": 712.6652853792249,
+          "forearmLength": 779.8516522760294,
+          "upperAngleDegrees": 113.04712694151344,
+          "forearmAngleDegrees": 113.10266945071123,
+          "elbowAngleDegrees": 0.05554250919783499
+        },
+        "right": {
+          "shoulder": [
+            2437.297119140625,
+            1449.4443359375
+          ],
+          "elbow": [
+            2716.29296875,
+            2105.228759765625
+          ],
+          "wrist": [
+            2622.635009765625,
+            2879.435791015625
+          ],
+          "upperLength": 712.6653454706794,
+          "forearmLength": 779.8514861934016,
+          "upperAngleDegrees": 66.95323773332433,
+          "forearmAngleDegrees": 96.89771075007248,
+          "elbowAngleDegrees": 29.944473016748134
+        }
+      }
+    },
+    {
+      "name": "right-wrist-negative",
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation23": -30
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1826.560302734375,
+            1449.4444580078125
+          ],
+          "elbow": [
+            1547.560302734375,
+            2105.22705078125
+          ],
+          "wrist": [
+            1241.5621337890625,
+            2822.537109375
+          ],
+          "upperLength": 712.6652853792249,
+          "forearmLength": 779.8516522760294,
+          "upperAngleDegrees": 113.04712694151344,
+          "forearmAngleDegrees": 113.10266945071123,
+          "elbowAngleDegrees": 0.05554250919783499
+        },
+        "right": {
+          "shoulder": [
+            2437.297119140625,
+            1449.4443359375
+          ],
+          "elbow": [
+            2716.29296875,
+            2105.228759765625
+          ],
+          "wrist": [
+            3022.286376953125,
+            2822.540771484375
+          ],
+          "upperLength": 712.6653454706794,
+          "forearmLength": 779.8515807637788,
+          "upperAngleDegrees": 66.95323773332433,
+          "forearmAngleDegrees": 66.89770857599643,
+          "elbowAngleDegrees": -0.05552915732789643
+        }
+      }
+    },
+    {
+      "name": "left-shoulder-positive",
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation24": 30
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1826.560302734375,
+            1449.4444580078125
+          ],
+          "elbow": [
+            1912.8304443359375,
+            2156.868896484375
+          ],
+          "wrist": [
+            2006.4832763671875,
+            2931.07666015625
+          ],
+          "upperLength": 712.6653306327124,
+          "forearmLength": 779.8515975987222,
+          "upperAngleDegrees": 83.04713282213521,
+          "forearmAngleDegrees": 83.1026696639388,
+          "elbowAngleDegrees": 0.05553684180358687
+        },
+        "right": {
+          "shoulder": [
+            2437.297119140625,
+            1449.4443359375
+          ],
+          "elbow": [
+            2716.29296875,
+            2105.228759765625
+          ],
+          "wrist": [
+            3022.286376953125,
+            2822.540771484375
+          ],
+          "upperLength": 712.6653454706794,
+          "forearmLength": 779.8515807637788,
+          "upperAngleDegrees": 66.95323773332433,
+          "forearmAngleDegrees": 66.89770857599643,
+          "elbowAngleDegrees": -0.05552915732789643
+        }
+      }
+    },
+    {
+      "name": "left-elbow-positive",
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation25": 30
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1826.560302734375,
+            1449.4444580078125
+          ],
+          "elbow": [
+            1547.560302734375,
+            2105.22705078125
+          ],
+          "wrist": [
+            1641.213134765625,
+            2879.434814453125
+          ],
+          "upperLength": 712.6652853792249,
+          "forearmLength": 779.8515975987222,
+          "upperAngleDegrees": 113.04712694151344,
+          "forearmAngleDegrees": 83.1026696639388,
+          "elbowAngleDegrees": -29.944457277574656
+        },
+        "right": {
+          "shoulder": [
+            2437.297119140625,
+            1449.4443359375
+          ],
+          "elbow": [
+            2716.29296875,
+            2105.228759765625
+          ],
+          "wrist": [
+            3022.286376953125,
+            2822.540771484375
+          ],
+          "upperLength": 712.6653454706794,
+          "forearmLength": 779.8515807637788,
+          "upperAngleDegrees": 66.95323773332433,
+          "forearmAngleDegrees": 66.89770857599643,
+          "elbowAngleDegrees": -0.05552915732789643
+        }
+      }
+    },
+    {
+      "name": "left-wrist-positive",
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation26": 30
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1826.560302734375,
+            1449.4444580078125
+          ],
+          "elbow": [
+            1547.560302734375,
+            2105.22705078125
+          ],
+          "wrist": [
+            1241.5621337890625,
+            2822.537109375
+          ],
+          "upperLength": 712.6652853792249,
+          "forearmLength": 779.8516522760294,
+          "upperAngleDegrees": 113.04712694151344,
+          "forearmAngleDegrees": 113.10266945071123,
+          "elbowAngleDegrees": 0.05554250919783499
+        },
+        "right": {
+          "shoulder": [
+            2437.297119140625,
+            1449.4443359375
+          ],
+          "elbow": [
+            2716.29296875,
+            2105.228759765625
+          ],
+          "wrist": [
+            3022.286376953125,
+            2822.540771484375
+          ],
+          "upperLength": 712.6653454706794,
+          "forearmLength": 779.8515807637788,
+          "upperAngleDegrees": 66.95323773332433,
+          "forearmAngleDegrees": 66.89770857599643,
+          "elbowAngleDegrees": -0.05552915732789643
+        }
+      }
+    },
+    {
+      "name": "right-shoulder-positive",
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation21": 30
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1826.560302734375,
+            1449.4444580078125
+          ],
+          "elbow": [
+            1547.560302734375,
+            2105.22705078125
+          ],
+          "wrist": [
+            1241.5621337890625,
+            2822.537109375
+          ],
+          "upperLength": 712.6652853792249,
+          "forearmLength": 779.8516522760294,
+          "upperAngleDegrees": 113.04712694151344,
+          "forearmAngleDegrees": 113.10266945071123,
+          "elbowAngleDegrees": 0.05554250919783499
+        },
+        "right": {
+          "shoulder": [
+            2409.189453125,
+            1453.688720703125
+          ],
+          "elbow": [
+            2978.698974609375,
+            1882.11669921875
+          ],
+          "wrist": [
+            3602.35302734375,
+            2350.330322265625
+          ],
+          "upperLength": 712.6651582870785,
+          "forearmLength": 779.851507851778,
+          "upperAngleDegrees": 36.95324230150444,
+          "forearmAngleDegrees": 36.897703645806374,
+          "elbowAngleDegrees": -0.05553865569811478
+        }
+      }
+    },
+    {
+      "name": "right-elbow-positive",
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation22": 30
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1826.560302734375,
+            1449.4444580078125
+          ],
+          "elbow": [
+            1547.560302734375,
+            2105.22705078125
+          ],
+          "wrist": [
+            1241.5621337890625,
+            2822.537109375
+          ],
+          "upperLength": 712.6652853792249,
+          "forearmLength": 779.8516522760294,
+          "upperAngleDegrees": 113.04712694151344,
+          "forearmAngleDegrees": 113.10266945071123,
+          "elbowAngleDegrees": 0.05554250919783499
+        },
+        "right": {
+          "shoulder": [
+            2437.297119140625,
+            1449.4443359375
+          ],
+          "elbow": [
+            2716.29296875,
+            2105.228759765625
+          ],
+          "wrist": [
+            3339.947021484375,
+            2573.4423828125
+          ],
+          "upperLength": 712.6653454706794,
+          "forearmLength": 779.851507851778,
+          "upperAngleDegrees": 66.95323773332433,
+          "forearmAngleDegrees": 36.897703645806374,
+          "elbowAngleDegrees": -30.05553408751797
+        }
+      }
+    },
+    {
+      "name": "right-wrist-positive",
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation23": 30
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1826.560302734375,
+            1449.4444580078125
+          ],
+          "elbow": [
+            1547.560302734375,
+            2105.22705078125
+          ],
+          "wrist": [
+            1241.5621337890625,
+            2822.537109375
+          ],
+          "upperLength": 712.6652853792249,
+          "forearmLength": 779.8516522760294,
+          "upperAngleDegrees": 113.04712694151344,
+          "forearmAngleDegrees": 113.10266945071123,
+          "elbowAngleDegrees": 0.05554250919783499
+        },
+        "right": {
+          "shoulder": [
+            2437.297119140625,
+            1449.4443359375
+          ],
+          "elbow": [
+            2716.29296875,
+            2105.228759765625
+          ],
+          "wrist": [
+            3022.286376953125,
+            2822.540771484375
+          ],
+          "upperLength": 712.6653454706794,
+          "forearmLength": 779.8515807637788,
+          "upperAngleDegrees": 66.95323773332433,
+          "forearmAngleDegrees": 66.89770857599643,
+          "elbowAngleDegrees": -0.05552915732789643
+        }
+      }
+    },
+    {
+      "name": "left-elbow-step--30",
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation25": -30
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1826.560302734375,
+            1449.4444580078125
+          ],
+          "elbow": [
+            1547.560302734375,
+            2105.22705078125
+          ],
+          "wrist": [
+            923.9031372070312,
+            2573.436767578125
+          ],
+          "upperLength": 712.6652853792249,
+          "forearmLength": 779.8516519291412,
+          "upperAngleDegrees": 113.04712694151344,
+          "forearmAngleDegrees": 143.10266317176655,
+          "elbowAngleDegrees": 30.055536230253097
+        },
+        "right": {
+          "shoulder": [
+            2437.297119140625,
+            1449.4443359375
+          ],
+          "elbow": [
+            2716.29296875,
+            2105.228759765625
+          ],
+          "wrist": [
+            3022.286376953125,
+            2822.540771484375
+          ],
+          "upperLength": 712.6653454706794,
+          "forearmLength": 779.8515807637788,
+          "upperAngleDegrees": 66.95323773332433,
+          "forearmAngleDegrees": 66.89770857599643,
+          "elbowAngleDegrees": -0.05552915732789643
+        }
+      }
+    },
+    {
+      "name": "left-elbow-step--15",
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation25": -15
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1826.560302734375,
+            1449.4444580078125
+          ],
+          "elbow": [
+            1547.560302734375,
+            2105.22705078125
+          ],
+          "wrist": [
+            1066.3353271484375,
+            2718.897216796875
+          ],
+          "upperLength": 712.6652853792249,
+          "forearmLength": 779.8516203646249,
+          "upperAngleDegrees": 113.04712694151344,
+          "forearmAngleDegrees": 128.10266540689813,
+          "elbowAngleDegrees": 15.055538465384643
+        },
+        "right": {
+          "shoulder": [
+            2437.297119140625,
+            1449.4443359375
+          ],
+          "elbow": [
+            2716.29296875,
+            2105.228759765625
+          ],
+          "wrist": [
+            3022.286376953125,
+            2822.540771484375
+          ],
+          "upperLength": 712.6653454706794,
+          "forearmLength": 779.8515807637788,
+          "upperAngleDegrees": 66.95323773332433,
+          "forearmAngleDegrees": 66.89770857599643,
+          "elbowAngleDegrees": -0.05552915732789643
+        }
+      }
+    },
+    {
+      "name": "left-elbow-step-0",
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation25": 0
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1826.560302734375,
+            1449.4444580078125
+          ],
+          "elbow": [
+            1547.560302734375,
+            2105.22705078125
+          ],
+          "wrist": [
+            1241.5621337890625,
+            2822.537109375
+          ],
+          "upperLength": 712.6652853792249,
+          "forearmLength": 779.8516522760294,
+          "upperAngleDegrees": 113.04712694151344,
+          "forearmAngleDegrees": 113.10266945071123,
+          "elbowAngleDegrees": 0.05554250919783499
+        },
+        "right": {
+          "shoulder": [
+            2437.297119140625,
+            1449.4443359375
+          ],
+          "elbow": [
+            2716.29296875,
+            2105.228759765625
+          ],
+          "wrist": [
+            3022.286376953125,
+            2822.540771484375
+          ],
+          "upperLength": 712.6653454706794,
+          "forearmLength": 779.8515807637788,
+          "upperAngleDegrees": 66.95323773332433,
+          "forearmAngleDegrees": 66.89770857599643,
+          "elbowAngleDegrees": -0.05552915732789643
+        }
+      }
+    },
+    {
+      "name": "left-elbow-step-15",
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation25": 15
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1826.560302734375,
+            1449.4444580078125
+          ],
+          "elbow": [
+            1547.560302734375,
+            2105.22705078125
+          ],
+          "wrist": [
+            1437.6422119140625,
+            2877.29345703125
+          ],
+          "upperLength": 712.6652853792249,
+          "forearmLength": 779.8516027741256,
+          "upperAngleDegrees": 113.04712694151344,
+          "forearmAngleDegrees": 98.10267449881441,
+          "elbowAngleDegrees": -14.944452442699003
+        },
+        "right": {
+          "shoulder": [
+            2437.297119140625,
+            1449.4443359375
+          ],
+          "elbow": [
+            2716.29296875,
+            2105.228759765625
+          ],
+          "wrist": [
+            3022.286376953125,
+            2822.540771484375
+          ],
+          "upperLength": 712.6653454706794,
+          "forearmLength": 779.8515807637788,
+          "upperAngleDegrees": 66.95323773332433,
+          "forearmAngleDegrees": 66.89770857599643,
+          "elbowAngleDegrees": -0.05552915732789643
+        }
+      }
+    },
+    {
+      "name": "left-elbow-step-30",
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation25": 30
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1826.560302734375,
+            1449.4444580078125
+          ],
+          "elbow": [
+            1547.560302734375,
+            2105.22705078125
+          ],
+          "wrist": [
+            1641.213134765625,
+            2879.434814453125
+          ],
+          "upperLength": 712.6652853792249,
+          "forearmLength": 779.8515975987222,
+          "upperAngleDegrees": 113.04712694151344,
+          "forearmAngleDegrees": 83.1026696639388,
+          "elbowAngleDegrees": -29.944457277574656
+        },
+        "right": {
+          "shoulder": [
+            2437.297119140625,
+            1449.4443359375
+          ],
+          "elbow": [
+            2716.29296875,
+            2105.228759765625
+          ],
+          "wrist": [
+            3022.286376953125,
+            2822.540771484375
+          ],
+          "upperLength": 712.6653454706794,
+          "forearmLength": 779.8515807637788,
+          "upperAngleDegrees": 66.95323773332433,
+          "forearmAngleDegrees": 66.89770857599643,
+          "elbowAngleDegrees": -0.05552915732789643
+        }
+      }
+    },
+    {
+      "name": "right-elbow-step--30",
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation22": -30
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1826.560302734375,
+            1449.4444580078125
+          ],
+          "elbow": [
+            1547.560302734375,
+            2105.22705078125
+          ],
+          "wrist": [
+            1241.5621337890625,
+            2822.537109375
+          ],
+          "upperLength": 712.6652853792249,
+          "forearmLength": 779.8516522760294,
+          "upperAngleDegrees": 113.04712694151344,
+          "forearmAngleDegrees": 113.10266945071123,
+          "elbowAngleDegrees": 0.05554250919783499
+        },
+        "right": {
+          "shoulder": [
+            2437.297119140625,
+            1449.4443359375
+          ],
+          "elbow": [
+            2716.29296875,
+            2105.228759765625
+          ],
+          "wrist": [
+            2622.635009765625,
+            2879.435791015625
+          ],
+          "upperLength": 712.6653454706794,
+          "forearmLength": 779.8514861934016,
+          "upperAngleDegrees": 66.95323773332433,
+          "forearmAngleDegrees": 96.89771075007248,
+          "elbowAngleDegrees": 29.944473016748134
+        }
+      }
+    },
+    {
+      "name": "right-elbow-step--15",
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation22": -15
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1826.560302734375,
+            1449.4444580078125
+          ],
+          "elbow": [
+            1547.560302734375,
+            2105.22705078125
+          ],
+          "wrist": [
+            1241.5621337890625,
+            2822.537109375
+          ],
+          "upperLength": 712.6652853792249,
+          "forearmLength": 779.8516522760294,
+          "upperAngleDegrees": 113.04712694151344,
+          "forearmAngleDegrees": 113.10266945071123,
+          "elbowAngleDegrees": 0.05554250919783499
+        },
+        "right": {
+          "shoulder": [
+            2437.297119140625,
+            1449.4443359375
+          ],
+          "elbow": [
+            2716.29296875,
+            2105.228759765625
+          ],
+          "wrist": [
+            2826.205810546875,
+            2877.295654296875
+          ],
+          "upperLength": 712.6653454706794,
+          "forearmLength": 779.8513463622367,
+          "upperAngleDegrees": 66.95323773332433,
+          "forearmAngleDegrees": 81.89771235410123,
+          "elbowAngleDegrees": 14.944474620776873
+        }
+      }
+    },
+    {
+      "name": "right-elbow-step-0",
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation22": 0
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1826.560302734375,
+            1449.4444580078125
+          ],
+          "elbow": [
+            1547.560302734375,
+            2105.22705078125
+          ],
+          "wrist": [
+            1241.5621337890625,
+            2822.537109375
+          ],
+          "upperLength": 712.6652853792249,
+          "forearmLength": 779.8516522760294,
+          "upperAngleDegrees": 113.04712694151344,
+          "forearmAngleDegrees": 113.10266945071123,
+          "elbowAngleDegrees": 0.05554250919783499
+        },
+        "right": {
+          "shoulder": [
+            2437.297119140625,
+            1449.4443359375
+          ],
+          "elbow": [
+            2716.29296875,
+            2105.228759765625
+          ],
+          "wrist": [
+            3022.286376953125,
+            2822.540771484375
+          ],
+          "upperLength": 712.6653454706794,
+          "forearmLength": 779.8515807637788,
+          "upperAngleDegrees": 66.95323773332433,
+          "forearmAngleDegrees": 66.89770857599643,
+          "elbowAngleDegrees": -0.05552915732789643
+        }
+      }
+    },
+    {
+      "name": "right-elbow-step-15",
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation22": 15
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1826.560302734375,
+            1449.4444580078125
+          ],
+          "elbow": [
+            1547.560302734375,
+            2105.22705078125
+          ],
+          "wrist": [
+            1241.5621337890625,
+            2822.537109375
+          ],
+          "upperLength": 712.6652853792249,
+          "forearmLength": 779.8516522760294,
+          "upperAngleDegrees": 113.04712694151344,
+          "forearmAngleDegrees": 113.10266945071123,
+          "elbowAngleDegrees": 0.05554250919783499
+        },
+        "right": {
+          "shoulder": [
+            2437.297119140625,
+            1449.4443359375
+          ],
+          "elbow": [
+            2716.29296875,
+            2105.228759765625
+          ],
+          "wrist": [
+            3197.513916015625,
+            2718.90185546875
+          ],
+          "upperLength": 712.6653454706794,
+          "forearmLength": 779.8514400044935,
+          "upperAngleDegrees": 66.95323773332433,
+          "forearmAngleDegrees": 51.897700308278566,
+          "elbowAngleDegrees": -15.055537425045713
+        }
+      }
+    },
+    {
+      "name": "right-elbow-step-30",
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation22": 30
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1826.560302734375,
+            1449.4444580078125
+          ],
+          "elbow": [
+            1547.560302734375,
+            2105.22705078125
+          ],
+          "wrist": [
+            1241.5621337890625,
+            2822.537109375
+          ],
+          "upperLength": 712.6652853792249,
+          "forearmLength": 779.8516522760294,
+          "upperAngleDegrees": 113.04712694151344,
+          "forearmAngleDegrees": 113.10266945071123,
+          "elbowAngleDegrees": 0.05554250919783499
+        },
+        "right": {
+          "shoulder": [
+            2437.297119140625,
+            1449.4443359375
+          ],
+          "elbow": [
+            2716.29296875,
+            2105.228759765625
+          ],
+          "wrist": [
+            3339.947021484375,
+            2573.4423828125
+          ],
+          "upperLength": 712.6653454706794,
+          "forearmLength": 779.851507851778,
+          "upperAngleDegrees": 66.95323773332433,
+          "forearmAngleDegrees": 36.897703645806374,
+          "elbowAngleDegrees": -30.05553408751797
+        }
+      }
+    },
+    {
+      "name": "left-coupled--1--1",
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation24": -30,
+        "Param_Angle_Rotation25": -30
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1854.66796875,
+            1453.68896484375
+          ],
+          "elbow": [
+            1285.155517578125,
+            1882.1134033203125
+          ],
+          "wrist": [
+            510.9478759765625,
+            1975.7662353515625
+          ],
+          "upperLength": 712.665371351629,
+          "forearmLength": 779.8514764118403,
+          "upperAngleDegrees": 143.04712673103296,
+          "forearmAngleDegrees": 173.10266858690397,
+          "elbowAngleDegrees": 30.05554185587107
+        },
+        "right": {
+          "shoulder": [
+            2437.297119140625,
+            1449.4443359375
+          ],
+          "elbow": [
+            2716.29296875,
+            2105.228759765625
+          ],
+          "wrist": [
+            3022.286376953125,
+            2822.540771484375
+          ],
+          "upperLength": 712.6653454706794,
+          "forearmLength": 779.8515807637788,
+          "upperAngleDegrees": 66.95323773332433,
+          "forearmAngleDegrees": 66.89770857599643,
+          "elbowAngleDegrees": -0.05552915732789643
+        }
+      }
+    },
+    {
+      "name": "left-coupled--1-1",
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation24": -30,
+        "Param_Angle_Rotation25": 30
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1854.66796875,
+            1453.68896484375
+          ],
+          "elbow": [
+            1285.155517578125,
+            1882.1134033203125
+          ],
+          "wrist": [
+            979.1574096679688,
+            2599.42333984375
+          ],
+          "upperLength": 712.665371351629,
+          "forearmLength": 779.8515160463904,
+          "upperAngleDegrees": 143.04712673103296,
+          "forearmAngleDegrees": 113.10266884514209,
+          "elbowAngleDegrees": -29.94445788589087
+        },
+        "right": {
+          "shoulder": [
+            2437.297119140625,
+            1449.4443359375
+          ],
+          "elbow": [
+            2716.29296875,
+            2105.228759765625
+          ],
+          "wrist": [
+            3022.286376953125,
+            2822.540771484375
+          ],
+          "upperLength": 712.6653454706794,
+          "forearmLength": 779.8515807637788,
+          "upperAngleDegrees": 66.95323773332433,
+          "forearmAngleDegrees": 66.89770857599643,
+          "elbowAngleDegrees": -0.05552915732789643
+        }
+      }
+    },
+    {
+      "name": "left-coupled-1--1",
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation24": 30,
+        "Param_Angle_Rotation25": -30
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1826.560302734375,
+            1449.4444580078125
+          ],
+          "elbow": [
+            1912.8304443359375,
+            2156.868896484375
+          ],
+          "wrist": [
+            1606.8323974609375,
+            2874.1787109375
+          ],
+          "upperLength": 712.6653306327124,
+          "forearmLength": 779.8513798167517,
+          "upperAngleDegrees": 83.04713282213521,
+          "forearmAngleDegrees": 113.10266823957275,
+          "elbowAngleDegrees": 30.055535417437568
+        },
+        "right": {
+          "shoulder": [
+            2437.297119140625,
+            1449.4443359375
+          ],
+          "elbow": [
+            2716.29296875,
+            2105.228759765625
+          ],
+          "wrist": [
+            3022.286376953125,
+            2822.540771484375
+          ],
+          "upperLength": 712.6653454706794,
+          "forearmLength": 779.8515807637788,
+          "upperAngleDegrees": 66.95323773332433,
+          "forearmAngleDegrees": 66.89770857599643,
+          "elbowAngleDegrees": -0.05552915732789643
+        }
+      }
+    },
+    {
+      "name": "left-coupled-1-1",
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation24": 30,
+        "Param_Angle_Rotation25": 30
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1826.560302734375,
+            1449.4444580078125
+          ],
+          "elbow": [
+            1912.8304443359375,
+            2156.868896484375
+          ],
+          "wrist": [
+            2381.0400390625,
+            2780.52587890625
+          ],
+          "upperLength": 712.6653306327124,
+          "forearmLength": 779.8514322084501,
+          "upperAngleDegrees": 83.04713282213521,
+          "forearmAngleDegrees": 53.10266226718347,
+          "elbowAngleDegrees": -29.94447055495175
+        },
+        "right": {
+          "shoulder": [
+            2437.297119140625,
+            1449.4443359375
+          ],
+          "elbow": [
+            2716.29296875,
+            2105.228759765625
+          ],
+          "wrist": [
+            3022.286376953125,
+            2822.540771484375
+          ],
+          "upperLength": 712.6653454706794,
+          "forearmLength": 779.8515807637788,
+          "upperAngleDegrees": 66.95323773332433,
+          "forearmAngleDegrees": 66.89770857599643,
+          "elbowAngleDegrees": -0.05552915732789643
+        }
+      }
+    },
+    {
+      "name": "right-coupled--1--1",
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation21": -30,
+        "Param_Angle_Rotation22": -30
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1826.560302734375,
+            1449.4444580078125
+          ],
+          "elbow": [
+            1547.560302734375,
+            2105.22705078125
+          ],
+          "wrist": [
+            1241.5621337890625,
+            2822.537109375
+          ],
+          "upperLength": 712.6652853792249,
+          "forearmLength": 779.8516522760294,
+          "upperAngleDegrees": 113.04712694151344,
+          "forearmAngleDegrees": 113.10266945071123,
+          "elbowAngleDegrees": 0.05554250919783499
+        },
+        "right": {
+          "shoulder": [
+            2437.297119140625,
+            1449.4443359375
+          ],
+          "elbow": [
+            2351.0224609375,
+            2156.8681640625
+          ],
+          "wrist": [
+            1882.8087158203125,
+            2780.522216796875
+          ],
+          "upperLength": 712.6652715315204,
+          "forearmLength": 779.8515811413563,
+          "upperAngleDegrees": 96.95323356645795,
+          "forearmAngleDegrees": 126.89771081800924,
+          "elbowAngleDegrees": 29.944477251551234
+        }
+      }
+    },
+    {
+      "name": "right-coupled--1-1",
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation21": -30,
+        "Param_Angle_Rotation22": 30
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1826.560302734375,
+            1449.4444580078125
+          ],
+          "elbow": [
+            1547.560302734375,
+            2105.22705078125
+          ],
+          "wrist": [
+            1241.5621337890625,
+            2822.537109375
+          ],
+          "upperLength": 712.6652853792249,
+          "forearmLength": 779.8516522760294,
+          "upperAngleDegrees": 113.04712694151344,
+          "forearmAngleDegrees": 113.10266945071123,
+          "elbowAngleDegrees": 0.05554250919783499
+        },
+        "right": {
+          "shoulder": [
+            2437.297119140625,
+            1449.4443359375
+          ],
+          "elbow": [
+            2351.0224609375,
+            2156.8681640625
+          ],
+          "wrist": [
+            2657.015869140625,
+            2874.18017578125
+          ],
+          "upperLength": 712.6652715315204,
+          "forearmLength": 779.8515807637788,
+          "upperAngleDegrees": 96.95323356645795,
+          "forearmAngleDegrees": 66.89770857599643,
+          "elbowAngleDegrees": -30.05552499046155
+        }
+      }
+    },
+    {
+      "name": "right-coupled-1--1",
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation21": 30,
+        "Param_Angle_Rotation22": -30
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1826.560302734375,
+            1449.4444580078125
+          ],
+          "elbow": [
+            1547.560302734375,
+            2105.22705078125
+          ],
+          "wrist": [
+            1241.5621337890625,
+            2822.537109375
+          ],
+          "upperLength": 712.6652853792249,
+          "forearmLength": 779.8516522760294,
+          "upperAngleDegrees": 113.04712694151344,
+          "forearmAngleDegrees": 113.10266945071123,
+          "elbowAngleDegrees": 0.05554250919783499
+        },
+        "right": {
+          "shoulder": [
+            2409.189453125,
+            1453.688720703125
+          ],
+          "elbow": [
+            2978.698974609375,
+            1882.11669921875
+          ],
+          "wrist": [
+            3284.692626953125,
+            2599.4287109375
+          ],
+          "upperLength": 712.6651582870785,
+          "forearmLength": 779.8516765582208,
+          "upperAngleDegrees": 36.95324230150444,
+          "forearmAngleDegrees": 66.8976920774068,
+          "elbowAngleDegrees": 29.9444497759024
+        }
+      }
+    },
+    {
+      "name": "right-coupled-1-1",
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation21": 30,
+        "Param_Angle_Rotation22": 30
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1826.560302734375,
+            1449.4444580078125
+          ],
+          "elbow": [
+            1547.560302734375,
+            2105.22705078125
+          ],
+          "wrist": [
+            1241.5621337890625,
+            2822.537109375
+          ],
+          "upperLength": 712.6652853792249,
+          "forearmLength": 779.8516522760294,
+          "upperAngleDegrees": 113.04712694151344,
+          "forearmAngleDegrees": 113.10266945071123,
+          "elbowAngleDegrees": 0.05554250919783499
+        },
+        "right": {
+          "shoulder": [
+            2409.189453125,
+            1453.688720703125
+          ],
+          "elbow": [
+            2978.698974609375,
+            1882.11669921875
+          ],
+          "wrist": [
+            3752.90625,
+            1975.774658203125
+          ],
+          "upperLength": 712.6651582870785,
+          "forearmLength": 779.8517285669719,
+          "upperAngleDegrees": 36.95324230150444,
+          "forearmAngleDegrees": 6.897708595885318,
+          "elbowAngleDegrees": -30.055533705619098
+        }
+      }
+    },
+    {
+      "name": "both-arms--1--1",
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation24": -30,
+        "Param_Angle_Rotation21": 30,
+        "Param_Angle_Rotation25": -30,
+        "Param_Angle_Rotation22": 30,
+        "ParamBodyAngleX": 10,
+        "ParamBodyAngleZ": -10
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1816.8558349609375,
+            1486.7926025390625
+          ],
+          "elbow": [
+            1301.3243408203125,
+            1978.8486328125
+          ],
+          "wrist": [
+            543.3704223632812,
+            2162.35400390625
+          ],
+          "upperLength": 712.6653200341092,
+          "forearmLength": 779.8515010722382,
+          "upperAngleDegrees": 136.3346748267615,
+          "forearmAngleDegrees": 166.3902153911323,
+          "elbowAngleDegrees": 30.055540564370858
+        },
+        "right": {
+          "shoulder": [
+            2330.1142578125,
+            1432.794921875
+          ],
+          "elbow": [
+            2955.18408203125,
+            1775.10986328125
+          ],
+          "wrist": [
+            3734.819580078125,
+            1756.756591796875
+          ],
+          "upperLength": 712.665282063623,
+          "forearmLength": 779.8514938044152,
+          "upperAngleDegrees": 28.706996141919905,
+          "forearmAngleDegrees": -1.3485414845521866,
+          "elbowAngleDegrees": -30.055537626472073
+        }
+      }
+    },
+    {
+      "name": "both-arms--1-1",
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation24": -30,
+        "Param_Angle_Rotation21": 30,
+        "Param_Angle_Rotation25": 30,
+        "Param_Angle_Rotation22": -30,
+        "ParamBodyAngleX": 10,
+        "ParamBodyAngleZ": -10
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1816.8558349609375,
+            1486.7926025390625
+          ],
+          "elbow": [
+            1301.3243408203125,
+            1978.8486328125
+          ],
+          "wrist": [
+            1081.2677001953125,
+            2727.0087890625
+          ],
+          "upperLength": 712.6653200341092,
+          "forearmLength": 779.8516169651665,
+          "upperAngleDegrees": 136.3346748267615,
+          "forearmAngleDegrees": 106.39021246509118,
+          "elbowAngleDegrees": -29.944462361670332
+        },
+        "right": {
+          "shoulder": [
+            2330.1142578125,
+            1432.794921875
+          ],
+          "elbow": [
+            2955.18408203125,
+            1775.10986328125
+          ],
+          "wrist": [
+            3360.896240234375,
+            2441.117431640625
+          ],
+          "upperLength": 712.665282063623,
+          "forearmLength": 779.8515476844327,
+          "upperAngleDegrees": 28.706996141919905,
+          "forearmAngleDegrees": 58.65146008108682,
+          "elbowAngleDegrees": 29.944463939166894
+        }
+      }
+    },
+    {
+      "name": "both-arms-1--1",
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation24": 30,
+        "Param_Angle_Rotation21": -30,
+        "Param_Angle_Rotation25": -30,
+        "Param_Angle_Rotation22": 30,
+        "ParamBodyAngleX": -10,
+        "ParamBodyAngleZ": 10
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1906.5362548828125,
+            1424.5482177734375
+          ],
+          "elbow": [
+            1890.4482421875,
+            2137.03173828125
+          ],
+          "wrist": [
+            1484.72998046875,
+            2803.03564453125
+          ],
+          "upperLength": 712.6651325466196,
+          "forearmLength": 779.8515955182389,
+          "upperAngleDegrees": 91.29352972985753,
+          "forearmAngleDegrees": 121.3490628571384,
+          "elbowAngleDegrees": 30.05553312728091
+        },
+        "right": {
+          "shoulder": [
+            2475.4130859375,
+            1485.846435546875
+          ],
+          "elbow": [
+            2307.046142578125,
+            2178.337890625
+          ],
+          "wrist": [
+            2527.103515625,
+            2926.497802734375
+          ],
+          "upperLength": 712.6653092247424,
+          "forearmLength": 779.8515894192941,
+          "upperAngleDegrees": 103.66529792586424,
+          "forearmAngleDegrees": 73.60973084913134,
+          "elbowAngleDegrees": -30.055567076732927
+        }
+      }
+    },
+    {
+      "name": "both-arms-1-1",
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation24": 30,
+        "Param_Angle_Rotation21": -30,
+        "Param_Angle_Rotation25": 30,
+        "Param_Angle_Rotation22": -30,
+        "ParamBodyAngleX": -10,
+        "ParamBodyAngleZ": 10
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1906.5362548828125,
+            1424.5482177734375
+          ],
+          "elbow": [
+            1890.4482421875,
+            2137.03173828125
+          ],
+          "wrist": [
+            2264.365234375,
+            2821.39599609375
+          ],
+          "upperLength": 712.6651325466196,
+          "forearmLength": 779.8514951051903,
+          "upperAngleDegrees": 91.29352972985753,
+          "forearmAngleDegrees": 61.349073794475586,
+          "elbowAngleDegrees": -29.94445593538194
+        },
+        "right": {
+          "shoulder": [
+            2475.4130859375,
+            1485.846435546875
+          ],
+          "elbow": [
+            2307.046142578125,
+            2178.337890625
+          ],
+          "wrist": [
+            1769.1494140625,
+            2742.992919921875
+          ],
+          "upperLength": 712.6653092247424,
+          "forearmLength": 779.8513913933006,
+          "upperAngleDegrees": 103.66529792586424,
+          "forearmAngleDegrees": 133.60973710439234,
+          "elbowAngleDegrees": 29.944439178528114
+        }
+      }
+    },
+    {
+      "name": "breath-0",
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBreath": 0
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1826.560302734375,
+            1449.4444580078125
+          ],
+          "elbow": [
+            1547.560302734375,
+            2105.22705078125
+          ],
+          "wrist": [
+            1241.5621337890625,
+            2822.537109375
+          ],
+          "upperLength": 712.6652853792249,
+          "forearmLength": 779.8516522760294,
+          "upperAngleDegrees": 113.04712694151344,
+          "forearmAngleDegrees": 113.10266945071123,
+          "elbowAngleDegrees": 0.05554250919783499
+        },
+        "right": {
+          "shoulder": [
+            2437.297119140625,
+            1449.4443359375
+          ],
+          "elbow": [
+            2716.29296875,
+            2105.228759765625
+          ],
+          "wrist": [
+            3022.286376953125,
+            2822.540771484375
+          ],
+          "upperLength": 712.6653454706794,
+          "forearmLength": 779.8515807637788,
+          "upperAngleDegrees": 66.95323773332433,
+          "forearmAngleDegrees": 66.89770857599643,
+          "elbowAngleDegrees": -0.05552915732789643
+        }
+      }
+    },
+    {
+      "name": "breath-0.5",
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBreath": 0.5
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1825.386962890625,
+            1437.6588134765625
+          ],
+          "elbow": [
+            1545.2091064453125,
+            2092.939208984375
+          ],
+          "wrist": [
+            1237.9227294921875,
+            2809.697998046875
+          ],
+          "upperLength": 712.6654390239262,
+          "forearmLength": 779.8513186238255,
+          "upperAngleDegrees": 113.15007047971952,
+          "forearmAngleDegrees": 113.20561622222169,
+          "elbowAngleDegrees": 0.05554574250220412
+        },
+        "right": {
+          "shoulder": [
+            2438.8291015625,
+            1437.659423828125
+          ],
+          "elbow": [
+            2719.36328125,
+            2092.787109375
+          ],
+          "wrist": [
+            3027.03955078125,
+            2809.37890625
+          ],
+          "upperLength": 712.6652161730244,
+          "forearmLength": 779.851582149583,
+          "upperAngleDegrees": 66.8187623736643,
+          "forearmAngleDegrees": 66.76322148485492,
+          "elbowAngleDegrees": -0.0555408888093325
+        }
+      }
+    },
+    {
+      "name": "breath-1",
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBreath": 1
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1824.213623046875,
+            1425.873291015625
+          ],
+          "elbow": [
+            1542.83154296875,
+            2080.637451171875
+          ],
+          "wrist": [
+            1234.227783203125,
+            2796.830078125
+          ],
+          "upperLength": 712.6654056527591,
+          "forearmLength": 779.8513700978524,
+          "upperAngleDegrees": 113.25540684454701,
+          "forearmAngleDegrees": 113.31096423118076,
+          "elbowAngleDegrees": 0.05555738663372267
+        },
+        "right": {
+          "shoulder": [
+            2440.361083984375,
+            1425.874755859375
+          ],
+          "elbow": [
+            2722.468017578125,
+            2080.326904296875
+          ],
+          "wrist": [
+            3031.864501953125,
+            2796.177490234375
+          ],
+          "upperLength": 712.6653748963311,
+          "forearmLength": 779.8514255489129,
+          "upperAngleDegrees": 66.68114796405673,
+          "forearmAngleDegrees": 66.62560400849274,
+          "elbowAngleDegrees": -0.0555439555639623
+        }
+      }
+    }
+  ]
+}

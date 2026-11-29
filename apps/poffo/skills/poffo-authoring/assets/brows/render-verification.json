@@ -1,0 +1,537 @@
+{
+  "referenceSha256": "d96fe2a535ff70dc968c9198e4dd66051bd4890922d4fb32cf319c69bae6e1df",
+  "complete": true,
+  "poses": [
+    {
+      "name": "head--30--30",
+      "category": "head",
+      "parameters": {
+        "ParamAngleX": -30,
+        "ParamAngleY": -30
+      }
+    },
+    {
+      "name": "head--30-0",
+      "category": "head",
+      "parameters": {
+        "ParamAngleX": -30,
+        "ParamAngleY": 0
+      }
+    },
+    {
+      "name": "head--30-30",
+      "category": "head",
+      "parameters": {
+        "ParamAngleX": -30,
+        "ParamAngleY": 30
+      }
+    },
+    {
+      "name": "head-0--30",
+      "category": "head",
+      "parameters": {
+        "ParamAngleX": 0,
+        "ParamAngleY": -30
+      }
+    },
+    {
+      "name": "head-0-0",
+      "category": "head",
+      "parameters": {
+        "ParamAngleX": 0,
+        "ParamAngleY": 0
+      }
+    },
+    {
+      "name": "head-0-30",
+      "category": "head",
+      "parameters": {
+        "ParamAngleX": 0,
+        "ParamAngleY": 30
+      }
+    },
+    {
+      "name": "head-30--30",
+      "category": "head",
+      "parameters": {
+        "ParamAngleX": 30,
+        "ParamAngleY": -30
+      }
+    },
+    {
+      "name": "head-30-0",
+      "category": "head",
+      "parameters": {
+        "ParamAngleX": 30,
+        "ParamAngleY": 0
+      }
+    },
+    {
+      "name": "head-30-30",
+      "category": "head",
+      "parameters": {
+        "ParamAngleX": 30,
+        "ParamAngleY": 30
+      }
+    },
+    {
+      "name": "tilt--30",
+      "category": "head",
+      "parameters": {
+        "ParamAngleZ": -30
+      }
+    },
+    {
+      "name": "tilt-30",
+      "category": "head",
+      "parameters": {
+        "ParamAngleZ": 30
+      }
+    },
+    {
+      "name": "left-Y--1",
+      "category": "control",
+      "parameters": {
+        "ParamBrowRY": -1
+      }
+    },
+    {
+      "name": "left-Y-1",
+      "category": "control",
+      "parameters": {
+        "ParamBrowRY": 1
+      }
+    },
+    {
+      "name": "left-X--1",
+      "category": "control",
+      "parameters": {
+        "ParamBrowRX": -1
+      }
+    },
+    {
+      "name": "left-X-1",
+      "category": "control",
+      "parameters": {
+        "ParamBrowRX": 1
+      }
+    },
+    {
+      "name": "left-Angle--1",
+      "category": "control",
+      "parameters": {
+        "ParamBrowRAngle": -1
+      }
+    },
+    {
+      "name": "left-Angle-1",
+      "category": "control",
+      "parameters": {
+        "ParamBrowRAngle": 1
+      }
+    },
+    {
+      "name": "left-Form--1",
+      "category": "control",
+      "parameters": {
+        "ParamBrowRForm": -1
+      }
+    },
+    {
+      "name": "left-Form-1",
+      "category": "control",
+      "parameters": {
+        "ParamBrowRForm": 1
+      }
+    },
+    {
+      "name": "right-Y--1",
+      "category": "control",
+      "parameters": {
+        "ParamBrowLY": -1
+      }
+    },
+    {
+      "name": "right-Y-1",
+      "category": "control",
+      "parameters": {
+        "ParamBrowLY": 1
+      }
+    },
+    {
+      "name": "right-X--1",
+      "category": "control",
+      "parameters": {
+        "ParamBrowLX": -1
+      }
+    },
+    {
+      "name": "right-X-1",
+      "category": "control",
+      "parameters": {
+        "ParamBrowLX": 1
+      }
+    },
+    {
+      "name": "right-Angle--1",
+      "category": "control",
+      "parameters": {
+        "ParamBrowLAngle": -1
+      }
+    },
+    {
+      "name": "right-Angle-1",
+      "category": "control",
+      "parameters": {
+        "ParamBrowLAngle": 1
+      }
+    },
+    {
+      "name": "right-Form--1",
+      "category": "control",
+      "parameters": {
+        "ParamBrowLForm": -1
+      }
+    },
+    {
+      "name": "right-Form-1",
+      "category": "control",
+      "parameters": {
+        "ParamBrowLForm": 1
+      }
+    },
+    {
+      "name": "paired-Y--1",
+      "category": "paired",
+      "parameters": {
+        "ParamBrowRY": -1,
+        "ParamBrowLY": -1
+      }
+    },
+    {
+      "name": "paired-Y-1",
+      "category": "paired",
+      "parameters": {
+        "ParamBrowRY": 1,
+        "ParamBrowLY": 1
+      }
+    },
+    {
+      "name": "paired-X--1",
+      "category": "paired",
+      "parameters": {
+        "ParamBrowRX": -1,
+        "ParamBrowLX": -1
+      }
+    },
+    {
+      "name": "paired-X-1",
+      "category": "paired",
+      "parameters": {
+        "ParamBrowRX": 1,
+        "ParamBrowLX": 1
+      }
+    },
+    {
+      "name": "paired-Angle--1",
+      "category": "paired",
+      "parameters": {
+        "ParamBrowRAngle": -1,
+        "ParamBrowLAngle": -1
+      }
+    },
+    {
+      "name": "paired-Angle-1",
+      "category": "paired",
+      "parameters": {
+        "ParamBrowRAngle": 1,
+        "ParamBrowLAngle": 1
+      }
+    },
+    {
+      "name": "paired-Form--1",
+      "category": "paired",
+      "parameters": {
+        "ParamBrowRForm": -1,
+        "ParamBrowLForm": -1
+      }
+    },
+    {
+      "name": "paired-Form-1",
+      "category": "paired",
+      "parameters": {
+        "ParamBrowRForm": 1,
+        "ParamBrowLForm": 1
+      }
+    },
+    {
+      "name": "blink-0",
+      "category": "blink",
+      "parameters": {
+        "ParamEyeROpen": 0,
+        "ParamEyeLOpen": 0
+      }
+    },
+    {
+      "name": "blink-0.5",
+      "category": "blink",
+      "parameters": {
+        "ParamEyeROpen": 0.5,
+        "ParamEyeLOpen": 0.5
+      }
+    },
+    {
+      "name": "blink-2",
+      "category": "blink",
+      "parameters": {
+        "ParamEyeROpen": 2,
+        "ParamEyeLOpen": 2
+      }
+    },
+    {
+      "name": "combined--30--1",
+      "category": "combined",
+      "parameters": {
+        "ParamAngleX": -30,
+        "ParamAngleY": 30,
+        "ParamAngleZ": -15,
+        "ParamBrowRY": -1,
+        "ParamBrowLY": 1,
+        "ParamBrowRForm": -1,
+        "ParamBrowLForm": 1,
+        "ParamEyeROpen": 0.5,
+        "ParamEyeLOpen": 0.5
+      }
+    },
+    {
+      "name": "combined--30-1",
+      "category": "combined",
+      "parameters": {
+        "ParamAngleX": -30,
+        "ParamAngleY": 30,
+        "ParamAngleZ": -15,
+        "ParamBrowRY": 1,
+        "ParamBrowLY": -1,
+        "ParamBrowRForm": 1,
+        "ParamBrowLForm": -1,
+        "ParamEyeROpen": 0.5,
+        "ParamEyeLOpen": 0.5
+      }
+    },
+    {
+      "name": "combined-30--1",
+      "category": "combined",
+      "parameters": {
+        "ParamAngleX": 30,
+        "ParamAngleY": -30,
+        "ParamAngleZ": 15,
+        "ParamBrowRY": -1,
+        "ParamBrowLY": 1,
+        "ParamBrowRForm": -1,
+        "ParamBrowLForm": 1,
+        "ParamEyeROpen": 0.5,
+        "ParamEyeLOpen": 0.5
+      }
+    },
+    {
+      "name": "combined-30-1",
+      "category": "combined",
+      "parameters": {
+        "ParamAngleX": 30,
+        "ParamAngleY": -30,
+        "ParamAngleZ": 15,
+        "ParamBrowRY": 1,
+        "ParamBrowLY": -1,
+        "ParamBrowRForm": 1,
+        "ParamBrowLForm": -1,
+        "ParamEyeROpen": 0.5,
+        "ParamEyeLOpen": 0.5
+      }
+    }
+  ],
+  "artifacts": [
+    {
+      "hash": "10534368e94bd6826154a4781cd865769ace78f339150ddd62031ab9347f3c21",
+      "path": "reference-renders/head--30--30.png"
+    },
+    {
+      "hash": "b1a9b6a522d6960ebfb94c9f8993f6685e4fab6fe779933eaa49b63f9475bc77",
+      "path": "reference-renders/head--30-0.png"
+    },
+    {
+      "hash": "4a9586bed2ad8372ffd45a73196699f501dba987a032ca31d1ef4c39f4402433",
+      "path": "reference-renders/head--30-30.png"
+    },
+    {
+      "hash": "1f49a2b96fdbf591429f50c423ad7898ddc9256fefaa4a53988c4bfba6c3992f",
+      "path": "reference-renders/head-0--30.png"
+    },
+    {
+      "hash": "7efef1d555fa894a506b220d3cb3af5f60c7d36973c141c14768f97593a7af60",
+      "path": "reference-renders/head-0-0.png"
+    },
+    {
+      "hash": "ce14d5a8bb9ffdbd4af2c1a105df6248791010bf6c8b9e8fb899d64070c42f38",
+      "path": "reference-renders/head-0-30.png"
+    },
+    {
+      "hash": "809c5ac879720728cb9e81122388b931be3dfade17c7a025f5561b4477f2dc6c",
+      "path": "reference-renders/head-30--30.png"
+    },
+    {
+      "hash": "9522fdb977642c0e16e8fc2d525b43614131aa66f39898f3711efea8f87b6087",
+      "path": "reference-renders/head-30-0.png"
+    },
+    {
+      "hash": "5db9ec457cb24bb3d88b4e2bee954ae9f73c23c74c8e4a94052845d4dfc294ca",
+      "path": "reference-renders/head-30-30.png"
+    },
+    {
+      "hash": "17ee2b9492d4b14a6ebf131c4f21eb42576b860196093c5b243741c2922a874d",
+      "path": "reference-renders/tilt--30.png"
+    },
+    {
+      "hash": "be50c57d7fd69dd77a2ce8bc4278b5e3a4bdf6b50e4687444adc67d6767c8e69",
+      "path": "reference-renders/tilt-30.png"
+    },
+    {
+      "hash": "dd6f10e7645e0935099f6dcf485b383d7313f2b74683185641b187bc09d1fc01",
+      "path": "reference-renders/left-Y--1.png"
+    },
+    {
+      "hash": "6d3977db1c8dc15042a2297c65abbbbbbc3d111e8af94e57e425d4706c54bb66",
+      "path": "reference-renders/left-Y-1.png"
+    },
+    {
+      "hash": "aa62dfcd3582f454226853eaa19825e274aa4ff12e713732612a5a5677366827",
+      "path": "reference-renders/left-X--1.png"
+    },
+    {
+      "hash": "ccc6a60ee126a1460c2c171fdda19ee8bd4ef8617b0377263c7bd50dac724109",
+      "path": "reference-renders/left-X-1.png"
+    },
+    {
+      "hash": "27ec67e82ebc0060fb39cb58b8103754aa7adcb4e5b2bc0acbe2311b6e2a399d",
+      "path": "reference-renders/left-Angle--1.png"
+    },
+    {
+      "hash": "a5aa61bbca8888617b32fd8cf9779a26f7efe85f9ed8d419b50a1556ac8bb2b7",
+      "path": "reference-renders/left-Angle-1.png"
+    },
+    {
+      "hash": "26837ce0c14247aa8b5a3528deecdab2998a973dadb51c0503c1c0cc98773295",
+      "path": "reference-renders/left-Form--1.png"
+    },
+    {
+      "hash": "4d513705b78ea5c79122d2753dfb8a11a3611f9c7c7b07ac3718a81967fda961",
+      "path": "reference-renders/left-Form-1.png"
+    },
+    {
+      "hash": "64c343b3413e4da66417669fdd6f17434149423323f6220bdf7d696625870ed4",
+      "path": "reference-renders/right-Y--1.png"
+    },
+    {
+      "hash": "0a09a3e5cbf2c006733472282302526fe685f3d077b1d67149912fdd4c0d3711",
+      "path": "reference-renders/right-Y-1.png"
+    },
+    {
+      "hash": "5f70b722a5beea03a63e8a136513d0f105691e28a3940e62ee31e6beaed95336",
+      "path": "reference-renders/right-X--1.png"
+    },
+    {
+      "hash": "6636977fe5fbc7378a01c3f478bed80f9d8a9d2f35bdde122e4032490c1d89b3",
+      "path": "reference-renders/right-X-1.png"
+    },
+    {
+      "hash": "ff042f72370d313efc1c4e98cefae281c5024baab4ffeda10af76465be894286",
+      "path": "reference-renders/right-Angle--1.png"
+    },
+    {
+      "hash": "c3b174811508b08cedfcc98d03b6db4347e956bd2708b1401f851b8ddb8f7da6",
+      "path": "reference-renders/right-Angle-1.png"
+    },
+    {
+      "hash": "1ec51cd7187f4db0f57306b5812f1f6b44c30c6c7892c0be1c586318aa509d3f",
+      "path": "reference-renders/right-Form--1.png"
+    },
+    {
+      "hash": "418001d5d3da574332421401e6529ae733b21d76e1b880d7dc1fbc59a705c0bd",
+      "path": "reference-renders/right-Form-1.png"
+    },
+    {
+      "hash": "cb6c2c410f17826d67db876598f7735225d47a3f65cc19e0d470d3a64408492d",
+      "path": "reference-renders/paired-Y--1.png"
+    },
+    {
+      "hash": "83a7b5be6468177d1b5e79bef050d460d2375054174cc21a5fa0f163b8b39cec",
+      "path": "reference-renders/paired-Y-1.png"
+    },
+    {
+      "hash": "134be69291265b2698eaecd86383f0037e13b55d26b26b8f39f24472bd710902",
+      "path": "reference-renders/paired-X--1.png"
+    },
+    {
+      "hash": "d0157e7b5a8fdcd75df600da89fde4c28472524488866843e0fae5907a0e029f",
+      "path": "reference-renders/paired-X-1.png"
+    },
+    {
+      "hash": "b0f78ebfc87f42e5560f1bcd6423cb497af3e3d2b2d5ef9fcde3ced0dd20f43b",
+      "path": "reference-renders/paired-Angle--1.png"
+    },
+    {
+      "hash": "53e7db443dfb1f031192b1205a40ddd64dbcc17d91bface3ba91815dcad01eef",
+      "path": "reference-renders/paired-Angle-1.png"
+    },
+    {
+      "hash": "c4c45284af90ca0620acfde635fb0df544091290c32cb648fea243e4a910c7c1",
+      "path": "reference-renders/paired-Form--1.png"
+    },
+    {
+      "hash": "c4e95a6321921506b8ced7f887198296d0c4270d373a8a57bad1e3b075d596a7",
+      "path": "reference-renders/paired-Form-1.png"
+    },
+    {
+      "hash": "241e289951514ccb7ec0720de8ddcdf5702bc84db5d702d33e8e468610b758a2",
+      "path": "reference-renders/blink-0.png"
+    },
+    {
+      "hash": "14a2c685c5c0a95b3cc367e335af21cf479e9475653f966e914d4bb462974106",
+      "path": "reference-renders/blink-0.5.png"
+    },
+    {
+      "hash": "7efef1d555fa894a506b220d3cb3af5f60c7d36973c141c14768f97593a7af60",
+      "path": "reference-renders/blink-2.png"
+    },
+    {
+      "hash": "f22474965db588acea81333f0515320f9650d032bd150c529a9e8a8047917748",
+      "path": "reference-renders/combined--30--1.png"
+    },
+    {
+      "hash": "ffc2a2040411aaa4d4eb79b4d1a4f011ede6ef6d5307f7ac28aa8d2a89dfd187",
+      "path": "reference-renders/combined--30-1.png"
+    },
+    {
+      "hash": "e327e03620fe56d1004be12c7f2a5a7c08e39f35006fcb5a56820a01bb4d2b19",
+      "path": "reference-renders/combined-30--1.png"
+    },
+    {
+      "hash": "f867df90fd63b4b7004144634caa1be704dabb2bd8514d6b6f0052343b9c1249",
+      "path": "reference-renders/combined-30-1.png"
+    }
+  ],
+  "sheets": {
+    "head": {
+      "x": 80,
+      "y": 140,
+      "width": 760,
+      "height": 600
+    },
+    "expressions": {
+      "x": 120,
+      "y": 300,
+      "width": 680,
+      "height": 460
+    }
+  },
+  "poseSpecificNormalization": false
+}

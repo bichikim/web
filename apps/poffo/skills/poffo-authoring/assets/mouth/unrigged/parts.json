@@ -1,0 +1,186 @@
+{
+  "version": 1,
+  "source": {
+    "file": "../reference.poffo",
+    "sha256": "3c80737089c2ab687780c8476d19ffbe7fa8e4bc3f012051c5365e7a39664af0"
+  },
+  "method": "Only default-pose painted pixels are baked through native UV triangles. Single-pass barycentric rasterization avoids per-triangle clipping alpha seams. Separate static PNGs use two samples per reference document unit; upsampling does not restore atlas detail. No original topology, animation bindings, deformers, glue, parameters, or motions are retained. All parts remain four-vertex rectangles.",
+  "coordinateSpace": "Static source mouth document",
+  "viewport": {
+    "width": 158,
+    "height": 165
+  },
+  "anchor": {
+    "x": 78.90937805175781,
+    "y": 70.2130126953125
+  },
+  "referenceOrigin": {
+    "x": 374,
+    "y": 658
+  },
+  "parts": [
+    {
+      "id": "ArtMesh389",
+      "image": "ArtMesh389.png",
+      "imageSha256": "dc206bfd839f7a7d07d93455fc19766e175e56890378998bb624991ea7c2b95c",
+      "bounds": {
+        "x": 19,
+        "y": 15,
+        "width": 120,
+        "height": 117
+      },
+      "opacity": 1,
+      "clippingMaskIds": []
+    },
+    {
+      "id": "ArtMesh385",
+      "image": "ArtMesh385.png",
+      "imageSha256": "63cd36fbcbbcfbfd24ff22ffdd3607b24138809d929b52da5764fa22ca02c925",
+      "bounds": {
+        "x": 35,
+        "y": 65,
+        "width": 88,
+        "height": 61
+      },
+      "opacity": 1,
+      "clippingMaskIds": ["ArtMesh389"]
+    },
+    {
+      "id": "ArtMesh387",
+      "image": "ArtMesh387.png",
+      "imageSha256": "9a0ccbf38ef9dc9f9d433757422e14da732ccb70c015cc20964de86dde47d410",
+      "bounds": {
+        "x": 100,
+        "y": 70,
+        "width": 25,
+        "height": 36
+      },
+      "opacity": 1,
+      "clippingMaskIds": []
+    },
+    {
+      "id": "ArtMesh386",
+      "image": "ArtMesh386.png",
+      "imageSha256": "d3cd5d679127b2a2721926bee2d3a45fb25f34a504a9bb2c4de6b26451f5c9aa",
+      "bounds": {
+        "x": 32,
+        "y": 69,
+        "width": 26,
+        "height": 36
+      },
+      "opacity": 1,
+      "clippingMaskIds": []
+    },
+    {
+      "id": "ArtMesh383",
+      "image": "ArtMesh383.png",
+      "imageSha256": "fdbac98b2b941c60a6c96e95be9eb384e798f80c1ea4438317aa7ab8a9c1f681",
+      "bounds": {
+        "x": 38,
+        "y": 58,
+        "width": 81,
+        "height": 28
+      },
+      "opacity": 1,
+      "clippingMaskIds": []
+    },
+    {
+      "id": "ArtMesh384",
+      "image": "ArtMesh384.png",
+      "imageSha256": "084d7a25568625b0011d8da17103575a42f37de4b3622602ed5cfc8803aeb09a",
+      "bounds": {
+        "x": 36,
+        "y": 54,
+        "width": 86,
+        "height": 27
+      },
+      "opacity": 1,
+      "clippingMaskIds": []
+    },
+    {
+      "id": "ArtMesh382",
+      "image": "ArtMesh382.png",
+      "imageSha256": "e5f004393e3b52199653f4cdcf2068a4f73f94caae43f90213285daf9ba818fb",
+      "bounds": {
+        "x": 6,
+        "y": 47,
+        "width": 146,
+        "height": 112
+      },
+      "opacity": 1,
+      "clippingMaskIds": []
+    },
+    {
+      "id": "ArtMesh638",
+      "image": "ArtMesh638.png",
+      "imageSha256": "c22c090fff6aa1a86e570c2f8c707cc14c830bc37d40a35f3674ca37c8641a56",
+      "bounds": {
+        "x": 60,
+        "y": 63,
+        "width": 37,
+        "height": 15
+      },
+      "opacity": 1,
+      "clippingMaskIds": []
+    },
+    {
+      "id": "ArtMesh381",
+      "image": "ArtMesh381.png",
+      "imageSha256": "6bfbd9cdee635aa0ef23e11fea9bcacab1f30901556ecf1406b6eef612c11b82",
+      "bounds": {
+        "x": 8,
+        "y": 6,
+        "width": 142,
+        "height": 72
+      },
+      "opacity": 1,
+      "clippingMaskIds": []
+    },
+    {
+      "id": "ArtMesh378",
+      "image": "ArtMesh378.png",
+      "imageSha256": "10fcfa50a936b10c1f3d6c3b2ed28ebe78f20dbb06e04dac91aad4b34b65b70c",
+      "bounds": {
+        "x": 60,
+        "y": 63,
+        "width": 38,
+        "height": 15
+      },
+      "opacity": 1,
+      "clippingMaskIds": []
+    },
+    {
+      "id": "ArtMesh376",
+      "image": "ArtMesh376.png",
+      "imageSha256": "e7cdffab0c901de26ec4fe444f55af7e10adfcf2efdd14561b33607628d806eb",
+      "bounds": {
+        "x": 87,
+        "y": 53,
+        "width": 44,
+        "height": 44
+      },
+      "opacity": 0,
+      "clippingMaskIds": []
+    },
+    {
+      "id": "ArtMesh1000",
+      "image": "ArtMesh1000.png",
+      "imageSha256": "cd8884ea222ba5ef700843b85903b247e242f45ad4638552abce81a0ffdea7eb",
+      "bounds": {
+        "x": 27,
+        "y": 53,
+        "width": 44,
+        "height": 44
+      },
+      "opacity": 0,
+      "clippingMaskIds": []
+    }
+  ],
+  "partCount": 12,
+  "deformerCount": 0,
+  "parameterCount": 0,
+  "bindingCount": 0,
+  "motionCount": 0,
+  "glueCount": 0,
+  "fileSha256": "576605f58e7f67ea40c471761c218092d3cd046a0fb4dca1fa7cd64eb482ec6a"
+}

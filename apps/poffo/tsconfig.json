@@ -7,5 +7,16 @@
     "moduleDetection": "force",
     "noImplicitAny": true
   },
-  "include": ["src", "browser", "src-tauri/__tests__", "vite.config.ts", "uno.config.ts"]
+  "include": [
+    "src",
+    "browser",
+    "validation/surface-rebuild/viewer.ts",
+    "validation/surface-rebuild/comparison",
+    "validation/surface-rebuild/tools",
+    "bin/__tests__",
+    "skills/poffo-authoring/scripts/__tests__",
+    "src-tauri/__tests__",
+    "vite.config.ts",
+    "uno.config.ts"
+  ]
 }

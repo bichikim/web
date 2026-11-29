@@ -1,0 +1,1909 @@
+{
+  "controls": [
+    {
+      "name": "body-xy-negative-negative",
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": -10,
+        "ParamBodyAngleY": -10,
+        "ParamBodyAngleZ": 0
+      },
+      "affectedParts": [
+        {
+          "id": "ArtMesh453",
+          "maximumVertexDisplacement": 524.2316805107693
+        },
+        {
+          "id": "ArtMesh452",
+          "maximumVertexDisplacement": 516.7807926388436
+        },
+        {
+          "id": "ArtMesh451",
+          "maximumVertexDisplacement": 512.6270959530253
+        },
+        {
+          "id": "ArtMesh420",
+          "maximumVertexDisplacement": 505.32887415273285
+        },
+        {
+          "id": "ArtMesh419",
+          "maximumVertexDisplacement": 505.2100041940828
+        },
+        {
+          "id": "ArtMesh418",
+          "maximumVertexDisplacement": 513.4931149718185
+        },
+        {
+          "id": "ArtMesh417",
+          "maximumVertexDisplacement": 510.8825573843054
+        },
+        {
+          "id": "ArtMesh416",
+          "maximumVertexDisplacement": 513.6963862977988
+        },
+        {
+          "id": "ArtMesh415",
+          "maximumVertexDisplacement": 517.3519085130047
+        },
+        {
+          "id": "ArtMesh414",
+          "maximumVertexDisplacement": 523.6934993853193
+        },
+        {
+          "id": "ArtMesh413",
+          "maximumVertexDisplacement": 523.7895965661214
+        },
+        {
+          "id": "ArtMesh412",
+          "maximumVertexDisplacement": 535.2527643193467
+        },
+        {
+          "id": "ArtMesh411",
+          "maximumVertexDisplacement": 522.2730512453392
+        },
+        {
+          "id": "ArtMesh410",
+          "maximumVertexDisplacement": 537.3488034018773
+        },
+        {
+          "id": "ArtMesh409",
+          "maximumVertexDisplacement": 527.4514163716049
+        },
+        {
+          "id": "ArtMesh408",
+          "maximumVertexDisplacement": 534.8197824389548
+        },
+        {
+          "id": "ArtMesh407",
+          "maximumVertexDisplacement": 534.801931526844
+        },
+        {
+          "id": "ArtMesh406",
+          "maximumVertexDisplacement": 526.6469204695323
+        },
+        {
+          "id": "ArtMesh405",
+          "maximumVertexDisplacement": 520.3386246466191
+        },
+        {
+          "id": "ArtMesh404",
+          "maximumVertexDisplacement": 533.1992122961697
+        },
+        {
+          "id": "ArtMesh403",
+          "maximumVertexDisplacement": 515.4683342159159
+        },
+        {
+          "id": "ArtMesh402",
+          "maximumVertexDisplacement": 534.3867209918558
+        },
+        {
+          "id": "ArtMesh401",
+          "maximumVertexDisplacement": 515.1648429242205
+        }
+      ]
+    },
+    {
+      "name": "body-x-negative",
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": -10,
+        "ParamBodyAngleY": 0,
+        "ParamBodyAngleZ": 0
+      },
+      "affectedParts": [
+        {
+          "id": "ArtMesh453",
+          "maximumVertexDisplacement": 185.27914615043417
+        },
+        {
+          "id": "ArtMesh452",
+          "maximumVertexDisplacement": 163.02288748328039
+        },
+        {
+          "id": "ArtMesh451",
+          "maximumVertexDisplacement": 145.95338219895547
+        },
+        {
+          "id": "ArtMesh420",
+          "maximumVertexDisplacement": 104.83074951171875
+        },
+        {
+          "id": "ArtMesh419",
+          "maximumVertexDisplacement": 104.30920410163392
+        },
+        {
+          "id": "ArtMesh418",
+          "maximumVertexDisplacement": 154.7437843747728
+        },
+        {
+          "id": "ArtMesh417",
+          "maximumVertexDisplacement": 132.66961265975067
+        },
+        {
+          "id": "ArtMesh416",
+          "maximumVertexDisplacement": 142.87306884893167
+        },
+        {
+          "id": "ArtMesh415",
+          "maximumVertexDisplacement": 165.47442846739824
+        },
+        {
+          "id": "ArtMesh414",
+          "maximumVertexDisplacement": 187.0828397220158
+        },
+        {
+          "id": "ArtMesh413",
+          "maximumVertexDisplacement": 187.75963714502714
+        },
+        {
+          "id": "ArtMesh412",
+          "maximumVertexDisplacement": 211.8253843973369
+        },
+        {
+          "id": "ArtMesh411",
+          "maximumVertexDisplacement": 174.02611897044574
+        },
+        {
+          "id": "ArtMesh410",
+          "maximumVertexDisplacement": 223.65762638289073
+        },
+        {
+          "id": "ArtMesh409",
+          "maximumVertexDisplacement": 194.55935619230968
+        },
+        {
+          "id": "ArtMesh408",
+          "maximumVertexDisplacement": 217.14336235198448
+        },
+        {
+          "id": "ArtMesh407",
+          "maximumVertexDisplacement": 212.95316137233516
+        },
+        {
+          "id": "ArtMesh406",
+          "maximumVertexDisplacement": 187.38564802474298
+        },
+        {
+          "id": "ArtMesh405",
+          "maximumVertexDisplacement": 169.63152029217252
+        },
+        {
+          "id": "ArtMesh404",
+          "maximumVertexDisplacement": 207.2996829546835
+        },
+        {
+          "id": "ArtMesh403",
+          "maximumVertexDisplacement": 163.46124651987049
+        },
+        {
+          "id": "ArtMesh402",
+          "maximumVertexDisplacement": 209.13664813673648
+        },
+        {
+          "id": "ArtMesh401",
+          "maximumVertexDisplacement": 162.73911955906624
+        }
+      ]
+    },
+    {
+      "name": "body-xy-negative-positive",
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": -10,
+        "ParamBodyAngleY": 10,
+        "ParamBodyAngleZ": 0
+      },
+      "affectedParts": [
+        {
+          "id": "ArtMesh453",
+          "maximumVertexDisplacement": 239.63581181966333
+        },
+        {
+          "id": "ArtMesh452",
+          "maximumVertexDisplacement": 221.2037990147548
+        },
+        {
+          "id": "ArtMesh451",
+          "maximumVertexDisplacement": 209.9782833972851
+        },
+        {
+          "id": "ArtMesh420",
+          "maximumVertexDisplacement": 182.6624997165816
+        },
+        {
+          "id": "ArtMesh419",
+          "maximumVertexDisplacement": 180.17123726861232
+        },
+        {
+          "id": "ArtMesh418",
+          "maximumVertexDisplacement": 214.0451803353773
+        },
+        {
+          "id": "ArtMesh417",
+          "maximumVertexDisplacement": 201.22220954604208
+        },
+        {
+          "id": "ArtMesh416",
+          "maximumVertexDisplacement": 208.00408766575148
+        },
+        {
+          "id": "ArtMesh415",
+          "maximumVertexDisplacement": 222.20799685303868
+        },
+        {
+          "id": "ArtMesh414",
+          "maximumVertexDisplacement": 240.81223492146947
+        },
+        {
+          "id": "ArtMesh413",
+          "maximumVertexDisplacement": 241.20581057470585
+        },
+        {
+          "id": "ArtMesh412",
+          "maximumVertexDisplacement": 259.8679018245984
+        },
+        {
+          "id": "ArtMesh411",
+          "maximumVertexDisplacement": 230.47919089745037
+        },
+        {
+          "id": "ArtMesh410",
+          "maximumVertexDisplacement": 270.3106763846633
+        },
+        {
+          "id": "ArtMesh409",
+          "maximumVertexDisplacement": 248.93801844180518
+        },
+        {
+          "id": "ArtMesh408",
+          "maximumVertexDisplacement": 265.72586829826867
+        },
+        {
+          "id": "ArtMesh407",
+          "maximumVertexDisplacement": 260.9302057203596
+        },
+        {
+          "id": "ArtMesh406",
+          "maximumVertexDisplacement": 240.9255589338286
+        },
+        {
+          "id": "ArtMesh405",
+          "maximumVertexDisplacement": 229.4671448153106
+        },
+        {
+          "id": "ArtMesh404",
+          "maximumVertexDisplacement": 256.03739345323015
+        },
+        {
+          "id": "ArtMesh403",
+          "maximumVertexDisplacement": 220.22216671194
+        },
+        {
+          "id": "ArtMesh402",
+          "maximumVertexDisplacement": 257.6977376633218
+        },
+        {
+          "id": "ArtMesh401",
+          "maximumVertexDisplacement": 219.63096445778072
+        }
+      ]
+    },
+    {
+      "name": "body-y-negative",
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": 0,
+        "ParamBodyAngleY": -10,
+        "ParamBodyAngleZ": 0
+      },
+      "affectedParts": [
+        {
+          "id": "ArtMesh453",
+          "maximumVertexDisplacement": 494.4178466799926
+        },
+        {
+          "id": "ArtMesh452",
+          "maximumVertexDisplacement": 494.4111328128051
+        },
+        {
+          "id": "ArtMesh451",
+          "maximumVertexDisplacement": 494.41345214881414
+        },
+        {
+          "id": "ArtMesh420",
+          "maximumVertexDisplacement": 494.4184570317058
+        },
+        {
+          "id": "ArtMesh419",
+          "maximumVertexDisplacement": 494.41479492225164
+        },
+        {
+          "id": "ArtMesh418",
+          "maximumVertexDisplacement": 492.8553466903035
+        },
+        {
+          "id": "ArtMesh417",
+          "maximumVertexDisplacement": 492.8930664092128
+        },
+        {
+          "id": "ArtMesh416",
+          "maximumVertexDisplacement": 493.62060546997253
+        },
+        {
+          "id": "ArtMesh415",
+          "maximumVertexDisplacement": 493.591918951656
+        },
+        {
+          "id": "ArtMesh414",
+          "maximumVertexDisplacement": 494.3906250003052
+        },
+        {
+          "id": "ArtMesh413",
+          "maximumVertexDisplacement": 494.3879394534302
+        },
+        {
+          "id": "ArtMesh412",
+          "maximumVertexDisplacement": 494.4104003909301
+        },
+        {
+          "id": "ArtMesh411",
+          "maximumVertexDisplacement": 494.40039062537676
+        },
+        {
+          "id": "ArtMesh410",
+          "maximumVertexDisplacement": 494.40417480506426
+        },
+        {
+          "id": "ArtMesh409",
+          "maximumVertexDisplacement": 494.3969726564911
+        },
+        {
+          "id": "ArtMesh408",
+          "maximumVertexDisplacement": 494.4008789064911
+        },
+        {
+          "id": "ArtMesh407",
+          "maximumVertexDisplacement": 494.4011230471802
+        },
+        {
+          "id": "ArtMesh406",
+          "maximumVertexDisplacement": 494.4011230471802
+        },
+        {
+          "id": "ArtMesh405",
+          "maximumVertexDisplacement": 494.40307617225176
+        },
+        {
+          "id": "ArtMesh404",
+          "maximumVertexDisplacement": 494.40600585975176
+        },
+        {
+          "id": "ArtMesh403",
+          "maximumVertexDisplacement": 492.56579591029634
+        },
+        {
+          "id": "ArtMesh402",
+          "maximumVertexDisplacement": 494.4062500003052
+        },
+        {
+          "id": "ArtMesh401",
+          "maximumVertexDisplacement": 492.4838867306108
+        }
+      ]
+    },
+    {
+      "name": "body-neutral",
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": 0,
+        "ParamBodyAngleY": 0,
+        "ParamBodyAngleZ": 0
+      },
+      "affectedParts": []
+    },
+    {
+      "name": "body-y-positive",
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": 0,
+        "ParamBodyAngleY": 10,
+        "ParamBodyAngleZ": 0
+      },
+      "affectedParts": [
+        {
+          "id": "ArtMesh453",
+          "maximumVertexDisplacement": 154.7495117202064
+        },
+        {
+          "id": "ArtMesh452",
+          "maximumVertexDisplacement": 154.4714355478517
+        },
+        {
+          "id": "ArtMesh451",
+          "maximumVertexDisplacement": 152.27014160234538
+        },
+        {
+          "id": "ArtMesh420",
+          "maximumVertexDisplacement": 153.98791503983665
+        },
+        {
+          "id": "ArtMesh419",
+          "maximumVertexDisplacement": 149.3277587891124
+        },
+        {
+          "id": "ArtMesh418",
+          "maximumVertexDisplacement": 151.80957039102552
+        },
+        {
+          "id": "ArtMesh417",
+          "maximumVertexDisplacement": 151.88122561909887
+        },
+        {
+          "id": "ArtMesh416",
+          "maximumVertexDisplacement": 153.52746582915697
+        },
+        {
+          "id": "ArtMesh415",
+          "maximumVertexDisplacement": 153.43920902244383
+        },
+        {
+          "id": "ArtMesh414",
+          "maximumVertexDisplacement": 155.67773437644772
+        },
+        {
+          "id": "ArtMesh413",
+          "maximumVertexDisplacement": 152.64807128984344
+        },
+        {
+          "id": "ArtMesh412",
+          "maximumVertexDisplacement": 152.72851562647568
+        },
+        {
+          "id": "ArtMesh411",
+          "maximumVertexDisplacement": 154.49121093923617
+        },
+        {
+          "id": "ArtMesh410",
+          "maximumVertexDisplacement": 155.6118164082729
+        },
+        {
+          "id": "ArtMesh409",
+          "maximumVertexDisplacement": 154.3103027351475
+        },
+        {
+          "id": "ArtMesh408",
+          "maximumVertexDisplacement": 151.4246826172367
+        },
+        {
+          "id": "ArtMesh407",
+          "maximumVertexDisplacement": 150.42028808624704
+        },
+        {
+          "id": "ArtMesh406",
+          "maximumVertexDisplacement": 152.80310058769282
+        },
+        {
+          "id": "ArtMesh405",
+          "maximumVertexDisplacement": 154.17956543114929
+        },
+        {
+          "id": "ArtMesh404",
+          "maximumVertexDisplacement": 152.8408203142549
+        },
+        {
+          "id": "ArtMesh403",
+          "maximumVertexDisplacement": 150.35461433512816
+        },
+        {
+          "id": "ArtMesh402",
+          "maximumVertexDisplacement": 152.59265136958
+        },
+        {
+          "id": "ArtMesh401",
+          "maximumVertexDisplacement": 150.2805176554788
+        }
+      ]
+    },
+    {
+      "name": "body-xy-positive-negative",
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": 10,
+        "ParamBodyAngleY": -10,
+        "ParamBodyAngleZ": 0
+      },
+      "affectedParts": [
+        {
+          "id": "ArtMesh453",
+          "maximumVertexDisplacement": 524.2318987826585
+        },
+        {
+          "id": "ArtMesh452",
+          "maximumVertexDisplacement": 516.710719115215
+        },
+        {
+          "id": "ArtMesh451",
+          "maximumVertexDisplacement": 512.6230237216242
+        },
+        {
+          "id": "ArtMesh420",
+          "maximumVertexDisplacement": 505.3410548844147
+        },
+        {
+          "id": "ArtMesh419",
+          "maximumVertexDisplacement": 505.22328518725385
+        },
+        {
+          "id": "ArtMesh418",
+          "maximumVertexDisplacement": 510.92631828049
+        },
+        {
+          "id": "ArtMesh417",
+          "maximumVertexDisplacement": 513.4074897332326
+        },
+        {
+          "id": "ArtMesh416",
+          "maximumVertexDisplacement": 517.2623480737811
+        },
+        {
+          "id": "ArtMesh415",
+          "maximumVertexDisplacement": 513.7485139286583
+        },
+        {
+          "id": "ArtMesh414",
+          "maximumVertexDisplacement": 523.769895828131
+        },
+        {
+          "id": "ArtMesh413",
+          "maximumVertexDisplacement": 523.9574114312044
+        },
+        {
+          "id": "ArtMesh412",
+          "maximumVertexDisplacement": 535.0784554463221
+        },
+        {
+          "id": "ArtMesh411",
+          "maximumVertexDisplacement": 522.3078421413924
+        },
+        {
+          "id": "ArtMesh410",
+          "maximumVertexDisplacement": 537.3170125765182
+        },
+        {
+          "id": "ArtMesh409",
+          "maximumVertexDisplacement": 527.4684352370538
+        },
+        {
+          "id": "ArtMesh408",
+          "maximumVertexDisplacement": 534.6642980244259
+        },
+        {
+          "id": "ArtMesh407",
+          "maximumVertexDisplacement": 534.8400575604111
+        },
+        {
+          "id": "ArtMesh406",
+          "maximumVertexDisplacement": 526.4841536840175
+        },
+        {
+          "id": "ArtMesh405",
+          "maximumVertexDisplacement": 520.3217122991515
+        },
+        {
+          "id": "ArtMesh404",
+          "maximumVertexDisplacement": 533.5677699074927
+        },
+        {
+          "id": "ArtMesh403",
+          "maximumVertexDisplacement": 512.5628743814267
+        },
+        {
+          "id": "ArtMesh402",
+          "maximumVertexDisplacement": 534.1953064258126
+        },
+        {
+          "id": "ArtMesh401",
+          "maximumVertexDisplacement": 512.2635416619455
+        }
+      ]
+    },
+    {
+      "name": "body-x-positive",
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": 10,
+        "ParamBodyAngleY": 0,
+        "ParamBodyAngleZ": 0
+      },
+      "affectedParts": [
+        {
+          "id": "ArtMesh453",
+          "maximumVertexDisplacement": 185.27658114046423
+        },
+        {
+          "id": "ArtMesh452",
+          "maximumVertexDisplacement": 163.23974079462803
+        },
+        {
+          "id": "ArtMesh451",
+          "maximumVertexDisplacement": 146.3031716972766
+        },
+        {
+          "id": "ArtMesh420",
+          "maximumVertexDisplacement": 104.90283203125
+        },
+        {
+          "id": "ArtMesh419",
+          "maximumVertexDisplacement": 104.34704589850888
+        },
+        {
+          "id": "ArtMesh418",
+          "maximumVertexDisplacement": 132.91484904887542
+        },
+        {
+          "id": "ArtMesh417",
+          "maximumVertexDisplacement": 155.03499849437293
+        },
+        {
+          "id": "ArtMesh416",
+          "maximumVertexDisplacement": 165.50463952918543
+        },
+        {
+          "id": "ArtMesh415",
+          "maximumVertexDisplacement": 143.10653558299322
+        },
+        {
+          "id": "ArtMesh414",
+          "maximumVertexDisplacement": 186.78471604967538
+        },
+        {
+          "id": "ArtMesh413",
+          "maximumVertexDisplacement": 188.29132267474995
+        },
+        {
+          "id": "ArtMesh412",
+          "maximumVertexDisplacement": 211.13679673228253
+        },
+        {
+          "id": "ArtMesh411",
+          "maximumVertexDisplacement": 174.25970308996614
+        },
+        {
+          "id": "ArtMesh410",
+          "maximumVertexDisplacement": 223.66802982791913
+        },
+        {
+          "id": "ArtMesh409",
+          "maximumVertexDisplacement": 194.76265528010404
+        },
+        {
+          "id": "ArtMesh408",
+          "maximumVertexDisplacement": 217.19187343284088
+        },
+        {
+          "id": "ArtMesh407",
+          "maximumVertexDisplacement": 213.10608829582694
+        },
+        {
+          "id": "ArtMesh406",
+          "maximumVertexDisplacement": 186.7527782493829
+        },
+        {
+          "id": "ArtMesh405",
+          "maximumVertexDisplacement": 169.62896104697538
+        },
+        {
+          "id": "ArtMesh404",
+          "maximumVertexDisplacement": 207.78430564793328
+        },
+        {
+          "id": "ArtMesh403",
+          "maximumVertexDisplacement": 140.63386641214177
+        },
+        {
+          "id": "ArtMesh402",
+          "maximumVertexDisplacement": 208.3399655415147
+        },
+        {
+          "id": "ArtMesh401",
+          "maximumVertexDisplacement": 139.6851717770355
+        }
+      ]
+    },
+    {
+      "name": "body-xy-positive-positive",
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": 10,
+        "ParamBodyAngleY": 10,
+        "ParamBodyAngleZ": 0
+      },
+      "affectedParts": [
+        {
+          "id": "ArtMesh453",
+          "maximumVertexDisplacement": 239.63416266659493
+        },
+        {
+          "id": "ArtMesh452",
+          "maximumVertexDisplacement": 221.30988707813842
+        },
+        {
+          "id": "ArtMesh451",
+          "maximumVertexDisplacement": 210.0592079946084
+        },
+        {
+          "id": "ArtMesh420",
+          "maximumVertexDisplacement": 182.6911834996103
+        },
+        {
+          "id": "ArtMesh419",
+          "maximumVertexDisplacement": 180.19542344828162
+        },
+        {
+          "id": "ArtMesh418",
+          "maximumVertexDisplacement": 201.29585651415277
+        },
+        {
+          "id": "ArtMesh417",
+          "maximumVertexDisplacement": 213.94872716303362
+        },
+        {
+          "id": "ArtMesh416",
+          "maximumVertexDisplacement": 221.92746912626075
+        },
+        {
+          "id": "ArtMesh415",
+          "maximumVertexDisplacement": 208.25344272738175
+        },
+        {
+          "id": "ArtMesh414",
+          "maximumVertexDisplacement": 240.84313149711224
+        },
+        {
+          "id": "ArtMesh413",
+          "maximumVertexDisplacement": 241.52398516389894
+        },
+        {
+          "id": "ArtMesh412",
+          "maximumVertexDisplacement": 259.3607705137216
+        },
+        {
+          "id": "ArtMesh411",
+          "maximumVertexDisplacement": 230.62952160350565
+        },
+        {
+          "id": "ArtMesh410",
+          "maximumVertexDisplacement": 270.35461089357517
+        },
+        {
+          "id": "ArtMesh409",
+          "maximumVertexDisplacement": 249.038312148444
+        },
+        {
+          "id": "ArtMesh408",
+          "maximumVertexDisplacement": 265.7577584695308
+        },
+        {
+          "id": "ArtMesh407",
+          "maximumVertexDisplacement": 261.17719552813713
+        },
+        {
+          "id": "ArtMesh406",
+          "maximumVertexDisplacement": 240.4631902730605
+        },
+        {
+          "id": "ArtMesh405",
+          "maximumVertexDisplacement": 229.45292561633295
+        },
+        {
+          "id": "ArtMesh404",
+          "maximumVertexDisplacement": 256.4480735111285
+        },
+        {
+          "id": "ArtMesh403",
+          "maximumVertexDisplacement": 206.52249999655172
+        },
+        {
+          "id": "ArtMesh402",
+          "maximumVertexDisplacement": 257.1186822399971
+        },
+        {
+          "id": "ArtMesh401",
+          "maximumVertexDisplacement": 205.84317918930589
+        }
+      ]
+    },
+    {
+      "name": "body-z-negative",
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": 0,
+        "ParamBodyAngleY": 0,
+        "ParamBodyAngleZ": -10
+      },
+      "affectedParts": [
+        {
+          "id": "ArtMesh453",
+          "maximumVertexDisplacement": 159.1019669514406
+        },
+        {
+          "id": "ArtMesh452",
+          "maximumVertexDisplacement": 168.59920351774304
+        },
+        {
+          "id": "ArtMesh451",
+          "maximumVertexDisplacement": 159.22244300215246
+        },
+        {
+          "id": "ArtMesh420",
+          "maximumVertexDisplacement": 203.65539149310223
+        },
+        {
+          "id": "ArtMesh419",
+          "maximumVertexDisplacement": 196.65242163829345
+        },
+        {
+          "id": "ArtMesh418",
+          "maximumVertexDisplacement": 163.7087789395493
+        },
+        {
+          "id": "ArtMesh417",
+          "maximumVertexDisplacement": 161.77603183165115
+        },
+        {
+          "id": "ArtMesh416",
+          "maximumVertexDisplacement": 158.9146991810587
+        },
+        {
+          "id": "ArtMesh415",
+          "maximumVertexDisplacement": 160.3581689616248
+        },
+        {
+          "id": "ArtMesh414",
+          "maximumVertexDisplacement": 102.82374171794713
+        },
+        {
+          "id": "ArtMesh413",
+          "maximumVertexDisplacement": 126.95177092174846
+        },
+        {
+          "id": "ArtMesh412",
+          "maximumVertexDisplacement": 129.54324363762382
+        },
+        {
+          "id": "ArtMesh411",
+          "maximumVertexDisplacement": 159.5328712504878
+        },
+        {
+          "id": "ArtMesh410",
+          "maximumVertexDisplacement": 152.6650179054343
+        },
+        {
+          "id": "ArtMesh409",
+          "maximumVertexDisplacement": 73.38856041864902
+        },
+        {
+          "id": "ArtMesh408",
+          "maximumVertexDisplacement": 92.54538361025391
+        },
+        {
+          "id": "ArtMesh407",
+          "maximumVertexDisplacement": 111.29893217477724
+        },
+        {
+          "id": "ArtMesh406",
+          "maximumVertexDisplacement": 127.68989829999879
+        },
+        {
+          "id": "ArtMesh405",
+          "maximumVertexDisplacement": 147.19328473523294
+        },
+        {
+          "id": "ArtMesh404",
+          "maximumVertexDisplacement": 129.93490638192588
+        },
+        {
+          "id": "ArtMesh403",
+          "maximumVertexDisplacement": 130.45433281450977
+        },
+        {
+          "id": "ArtMesh402",
+          "maximumVertexDisplacement": 129.33748932044
+        },
+        {
+          "id": "ArtMesh401",
+          "maximumVertexDisplacement": 129.85365976402144
+        }
+      ]
+    },
+    {
+      "name": "body-z-positive",
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": 0,
+        "ParamBodyAngleY": 0,
+        "ParamBodyAngleZ": 10
+      },
+      "affectedParts": [
+        {
+          "id": "ArtMesh453",
+          "maximumVertexDisplacement": 159.12740298885532
+        },
+        {
+          "id": "ArtMesh452",
+          "maximumVertexDisplacement": 168.67146151423736
+        },
+        {
+          "id": "ArtMesh451",
+          "maximumVertexDisplacement": 159.26579125025506
+        },
+        {
+          "id": "ArtMesh420",
+          "maximumVertexDisplacement": 204.54054133517093
+        },
+        {
+          "id": "ArtMesh419",
+          "maximumVertexDisplacement": 197.04740171885402
+        },
+        {
+          "id": "ArtMesh418",
+          "maximumVertexDisplacement": 161.75044910317348
+        },
+        {
+          "id": "ArtMesh417",
+          "maximumVertexDisplacement": 163.74088646779418
+        },
+        {
+          "id": "ArtMesh416",
+          "maximumVertexDisplacement": 160.31065464245046
+        },
+        {
+          "id": "ArtMesh415",
+          "maximumVertexDisplacement": 159.00048412338188
+        },
+        {
+          "id": "ArtMesh414",
+          "maximumVertexDisplacement": 102.37477926789698
+        },
+        {
+          "id": "ArtMesh413",
+          "maximumVertexDisplacement": 126.78303300253972
+        },
+        {
+          "id": "ArtMesh412",
+          "maximumVertexDisplacement": 129.35044508545437
+        },
+        {
+          "id": "ArtMesh411",
+          "maximumVertexDisplacement": 159.38216117664845
+        },
+        {
+          "id": "ArtMesh410",
+          "maximumVertexDisplacement": 152.66545821957857
+        },
+        {
+          "id": "ArtMesh409",
+          "maximumVertexDisplacement": 73.31280868354818
+        },
+        {
+          "id": "ArtMesh408",
+          "maximumVertexDisplacement": 92.49769354786821
+        },
+        {
+          "id": "ArtMesh407",
+          "maximumVertexDisplacement": 111.31494404499448
+        },
+        {
+          "id": "ArtMesh406",
+          "maximumVertexDisplacement": 127.64437991650254
+        },
+        {
+          "id": "ArtMesh405",
+          "maximumVertexDisplacement": 147.22581112852845
+        },
+        {
+          "id": "ArtMesh404",
+          "maximumVertexDisplacement": 129.86860117905601
+        },
+        {
+          "id": "ArtMesh403",
+          "maximumVertexDisplacement": 126.22753818180271
+        },
+        {
+          "id": "ArtMesh402",
+          "maximumVertexDisplacement": 129.16576155078795
+        },
+        {
+          "id": "ArtMesh401",
+          "maximumVertexDisplacement": 125.67590812874057
+        }
+      ]
+    },
+    {
+      "name": "breath-rest",
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBreath": 0
+      },
+      "affectedParts": []
+    },
+    {
+      "name": "breath-middle",
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBreath": 0.5
+      },
+      "affectedParts": [
+        {
+          "id": "ArtMesh453",
+          "maximumVertexDisplacement": 14.307252467095045
+        },
+        {
+          "id": "ArtMesh452",
+          "maximumVertexDisplacement": 13.441736831413426
+        },
+        {
+          "id": "ArtMesh451",
+          "maximumVertexDisplacement": 13.272588345138779
+        },
+        {
+          "id": "ArtMesh420",
+          "maximumVertexDisplacement": 12.847726278470851
+        },
+        {
+          "id": "ArtMesh419",
+          "maximumVertexDisplacement": 11.409674896487578
+        },
+        {
+          "id": "ArtMesh418",
+          "maximumVertexDisplacement": 13.516165513051785
+        },
+        {
+          "id": "ArtMesh417",
+          "maximumVertexDisplacement": 13.580013879047685
+        },
+        {
+          "id": "ArtMesh416",
+          "maximumVertexDisplacement": 13.860937566953936
+        },
+        {
+          "id": "ArtMesh415",
+          "maximumVertexDisplacement": 13.831367920750163
+        },
+        {
+          "id": "ArtMesh414",
+          "maximumVertexDisplacement": 11.141457059800679
+        },
+        {
+          "id": "ArtMesh413",
+          "maximumVertexDisplacement": 14.088350738438
+        },
+        {
+          "id": "ArtMesh412",
+          "maximumVertexDisplacement": 14.239872402142035
+        },
+        {
+          "id": "ArtMesh411",
+          "maximumVertexDisplacement": 14.183162402273394
+        },
+        {
+          "id": "ArtMesh410",
+          "maximumVertexDisplacement": 14.175917292998804
+        },
+        {
+          "id": "ArtMesh409",
+          "maximumVertexDisplacement": 7.977056833813525
+        },
+        {
+          "id": "ArtMesh408",
+          "maximumVertexDisplacement": 10.884769683377153
+        },
+        {
+          "id": "ArtMesh407",
+          "maximumVertexDisplacement": 12.646121175992773
+        },
+        {
+          "id": "ArtMesh406",
+          "maximumVertexDisplacement": 14.201669436381733
+        },
+        {
+          "id": "ArtMesh405",
+          "maximumVertexDisplacement": 13.333496563689627
+        },
+        {
+          "id": "ArtMesh404",
+          "maximumVertexDisplacement": 14.265755165635413
+        },
+        {
+          "id": "ArtMesh403",
+          "maximumVertexDisplacement": 13.28567539550646
+        },
+        {
+          "id": "ArtMesh402",
+          "maximumVertexDisplacement": 14.199948985489192
+        },
+        {
+          "id": "ArtMesh401",
+          "maximumVertexDisplacement": 13.25919259440591
+        }
+      ]
+    },
+    {
+      "name": "breath-full",
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBreath": 1
+      },
+      "affectedParts": [
+        {
+          "id": "ArtMesh453",
+          "maximumVertexDisplacement": 28.614626976694666
+        },
+        {
+          "id": "ArtMesh452",
+          "maximumVertexDisplacement": 26.883594980744515
+        },
+        {
+          "id": "ArtMesh451",
+          "maximumVertexDisplacement": 26.545176690277557
+        },
+        {
+          "id": "ArtMesh420",
+          "maximumVertexDisplacement": 25.69545275853442
+        },
+        {
+          "id": "ArtMesh419",
+          "maximumVertexDisplacement": 22.819349860316354
+        },
+        {
+          "id": "ArtMesh418",
+          "maximumVertexDisplacement": 27.032457226396527
+        },
+        {
+          "id": "ArtMesh417",
+          "maximumVertexDisplacement": 27.160039312790424
+        },
+        {
+          "id": "ArtMesh416",
+          "maximumVertexDisplacement": 27.721884116193976
+        },
+        {
+          "id": "ArtMesh415",
+          "maximumVertexDisplacement": 27.662735841500325
+        },
+        {
+          "id": "ArtMesh414",
+          "maximumVertexDisplacement": 22.282914119601358
+        },
+        {
+          "id": "ArtMesh413",
+          "maximumVertexDisplacement": 28.176701476876
+        },
+        {
+          "id": "ArtMesh412",
+          "maximumVertexDisplacement": 28.47974480428407
+        },
+        {
+          "id": "ArtMesh411",
+          "maximumVertexDisplacement": 28.36632480454679
+        },
+        {
+          "id": "ArtMesh410",
+          "maximumVertexDisplacement": 28.351957100106002
+        },
+        {
+          "id": "ArtMesh409",
+          "maximumVertexDisplacement": 15.954113592556705
+        },
+        {
+          "id": "ArtMesh408",
+          "maximumVertexDisplacement": 21.769539366754305
+        },
+        {
+          "id": "ArtMesh407",
+          "maximumVertexDisplacement": 25.292120239650668
+        },
+        {
+          "id": "ArtMesh406",
+          "maximumVertexDisplacement": 28.403338872763467
+        },
+        {
+          "id": "ArtMesh405",
+          "maximumVertexDisplacement": 26.66699314365392
+        },
+        {
+          "id": "ArtMesh404",
+          "maximumVertexDisplacement": 28.53163246660172
+        },
+        {
+          "id": "ArtMesh403",
+          "maximumVertexDisplacement": 26.57135079101292
+        },
+        {
+          "id": "ArtMesh402",
+          "maximumVertexDisplacement": 28.3998982218461
+        },
+        {
+          "id": "ArtMesh401",
+          "maximumVertexDisplacement": 26.51838518881182
+        }
+      ]
+    },
+    {
+      "name": "combined--1--1",
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamAngleX": -30,
+        "ParamAngleY": -30,
+        "ParamAngleZ": -15,
+        "ParamBodyAngleX": 10,
+        "ParamBodyAngleY": -10,
+        "ParamBodyAngleZ": 10,
+        "ParamBreath": 1
+      },
+      "affectedParts": [
+        {
+          "id": "ArtMesh453",
+          "maximumVertexDisplacement": 586.8415869485649
+        },
+        {
+          "id": "ArtMesh452",
+          "maximumVertexDisplacement": 586.9420139453902
+        },
+        {
+          "id": "ArtMesh451",
+          "maximumVertexDisplacement": 586.7582776250075
+        },
+        {
+          "id": "ArtMesh420",
+          "maximumVertexDisplacement": 582.222963886193
+        },
+        {
+          "id": "ArtMesh419",
+          "maximumVertexDisplacement": 621.7645449254398
+        },
+        {
+          "id": "ArtMesh418",
+          "maximumVertexDisplacement": 538.0201851132612
+        },
+        {
+          "id": "ArtMesh417",
+          "maximumVertexDisplacement": 587.5350841517886
+        },
+        {
+          "id": "ArtMesh416",
+          "maximumVertexDisplacement": 586.586920626232
+        },
+        {
+          "id": "ArtMesh415",
+          "maximumVertexDisplacement": 552.784175735887
+        },
+        {
+          "id": "ArtMesh414",
+          "maximumVertexDisplacement": 578.4599952839488
+        },
+        {
+          "id": "ArtMesh413",
+          "maximumVertexDisplacement": 586.276732002202
+        },
+        {
+          "id": "ArtMesh412",
+          "maximumVertexDisplacement": 599.5876712215604
+        },
+        {
+          "id": "ArtMesh411",
+          "maximumVertexDisplacement": 587.0239194513957
+        },
+        {
+          "id": "ArtMesh410",
+          "maximumVertexDisplacement": 599.2087787570687
+        },
+        {
+          "id": "ArtMesh409",
+          "maximumVertexDisplacement": 564.7072087037307
+        },
+        {
+          "id": "ArtMesh408",
+          "maximumVertexDisplacement": 586.6405764087008
+        },
+        {
+          "id": "ArtMesh407",
+          "maximumVertexDisplacement": 596.2243066771638
+        },
+        {
+          "id": "ArtMesh406",
+          "maximumVertexDisplacement": 590.250175325992
+        },
+        {
+          "id": "ArtMesh405",
+          "maximumVertexDisplacement": 592.8999525147143
+        },
+        {
+          "id": "ArtMesh404",
+          "maximumVertexDisplacement": 599.7232726910858
+        },
+        {
+          "id": "ArtMesh403",
+          "maximumVertexDisplacement": 540.3480249079523
+        },
+        {
+          "id": "ArtMesh402",
+          "maximumVertexDisplacement": 599.4821411047145
+        },
+        {
+          "id": "ArtMesh401",
+          "maximumVertexDisplacement": 538.9725605152407
+        }
+      ]
+    },
+    {
+      "name": "combined--1-1",
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamAngleX": -30,
+        "ParamAngleY": 30,
+        "ParamAngleZ": -15,
+        "ParamBodyAngleX": 10,
+        "ParamBodyAngleY": 10,
+        "ParamBodyAngleZ": 10,
+        "ParamBreath": 1
+      },
+      "affectedParts": [
+        {
+          "id": "ArtMesh453",
+          "maximumVertexDisplacement": 340.3736974973726
+        },
+        {
+          "id": "ArtMesh452",
+          "maximumVertexDisplacement": 339.0230379927482
+        },
+        {
+          "id": "ArtMesh451",
+          "maximumVertexDisplacement": 334.4542565167622
+        },
+        {
+          "id": "ArtMesh420",
+          "maximumVertexDisplacement": 327.470706078498
+        },
+        {
+          "id": "ArtMesh419",
+          "maximumVertexDisplacement": 332.08761765770396
+        },
+        {
+          "id": "ArtMesh418",
+          "maximumVertexDisplacement": 314.18662661911293
+        },
+        {
+          "id": "ArtMesh417",
+          "maximumVertexDisplacement": 304.136100794309
+        },
+        {
+          "id": "ArtMesh416",
+          "maximumVertexDisplacement": 313.6983151487024
+        },
+        {
+          "id": "ArtMesh415",
+          "maximumVertexDisplacement": 321.26821850322307
+        },
+        {
+          "id": "ArtMesh414",
+          "maximumVertexDisplacement": 320.9478506995132
+        },
+        {
+          "id": "ArtMesh413",
+          "maximumVertexDisplacement": 333.28295035253205
+        },
+        {
+          "id": "ArtMesh412",
+          "maximumVertexDisplacement": 361.1480315467725
+        },
+        {
+          "id": "ArtMesh411",
+          "maximumVertexDisplacement": 337.00910208149685
+        },
+        {
+          "id": "ArtMesh410",
+          "maximumVertexDisplacement": 355.95126270299164
+        },
+        {
+          "id": "ArtMesh409",
+          "maximumVertexDisplacement": 307.91701855604157
+        },
+        {
+          "id": "ArtMesh408",
+          "maximumVertexDisplacement": 344.41976362305564
+        },
+        {
+          "id": "ArtMesh407",
+          "maximumVertexDisplacement": 353.8526632832
+        },
+        {
+          "id": "ArtMesh406",
+          "maximumVertexDisplacement": 346.60452811470054
+        },
+        {
+          "id": "ArtMesh405",
+          "maximumVertexDisplacement": 349.7711140689935
+        },
+        {
+          "id": "ArtMesh404",
+          "maximumVertexDisplacement": 358.15299016517815
+        },
+        {
+          "id": "ArtMesh403",
+          "maximumVertexDisplacement": 316.7511724723295
+        },
+        {
+          "id": "ArtMesh402",
+          "maximumVertexDisplacement": 360.2836690787251
+        },
+        {
+          "id": "ArtMesh401",
+          "maximumVertexDisplacement": 316.01268019540737
+        }
+      ]
+    },
+    {
+      "name": "combined-1--1",
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamAngleX": 30,
+        "ParamAngleY": -30,
+        "ParamAngleZ": 15,
+        "ParamBodyAngleX": -10,
+        "ParamBodyAngleY": -10,
+        "ParamBodyAngleZ": -10,
+        "ParamBreath": 1
+      },
+      "affectedParts": [
+        {
+          "id": "ArtMesh453",
+          "maximumVertexDisplacement": 586.5627813842991
+        },
+        {
+          "id": "ArtMesh452",
+          "maximumVertexDisplacement": 586.8022251900659
+        },
+        {
+          "id": "ArtMesh451",
+          "maximumVertexDisplacement": 586.5165221698314
+        },
+        {
+          "id": "ArtMesh420",
+          "maximumVertexDisplacement": 582.2113331600101
+        },
+        {
+          "id": "ArtMesh419",
+          "maximumVertexDisplacement": 622.2017597387884
+        },
+        {
+          "id": "ArtMesh418",
+          "maximumVertexDisplacement": 587.4890467216261
+        },
+        {
+          "id": "ArtMesh417",
+          "maximumVertexDisplacement": 538.1099397040565
+        },
+        {
+          "id": "ArtMesh416",
+          "maximumVertexDisplacement": 552.9457954494261
+        },
+        {
+          "id": "ArtMesh415",
+          "maximumVertexDisplacement": 586.3270523294685
+        },
+        {
+          "id": "ArtMesh414",
+          "maximumVertexDisplacement": 578.5784993819381
+        },
+        {
+          "id": "ArtMesh413",
+          "maximumVertexDisplacement": 585.9128033531528
+        },
+        {
+          "id": "ArtMesh412",
+          "maximumVertexDisplacement": 600.1161536093082
+        },
+        {
+          "id": "ArtMesh411",
+          "maximumVertexDisplacement": 586.8025249720832
+        },
+        {
+          "id": "ArtMesh410",
+          "maximumVertexDisplacement": 598.8607458838027
+        },
+        {
+          "id": "ArtMesh409",
+          "maximumVertexDisplacement": 564.6348956192
+        },
+        {
+          "id": "ArtMesh408",
+          "maximumVertexDisplacement": 586.3314108422969
+        },
+        {
+          "id": "ArtMesh407",
+          "maximumVertexDisplacement": 596.3605357757069
+        },
+        {
+          "id": "ArtMesh406",
+          "maximumVertexDisplacement": 590.351214266134
+        },
+        {
+          "id": "ArtMesh405",
+          "maximumVertexDisplacement": 592.5630089896753
+        },
+        {
+          "id": "ArtMesh404",
+          "maximumVertexDisplacement": 599.1969962540863
+        },
+        {
+          "id": "ArtMesh403",
+          "maximumVertexDisplacement": 589.4218387365546
+        },
+        {
+          "id": "ArtMesh402",
+          "maximumVertexDisplacement": 599.6155391280749
+        },
+        {
+          "id": "ArtMesh401",
+          "maximumVertexDisplacement": 589.1589603982401
+        }
+      ]
+    },
+    {
+      "name": "combined-1-1",
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamAngleX": 30,
+        "ParamAngleY": 30,
+        "ParamAngleZ": 15,
+        "ParamBodyAngleX": -10,
+        "ParamBodyAngleY": 10,
+        "ParamBodyAngleZ": -10,
+        "ParamBreath": 1
+      },
+      "affectedParts": [
+        {
+          "id": "ArtMesh453",
+          "maximumVertexDisplacement": 339.8438517898758
+        },
+        {
+          "id": "ArtMesh452",
+          "maximumVertexDisplacement": 338.5788826062825
+        },
+        {
+          "id": "ArtMesh451",
+          "maximumVertexDisplacement": 333.69573161900735
+        },
+        {
+          "id": "ArtMesh420",
+          "maximumVertexDisplacement": 327.41181742946156
+        },
+        {
+          "id": "ArtMesh419",
+          "maximumVertexDisplacement": 331.2884352261967
+        },
+        {
+          "id": "ArtMesh418",
+          "maximumVertexDisplacement": 303.4555621738494
+        },
+        {
+          "id": "ArtMesh417",
+          "maximumVertexDisplacement": 313.5533913173667
+        },
+        {
+          "id": "ArtMesh416",
+          "maximumVertexDisplacement": 320.8483566504071
+        },
+        {
+          "id": "ArtMesh415",
+          "maximumVertexDisplacement": 313.08095740100214
+        },
+        {
+          "id": "ArtMesh414",
+          "maximumVertexDisplacement": 321.4168281783722
+        },
+        {
+          "id": "ArtMesh413",
+          "maximumVertexDisplacement": 332.2177162036361
+        },
+        {
+          "id": "ArtMesh412",
+          "maximumVertexDisplacement": 360.9263311706819
+        },
+        {
+          "id": "ArtMesh411",
+          "maximumVertexDisplacement": 336.3094471206662
+        },
+        {
+          "id": "ArtMesh410",
+          "maximumVertexDisplacement": 355.5126870459883
+        },
+        {
+          "id": "ArtMesh409",
+          "maximumVertexDisplacement": 307.36139608984234
+        },
+        {
+          "id": "ArtMesh408",
+          "maximumVertexDisplacement": 344.8369950750836
+        },
+        {
+          "id": "ArtMesh407",
+          "maximumVertexDisplacement": 353.51400835710825
+        },
+        {
+          "id": "ArtMesh406",
+          "maximumVertexDisplacement": 346.30779500674697
+        },
+        {
+          "id": "ArtMesh405",
+          "maximumVertexDisplacement": 349.60638449320635
+        },
+        {
+          "id": "ArtMesh404",
+          "maximumVertexDisplacement": 357.8223352252906
+        },
+        {
+          "id": "ArtMesh403",
+          "maximumVertexDisplacement": 308.65273315418796
+        },
+        {
+          "id": "ArtMesh402",
+          "maximumVertexDisplacement": 360.06366906237423
+        },
+        {
+          "id": "ArtMesh401",
+          "maximumVertexDisplacement": 307.60432707273424
+        }
+      ]
+    }
+  ],
+  "distribution": [
+    {
+      "group": "Blue",
+      "id": "ArtMesh401",
+      "boundaryVertices": 12,
+      "vertices": 23,
+      "interiorVertices": 11,
+      "clippingMaskIds": [],
+      "triangles": 32
+    },
+    {
+      "group": "Blue",
+      "id": "ArtMesh402",
+      "boundaryVertices": 58,
+      "vertices": 116,
+      "interiorVertices": 58,
+      "clippingMaskIds": [],
+      "triangles": 172
+    },
+    {
+      "group": "Black",
+      "id": "ArtMesh403",
+      "boundaryVertices": 16,
+      "vertices": 28,
+      "interiorVertices": 12,
+      "clippingMaskIds": [],
+      "triangles": 38
+    },
+    {
+      "group": "Black",
+      "id": "ArtMesh404",
+      "boundaryVertices": 31,
+      "vertices": 57,
+      "interiorVertices": 26,
+      "clippingMaskIds": [],
+      "triangles": 81
+    },
+    {
+      "group": "Shirt Buttons",
+      "id": "ArtMesh405",
+      "boundaryVertices": 7,
+      "vertices": 8,
+      "interiorVertices": 1,
+      "clippingMaskIds": [],
+      "triangles": 7
+    },
+    {
+      "group": "Shirt Buttons",
+      "id": "ArtMesh406",
+      "boundaryVertices": 7,
+      "vertices": 9,
+      "interiorVertices": 2,
+      "clippingMaskIds": [],
+      "triangles": 9
+    },
+    {
+      "group": "Shirt Buttons",
+      "id": "ArtMesh407",
+      "boundaryVertices": 6,
+      "vertices": 8,
+      "interiorVertices": 2,
+      "clippingMaskIds": [],
+      "triangles": 8
+    },
+    {
+      "group": "Shirt Buttons",
+      "id": "ArtMesh408",
+      "boundaryVertices": 7,
+      "vertices": 10,
+      "interiorVertices": 3,
+      "clippingMaskIds": [],
+      "triangles": 11
+    },
+    {
+      "group": "Shirt Buttons",
+      "id": "ArtMesh409",
+      "boundaryVertices": 7,
+      "vertices": 9,
+      "interiorVertices": 2,
+      "clippingMaskIds": [],
+      "triangles": 9
+    },
+    {
+      "group": "Shirt Buttons",
+      "id": "ArtMesh410",
+      "boundaryVertices": 47,
+      "vertices": 93,
+      "interiorVertices": 46,
+      "clippingMaskIds": [],
+      "triangles": 137
+    },
+    {
+      "group": "Shirt",
+      "id": "ArtMesh411",
+      "boundaryVertices": 58,
+      "vertices": 128,
+      "interiorVertices": 70,
+      "clippingMaskIds": [],
+      "triangles": 196
+    },
+    {
+      "group": "Shirt",
+      "id": "ArtMesh413",
+      "boundaryVertices": 55,
+      "vertices": 133,
+      "interiorVertices": 78,
+      "clippingMaskIds": [],
+      "triangles": 209
+    },
+    {
+      "group": "Shirt",
+      "id": "ArtMesh414",
+      "boundaryVertices": 53,
+      "vertices": 124,
+      "interiorVertices": 71,
+      "clippingMaskIds": [],
+      "triangles": 193
+    },
+    {
+      "group": "Shirt",
+      "id": "ArtMesh415",
+      "boundaryVertices": 40,
+      "vertices": 82,
+      "interiorVertices": 42,
+      "clippingMaskIds": [],
+      "triangles": 122
+    },
+    {
+      "group": "Shirt",
+      "id": "ArtMesh418",
+      "boundaryVertices": 30,
+      "vertices": 59,
+      "interiorVertices": 29,
+      "clippingMaskIds": [],
+      "triangles": 86
+    },
+    {
+      "group": "Shirt",
+      "id": "ArtMesh416",
+      "boundaryVertices": 39,
+      "vertices": 79,
+      "interiorVertices": 40,
+      "clippingMaskIds": [],
+      "triangles": 117
+    },
+    {
+      "group": "Shirt",
+      "id": "ArtMesh417",
+      "boundaryVertices": 30,
+      "vertices": 59,
+      "interiorVertices": 29,
+      "clippingMaskIds": [],
+      "triangles": 86
+    },
+    {
+      "group": "Shirt",
+      "id": "ArtMesh412",
+      "boundaryVertices": 46,
+      "vertices": 93,
+      "interiorVertices": 47,
+      "clippingMaskIds": [],
+      "triangles": 138
+    },
+    {
+      "group": "Chest",
+      "id": "ArtMesh451",
+      "boundaryVertices": 48,
+      "vertices": 74,
+      "interiorVertices": 26,
+      "clippingMaskIds": [],
+      "triangles": 94
+    },
+    {
+      "group": "Chest",
+      "id": "ArtMesh452",
+      "boundaryVertices": 58,
+      "vertices": 96,
+      "interiorVertices": 38,
+      "clippingMaskIds": [],
+      "triangles": 126
+    },
+    {
+      "group": "Chest",
+      "id": "ArtMesh453",
+      "boundaryVertices": 32,
+      "vertices": 109,
+      "interiorVertices": 77,
+      "clippingMaskIds": [],
+      "triangles": 184
+    },
+    {
+      "group": "Body",
+      "id": "ArtMesh419",
+      "boundaryVertices": 18,
+      "vertices": 36,
+      "interiorVertices": 18,
+      "clippingMaskIds": ["ArtMesh420"],
+      "triangles": 52
+    },
+    {
+      "group": "Body",
+      "id": "ArtMesh420",
+      "boundaryVertices": 44,
+      "vertices": 130,
+      "interiorVertices": 86,
+      "clippingMaskIds": [],
+      "triangles": 214
+    }
+  ]
+}

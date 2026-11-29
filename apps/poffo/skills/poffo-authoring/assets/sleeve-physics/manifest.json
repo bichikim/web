@@ -1,0 +1,3175 @@
+{
+  "source": {
+    "path": "apps/wallpaper-web/public/models/white-cat/model.poffo",
+    "sha256": "b00d31327c226eb9f28cb50675caaa482244dab07b81ce2f5efc1037145bcd9a"
+  },
+  "sourceReference": {
+    "path": "assets/arms/reference.poffo",
+    "sha256": "76e41b4071e08e9fdb65933305f1d179e3fd841d75c53c138467d65fe7e643c5"
+  },
+  "referenceSha256": "902eb644e3e90dd0d9ac36027e335fd8dcd15b09b4fb35ea01e27ce0b846b582",
+  "originalChainCount": 25,
+  "retainedChainIds": [
+    "PhysicsSetting1",
+    "PhysicsSetting3",
+    "PhysicsSetting4",
+    "PhysicsSetting6",
+    "PhysicsSetting7",
+    "PhysicsSetting8",
+    "PhysicsSetting9",
+    "PhysicsSetting10",
+    "PhysicsSetting15"
+  ],
+  "partIds": [
+    "ArtMesh702",
+    "ArtMesh703",
+    "ArtMesh244",
+    "ArtMesh245",
+    "ArtMesh246",
+    "ArtMesh247",
+    "ArtMesh640",
+    "ArtMesh249",
+    "ArtMesh250",
+    "ArtMesh251",
+    "ArtMesh699",
+    "ArtMesh252",
+    "ArtMesh253",
+    "ArtMesh697",
+    "ArtMesh256",
+    "ArtMesh254",
+    "ArtMesh700",
+    "ArtMesh701",
+    "ArtMesh257",
+    "ArtMesh258",
+    "ArtMesh259",
+    "ArtMesh260",
+    "ArtMesh639",
+    "ArtMesh262",
+    "ArtMesh263",
+    "ArtMesh264",
+    "ArtMesh698",
+    "ArtMesh265",
+    "ArtMesh266",
+    "ArtMesh268",
+    "ArtMesh269",
+    "ArtMesh267"
+  ],
+  "classifications": [
+    {
+      "id": "ArtMesh702",
+      "name": "Left Bow Chain Mesh 702",
+      "ancestors": [
+        {
+          "id": "moc3:canvas",
+          "name": "Character Canvas",
+          "kind": "deformer"
+        },
+        {
+          "id": "Part30",
+          "name": "Separated Artwork",
+          "kind": "group"
+        },
+        {
+          "id": "Part61",
+          "name": "Body",
+          "kind": "group"
+        },
+        {
+          "id": "Part46",
+          "name": "Left Coat Sleeve",
+          "kind": "group"
+        },
+        {
+          "id": "ArtMesh248_Skinning",
+          "name": "Left Bow Chain (Skinning)",
+          "kind": "group"
+        },
+        {
+          "id": "Rotation@ArtMesh248_Skinning",
+          "name": "Left Bow Chain Rotation",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp92@ArtMesh248_Skinning",
+          "name": "Left Bow Chain Warp 92",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp91@ArtMesh248_Skinning",
+          "name": "Left Bow Chain Warp 91",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp87@ArtMesh248_Skinning",
+          "name": "Left Bow Chain Warp 87",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation57@ArtMesh248_Skinning",
+          "name": "Left Bow Chain Rotation 57",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation24@ArtMesh248_Skinning",
+          "name": "Left Bow Chain Rotation 24",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation25@ArtMesh248_Skinning",
+          "name": "Left Bow Chain Rotation 25",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp124@ArtMesh248_Skinning",
+          "name": "Left Bow Chain Warp 124",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp102@ArtMesh248_Skinning",
+          "name": "Left Bow Chain Warp 102",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp104@ArtMesh248_Skinning",
+          "name": "Left Bow Chain Warp 104",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation31@ArtMesh248_Skinning",
+          "name": "Left Bow Chain Rotation 31",
+          "kind": "deformer"
+        }
+      ],
+      "groups": [
+        {
+          "id": "Part30",
+          "name": "Separated Artwork"
+        },
+        {
+          "id": "Part61",
+          "name": "Body"
+        },
+        {
+          "id": "Part46",
+          "name": "Left Coat Sleeve"
+        },
+        {
+          "id": "ArtMesh248_Skinning",
+          "name": "Left Bow Chain (Skinning)"
+        }
+      ]
+    },
+    {
+      "id": "ArtMesh703",
+      "name": "Left Bow Chain Mesh 703",
+      "ancestors": [
+        {
+          "id": "moc3:canvas",
+          "name": "Character Canvas",
+          "kind": "deformer"
+        },
+        {
+          "id": "Part30",
+          "name": "Separated Artwork",
+          "kind": "group"
+        },
+        {
+          "id": "Part61",
+          "name": "Body",
+          "kind": "group"
+        },
+        {
+          "id": "Part46",
+          "name": "Left Coat Sleeve",
+          "kind": "group"
+        },
+        {
+          "id": "ArtMesh248_Skinning",
+          "name": "Left Bow Chain (Skinning)",
+          "kind": "group"
+        },
+        {
+          "id": "Rotation@ArtMesh248_Skinning",
+          "name": "Left Bow Chain Rotation",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp92@ArtMesh248_Skinning",
+          "name": "Left Bow Chain Warp 92",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp91@ArtMesh248_Skinning",
+          "name": "Left Bow Chain Warp 91",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp87@ArtMesh248_Skinning",
+          "name": "Left Bow Chain Warp 87",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation57@ArtMesh248_Skinning",
+          "name": "Left Bow Chain Rotation 57",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation24@ArtMesh248_Skinning",
+          "name": "Left Bow Chain Rotation 24",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation25@ArtMesh248_Skinning",
+          "name": "Left Bow Chain Rotation 25",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp124@ArtMesh248_Skinning",
+          "name": "Left Bow Chain Warp 124",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp102@ArtMesh248_Skinning",
+          "name": "Left Bow Chain Warp 102",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp104@ArtMesh248_Skinning",
+          "name": "Left Bow Chain Warp 104",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation31@ArtMesh248_Skinning",
+          "name": "Left Bow Chain Rotation 31",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation32@ArtMesh248_Skinning",
+          "name": "Left Bow Chain Rotation 32",
+          "kind": "deformer"
+        }
+      ],
+      "groups": [
+        {
+          "id": "Part30",
+          "name": "Separated Artwork"
+        },
+        {
+          "id": "Part61",
+          "name": "Body"
+        },
+        {
+          "id": "Part46",
+          "name": "Left Coat Sleeve"
+        },
+        {
+          "id": "ArtMesh248_Skinning",
+          "name": "Left Bow Chain (Skinning)"
+        }
+      ]
+    },
+    {
+      "id": "ArtMesh244",
+      "name": "Left Coat Sleeve Mesh 244",
+      "ancestors": [
+        {
+          "id": "moc3:canvas",
+          "name": "Character Canvas",
+          "kind": "deformer"
+        },
+        {
+          "id": "Part30",
+          "name": "Separated Artwork",
+          "kind": "group"
+        },
+        {
+          "id": "Part61",
+          "name": "Body",
+          "kind": "group"
+        },
+        {
+          "id": "Part46",
+          "name": "Left Coat Sleeve",
+          "kind": "group"
+        },
+        {
+          "id": "Rotation@Part46",
+          "name": "Left Coat Sleeve Rotation",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp92@Part46",
+          "name": "Left Coat Sleeve Warp 92",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp91@Part46",
+          "name": "Left Coat Sleeve Warp 91",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp87@Part46",
+          "name": "Left Coat Sleeve Warp 87",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation57@Part46",
+          "name": "Left Coat Sleeve Rotation 57",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation24@Part46",
+          "name": "Left Coat Sleeve Rotation 24",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation25@Part46",
+          "name": "Left Coat Sleeve Rotation 25",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp124@Part46",
+          "name": "Left Coat Sleeve Warp 124",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp102@Part46",
+          "name": "Left Coat Sleeve Warp 102",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp104@Part46",
+          "name": "Left Coat Sleeve Warp 104",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation31@Part46",
+          "name": "Left Coat Sleeve Rotation 31",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation32@Part46",
+          "name": "Left Coat Sleeve Rotation 32",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation33@Part46",
+          "name": "Left Coat Sleeve Rotation 33",
+          "kind": "deformer"
+        }
+      ],
+      "groups": [
+        {
+          "id": "Part30",
+          "name": "Separated Artwork"
+        },
+        {
+          "id": "Part61",
+          "name": "Body"
+        },
+        {
+          "id": "Part46",
+          "name": "Left Coat Sleeve"
+        }
+      ]
+    },
+    {
+      "id": "ArtMesh245",
+      "name": "Left Coat Sleeve Mesh 245",
+      "ancestors": [
+        {
+          "id": "moc3:canvas",
+          "name": "Character Canvas",
+          "kind": "deformer"
+        },
+        {
+          "id": "Part30",
+          "name": "Separated Artwork",
+          "kind": "group"
+        },
+        {
+          "id": "Part61",
+          "name": "Body",
+          "kind": "group"
+        },
+        {
+          "id": "Part46",
+          "name": "Left Coat Sleeve",
+          "kind": "group"
+        },
+        {
+          "id": "Rotation@Part46",
+          "name": "Left Coat Sleeve Rotation",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp92@Part46",
+          "name": "Left Coat Sleeve Warp 92",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp91@Part46",
+          "name": "Left Coat Sleeve Warp 91",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp87@Part46",
+          "name": "Left Coat Sleeve Warp 87",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation57@Part46",
+          "name": "Left Coat Sleeve Rotation 57",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation24@Part46",
+          "name": "Left Coat Sleeve Rotation 24",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation25@Part46",
+          "name": "Left Coat Sleeve Rotation 25",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp124@Part46",
+          "name": "Left Coat Sleeve Warp 124",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp102@Part46",
+          "name": "Left Coat Sleeve Warp 102",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp104@Part46",
+          "name": "Left Coat Sleeve Warp 104",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation31@Part46",
+          "name": "Left Coat Sleeve Rotation 31",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation32@Part46",
+          "name": "Left Coat Sleeve Rotation 32",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation33@Part46",
+          "name": "Left Coat Sleeve Rotation 33",
+          "kind": "deformer"
+        }
+      ],
+      "groups": [
+        {
+          "id": "Part30",
+          "name": "Separated Artwork"
+        },
+        {
+          "id": "Part61",
+          "name": "Body"
+        },
+        {
+          "id": "Part46",
+          "name": "Left Coat Sleeve"
+        }
+      ]
+    },
+    {
+      "id": "ArtMesh246",
+      "name": "Left Coat Sleeve Mesh 246",
+      "ancestors": [
+        {
+          "id": "moc3:canvas",
+          "name": "Character Canvas",
+          "kind": "deformer"
+        },
+        {
+          "id": "Part30",
+          "name": "Separated Artwork",
+          "kind": "group"
+        },
+        {
+          "id": "Part61",
+          "name": "Body",
+          "kind": "group"
+        },
+        {
+          "id": "Part46",
+          "name": "Left Coat Sleeve",
+          "kind": "group"
+        },
+        {
+          "id": "Rotation@Part46",
+          "name": "Left Coat Sleeve Rotation",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp92@Part46",
+          "name": "Left Coat Sleeve Warp 92",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp91@Part46",
+          "name": "Left Coat Sleeve Warp 91",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp87@Part46",
+          "name": "Left Coat Sleeve Warp 87",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation57@Part46",
+          "name": "Left Coat Sleeve Rotation 57",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation24@Part46",
+          "name": "Left Coat Sleeve Rotation 24",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation25@Part46",
+          "name": "Left Coat Sleeve Rotation 25",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp124@Part46",
+          "name": "Left Coat Sleeve Warp 124",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp102@Part46",
+          "name": "Left Coat Sleeve Warp 102",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp104@Part46",
+          "name": "Left Coat Sleeve Warp 104",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation31@Part46",
+          "name": "Left Coat Sleeve Rotation 31",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation32@Part46",
+          "name": "Left Coat Sleeve Rotation 32",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation33@Part46",
+          "name": "Left Coat Sleeve Rotation 33",
+          "kind": "deformer"
+        }
+      ],
+      "groups": [
+        {
+          "id": "Part30",
+          "name": "Separated Artwork"
+        },
+        {
+          "id": "Part61",
+          "name": "Body"
+        },
+        {
+          "id": "Part46",
+          "name": "Left Coat Sleeve"
+        }
+      ]
+    },
+    {
+      "id": "ArtMesh247",
+      "name": "Left Coat Sleeve Mesh 247",
+      "ancestors": [
+        {
+          "id": "moc3:canvas",
+          "name": "Character Canvas",
+          "kind": "deformer"
+        },
+        {
+          "id": "Part30",
+          "name": "Separated Artwork",
+          "kind": "group"
+        },
+        {
+          "id": "Part61",
+          "name": "Body",
+          "kind": "group"
+        },
+        {
+          "id": "Part46",
+          "name": "Left Coat Sleeve",
+          "kind": "group"
+        },
+        {
+          "id": "Rotation@Part46",
+          "name": "Left Coat Sleeve Rotation",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp92@Part46",
+          "name": "Left Coat Sleeve Warp 92",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp91@Part46",
+          "name": "Left Coat Sleeve Warp 91",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp87@Part46",
+          "name": "Left Coat Sleeve Warp 87",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation57@Part46",
+          "name": "Left Coat Sleeve Rotation 57",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation24@Part46",
+          "name": "Left Coat Sleeve Rotation 24",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation25@Part46",
+          "name": "Left Coat Sleeve Rotation 25",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp124@Part46",
+          "name": "Left Coat Sleeve Warp 124",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp102@Part46",
+          "name": "Left Coat Sleeve Warp 102",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp104@Part46",
+          "name": "Left Coat Sleeve Warp 104",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation31@Part46",
+          "name": "Left Coat Sleeve Rotation 31",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation32@Part46",
+          "name": "Left Coat Sleeve Rotation 32",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation33@Part46",
+          "name": "Left Coat Sleeve Rotation 33",
+          "kind": "deformer"
+        }
+      ],
+      "groups": [
+        {
+          "id": "Part30",
+          "name": "Separated Artwork"
+        },
+        {
+          "id": "Part61",
+          "name": "Body"
+        },
+        {
+          "id": "Part46",
+          "name": "Left Coat Sleeve"
+        }
+      ]
+    },
+    {
+      "id": "ArtMesh640",
+      "name": "Left Coat Sleeve Mesh 640",
+      "ancestors": [
+        {
+          "id": "moc3:canvas",
+          "name": "Character Canvas",
+          "kind": "deformer"
+        },
+        {
+          "id": "Part30",
+          "name": "Separated Artwork",
+          "kind": "group"
+        },
+        {
+          "id": "Part61",
+          "name": "Body",
+          "kind": "group"
+        },
+        {
+          "id": "Part46",
+          "name": "Left Coat Sleeve",
+          "kind": "group"
+        },
+        {
+          "id": "Rotation@Part46",
+          "name": "Left Coat Sleeve Rotation",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp92@Part46",
+          "name": "Left Coat Sleeve Warp 92",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp91@Part46",
+          "name": "Left Coat Sleeve Warp 91",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp87@Part46",
+          "name": "Left Coat Sleeve Warp 87",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation57@Part46",
+          "name": "Left Coat Sleeve Rotation 57",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation24@Part46",
+          "name": "Left Coat Sleeve Rotation 24",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation25@Part46",
+          "name": "Left Coat Sleeve Rotation 25",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp124@Part46",
+          "name": "Left Coat Sleeve Warp 124",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp102@Part46",
+          "name": "Left Coat Sleeve Warp 102",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp104@Part46",
+          "name": "Left Coat Sleeve Warp 104",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation31@Part46",
+          "name": "Left Coat Sleeve Rotation 31",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation32@Part46",
+          "name": "Left Coat Sleeve Rotation 32",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation33@Part46",
+          "name": "Left Coat Sleeve Rotation 33",
+          "kind": "deformer"
+        }
+      ],
+      "groups": [
+        {
+          "id": "Part30",
+          "name": "Separated Artwork"
+        },
+        {
+          "id": "Part61",
+          "name": "Body"
+        },
+        {
+          "id": "Part46",
+          "name": "Left Coat Sleeve"
+        }
+      ]
+    },
+    {
+      "id": "ArtMesh249",
+      "name": "Left Coat Sleeve Mesh 249",
+      "ancestors": [
+        {
+          "id": "moc3:canvas",
+          "name": "Character Canvas",
+          "kind": "deformer"
+        },
+        {
+          "id": "Part30",
+          "name": "Separated Artwork",
+          "kind": "group"
+        },
+        {
+          "id": "Part61",
+          "name": "Body",
+          "kind": "group"
+        },
+        {
+          "id": "Part46",
+          "name": "Left Coat Sleeve",
+          "kind": "group"
+        },
+        {
+          "id": "Rotation@Part46",
+          "name": "Left Coat Sleeve Rotation",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp92@Part46",
+          "name": "Left Coat Sleeve Warp 92",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp91@Part46",
+          "name": "Left Coat Sleeve Warp 91",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp87@Part46",
+          "name": "Left Coat Sleeve Warp 87",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation57@Part46",
+          "name": "Left Coat Sleeve Rotation 57",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation24@Part46",
+          "name": "Left Coat Sleeve Rotation 24",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation25@Part46",
+          "name": "Left Coat Sleeve Rotation 25",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp124@Part46",
+          "name": "Left Coat Sleeve Warp 124",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp102@Part46",
+          "name": "Left Coat Sleeve Warp 102",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp104@Part46",
+          "name": "Left Coat Sleeve Warp 104",
+          "kind": "deformer"
+        }
+      ],
+      "groups": [
+        {
+          "id": "Part30",
+          "name": "Separated Artwork"
+        },
+        {
+          "id": "Part61",
+          "name": "Body"
+        },
+        {
+          "id": "Part46",
+          "name": "Left Coat Sleeve"
+        }
+      ]
+    },
+    {
+      "id": "ArtMesh250",
+      "name": "Left Coat Sleeve Mesh 250",
+      "ancestors": [
+        {
+          "id": "moc3:canvas",
+          "name": "Character Canvas",
+          "kind": "deformer"
+        },
+        {
+          "id": "Part30",
+          "name": "Separated Artwork",
+          "kind": "group"
+        },
+        {
+          "id": "Part61",
+          "name": "Body",
+          "kind": "group"
+        },
+        {
+          "id": "Part46",
+          "name": "Left Coat Sleeve",
+          "kind": "group"
+        },
+        {
+          "id": "Rotation@Part46",
+          "name": "Left Coat Sleeve Rotation",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp92@Part46",
+          "name": "Left Coat Sleeve Warp 92",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp91@Part46",
+          "name": "Left Coat Sleeve Warp 91",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp87@Part46",
+          "name": "Left Coat Sleeve Warp 87",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation57@Part46",
+          "name": "Left Coat Sleeve Rotation 57",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation24@Part46",
+          "name": "Left Coat Sleeve Rotation 24",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation25@Part46",
+          "name": "Left Coat Sleeve Rotation 25",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp124@Part46",
+          "name": "Left Coat Sleeve Warp 124",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp102@Part46",
+          "name": "Left Coat Sleeve Warp 102",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp104@Part46",
+          "name": "Left Coat Sleeve Warp 104",
+          "kind": "deformer"
+        }
+      ],
+      "groups": [
+        {
+          "id": "Part30",
+          "name": "Separated Artwork"
+        },
+        {
+          "id": "Part61",
+          "name": "Body"
+        },
+        {
+          "id": "Part46",
+          "name": "Left Coat Sleeve"
+        }
+      ]
+    },
+    {
+      "id": "ArtMesh251",
+      "name": "Left Coat Sleeve Mesh 251",
+      "ancestors": [
+        {
+          "id": "moc3:canvas",
+          "name": "Character Canvas",
+          "kind": "deformer"
+        },
+        {
+          "id": "Part30",
+          "name": "Separated Artwork",
+          "kind": "group"
+        },
+        {
+          "id": "Part61",
+          "name": "Body",
+          "kind": "group"
+        },
+        {
+          "id": "Part46",
+          "name": "Left Coat Sleeve",
+          "kind": "group"
+        },
+        {
+          "id": "Rotation@Part46",
+          "name": "Left Coat Sleeve Rotation",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp92@Part46",
+          "name": "Left Coat Sleeve Warp 92",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp91@Part46",
+          "name": "Left Coat Sleeve Warp 91",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp87@Part46",
+          "name": "Left Coat Sleeve Warp 87",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation57@Part46",
+          "name": "Left Coat Sleeve Rotation 57",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation24@Part46",
+          "name": "Left Coat Sleeve Rotation 24",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation25@Part46",
+          "name": "Left Coat Sleeve Rotation 25",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp124@Part46",
+          "name": "Left Coat Sleeve Warp 124",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp102@Part46",
+          "name": "Left Coat Sleeve Warp 102",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp104@Part46",
+          "name": "Left Coat Sleeve Warp 104",
+          "kind": "deformer"
+        }
+      ],
+      "groups": [
+        {
+          "id": "Part30",
+          "name": "Separated Artwork"
+        },
+        {
+          "id": "Part61",
+          "name": "Body"
+        },
+        {
+          "id": "Part46",
+          "name": "Left Coat Sleeve"
+        }
+      ]
+    },
+    {
+      "id": "ArtMesh699",
+      "name": "Left Coat Sleeve Mesh 699",
+      "ancestors": [
+        {
+          "id": "moc3:canvas",
+          "name": "Character Canvas",
+          "kind": "deformer"
+        },
+        {
+          "id": "Part30",
+          "name": "Separated Artwork",
+          "kind": "group"
+        },
+        {
+          "id": "Part61",
+          "name": "Body",
+          "kind": "group"
+        },
+        {
+          "id": "Part46",
+          "name": "Left Coat Sleeve",
+          "kind": "group"
+        },
+        {
+          "id": "Rotation@Part46",
+          "name": "Left Coat Sleeve Rotation",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp92@Part46",
+          "name": "Left Coat Sleeve Warp 92",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp91@Part46",
+          "name": "Left Coat Sleeve Warp 91",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp87@Part46",
+          "name": "Left Coat Sleeve Warp 87",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation57@Part46",
+          "name": "Left Coat Sleeve Rotation 57",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation24@Part46",
+          "name": "Left Coat Sleeve Rotation 24",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation25@Part46",
+          "name": "Left Coat Sleeve Rotation 25",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp124@Part46",
+          "name": "Left Coat Sleeve Warp 124",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp102@Part46",
+          "name": "Left Coat Sleeve Warp 102",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp104@Part46",
+          "name": "Left Coat Sleeve Warp 104",
+          "kind": "deformer"
+        }
+      ],
+      "groups": [
+        {
+          "id": "Part30",
+          "name": "Separated Artwork"
+        },
+        {
+          "id": "Part61",
+          "name": "Body"
+        },
+        {
+          "id": "Part46",
+          "name": "Left Coat Sleeve"
+        }
+      ]
+    },
+    {
+      "id": "ArtMesh252",
+      "name": "Left Coat Sleeve Mesh 252",
+      "ancestors": [
+        {
+          "id": "moc3:canvas",
+          "name": "Character Canvas",
+          "kind": "deformer"
+        },
+        {
+          "id": "Part30",
+          "name": "Separated Artwork",
+          "kind": "group"
+        },
+        {
+          "id": "Part61",
+          "name": "Body",
+          "kind": "group"
+        },
+        {
+          "id": "Part46",
+          "name": "Left Coat Sleeve",
+          "kind": "group"
+        },
+        {
+          "id": "Rotation@Part46",
+          "name": "Left Coat Sleeve Rotation",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp92@Part46",
+          "name": "Left Coat Sleeve Warp 92",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp91@Part46",
+          "name": "Left Coat Sleeve Warp 91",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp87@Part46",
+          "name": "Left Coat Sleeve Warp 87",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation57@Part46",
+          "name": "Left Coat Sleeve Rotation 57",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation24@Part46",
+          "name": "Left Coat Sleeve Rotation 24",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation25@Part46",
+          "name": "Left Coat Sleeve Rotation 25",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp124@Part46",
+          "name": "Left Coat Sleeve Warp 124",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp102@Part46",
+          "name": "Left Coat Sleeve Warp 102",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp116@Part46",
+          "name": "Left Coat Sleeve Warp 116",
+          "kind": "deformer"
+        }
+      ],
+      "groups": [
+        {
+          "id": "Part30",
+          "name": "Separated Artwork"
+        },
+        {
+          "id": "Part61",
+          "name": "Body"
+        },
+        {
+          "id": "Part46",
+          "name": "Left Coat Sleeve"
+        }
+      ]
+    },
+    {
+      "id": "ArtMesh253",
+      "name": "Left Coat Sleeve Mesh 253",
+      "ancestors": [
+        {
+          "id": "moc3:canvas",
+          "name": "Character Canvas",
+          "kind": "deformer"
+        },
+        {
+          "id": "Part30",
+          "name": "Separated Artwork",
+          "kind": "group"
+        },
+        {
+          "id": "Part61",
+          "name": "Body",
+          "kind": "group"
+        },
+        {
+          "id": "Part46",
+          "name": "Left Coat Sleeve",
+          "kind": "group"
+        },
+        {
+          "id": "Rotation@Part46",
+          "name": "Left Coat Sleeve Rotation",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp92@Part46",
+          "name": "Left Coat Sleeve Warp 92",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp91@Part46",
+          "name": "Left Coat Sleeve Warp 91",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp87@Part46",
+          "name": "Left Coat Sleeve Warp 87",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation57@Part46",
+          "name": "Left Coat Sleeve Rotation 57",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation24@Part46",
+          "name": "Left Coat Sleeve Rotation 24",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation25@Part46",
+          "name": "Left Coat Sleeve Rotation 25",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp124@Part46",
+          "name": "Left Coat Sleeve Warp 124",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp102@Part46",
+          "name": "Left Coat Sleeve Warp 102",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp116@Part46",
+          "name": "Left Coat Sleeve Warp 116",
+          "kind": "deformer"
+        }
+      ],
+      "groups": [
+        {
+          "id": "Part30",
+          "name": "Separated Artwork"
+        },
+        {
+          "id": "Part61",
+          "name": "Body"
+        },
+        {
+          "id": "Part46",
+          "name": "Left Coat Sleeve"
+        }
+      ]
+    },
+    {
+      "id": "ArtMesh697",
+      "name": "Left Coat Sleeve Mesh 697",
+      "ancestors": [
+        {
+          "id": "moc3:canvas",
+          "name": "Character Canvas",
+          "kind": "deformer"
+        },
+        {
+          "id": "Part30",
+          "name": "Separated Artwork",
+          "kind": "group"
+        },
+        {
+          "id": "Part61",
+          "name": "Body",
+          "kind": "group"
+        },
+        {
+          "id": "Part46",
+          "name": "Left Coat Sleeve",
+          "kind": "group"
+        },
+        {
+          "id": "Rotation@Part46",
+          "name": "Left Coat Sleeve Rotation",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp92@Part46",
+          "name": "Left Coat Sleeve Warp 92",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp91@Part46",
+          "name": "Left Coat Sleeve Warp 91",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp87@Part46",
+          "name": "Left Coat Sleeve Warp 87",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation57@Part46",
+          "name": "Left Coat Sleeve Rotation 57",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation24@Part46",
+          "name": "Left Coat Sleeve Rotation 24",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation25@Part46",
+          "name": "Left Coat Sleeve Rotation 25",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp124@Part46",
+          "name": "Left Coat Sleeve Warp 124",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp102@Part46",
+          "name": "Left Coat Sleeve Warp 102",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp116@Part46",
+          "name": "Left Coat Sleeve Warp 116",
+          "kind": "deformer"
+        }
+      ],
+      "groups": [
+        {
+          "id": "Part30",
+          "name": "Separated Artwork"
+        },
+        {
+          "id": "Part61",
+          "name": "Body"
+        },
+        {
+          "id": "Part46",
+          "name": "Left Coat Sleeve"
+        }
+      ]
+    },
+    {
+      "id": "ArtMesh256",
+      "name": "Left Coat Sleeve Mesh 256",
+      "ancestors": [
+        {
+          "id": "moc3:canvas",
+          "name": "Character Canvas",
+          "kind": "deformer"
+        },
+        {
+          "id": "Part30",
+          "name": "Separated Artwork",
+          "kind": "group"
+        },
+        {
+          "id": "Part61",
+          "name": "Body",
+          "kind": "group"
+        },
+        {
+          "id": "Part46",
+          "name": "Left Coat Sleeve",
+          "kind": "group"
+        },
+        {
+          "id": "Rotation@Part46",
+          "name": "Left Coat Sleeve Rotation",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp92@Part46",
+          "name": "Left Coat Sleeve Warp 92",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp91@Part46",
+          "name": "Left Coat Sleeve Warp 91",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp87@Part46",
+          "name": "Left Coat Sleeve Warp 87",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation57@Part46",
+          "name": "Left Coat Sleeve Rotation 57",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation24@Part46",
+          "name": "Left Coat Sleeve Rotation 24",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation25@Part46",
+          "name": "Left Coat Sleeve Rotation 25",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp124@Part46",
+          "name": "Left Coat Sleeve Warp 124",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp102@Part46",
+          "name": "Left Coat Sleeve Warp 102",
+          "kind": "deformer"
+        }
+      ],
+      "groups": [
+        {
+          "id": "Part30",
+          "name": "Separated Artwork"
+        },
+        {
+          "id": "Part61",
+          "name": "Body"
+        },
+        {
+          "id": "Part46",
+          "name": "Left Coat Sleeve"
+        }
+      ]
+    },
+    {
+      "id": "ArtMesh254",
+      "name": "Left Coat Sleeve Mesh 254",
+      "ancestors": [
+        {
+          "id": "moc3:canvas",
+          "name": "Character Canvas",
+          "kind": "deformer"
+        },
+        {
+          "id": "Part30",
+          "name": "Separated Artwork",
+          "kind": "group"
+        },
+        {
+          "id": "Part61",
+          "name": "Body",
+          "kind": "group"
+        },
+        {
+          "id": "Part46",
+          "name": "Left Coat Sleeve",
+          "kind": "group"
+        },
+        {
+          "id": "Rotation@Part46",
+          "name": "Left Coat Sleeve Rotation",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp92@Part46",
+          "name": "Left Coat Sleeve Warp 92",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp91@Part46",
+          "name": "Left Coat Sleeve Warp 91",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp90@Part46",
+          "name": "Left Coat Sleeve Warp 90",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp89@Part46",
+          "name": "Left Coat Sleeve Warp 89",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp100@Part46",
+          "name": "Left Coat Sleeve Warp 100",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp56@Part46",
+          "name": "Left Coat Sleeve Warp 56",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp105@Part46",
+          "name": "Left Coat Sleeve Warp 105",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp114@Part46",
+          "name": "Left Coat Sleeve Warp 114",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp107@Part46",
+          "name": "Left Coat Sleeve Warp 107",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp112@Part46",
+          "name": "Left Coat Sleeve Warp 112",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp211@Part46",
+          "name": "Left Coat Sleeve Warp 211",
+          "kind": "deformer"
+        }
+      ],
+      "groups": [
+        {
+          "id": "Part30",
+          "name": "Separated Artwork"
+        },
+        {
+          "id": "Part61",
+          "name": "Body"
+        },
+        {
+          "id": "Part46",
+          "name": "Left Coat Sleeve"
+        }
+      ]
+    },
+    {
+      "id": "ArtMesh700",
+      "name": "Right Bow Chain Mesh 700",
+      "ancestors": [
+        {
+          "id": "moc3:canvas",
+          "name": "Character Canvas",
+          "kind": "deformer"
+        },
+        {
+          "id": "Part30",
+          "name": "Separated Artwork",
+          "kind": "group"
+        },
+        {
+          "id": "Part61",
+          "name": "Body",
+          "kind": "group"
+        },
+        {
+          "id": "Part47",
+          "name": "Right Coat Sleeve",
+          "kind": "group"
+        },
+        {
+          "id": "ArtMesh261_Skinning",
+          "name": "Right Bow Chain (Skinning)",
+          "kind": "group"
+        },
+        {
+          "id": "Rotation@ArtMesh261_Skinning",
+          "name": "Right Bow Chain Rotation",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp92@ArtMesh261_Skinning",
+          "name": "Right Bow Chain Warp 92",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp91@ArtMesh261_Skinning",
+          "name": "Right Bow Chain Warp 91",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp87@ArtMesh261_Skinning",
+          "name": "Right Bow Chain Warp 87",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation58@ArtMesh261_Skinning",
+          "name": "Right Bow Chain Rotation 58",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation16@ArtMesh261_Skinning",
+          "name": "Right Bow Chain Rotation 16",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation21@ArtMesh261_Skinning",
+          "name": "Right Bow Chain Rotation 21",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp123@ArtMesh261_Skinning",
+          "name": "Right Bow Chain Warp 123",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp101@ArtMesh261_Skinning",
+          "name": "Right Bow Chain Warp 101",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp103@ArtMesh261_Skinning",
+          "name": "Right Bow Chain Warp 103",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation28@ArtMesh261_Skinning",
+          "name": "Right Bow Chain Rotation 28",
+          "kind": "deformer"
+        }
+      ],
+      "groups": [
+        {
+          "id": "Part30",
+          "name": "Separated Artwork"
+        },
+        {
+          "id": "Part61",
+          "name": "Body"
+        },
+        {
+          "id": "Part47",
+          "name": "Right Coat Sleeve"
+        },
+        {
+          "id": "ArtMesh261_Skinning",
+          "name": "Right Bow Chain (Skinning)"
+        }
+      ]
+    },
+    {
+      "id": "ArtMesh701",
+      "name": "Right Bow Chain Mesh 701",
+      "ancestors": [
+        {
+          "id": "moc3:canvas",
+          "name": "Character Canvas",
+          "kind": "deformer"
+        },
+        {
+          "id": "Part30",
+          "name": "Separated Artwork",
+          "kind": "group"
+        },
+        {
+          "id": "Part61",
+          "name": "Body",
+          "kind": "group"
+        },
+        {
+          "id": "Part47",
+          "name": "Right Coat Sleeve",
+          "kind": "group"
+        },
+        {
+          "id": "ArtMesh261_Skinning",
+          "name": "Right Bow Chain (Skinning)",
+          "kind": "group"
+        },
+        {
+          "id": "Rotation@ArtMesh261_Skinning",
+          "name": "Right Bow Chain Rotation",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp92@ArtMesh261_Skinning",
+          "name": "Right Bow Chain Warp 92",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp91@ArtMesh261_Skinning",
+          "name": "Right Bow Chain Warp 91",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp87@ArtMesh261_Skinning",
+          "name": "Right Bow Chain Warp 87",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation58@ArtMesh261_Skinning",
+          "name": "Right Bow Chain Rotation 58",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation16@ArtMesh261_Skinning",
+          "name": "Right Bow Chain Rotation 16",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation21@ArtMesh261_Skinning",
+          "name": "Right Bow Chain Rotation 21",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp123@ArtMesh261_Skinning",
+          "name": "Right Bow Chain Warp 123",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp101@ArtMesh261_Skinning",
+          "name": "Right Bow Chain Warp 101",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp103@ArtMesh261_Skinning",
+          "name": "Right Bow Chain Warp 103",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation28@ArtMesh261_Skinning",
+          "name": "Right Bow Chain Rotation 28",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation29@ArtMesh261_Skinning",
+          "name": "Right Bow Chain Rotation 29",
+          "kind": "deformer"
+        }
+      ],
+      "groups": [
+        {
+          "id": "Part30",
+          "name": "Separated Artwork"
+        },
+        {
+          "id": "Part61",
+          "name": "Body"
+        },
+        {
+          "id": "Part47",
+          "name": "Right Coat Sleeve"
+        },
+        {
+          "id": "ArtMesh261_Skinning",
+          "name": "Right Bow Chain (Skinning)"
+        }
+      ]
+    },
+    {
+      "id": "ArtMesh257",
+      "name": "Right Coat Sleeve Mesh 257",
+      "ancestors": [
+        {
+          "id": "moc3:canvas",
+          "name": "Character Canvas",
+          "kind": "deformer"
+        },
+        {
+          "id": "Part30",
+          "name": "Separated Artwork",
+          "kind": "group"
+        },
+        {
+          "id": "Part61",
+          "name": "Body",
+          "kind": "group"
+        },
+        {
+          "id": "Part47",
+          "name": "Right Coat Sleeve",
+          "kind": "group"
+        },
+        {
+          "id": "Rotation@Part47",
+          "name": "Right Coat Sleeve Rotation",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp92@Part47",
+          "name": "Right Coat Sleeve Warp 92",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp91@Part47",
+          "name": "Right Coat Sleeve Warp 91",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp87@Part47",
+          "name": "Right Coat Sleeve Warp 87",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation58@Part47",
+          "name": "Right Coat Sleeve Rotation 58",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation16@Part47",
+          "name": "Right Coat Sleeve Rotation 16",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation21@Part47",
+          "name": "Right Coat Sleeve Rotation 21",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp123@Part47",
+          "name": "Right Coat Sleeve Warp 123",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp101@Part47",
+          "name": "Right Coat Sleeve Warp 101",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp103@Part47",
+          "name": "Right Coat Sleeve Warp 103",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation28@Part47",
+          "name": "Right Coat Sleeve Rotation 28",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation29@Part47",
+          "name": "Right Coat Sleeve Rotation 29",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation30@Part47",
+          "name": "Right Coat Sleeve Rotation 30",
+          "kind": "deformer"
+        }
+      ],
+      "groups": [
+        {
+          "id": "Part30",
+          "name": "Separated Artwork"
+        },
+        {
+          "id": "Part61",
+          "name": "Body"
+        },
+        {
+          "id": "Part47",
+          "name": "Right Coat Sleeve"
+        }
+      ]
+    },
+    {
+      "id": "ArtMesh258",
+      "name": "Right Coat Sleeve Mesh 258",
+      "ancestors": [
+        {
+          "id": "moc3:canvas",
+          "name": "Character Canvas",
+          "kind": "deformer"
+        },
+        {
+          "id": "Part30",
+          "name": "Separated Artwork",
+          "kind": "group"
+        },
+        {
+          "id": "Part61",
+          "name": "Body",
+          "kind": "group"
+        },
+        {
+          "id": "Part47",
+          "name": "Right Coat Sleeve",
+          "kind": "group"
+        },
+        {
+          "id": "Rotation@Part47",
+          "name": "Right Coat Sleeve Rotation",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp92@Part47",
+          "name": "Right Coat Sleeve Warp 92",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp91@Part47",
+          "name": "Right Coat Sleeve Warp 91",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp87@Part47",
+          "name": "Right Coat Sleeve Warp 87",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation58@Part47",
+          "name": "Right Coat Sleeve Rotation 58",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation16@Part47",
+          "name": "Right Coat Sleeve Rotation 16",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation21@Part47",
+          "name": "Right Coat Sleeve Rotation 21",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp123@Part47",
+          "name": "Right Coat Sleeve Warp 123",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp101@Part47",
+          "name": "Right Coat Sleeve Warp 101",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp103@Part47",
+          "name": "Right Coat Sleeve Warp 103",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation28@Part47",
+          "name": "Right Coat Sleeve Rotation 28",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation29@Part47",
+          "name": "Right Coat Sleeve Rotation 29",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation30@Part47",
+          "name": "Right Coat Sleeve Rotation 30",
+          "kind": "deformer"
+        }
+      ],
+      "groups": [
+        {
+          "id": "Part30",
+          "name": "Separated Artwork"
+        },
+        {
+          "id": "Part61",
+          "name": "Body"
+        },
+        {
+          "id": "Part47",
+          "name": "Right Coat Sleeve"
+        }
+      ]
+    },
+    {
+      "id": "ArtMesh259",
+      "name": "Right Coat Sleeve Mesh 259",
+      "ancestors": [
+        {
+          "id": "moc3:canvas",
+          "name": "Character Canvas",
+          "kind": "deformer"
+        },
+        {
+          "id": "Part30",
+          "name": "Separated Artwork",
+          "kind": "group"
+        },
+        {
+          "id": "Part61",
+          "name": "Body",
+          "kind": "group"
+        },
+        {
+          "id": "Part47",
+          "name": "Right Coat Sleeve",
+          "kind": "group"
+        },
+        {
+          "id": "Rotation@Part47",
+          "name": "Right Coat Sleeve Rotation",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp92@Part47",
+          "name": "Right Coat Sleeve Warp 92",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp91@Part47",
+          "name": "Right Coat Sleeve Warp 91",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp87@Part47",
+          "name": "Right Coat Sleeve Warp 87",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation58@Part47",
+          "name": "Right Coat Sleeve Rotation 58",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation16@Part47",
+          "name": "Right Coat Sleeve Rotation 16",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation21@Part47",
+          "name": "Right Coat Sleeve Rotation 21",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp123@Part47",
+          "name": "Right Coat Sleeve Warp 123",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp101@Part47",
+          "name": "Right Coat Sleeve Warp 101",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp103@Part47",
+          "name": "Right Coat Sleeve Warp 103",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation28@Part47",
+          "name": "Right Coat Sleeve Rotation 28",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation29@Part47",
+          "name": "Right Coat Sleeve Rotation 29",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation30@Part47",
+          "name": "Right Coat Sleeve Rotation 30",
+          "kind": "deformer"
+        }
+      ],
+      "groups": [
+        {
+          "id": "Part30",
+          "name": "Separated Artwork"
+        },
+        {
+          "id": "Part61",
+          "name": "Body"
+        },
+        {
+          "id": "Part47",
+          "name": "Right Coat Sleeve"
+        }
+      ]
+    },
+    {
+      "id": "ArtMesh260",
+      "name": "Right Coat Sleeve Mesh 260",
+      "ancestors": [
+        {
+          "id": "moc3:canvas",
+          "name": "Character Canvas",
+          "kind": "deformer"
+        },
+        {
+          "id": "Part30",
+          "name": "Separated Artwork",
+          "kind": "group"
+        },
+        {
+          "id": "Part61",
+          "name": "Body",
+          "kind": "group"
+        },
+        {
+          "id": "Part47",
+          "name": "Right Coat Sleeve",
+          "kind": "group"
+        },
+        {
+          "id": "Rotation@Part47",
+          "name": "Right Coat Sleeve Rotation",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp92@Part47",
+          "name": "Right Coat Sleeve Warp 92",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp91@Part47",
+          "name": "Right Coat Sleeve Warp 91",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp87@Part47",
+          "name": "Right Coat Sleeve Warp 87",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation58@Part47",
+          "name": "Right Coat Sleeve Rotation 58",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation16@Part47",
+          "name": "Right Coat Sleeve Rotation 16",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation21@Part47",
+          "name": "Right Coat Sleeve Rotation 21",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp123@Part47",
+          "name": "Right Coat Sleeve Warp 123",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp101@Part47",
+          "name": "Right Coat Sleeve Warp 101",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp103@Part47",
+          "name": "Right Coat Sleeve Warp 103",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation28@Part47",
+          "name": "Right Coat Sleeve Rotation 28",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation29@Part47",
+          "name": "Right Coat Sleeve Rotation 29",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation30@Part47",
+          "name": "Right Coat Sleeve Rotation 30",
+          "kind": "deformer"
+        }
+      ],
+      "groups": [
+        {
+          "id": "Part30",
+          "name": "Separated Artwork"
+        },
+        {
+          "id": "Part61",
+          "name": "Body"
+        },
+        {
+          "id": "Part47",
+          "name": "Right Coat Sleeve"
+        }
+      ]
+    },
+    {
+      "id": "ArtMesh639",
+      "name": "Right Coat Sleeve Mesh 639",
+      "ancestors": [
+        {
+          "id": "moc3:canvas",
+          "name": "Character Canvas",
+          "kind": "deformer"
+        },
+        {
+          "id": "Part30",
+          "name": "Separated Artwork",
+          "kind": "group"
+        },
+        {
+          "id": "Part61",
+          "name": "Body",
+          "kind": "group"
+        },
+        {
+          "id": "Part47",
+          "name": "Right Coat Sleeve",
+          "kind": "group"
+        },
+        {
+          "id": "Rotation@Part47",
+          "name": "Right Coat Sleeve Rotation",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp92@Part47",
+          "name": "Right Coat Sleeve Warp 92",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp91@Part47",
+          "name": "Right Coat Sleeve Warp 91",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp87@Part47",
+          "name": "Right Coat Sleeve Warp 87",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation58@Part47",
+          "name": "Right Coat Sleeve Rotation 58",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation16@Part47",
+          "name": "Right Coat Sleeve Rotation 16",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation21@Part47",
+          "name": "Right Coat Sleeve Rotation 21",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp123@Part47",
+          "name": "Right Coat Sleeve Warp 123",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp101@Part47",
+          "name": "Right Coat Sleeve Warp 101",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp103@Part47",
+          "name": "Right Coat Sleeve Warp 103",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation28@Part47",
+          "name": "Right Coat Sleeve Rotation 28",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation29@Part47",
+          "name": "Right Coat Sleeve Rotation 29",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation30@Part47",
+          "name": "Right Coat Sleeve Rotation 30",
+          "kind": "deformer"
+        }
+      ],
+      "groups": [
+        {
+          "id": "Part30",
+          "name": "Separated Artwork"
+        },
+        {
+          "id": "Part61",
+          "name": "Body"
+        },
+        {
+          "id": "Part47",
+          "name": "Right Coat Sleeve"
+        }
+      ]
+    },
+    {
+      "id": "ArtMesh262",
+      "name": "Right Coat Sleeve Mesh 262",
+      "ancestors": [
+        {
+          "id": "moc3:canvas",
+          "name": "Character Canvas",
+          "kind": "deformer"
+        },
+        {
+          "id": "Part30",
+          "name": "Separated Artwork",
+          "kind": "group"
+        },
+        {
+          "id": "Part61",
+          "name": "Body",
+          "kind": "group"
+        },
+        {
+          "id": "Part47",
+          "name": "Right Coat Sleeve",
+          "kind": "group"
+        },
+        {
+          "id": "Rotation@Part47",
+          "name": "Right Coat Sleeve Rotation",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp92@Part47",
+          "name": "Right Coat Sleeve Warp 92",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp91@Part47",
+          "name": "Right Coat Sleeve Warp 91",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp87@Part47",
+          "name": "Right Coat Sleeve Warp 87",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation58@Part47",
+          "name": "Right Coat Sleeve Rotation 58",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation16@Part47",
+          "name": "Right Coat Sleeve Rotation 16",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation21@Part47",
+          "name": "Right Coat Sleeve Rotation 21",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp123@Part47",
+          "name": "Right Coat Sleeve Warp 123",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp101@Part47",
+          "name": "Right Coat Sleeve Warp 101",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp103@Part47",
+          "name": "Right Coat Sleeve Warp 103",
+          "kind": "deformer"
+        }
+      ],
+      "groups": [
+        {
+          "id": "Part30",
+          "name": "Separated Artwork"
+        },
+        {
+          "id": "Part61",
+          "name": "Body"
+        },
+        {
+          "id": "Part47",
+          "name": "Right Coat Sleeve"
+        }
+      ]
+    },
+    {
+      "id": "ArtMesh263",
+      "name": "Right Coat Sleeve Mesh 263",
+      "ancestors": [
+        {
+          "id": "moc3:canvas",
+          "name": "Character Canvas",
+          "kind": "deformer"
+        },
+        {
+          "id": "Part30",
+          "name": "Separated Artwork",
+          "kind": "group"
+        },
+        {
+          "id": "Part61",
+          "name": "Body",
+          "kind": "group"
+        },
+        {
+          "id": "Part47",
+          "name": "Right Coat Sleeve",
+          "kind": "group"
+        },
+        {
+          "id": "Rotation@Part47",
+          "name": "Right Coat Sleeve Rotation",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp92@Part47",
+          "name": "Right Coat Sleeve Warp 92",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp91@Part47",
+          "name": "Right Coat Sleeve Warp 91",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp87@Part47",
+          "name": "Right Coat Sleeve Warp 87",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation58@Part47",
+          "name": "Right Coat Sleeve Rotation 58",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation16@Part47",
+          "name": "Right Coat Sleeve Rotation 16",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation21@Part47",
+          "name": "Right Coat Sleeve Rotation 21",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp123@Part47",
+          "name": "Right Coat Sleeve Warp 123",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp101@Part47",
+          "name": "Right Coat Sleeve Warp 101",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp103@Part47",
+          "name": "Right Coat Sleeve Warp 103",
+          "kind": "deformer"
+        }
+      ],
+      "groups": [
+        {
+          "id": "Part30",
+          "name": "Separated Artwork"
+        },
+        {
+          "id": "Part61",
+          "name": "Body"
+        },
+        {
+          "id": "Part47",
+          "name": "Right Coat Sleeve"
+        }
+      ]
+    },
+    {
+      "id": "ArtMesh264",
+      "name": "Right Coat Sleeve Mesh 264",
+      "ancestors": [
+        {
+          "id": "moc3:canvas",
+          "name": "Character Canvas",
+          "kind": "deformer"
+        },
+        {
+          "id": "Part30",
+          "name": "Separated Artwork",
+          "kind": "group"
+        },
+        {
+          "id": "Part61",
+          "name": "Body",
+          "kind": "group"
+        },
+        {
+          "id": "Part47",
+          "name": "Right Coat Sleeve",
+          "kind": "group"
+        },
+        {
+          "id": "Rotation@Part47",
+          "name": "Right Coat Sleeve Rotation",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp92@Part47",
+          "name": "Right Coat Sleeve Warp 92",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp91@Part47",
+          "name": "Right Coat Sleeve Warp 91",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp87@Part47",
+          "name": "Right Coat Sleeve Warp 87",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation58@Part47",
+          "name": "Right Coat Sleeve Rotation 58",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation16@Part47",
+          "name": "Right Coat Sleeve Rotation 16",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation21@Part47",
+          "name": "Right Coat Sleeve Rotation 21",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp123@Part47",
+          "name": "Right Coat Sleeve Warp 123",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp101@Part47",
+          "name": "Right Coat Sleeve Warp 101",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp103@Part47",
+          "name": "Right Coat Sleeve Warp 103",
+          "kind": "deformer"
+        }
+      ],
+      "groups": [
+        {
+          "id": "Part30",
+          "name": "Separated Artwork"
+        },
+        {
+          "id": "Part61",
+          "name": "Body"
+        },
+        {
+          "id": "Part47",
+          "name": "Right Coat Sleeve"
+        }
+      ]
+    },
+    {
+      "id": "ArtMesh698",
+      "name": "Right Coat Sleeve Mesh 698",
+      "ancestors": [
+        {
+          "id": "moc3:canvas",
+          "name": "Character Canvas",
+          "kind": "deformer"
+        },
+        {
+          "id": "Part30",
+          "name": "Separated Artwork",
+          "kind": "group"
+        },
+        {
+          "id": "Part61",
+          "name": "Body",
+          "kind": "group"
+        },
+        {
+          "id": "Part47",
+          "name": "Right Coat Sleeve",
+          "kind": "group"
+        },
+        {
+          "id": "Rotation@Part47",
+          "name": "Right Coat Sleeve Rotation",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp92@Part47",
+          "name": "Right Coat Sleeve Warp 92",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp91@Part47",
+          "name": "Right Coat Sleeve Warp 91",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp87@Part47",
+          "name": "Right Coat Sleeve Warp 87",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation58@Part47",
+          "name": "Right Coat Sleeve Rotation 58",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation16@Part47",
+          "name": "Right Coat Sleeve Rotation 16",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation21@Part47",
+          "name": "Right Coat Sleeve Rotation 21",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp123@Part47",
+          "name": "Right Coat Sleeve Warp 123",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp101@Part47",
+          "name": "Right Coat Sleeve Warp 101",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp103@Part47",
+          "name": "Right Coat Sleeve Warp 103",
+          "kind": "deformer"
+        }
+      ],
+      "groups": [
+        {
+          "id": "Part30",
+          "name": "Separated Artwork"
+        },
+        {
+          "id": "Part61",
+          "name": "Body"
+        },
+        {
+          "id": "Part47",
+          "name": "Right Coat Sleeve"
+        }
+      ]
+    },
+    {
+      "id": "ArtMesh265",
+      "name": "Right Coat Sleeve Mesh 265",
+      "ancestors": [
+        {
+          "id": "moc3:canvas",
+          "name": "Character Canvas",
+          "kind": "deformer"
+        },
+        {
+          "id": "Part30",
+          "name": "Separated Artwork",
+          "kind": "group"
+        },
+        {
+          "id": "Part61",
+          "name": "Body",
+          "kind": "group"
+        },
+        {
+          "id": "Part47",
+          "name": "Right Coat Sleeve",
+          "kind": "group"
+        },
+        {
+          "id": "Rotation@Part47",
+          "name": "Right Coat Sleeve Rotation",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp92@Part47",
+          "name": "Right Coat Sleeve Warp 92",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp91@Part47",
+          "name": "Right Coat Sleeve Warp 91",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp87@Part47",
+          "name": "Right Coat Sleeve Warp 87",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation58@Part47",
+          "name": "Right Coat Sleeve Rotation 58",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation16@Part47",
+          "name": "Right Coat Sleeve Rotation 16",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation21@Part47",
+          "name": "Right Coat Sleeve Rotation 21",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp123@Part47",
+          "name": "Right Coat Sleeve Warp 123",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp101@Part47",
+          "name": "Right Coat Sleeve Warp 101",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp115@Part47",
+          "name": "Right Coat Sleeve Warp 115",
+          "kind": "deformer"
+        }
+      ],
+      "groups": [
+        {
+          "id": "Part30",
+          "name": "Separated Artwork"
+        },
+        {
+          "id": "Part61",
+          "name": "Body"
+        },
+        {
+          "id": "Part47",
+          "name": "Right Coat Sleeve"
+        }
+      ]
+    },
+    {
+      "id": "ArtMesh266",
+      "name": "Right Coat Sleeve Mesh 266",
+      "ancestors": [
+        {
+          "id": "moc3:canvas",
+          "name": "Character Canvas",
+          "kind": "deformer"
+        },
+        {
+          "id": "Part30",
+          "name": "Separated Artwork",
+          "kind": "group"
+        },
+        {
+          "id": "Part61",
+          "name": "Body",
+          "kind": "group"
+        },
+        {
+          "id": "Part47",
+          "name": "Right Coat Sleeve",
+          "kind": "group"
+        },
+        {
+          "id": "Rotation@Part47",
+          "name": "Right Coat Sleeve Rotation",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp92@Part47",
+          "name": "Right Coat Sleeve Warp 92",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp91@Part47",
+          "name": "Right Coat Sleeve Warp 91",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp87@Part47",
+          "name": "Right Coat Sleeve Warp 87",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation58@Part47",
+          "name": "Right Coat Sleeve Rotation 58",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation16@Part47",
+          "name": "Right Coat Sleeve Rotation 16",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation21@Part47",
+          "name": "Right Coat Sleeve Rotation 21",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp123@Part47",
+          "name": "Right Coat Sleeve Warp 123",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp101@Part47",
+          "name": "Right Coat Sleeve Warp 101",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp115@Part47",
+          "name": "Right Coat Sleeve Warp 115",
+          "kind": "deformer"
+        }
+      ],
+      "groups": [
+        {
+          "id": "Part30",
+          "name": "Separated Artwork"
+        },
+        {
+          "id": "Part61",
+          "name": "Body"
+        },
+        {
+          "id": "Part47",
+          "name": "Right Coat Sleeve"
+        }
+      ]
+    },
+    {
+      "id": "ArtMesh268",
+      "name": "Right Coat Sleeve Mesh 268",
+      "ancestors": [
+        {
+          "id": "moc3:canvas",
+          "name": "Character Canvas",
+          "kind": "deformer"
+        },
+        {
+          "id": "Part30",
+          "name": "Separated Artwork",
+          "kind": "group"
+        },
+        {
+          "id": "Part61",
+          "name": "Body",
+          "kind": "group"
+        },
+        {
+          "id": "Part47",
+          "name": "Right Coat Sleeve",
+          "kind": "group"
+        },
+        {
+          "id": "Rotation@Part47",
+          "name": "Right Coat Sleeve Rotation",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp92@Part47",
+          "name": "Right Coat Sleeve Warp 92",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp91@Part47",
+          "name": "Right Coat Sleeve Warp 91",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp87@Part47",
+          "name": "Right Coat Sleeve Warp 87",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation58@Part47",
+          "name": "Right Coat Sleeve Rotation 58",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation16@Part47",
+          "name": "Right Coat Sleeve Rotation 16",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation21@Part47",
+          "name": "Right Coat Sleeve Rotation 21",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp123@Part47",
+          "name": "Right Coat Sleeve Warp 123",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp101@Part47",
+          "name": "Right Coat Sleeve Warp 101",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp115@Part47",
+          "name": "Right Coat Sleeve Warp 115",
+          "kind": "deformer"
+        }
+      ],
+      "groups": [
+        {
+          "id": "Part30",
+          "name": "Separated Artwork"
+        },
+        {
+          "id": "Part61",
+          "name": "Body"
+        },
+        {
+          "id": "Part47",
+          "name": "Right Coat Sleeve"
+        }
+      ]
+    },
+    {
+      "id": "ArtMesh269",
+      "name": "Right Coat Sleeve Mesh 269",
+      "ancestors": [
+        {
+          "id": "moc3:canvas",
+          "name": "Character Canvas",
+          "kind": "deformer"
+        },
+        {
+          "id": "Part30",
+          "name": "Separated Artwork",
+          "kind": "group"
+        },
+        {
+          "id": "Part61",
+          "name": "Body",
+          "kind": "group"
+        },
+        {
+          "id": "Part47",
+          "name": "Right Coat Sleeve",
+          "kind": "group"
+        },
+        {
+          "id": "Rotation@Part47",
+          "name": "Right Coat Sleeve Rotation",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp92@Part47",
+          "name": "Right Coat Sleeve Warp 92",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp91@Part47",
+          "name": "Right Coat Sleeve Warp 91",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp87@Part47",
+          "name": "Right Coat Sleeve Warp 87",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation58@Part47",
+          "name": "Right Coat Sleeve Rotation 58",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation16@Part47",
+          "name": "Right Coat Sleeve Rotation 16",
+          "kind": "deformer"
+        },
+        {
+          "id": "Rotation21@Part47",
+          "name": "Right Coat Sleeve Rotation 21",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp123@Part47",
+          "name": "Right Coat Sleeve Warp 123",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp101@Part47",
+          "name": "Right Coat Sleeve Warp 101",
+          "kind": "deformer"
+        }
+      ],
+      "groups": [
+        {
+          "id": "Part30",
+          "name": "Separated Artwork"
+        },
+        {
+          "id": "Part61",
+          "name": "Body"
+        },
+        {
+          "id": "Part47",
+          "name": "Right Coat Sleeve"
+        }
+      ]
+    },
+    {
+      "id": "ArtMesh267",
+      "name": "Right Coat Sleeve Mesh 267",
+      "ancestors": [
+        {
+          "id": "moc3:canvas",
+          "name": "Character Canvas",
+          "kind": "deformer"
+        },
+        {
+          "id": "Part30",
+          "name": "Separated Artwork",
+          "kind": "group"
+        },
+        {
+          "id": "Part61",
+          "name": "Body",
+          "kind": "group"
+        },
+        {
+          "id": "Part47",
+          "name": "Right Coat Sleeve",
+          "kind": "group"
+        },
+        {
+          "id": "Rotation@Part47",
+          "name": "Right Coat Sleeve Rotation",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp92@Part47",
+          "name": "Right Coat Sleeve Warp 92",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp91@Part47",
+          "name": "Right Coat Sleeve Warp 91",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp90@Part47",
+          "name": "Right Coat Sleeve Warp 90",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp89@Part47",
+          "name": "Right Coat Sleeve Warp 89",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp100@Part47",
+          "name": "Right Coat Sleeve Warp 100",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp56@Part47",
+          "name": "Right Coat Sleeve Warp 56",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp105@Part47",
+          "name": "Right Coat Sleeve Warp 105",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp114@Part47",
+          "name": "Right Coat Sleeve Warp 114",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp107@Part47",
+          "name": "Right Coat Sleeve Warp 107",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp110@Part47",
+          "name": "Right Coat Sleeve Warp 110",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp109@Part47",
+          "name": "Right Coat Sleeve Warp 109",
+          "kind": "deformer"
+        },
+        {
+          "id": "Warp210@Part47",
+          "name": "Right Coat Sleeve Warp 210",
+          "kind": "deformer"
+        }
+      ],
+      "groups": [
+        {
+          "id": "Part30",
+          "name": "Separated Artwork"
+        },
+        {
+          "id": "Part61",
+          "name": "Body"
+        },
+        {
+          "id": "Part47",
+          "name": "Right Coat Sleeve"
+        }
+      ]
+    }
+  ],
+  "scope": "Original cropped artwork, hierarchy, bindings and selected original physics chains affecting coat sleeves and bow chains. Original settings are unchanged; motions and automatic breath are disabled. Manual-arm output collisions and extra target arm/body drivers must be treated explicitly.",
+  "officialGuidance": [
+    "https://docs.live2d.com/en/cubism-editor-manual/physical-operation-setting/",
+    "https://docs.live2d.com/en/cubism-editor-manual/physics-operation/"
+  ]
+}

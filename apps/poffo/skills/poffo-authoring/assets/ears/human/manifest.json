@@ -1,0 +1,128 @@
+{
+  "source": {
+    "path": "apps/wallpaper-web/public/models/white-cat/model.poffo",
+    "sha256": "b00d31327c226eb9f28cb50675caaa482244dab07b81ce2f5efc1037145bcd9a"
+  },
+  "classification": "human-ear",
+  "partIds": ["ArtMesh391", "ArtMesh392"],
+  "parts": [
+    {
+      "id": "ArtMesh391",
+      "side": "screen-left",
+      "vertices": 31,
+      "triangles": 43
+    },
+    {
+      "id": "ArtMesh392",
+      "side": "screen-right",
+      "vertices": 30,
+      "triangles": 41
+    }
+  ],
+  "referenceSha256": "ec9614a9192c549ac19b3f6c87999ca2abb5bb49342d46c5dac128024592fddd",
+  "unriggedSha256": "0d35cc4437ff26cec35ca0e18b59be0d81897c6605258ec18cd75482edd7d94b",
+  "rasterInputSha256": "6e02bf5b628f107d9ed5cb8a899896d3eba46053410383b65ab4cad10452987c",
+  "crop": {
+    "x": 1831,
+    "y": 279,
+    "width": 1135,
+    "height": 1287
+  },
+  "maximumCropPositionError": 0.0001220703125,
+  "hairContextPartIds": [
+    "ArtMesh163",
+    "ArtMesh164",
+    "ArtMesh165",
+    "ArtMesh166",
+    "ArtMesh167",
+    "ArtMesh168",
+    "ArtMesh169",
+    "ArtMesh170",
+    "ArtMesh171",
+    "ArtMesh172",
+    "ArtMesh173",
+    "ArtMesh174",
+    "ArtMesh175",
+    "ArtMesh176",
+    "ArtMesh177",
+    "ArtMesh178",
+    "ArtMesh0",
+    "ArtMesh1",
+    "ArtMesh179",
+    "ArtMesh180",
+    "ArtMesh181",
+    "ArtMesh182",
+    "ArtMesh183",
+    "ArtMesh184",
+    "ArtMesh185",
+    "ArtMesh186",
+    "ArtMesh187",
+    "ArtMesh188",
+    "ArtMesh189",
+    "ArtMesh190",
+    "ArtMesh372",
+    "ArtMesh373",
+    "ArtMesh374",
+    "ArtMesh214",
+    "ArtMesh215",
+    "ArtMesh216",
+    "ArtMesh217",
+    "ArtMesh218",
+    "ArtMesh219",
+    "ArtMesh479",
+    "ArtMesh480",
+    "ArtMesh481",
+    "ArtMesh482",
+    "ArtMesh483",
+    "ArtMesh484",
+    "ArtMesh485",
+    "ArtMesh486",
+    "ArtMesh487",
+    "ArtMesh488",
+    "ArtMesh489",
+    "ArtMesh490",
+    "ArtMesh491",
+    "ArtMesh527"
+  ],
+  "headPoseCount": 11,
+  "independentEarControls": [],
+  "physics": "No independent ear sway controls. Original ancestors also respond to head/body/breath/walking/physics parameters; freeze those for head-only comparison.",
+  "sourceTextureEncoding": "image/webp",
+  "pixelDecoding": "Native WebP decode to unpremultiplied RGBA, then integer PNG crop",
+  "renderVerification": {
+    "headPoses": 11,
+    "hairPoses": 11,
+    "individualEarPoses": 22,
+    "totalPngs": 44,
+    "allPngHashesVerified": true,
+    "report": "render-verification.json"
+  },
+  "targetSkillValidation": "not-started; extract and document first",
+  "referencePlayback": {
+    "seconds": 12.09859999999404,
+    "frames": 294,
+    "samples": [
+      {
+        "section": 0,
+        "pose": [1.067915836765755, 0, 0]
+      },
+      {
+        "section": 1,
+        "pose": [0, 0.01884955468054621, 0]
+      },
+      {
+        "section": 2,
+        "pose": [0, 0, 9.776945485841033]
+      },
+      {
+        "section": 3,
+        "pose": [0.4335246962196726, 29.99686744208081, 0]
+      }
+    ],
+    "physics": false,
+    "hair": false,
+    "classification": "human-ear",
+    "path": "rotation.webm",
+    "report": "playback.json"
+  }
+}
