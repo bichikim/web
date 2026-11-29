@@ -1,4 +1,5 @@
 import {solidStart} from '@solidjs/start/config'
+import {puppetThreadWorkers} from '@winter-love/puppet/vite/thread-workers'
 import {createUnoCssInlineResolver} from '@winter-love/unocss-config/src/vite.ts'
 import {nitro} from 'nitro/vite'
 import UnoCSS from 'unocss/vite'
@@ -48,6 +49,7 @@ export default defineConfig({
     resolveBuildUnoCss,
     ...unoPlugins,
     solidStart({devOverlay: false}),
+    puppetThreadWorkers(),
     nitro(),
   ],
   server: {

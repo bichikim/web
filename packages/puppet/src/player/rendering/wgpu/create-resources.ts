@@ -42,8 +42,16 @@ export const createGpuResources = async (
   const samples = 4
   const metadata = describeMeshes(document, sources)
   const client = createGpuClient(options.alphaCapture, direct ? 'direct' : 'bitmap')
+  const load = limitAsync(loadTextureImage, concurrency)
+  const prepareTextures = async () => {
+    const decoded = await Promise.all(sources.map(load))
+    return {decoded, textures: await convertTextures(decoded)}
+  }
+  let prepared: Awaited<ReturnType<typeof prepareTextures>> | undefined
   try {
     if (direct) {
+      // Transferring the display canvas cannot be undone if texture preparation fails.
+      prepared = await prepareTextures()
       options.canvas.width = size.width
       options.canvas.height = size.height
     }
@@ -56,9 +64,9 @@ export const createGpuResources = async (
       samples: options.antialiasing === 'ssaa' ? 1 : samples,
       ...(surface === undefined ? {} : {surface}),
     })
-    const load = limitAsync(loadTextureImage, concurrency)
-    const decoded = await Promise.all(sources.map(load))
-    await client.uploadTextures(await convertTextures(decoded))
+    const {decoded, textures} = prepared ?? (await prepareTextures())
+    prepared = undefined
+    await client.uploadTextures(textures)
     const images = new Map(sources.map((source, index) => [source, decoded[index]!]))
     if (surface !== undefined) {
       return {client, context: null, images}
@@ -69,6 +77,7 @@ export const createGpuResources = async (
     }
     return {client, context, images}
   } catch (cause) {
+    prepared?.textures.forEach((texture) => texture.close())
     client.destroy()
     throw cause
   }

@@ -136,6 +136,32 @@ test('should close a bitmap that finishes after another texture conversion fails
   expect(client.destroy).toHaveBeenCalledOnce()
 })
 
+test.each(['decode', 'convert'] as const)(
+  'should leave a Worker Canvas available when texture %s fails',
+  async (stage) => {
+    const client = mockClient()
+    const failure = new Error('Texture preparation failed')
+    if (stage === 'decode') {
+      vi.mocked(loadTextureImage).mockRejectedValue(failure)
+    } else {
+      vi.mocked(loadTextureImage).mockResolvedValue(new Image())
+      vi.stubGlobal('createImageBitmap', vi.fn().mockRejectedValue(failure))
+    }
+    const transfer = vi.fn()
+    const canvas = Object.assign(document.createElement('canvas'), {
+      transferControlToOffscreen: transfer,
+    })
+    await expect(
+      createGpuResources(
+        {canvas, document: documentWithTextures('atlas'), gpuPresentation: 'worker-canvas'},
+        {height: 16, width: 16},
+      ),
+    ).rejects.toBe(failure)
+    expect(transfer).not.toHaveBeenCalled()
+    expect(client.uploadTextures).not.toHaveBeenCalled()
+  },
+)
+
 test('should reject a forced Worker Canvas when the canvas cannot be transferred', async () => {
   const canvas = document.createElement('canvas')
   Object.defineProperty(canvas, 'transferControlToOffscreen', {value: undefined})
