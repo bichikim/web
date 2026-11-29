@@ -1,3 +1,4 @@
+import {randomWorldSeed} from '../game/generation/random-world-seed'
 import {createSignal, For} from 'solid-js'
 const MAX_SEED = 4294967295
 const START_CAUSES = ['collapse', 'flare'] as const
@@ -18,7 +19,6 @@ import {
 export interface SBriefingProps {
   readonly onStart: (options: JourneyStart) => void
 }
-const randomSeed = () => crypto.getRandomValues(new Uint32Array(1))[0]
 const galaxyOptions = [
   {label: '랜덤', value: 'random' as const},
   ...GALAXY_KINDS.map((value) => ({label: GALAXY_SHAPES[value], value})),
@@ -30,7 +30,7 @@ export const SBriefing = (props: SBriefingProps) => {
   const [startSystem, setStartSystem] = createSignal<StartSystemChoice>('random')
   const [developmentSpeed, setDevelopmentSpeed] = createSignal(false)
   const [dayMinutes, setDayMinutes] = createSignal<JourneyDayMinutes>(DEFAULT_JOURNEY_DAY)
-  const [seed, setSeed] = createSignal(randomSeed())
+  const [seed, setSeed] = createSignal(randomWorldSeed())
   const handleSeed = (event: InputEvent & {currentTarget: HTMLInputElement}) => {
     const value = event.currentTarget.valueAsNumber
     if (Number.isInteger(value) && value >= 0 && value <= MAX_SEED) {
@@ -150,7 +150,7 @@ export const SBriefing = (props: SBriefingProps) => {
             onInput={handleSeed}
           />
         </label>
-        <button class="s-button" onClick={() => setSeed(randomSeed())}>
+        <button class="s-button" onClick={() => setSeed(randomWorldSeed())}>
           무작위
         </button>
         <SJourneyPace value={dayMinutes()} onChange={setDayMinutes} />

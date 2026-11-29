@@ -111,10 +111,14 @@ describe('SEventComposition', () => {
     expect(screen.getByRole('button', {name: 'JSON 내보내기'})).toBeDisabled()
   })
   it('should randomize and persist context with the event and reproduce it from its seed', () => {
-    vi.spyOn(crypto, 'getRandomValues').mockReturnValue(new Uint32Array([1234]))
     render(() => <SEventComposition />)
     fireEvent.click(screen.getByText('맥락', {selector: 'summary'}))
-    fireEvent.click(screen.getByRole('button', {name: '무작위 조합'}))
+    const entropy = vi.spyOn(Math, 'random').mockReturnValue(1234 / 2 ** 32)
+    try {
+      fireEvent.click(screen.getByRole('button', {name: '무작위 조합'}))
+    } finally {
+      entropy.mockRestore()
+    }
     const key = 'to-the-x.experiments.event-composition.context'
     const context = randomPlayerContext(1234, DEFAULT_PLAYER)
     expect(JSON.parse(localStorage.getItem(key)!).player).toEqual(context)

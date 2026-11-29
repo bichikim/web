@@ -141,6 +141,11 @@ describe('command destinations', () => {
     expect(
       fields.find((field) => field.key === 'job')?.options.map((entry) => entry.value),
     ).not.toContain('survey')
+    expect(fields.find(({key}) => key === 'craft')?.options.map(({value}) => value)).toEqual([
+      scout.id,
+      miner.id,
+      'all',
+    ])
     scout.status = 'working'
     const next = commandFields(
       {...state},

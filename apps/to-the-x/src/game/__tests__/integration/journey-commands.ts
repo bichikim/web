@@ -9,7 +9,7 @@ import {stationId} from '../../orbital-station'
 import {BALANCE} from '../../balance'
 import type {GameState, Order} from '../../types'
 import {expect} from 'vitest'
-import {validCommandNumber} from '../../../components/valid-command-number'
+import {dailyEnergyInput, validCommandNumber} from '../../../components/valid-command-number'
 
 const commandTarget = (state: GameState, order: Order): string => {
   if ('target' in order) {
@@ -34,12 +34,14 @@ export const journeyCommand = (state: GameState, order: Order) => {
     action: order.type,
     allocation: String(
       order.type === 'send'
-        ? (order.allocation ?? BALANCE.defaultHarvestEnergy)
-        : Number(INITIAL_COMMAND.allocation),
+        ? dailyEnergyInput(order.allocation ?? BALANCE.defaultHarvestEnergy)
+        : INITIAL_COMMAND.allocation,
     ),
     amount: String(
       'amount' in order
-        ? order.amount
+        ? order.type === 'route' || order.type === 'move'
+          ? dailyEnergyInput(order.amount)
+          : order.amount
         : order.type === 'settle'
           ? order.population
           : Number(INITIAL_COMMAND.amount),

@@ -3,6 +3,8 @@ import {describe, expect, it} from 'vitest'
 import {advanceTurn, createGame, decodeSave, encodeSave, planOrder} from '../engine'
 import {createBuildings} from '../facilities'
 import {installedProfessions} from '../facility-workforce'
+import {stationId} from '../orbital-station'
+import type {GameState} from '../types'
 const initial = createGame({cause: 'flare', seed: 731})
 describe('journey outcomes', () => {
   it('should end at population zero and preserve the ending on restore', () => {
@@ -31,7 +33,7 @@ describe('journey outcomes', () => {
   it('should retain a surviving base after losing the ship and allow replacement construction', () => {
     const target = initial.planets[1]
     const buildings = createBuildings(target.id, {farm: 1, generator: 1, shipyard: 1, solar: 1})
-    const state = {
+    const state: GameState = {
       ...initial,
       hull: 0,
       mothership: {kind: 'ready' as const},
@@ -44,6 +46,7 @@ describe('journey outcomes', () => {
               deposits: {...planet.deposits, 'energy-source': 200, food: 100},
               formation: null,
               habitat: 1,
+              orbitalStation: true,
               population: 40,
               professions: installedProfessions(buildings),
               regeneration: 5,
@@ -60,6 +63,6 @@ describe('journey outcomes', () => {
     expect(recovered.population).toBe(0)
     expect(recovered.location).toMatchObject({kind: 'orbit', planet: target.id})
     expect(recovered.mothership.kind).toBe('unbuilt')
-    expect(planOrder(recovered, {type: 'mothership'}).ok).toBe(true)
+    expect(planOrder(recovered, {planet: stationId(target.id), type: 'mothership'}).ok).toBe(true)
   })
 })

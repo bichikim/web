@@ -18,7 +18,7 @@ describe('facilityDetails', () => {
   it('should show the actual farm recipe and construction cost from the game definitions', () => {
     const detail = facilityDetails({kind: 'farm', level: 1})
     expect(detail.name).toBe('식량 생산 시설')
-    expect(detail.output).toContainEqual({label: '식량 생산', value: '+0.167/일'})
+    expect(detail.output).toContainEqual({label: '식량 생산', value: '+0.2/일'})
     expect(detail.operation).toContainEqual({label: '필요 전력', value: '0.067/일'})
     expect(detail.construction).toContainEqual({label: '건설 금속', value: '15'})
     expect(detail.construction).toContainEqual({label: '건설 식량', value: '5'})
@@ -32,7 +32,7 @@ describe('facilityDetails', () => {
     }
     const building = planet.buildings.find((entry) => entry.kind === 'farm')!
     const detail = facilityDetails({building, kind: 'farm', planet})
-    expect(detail.output).toContainEqual({label: '식량 생산', value: '+0.167/일'})
+    expect(detail.output).toContainEqual({label: '식량 생산', value: '+0.2/일'})
     expect(detail.output).toContainEqual({label: '현재 생산', value: '+0.1/일'})
     const stopped = {...building, enabled: false}
     const paused = {
@@ -53,7 +53,7 @@ describe('facilityDetails', () => {
       upgrades: ['cultivation' as const],
     }
     const detail = facilityDetails({building, kind: 'farm', planet})
-    expect(detail.output).toContainEqual({label: '식량 생산', value: '+0.467/일'})
+    expect(detail.output).toContainEqual({label: '식량 생산', value: '+0.533/일'})
     expect(detail.output).toContainEqual({label: '현재 생산', value: '+0/일'})
     expect(detail.output).toContainEqual({label: '식량원 투입', value: '-0/일'})
   })

@@ -2,6 +2,7 @@
 import {describe, expect, it} from 'vitest'
 import {createGame} from '../../create'
 import {generateSystem} from '../../generation/universe'
+import {generateSystemStar} from '../../generation/system-star'
 import {findSurvivalDestinations} from '../../generation/find-survival-destination'
 import {decodeSave, encodeSave} from '../../save'
 import {GALAXY_KINDS} from '../../types'
@@ -37,8 +38,9 @@ describe('new journey starting systems', () => {
       }
       expect(home.habitat).toBeGreaterThanOrEqual(0.9)
       expect(findSurvivalDestinations(state, state.origin.system, 1)).toHaveLength(1)
-      const generated = generateSystem(state.seed, state.origin.system)
-      expect(star).toEqual(generated.star)
+      const sampled = generateSystemStar(state.seed, state.origin.system)
+      expect(star).toEqual({...sampled, formationSeed: star.formationSeed})
+      const generated = generateSystem(state.seed, state.origin.system, star)
       expect(home.formation).toEqual(
         generated.planets.find((planet) => planet.id === home.id)!.formation,
       )

@@ -21,7 +21,7 @@ it('should keep an installation accessible when an older save exceeds its slot c
   const modules = {...SETTINGS.initial.mothership.modules, cloning: 2, fertility: 1, storage: 10}
   const overfull = shipDeckLayout({modules, sections: 2})
   expect(overfull.sections.map((ring) => ring.modules.at(-1))).toEqual([
-    {id: 'fertility', start: 16, width: 2},
+    {id: 'fertility', start: 15, width: 3},
     {id: 'fertility', start: 16, width: 2},
   ])
   expect(overfull.unplaced).toEqual(['fertility'])

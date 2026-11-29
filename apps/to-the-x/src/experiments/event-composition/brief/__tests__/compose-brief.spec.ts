@@ -283,8 +283,8 @@ describe('resource meanings', () => {
     expect(context.conversions).toContainEqual(
       expect.objectContaining({
         id: 'smelt',
-        inputs: expect.arrayContaining([expect.objectContaining({amount: 2, id: 'metal'})]),
-        outputs: [expect.objectContaining({amount: 1, id: 'alloy'})],
+        inputs: expect.arrayContaining([expect.objectContaining({amount: 3, id: 'metal'})]),
+        outputs: [expect.objectContaining({amount: 2, id: 'alloy'})],
       }),
     )
     expect(context.conversions).toContainEqual(
@@ -292,7 +292,7 @@ describe('resource meanings', () => {
     )
     expect(
       context.relatedDocuments.find((entry) => entry.id === 'facility-workforce')?.content,
-    ).toContain('기본 훈련 시간은 30일')
+    ).toContain('가용 인구를 자동 배치함')
     expect(context.definitions.some((entry) => entry.id === 'food')).toBe(false)
     expect(context.definitions.some((entry) => entry.id === 'rare')).toBe(false)
   })

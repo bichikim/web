@@ -1,3 +1,4 @@
+import {randomWorldSeed} from '../../game/generation/random-world-seed'
 import {createMemo, createSignal} from 'solid-js'
 import {applyEventChoice, eventChoices} from './event-choices'
 import {eventLocation} from './event-location'
@@ -35,7 +36,7 @@ export const useEventDraft = (props: UseEventDraftProps = {}) => {
       update('seed', value)
     }
   }
-  const randomize = () => replace(crypto.getRandomValues(new Uint32Array(1))[0])
+  const randomize = () => replace(randomWorldSeed())
   const setDuration = (value: number) => {
     setDeadline(value)
     update('deadline', value)

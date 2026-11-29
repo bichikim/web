@@ -11,7 +11,7 @@ import {createReadyGame} from './fixtures/departure'
 import {journeyCommand} from './integration/journey-commands'
 
 describe('advanceTurn satellite expeditions', () => {
-  it('should survey a generated moon, return mined resources and navigate into its orbit', () => {
+  it('should survey a generated moon, receive mined resources remotely and navigate into its orbit', () => {
     let state = copyGame(createReadyGame({cause: 'flare', seed: 731}))
     discoverSystem(state, 's-gr', 3, true)
     const moon = state.planets.find(
@@ -62,8 +62,8 @@ describe('advanceTurn satellite expeditions', () => {
       type: 'send',
     })
     state = copyGame(advanceTurn(state))
-    until(() => state.crafts.find((craft) => craft.id === 'miner-1')!.status === 'docked')
-    expect(state.cargo.metal).toBeGreaterThan(metal)
+    until(() => state.cargo.metal > metal)
+    expect(state.crafts.find((craft) => craft.id === 'miner-1')?.status).toBe('working')
     expect(state.planets.find((planet) => planet.id === moon.id)!.deposits.metal).toBeLessThan(
       deposit,
     )

@@ -1,3 +1,4 @@
+import {randomWorldSeed} from '../../../game/generation/random-world-seed'
 import {createMemo, createSignal} from 'solid-js'
 import {eventLocation} from '../event-location'
 import {MAX_SEED} from '../limits'
@@ -63,7 +64,7 @@ export const useEventSetup = (onReplace: (seed: number) => void) => {
     draft,
     invalidate: () => setDraft((previous) => ({...previous})),
     locationName,
-    randomize: () => replace(crypto.getRandomValues(new Uint32Array(1))[0]),
+    randomize: () => replace(randomWorldSeed()),
     seed,
     setDuration: (value: number) => {
       setDeadline(value)

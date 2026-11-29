@@ -9,6 +9,7 @@ import {journeyCommand} from '../integration/journey-commands'
 import {FACILITIES} from '../../catalog'
 import {availableResource, cargoCapacity} from '../../state'
 import {maxOrderAmount} from '../../order-amount'
+import {stationId} from '../../orbital-station'
 
 const TURN_LIMIT = 70
 const CONTINUATION_TURNS = 100
@@ -18,6 +19,7 @@ const SOURCE_RESERVE = 8
 const SUPPLIES = {alloy: 12, consumables: 22, 'energy-source': 38, food: 55, metal: 60}
 const createJourney = (options: CreateGameOptions) => {
   let state = createGame(options)
+  let lastOrder: Order | undefined
   const order = (command: Order) => {
     const result = planOrder(state, command)
     if (!result.ok) {
@@ -35,6 +37,7 @@ const createJourney = (options: CreateGameOptions) => {
     }
     journeyCommand(projectOrders(state), command)
     ;({state} = result)
+    lastOrder = command
   }
   const turn = () => {
     state = advanceTurn(state)
@@ -43,6 +46,10 @@ const createJourney = (options: CreateGameOptions) => {
         JSON.stringify({
           bases: state.planets.filter((planet) => planet.colony),
           cargo: state.cargo,
+          crafts: state.crafts,
+          energy: state.energy,
+          lastOrder,
+          location: state.location,
           options,
           turn: state.turn,
         }),
@@ -78,25 +85,21 @@ const prepare = (journey: Journey, target: Planet) => {
     resource: 'population',
     type: 'transfer',
   })
-  for (const module of [
-    'battery',
-    'solar',
-    'observatory',
-    'hangar',
-    'shipyard',
-    'exploration',
-  ] as const) {
+  const station = stationId(state().origin.planet)
+  for (const module of ['battery', 'solar', 'observatory', 'hangar', 'exploration'] as const) {
     order({module, type: 'module'})
     turn()
     until(() => (state().constructionJobs?.length ?? 0) === 0)
     if (module === 'observatory') {
       order({amount: 12, target: target.system, type: 'route'})
     }
+    if (module === 'hangar') {
+      order({planet: station, role: 'scout', type: 'craft'})
+    }
   }
-  order({role: 'scout', type: 'craft'})
-  turn()
-  until(() => (state().constructionJobs?.length ?? 0) === 0)
-  order({role: 'miner', type: 'craft'})
+  until(() => state().crafts.some((craft) => craft.role === 'scout'))
+  order({planet: station, role: 'miner', type: 'craft'})
+  until(() => state().crafts.some((craft) => craft.role === 'miner'))
   const loads = [
     ['metal', SUPPLIES.metal],
     ['alloy', SUPPLIES.alloy],

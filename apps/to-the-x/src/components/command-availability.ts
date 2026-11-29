@@ -5,6 +5,7 @@ import {minOrderAmount} from '../game/order-amount'
 import {currentSystem} from '../game/state'
 import type {GameState, Order} from '../game/types'
 import {buildCommand} from './build-command'
+import {dailyEnergyInput} from './valid-command-number'
 import {planetCommand, systemCommand, yardCommand} from './command-scope'
 import {targetOptions} from './command-target-options'
 import type {CommandField, CommandValues} from './command'
@@ -28,14 +29,15 @@ export const availableCommandTypes = (
   )
 }
 const canExecute = (state: GameState, values: CommandValues): boolean => {
-  const minimal = {...values, allocation: '1', amount: '1'}
+  const minimal = {...values, allocation: String(dailyEnergyInput(1)), amount: '1'}
   const order = buildCommand(state, minimal, false, true)
-  const candidate = buildCommand(
-    state,
-    {...minimal, amount: String(minOrderAmount(state, order))},
-    false,
-    true,
-  )
+  const amount = minOrderAmount(state, order)
+  const candidate =
+    order.type === 'settle'
+      ? {...order, population: amount}
+      : 'amount' in order
+        ? {...order, amount}
+        : order
   return !isOrderReserved(state, candidate) && executeOrder(state, candidate, 'preview').ok
 }
 const hasCompletion = (

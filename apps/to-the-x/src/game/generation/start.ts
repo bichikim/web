@@ -36,7 +36,7 @@ const STARTING_FOOTPRINT = BUILDABLE_FACILITIES.reduce(
 )
 const HOME_MINIMUM_SPACE = Math.max(STARTING_FOOTPRINT, SETTINGS.generation.start.minimumSpace)
 const COLONY_PERCENT = Math.round(SETTINGS.settlement.colonyHabitat * BALANCE.percent)
-const TRIPLE_DISK_ATTEMPTS = 64
+const START_DISK_ATTEMPTS = 64
 const DISK_SEED_RANGE = 4294967296
 /** Assigns an unverified initial destination from the same coordinate catalog. */
 export const selectCandidate = (world: GalaxySource, origin: SystemId): SystemId => {
@@ -98,23 +98,27 @@ const searchStart = (
   return fallback
 }
 
-const searchTripleStart = (world: GalaxySource) => {
+const searchMultipleStarStart = (world: GalaxySource, choice: 'close-binary' | 'triple') => {
   const stars = galaxyCatalog(world).systems.map(({id}) => generateSystemStar(world.seed, id))
-  const triples = new Map(
+  const matching = new Map(
     stars
-      .filter((star) => star.planetaryOrbit === 'circumtriple')
+      .filter((star) =>
+        choice === 'triple'
+          ? star.planetaryOrbit === 'circumtriple'
+          : star.companions?.length === 1,
+      )
       .map((star) => [star.system, star]),
   )
   const search = (formationSeed?: number) =>
-    searchStart(world, 'triple', (system) => {
-      const star = triples.get(system)
+    searchStart(world, choice, (system) => {
+      const star = matching.get(system)
       return star === undefined
         ? undefined
         : generateSystem(world.seed, system, {...star, formationSeed})
     })
   let start = search()
   const nextDiskSeed = createRandom(world.seed, 'starting-disk')
-  for (let attempt = 0; start === undefined && attempt < TRIPLE_DISK_ATTEMPTS; attempt += 1) {
+  for (let attempt = 0; start === undefined && attempt < START_DISK_ATTEMPTS; attempt += 1) {
     start = search(Math.floor(nextDiskSeed() * DISK_SEED_RANGE))
   }
   return start
@@ -130,8 +134,8 @@ export const generateStart = (world: GalaxySource, choice: StartSystemChoice = '
     return structuredClone(cached)
   }
   const start =
-    choice === 'triple'
-      ? searchTripleStart(world)
+    choice === 'triple' || choice === 'close-binary'
+      ? searchMultipleStarStart(world, choice)
       : searchStart(world, choice, (system) => generateSystem(world.seed, system))
   if (start !== undefined) {
     starts.set(choice, structuredClone(start))

@@ -4,6 +4,8 @@ import {createSettlement} from './fixtures/settlement'
 import {createCraft} from '../crafts'
 import {createBuildings} from '../facilities'
 import {forecastSurvival} from '../forecast-survival'
+import {executeOrder} from '../orders'
+import {installedProfessions} from '../facility-workforce'
 
 describe('forecastSurvival', () => {
   it('should include retained cargo in a docked craft without changing its hold', () => {
@@ -60,6 +62,7 @@ describe('forecastSurvival', () => {
   })
   it('should include an already-funded construction but never invent a new one', () => {
     const base = createSettlement(200)
+    const buildings = createBuildings('talassa', {generator: 1})
     const state = {
       ...base,
       cargo: {...base.cargo, food: 0},
@@ -67,17 +70,19 @@ describe('forecastSurvival', () => {
         planet.id === 'talassa'
           ? {
               ...planet,
-              buildings: createBuildings(planet.id, {generator: 1}),
-              warehouse: {...planet.warehouse, food: 200},
+              buildings,
+              professions: installedProfessions(buildings),
+              warehouse: {...planet.warehouse, food: 80, metal: 15},
             }
           : planet,
       ),
     }
-    expect(forecastSurvival(state).turns).toBe(100)
-    expect(
-      forecastSurvival({...state, construction: {module: 'hydroponics', progress: 0, required: 1}})
-        .turns,
-    ).toBeGreaterThan(100)
+    expect(forecastSurvival(state).turns).toBe(40)
+    const funded = executeOrder(state, {facility: 'farm', planet: 'talassa', type: 'facility'})
+    if (!funded.ok) {
+      throw new Error(funded.reason)
+    }
+    expect(forecastSurvival(funded.state).turns).toBeGreaterThan(40)
   })
   it('should account for the energy spent on an ongoing route observation', () => {
     const base = createSettlement(1000)

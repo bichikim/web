@@ -12,14 +12,20 @@ import type {GameState, ModuleId} from '../../types'
 
 it('should require three free slots to install a warp drive', () => {
   const ready = deployedGame()
+  const initial = {...SETTINGS.initial.mothership.modules, warp: 0}
   const modules = {
-    ...SETTINGS.initial.mothership.modules,
-    storage: BALANCE.moduleSectionSpace - 6,
-    warp: 0,
+    ...initial,
+    storage: BALANCE.moduleSectionSpace - moduleSpace({...ready, modules: initial}) - 3,
   }
   const order = {module: 'warp', type: 'module'} as const
-  const state = {...ready, cargo: {...EMPTY_RESOURCES, ...MODULES.warp.cost}, modules, sections: 1}
-  expect(executeOrder(state, order).ok).toBe(true)
+  const state = {
+    ...ready,
+    cargo: {...EMPTY_RESOURCES, ...MODULES.warp.cost},
+    modules,
+    population: 20,
+    sections: 1,
+  }
+  expect(executeOrder(state, order)).toMatchObject({ok: true})
   expect(
     executeOrder({...state, modules: {...modules, storage: modules.storage + 1}}, order),
   ).toMatchObject({ok: false, reason: 'capacity'})

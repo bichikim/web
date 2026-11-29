@@ -1,3 +1,4 @@
+import {randomWorldSeed} from '../../game/generation/random-world-seed'
 import {type Accessor, createMemo, createSignal} from 'solid-js'
 import {DEFAULT_PLAYER, type PlayerContext} from '../../game/events/player-context'
 import {MAX_SEED} from '../event-composition/limits'
@@ -73,7 +74,7 @@ export const useStoryStructure = (
   }
   const setUnlimited = (event: Event & {currentTarget: HTMLInputElement}) =>
     update('deadline', event.currentTarget.checked ? null : deadline())
-  const randomize = () => chooseSeed(globalThis.crypto.getRandomValues(new Uint32Array(1))[0])
+  const randomize = () => chooseSeed(randomWorldSeed())
   const invalid = () => context() === null
 
   return {

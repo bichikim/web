@@ -8,6 +8,7 @@ import {copyGame} from '../state'
 import type {GameState} from '../types'
 import {createReadyGame} from './fixtures/departure'
 import {captureMothership} from '../mothership-fleet'
+import {stationName} from '../orbital-station'
 const initial = createGame({cause: 'flare', seed: 731})
 const ready = createReadyGame({cause: 'flare', seed: 731})
 const started = executeOrder(initial, {type: 'mothership'})
@@ -50,7 +51,7 @@ describe('activeTasks', () => {
     expect(activeTasks(state)).toEqual([
       expect.objectContaining({
         energy: 4,
-        name: `${state.shipName} 건조 → ${state.planets[0].name}`,
+        name: `${state.shipName} 건조 → ${stationName(state.planets[0])}`,
         remaining: 1,
       }),
     ])
