@@ -48,7 +48,9 @@ test('should embed the GUI without duplicating the backend CLI and offline skill
   }
 })
 
-test.each(['plain', 'colored'])(
+test
+  .skipIf(process.platform !== 'darwin' && process.platform !== 'win32')
+  .each(['plain', 'colored'])(
   'should start the desktop development server at the URL Tauri waits for with %s output',
   async (outputStyle) => {
     const config: DesktopConfig = JSON.parse(

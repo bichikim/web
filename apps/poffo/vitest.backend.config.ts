@@ -21,6 +21,7 @@ export default defineConfig({
       'src/backend/**/*.integration.ts',
       'src/cli/**/*.spec.ts',
       'src/cli/**/*.integration.ts',
+      'src-tauri/**/*.integration.ts',
     ],
     name: 'poffo-backend',
   },
