@@ -36,6 +36,7 @@ export default {
           exclude: [
             ...configDefaults.exclude,
             '**/.cache/**',
+            'apps/castline/**',
             'apps/wallpaper-web/**',
             ...poffoTestSources.map((directory) => `${directory}/**`),
           ],
@@ -44,6 +45,7 @@ export default {
         },
       },
       createPoffoTestProject('unit'),
+      './apps/castline/vitest.config.ts',
       './apps/wallpaper-web/vitest.config.ts',
     ],
   },

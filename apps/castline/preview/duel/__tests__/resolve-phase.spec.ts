@@ -1,0 +1,284 @@
+import {describe, expect, it} from 'vitest'
+import {MAX_MANA} from '../catalog'
+import {createDuel, resolvePhase} from '../resolve-phase'
+import {type Duel, type Order, type Orders} from '../types'
+
+const cast = (id: string, ...args: unknown[]): Order => ({args, id})
+
+function step(duel: Duel, wizard: Orders = null, opponent: Orders = null): Duel {
+  const result = resolvePhase(duel, wizard, opponent)
+  if (!result.ok) {
+    throw new Error(result.message)
+  }
+  return result.duel
+}
+
+describe('resolvePhase', () => {
+  it('should record only actual HP lost and omit ongoing damage after defeat', () => {
+    const duel = createDuel()
+    duel.phase = 'followUp'
+    duel.fighters.opponent.hp = 2
+    duel.fighters.opponent.burn = 1
+    duel.fighters.opponent.burnFrom = 1
+    duel.terrain.opponent.front = {duration: 1, status: 'burning'}
+    duel.terrain.opponent.left = {duration: 1, status: 'burning'}
+    duel.terrain.opponent.right = {duration: 1, status: 'burning'}
+    const result = resolvePhase(duel, null, null)
+    if (!result.ok) {
+      throw new Error(result.message)
+    }
+    const impacts = result.events.filter((event) => event.kind === 'impact')
+    expect(impacts.map(({amount, text}) => ({amount, text}))).toEqual([
+      {amount: 2, text: '주황 피해 2 · HP 2 → 0'},
+    ])
+    expect(result.duel.winner).toBe('wizard')
+  })
+
+  it('should publish a projectile before the opponent can absorb its damage', () => {
+    const initial = createDuel()
+    const main = step(initial, cast('fire-bolt', 'enemy'))
+    expect(initial.fighters.wizard.mana.mana).toBe(MAX_MANA)
+    expect(initial.fighters.opponent.mana.mana).toBe(MAX_MANA)
+    expect(main.phase).toBe('react')
+    expect(main.fighters.opponent.hp).toBe(18)
+    expect(main.flying[0]?.id).toBe('fire-bolt')
+    const react = step(main, null, cast('quick-guard'))
+    expect(react.fighters.opponent.hp).toBe(18)
+    expect(react.phase).toBe('followUp')
+  })
+
+  it('should refill neutral mana when the follow-up ends and carry elemental mana into the next turn', () => {
+    const initial = createDuel()
+    initial.fighters.wizard.mana.water = 2
+    const bolt = cast('fire-bolt', 'enemy')
+    const main = step(initial, [bolt, bolt, bolt], bolt)
+    expect(main.fighters.wizard.mana.mana).toBe(2)
+
+    const reaction = step(main, cast('quick-guard'))
+    expect(reaction.phase).toBe('followUp')
+    expect(reaction.fighters.wizard.mana.mana).toBe(0)
+
+    const next = step(reaction)
+    expect(next).toMatchObject({phase: 'main', turn: 2})
+    expect(next.fighters.wizard.mana).toMatchObject({mana: MAX_MANA, water: 2})
+    expect(next.fighters.opponent.mana.mana).toBe(MAX_MANA)
+  })
+
+  it('should cancel casting before meteor damage or fire is applied', () => {
+    const initial = createDuel()
+    initial.fighters.wizard.mana.mana = 5
+    const main = step(initial, cast('meteor', 'enemy', 'center', 'overhead', 'large'))
+    const react = step(main, null, cast('wind-interrupt', 'enemy'))
+    expect(react.fighters.opponent.hp).toBe(18)
+    expect(react.terrain.opponent).toEqual({})
+    expect(react.fighters.wizard.mana.mana).toBe(0)
+  })
+
+  it('should give a draw when the same wave knocks out both wizards', () => {
+    const initial = createDuel()
+    initial.fighters.wizard.hp = 2
+    initial.fighters.opponent.hp = 2
+    const main = step(initial, cast('fire-bolt', 'enemy'), cast('fire-bolt', 'enemy'))
+    expect(step(main).winner).toBe('draw')
+  })
+
+  it('should wait for a legal follow-up after an invalid attack', () => {
+    const following = step(createDuel())
+    expect(following.phase).toBe('followUp')
+    expect(resolvePhase(following, cast('fire-bolt', 'enemy'), null).ok).toBe(false)
+    expect(step(following).turn).toBe(2)
+  })
+
+  it.each(
+    [
+      ['fire-bolt', 'fire-bolt', 'fire-bolt', 'fire-bolt'],
+      ['fire-bolt', 'stone-bont', 'stone-bont'],
+    ].map((spells) => ({spells})),
+  )('should let matching mana fully block a volley of $spells', ({spells}) => {
+    const initial = createDuel()
+    const main = step(
+      initial,
+      spells.map((spell) => cast(spell, 'enemy')),
+    )
+    expect(main.fighters.wizard.mana.mana).toBe(0)
+    expect(main.flying.map(({uid}) => uid)).toEqual(
+      spells.map((_, index) => `1-main-wizard-${index}`),
+    )
+    expect(step(main).fighters.opponent.hp).toBe(10)
+    const guard = cast('quick-guard')
+    const reaction = step(main, null, [guard, guard, guard, guard])
+    expect(reaction.fighters.opponent).toMatchObject({hp: 18, mana: {mana: 0}})
+  })
+
+  it('should leave the phase untouched when the submitted orders exceed available mana', () => {
+    const initial = createDuel()
+    const bolt = cast('fire-bolt', 'enemy')
+    expect(resolvePhase(initial, [bolt, bolt, bolt, bolt, bolt], null)).toMatchObject({
+      message: expect.stringContaining('5번째 주문'),
+      ok: false,
+    })
+    expect(initial.fighters.wizard.mana.mana).toBe(MAX_MANA)
+    expect(initial.flying).toHaveLength(0)
+  })
+
+  it('should resolve two legal follow-up summons in different spaces', () => {
+    const followUp = step(createDuel())
+    const spells = [cast('mana-spirit', 'self', 'left'), cast('mana-spirit', 'self', 'right')]
+    expect(resolvePhase(followUp, spells, null)).toMatchObject({
+      duel: {summons: [{position: 'left'}, {position: 'right'}], turn: 2},
+      ok: true,
+    })
+  })
+})
+
+describe('field and mana interactions', () => {
+  it.each(['dark-smoke', 'steam'] as const)(
+    'should let meteor through %s while the bolt misses',
+    (status) => {
+      const initial = createDuel()
+      initial.terrain.opponent.center = {duration: 1, status}
+      const main = step(initial, [
+        cast('meteor', 'enemy', 'center', 'overhead', 'small'),
+        cast('fire-bolt', 'enemy'),
+      ])
+      const reaction = resolvePhase(main, null, null)
+      if (!reaction.ok) {
+        throw new Error(reaction.message)
+      }
+      expect(reaction.duel.fighters.opponent.hp).toBe(17)
+      expect(reaction.events.find((event) => event.kind === 'counter')?.cast?.id).toBe('fire-bolt')
+    },
+  )
+
+  it('should identify each side when both water balls change the same tiles', () => {
+    const waterBall = cast('water-ball', 'enemy')
+    const main = step(createDuel(), waterBall, waterBall)
+    const reaction = resolvePhase(main, null, null)
+    if (!reaction.ok) {
+      throw new Error(reaction.message)
+    }
+    const terrain = reaction.events
+      .filter(({kind, target}) => kind === 'terrain' && target?.position === 'center')
+      .map(({text}) => text)
+    expect(terrain).toEqual(['주황 가운데 칸 · 물 2턴', '청록 가운데 칸 · 물 2턴'])
+  })
+
+  it('should explain combined flight damage bonuses before applying a guard', () => {
+    const initial = createDuel()
+    initial.fighters.wizard.airborne = 1
+    initial.terrain.wizard.front = {duration: 2, status: 'burning'}
+    initial.terrain.opponent.front = {duration: 2, status: 'burning'}
+    const main = step(initial, cast('fire-bolt', 'enemy'))
+    const reaction = resolvePhase(main, null, cast('quick-guard'))
+    if (!reaction.ok) {
+      throw new Error(reaction.message)
+    }
+    expect(reaction.events.map(({text}) => text)).toEqual(
+      expect.arrayContaining([
+        '청록 불 볼트 · 공중 +1 · 화염 지형 +1 · 피해 2 → 4',
+        '주황 피해 2 · HP 18 → 16',
+      ]),
+    )
+    expect(reaction.duel.fighters.opponent.hp).toBe(16)
+  })
+
+  it('should spend a large front summon and pass excess meteor damage onward', () => {
+    const initial = createDuel()
+    initial.fighters.wizard.mana.mana = 5
+    const main = step(
+      initial,
+      cast('meteor', 'enemy', 'center', 'diagonal', 'large'),
+      cast('summon-boulder', 'self', 'front'),
+    )
+    const hit = step(main)
+    expect(hit.fighters.opponent.hp).toBe(17)
+    expect(hit.summons).toHaveLength(0)
+    expect(hit.terrain.opponent.back).toEqual({duration: 4, status: 'burning'})
+  })
+
+  it('should land an overhead meteor beyond the front summon and apply splash separately', () => {
+    const initial = createDuel()
+    initial.fighters.wizard.mana.mana = 5
+    const main = step(
+      initial,
+      cast('meteor', 'enemy', 'center', 'overhead', 'large'),
+      cast('summon-boulder', 'self', 'front'),
+    )
+    const hit = step(main, null, cast('quick-guard'))
+    expect(hit.fighters.opponent.hp).toBe(13)
+    expect(hit.summons).toHaveLength(0)
+    expect(Object.keys(hit.terrain.opponent)).toHaveLength(4)
+    const end = step(hit)
+    expect(end.fighters.opponent.hp).toBe(9)
+    expect(end.terrain.opponent.front?.duration).toBe(2)
+  })
+
+  it('should put water on every adjacent tile and use the front summon for a chain', () => {
+    const initial = createDuel()
+    const main = step(initial, cast('water-ball', 'enemy'), cast('summon-boulder', 'self', 'front'))
+    const after = step(main)
+    expect(after.terrain.opponent.center).toEqual({duration: 2, status: 'water'})
+    expect(Object.keys(after.terrain.opponent)).toHaveLength(5)
+    const next = step(after)
+    const chain = step(step(next, cast('chain-lightning', 'enemy')))
+    expect(next.summons[0]?.hp).toBe(1)
+    expect(chain.summons).toHaveLength(0)
+  })
+
+  it('should pay for consume from current summon health and reward elemental mana to the zone', () => {
+    const main = step(createDuel(), cast('fire-mana-spirit', 'self', 'left', 'medium'))
+    expect(main.summons[0]?.hp).toBe(1)
+    const next = step(main, cast('consume', main.summons[0]?.id))
+    expect(next.fighters.wizard.mana.fire).toBe(4)
+    expect(next.summons).toHaveLength(0)
+    const shot = step(next, cast('fire-bolt', 'enemy'))
+    expect(shot.fighters.wizard.mana.fire).toBe(2)
+    expect(shot.fighters.wizard.mana.mana).toBe(next.fighters.wizard.mana.mana)
+  })
+
+  it('should refund a canceled casting only after a prepared trap activates', () => {
+    const initial = createDuel()
+    const ready = step(step(initial, cast('arm', 'own-main-canceled')))
+    const main = step(ready, cast('meteor', 'enemy', 'center', 'overhead', 'large'))
+    const after = step(main, null, cast('wind-interrupt', 'enemy'))
+    expect(after.fighters.wizard.mana.mana).toBe(10)
+    expect(after.phase).toBe('followUp')
+    expect(after.fighters.opponent.hp).toBe(18)
+    const next = step(after)
+    expect(next.fighters.wizard.mana.mana).toBe(10)
+    expect(step(next).fighters.wizard.mana.mana).toBe(MAX_MANA)
+  })
+
+  it('should record which bolt was redirected and its old and new targets', () => {
+    const bolt = cast('fire-bolt', 'enemy')
+    const main = step(createDuel(), [bolt, bolt])
+    const projectile = main.flying[1]?.uid
+    const resolved = resolvePhase(main, null, cast('wind-redirect', projectile, 'enemy'))
+    if (!resolved.ok) {
+      throw new Error(resolved.message)
+    }
+    expect(resolved.events.map(({text}) => text)).toContain(
+      '주황 · 불 볼트 (1-main-wizard-1) 궤도 변경 · 주황 가운데 → 청록 가운데',
+    )
+    expect(resolved.duel.fighters.wizard.hp).toBe(16)
+    expect(resolved.duel.fighters.opponent.hp).toBe(16)
+    expect(main.flying[1]?.target.side).toBe('opponent')
+  })
+
+  it('should identify the meteor and its original target when redirect orders conflict', () => {
+    const main = step(createDuel(), cast('meteor', 'enemy', 'center', 'overhead', 'small'))
+    const projectile = main.flying[0]?.uid
+    const resolved = resolvePhase(
+      main,
+      cast('wind-redirect', projectile, {position: 'left', target: 'enemy'}),
+      cast('wind-redirect', projectile, {position: 'right', target: 'enemy'}),
+    )
+    if (!resolved.ok) {
+      throw new Error(resolved.message)
+    }
+    expect(resolved.events.filter(({kind}) => kind === 'counter').map(({text}) => text)).toEqual([
+      '청록·주황 · 메테오 (1-main-wizard-0) 궤도 변경 충돌 · 주황 가운데 유지',
+    ])
+    expect(resolved.duel.fighters.opponent.hp).toBe(17)
+  })
+})

@@ -1,0 +1,15 @@
+{
+  "name": "castline",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.1",
+    "@solidjs/web": "2.0.4",
+    "solid-js": "2.0.4",
+    "zod": "4.6.5"
+  },
+  "devDependencies": {
+    "@solidjs/vite-plugin": "3.0.1",
+    "vite": "catalog:"
+  }
+}
