@@ -25,8 +25,9 @@ engine:
 	$(WASM_BINDGEN) --target web --out-name tilekit --out-dir "$(ENGINE_OUT)" target/wasm32-unknown-unknown/release/tilekit.wasm
 
 web-ui:
-	pnpm --dir ../../packages/unocss-config exec node --input-type=module -e \
-	  'import {createGenerator, presetMini} from "unocss"; import {writeWebPreview} from "../../apps/tilekit/scripts/write-web-preview.mjs"; await writeWebPreview(await createGenerator({presets: [presetMini()]}));'
+	pnpm exec vite build
+	pnpm exec node --input-type=module -e \
+	  'import {createGenerator, presetMini} from "unocss"; import {writeWebPreview} from "./scripts/write-web-preview.mjs"; await writeWebPreview(await createGenerator({presets: [presetMini()]}));'
 
 assets: voxel-demo
 	mkdir -p dist/assets/sounds dist/assets/models

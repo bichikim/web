@@ -7,6 +7,7 @@ on:
     paths:
       - 'apps/tilekit/**'
       - '.github/workflows/tilekit-deploy.yml'
+      - 'pnpm-lock.yaml'
   workflow_dispatch:
 
 run-name: Deploy Tilekit from ${{ github.ref_name }} at ${{ github.sha }}
@@ -51,7 +52,7 @@ jobs:
           cache: pnpm
           cache-dependency-path: pnpm-lock.yaml
       - name: Install web build dependencies
-        run: pnpm --filter '@winter-love/unocss-config...' install --frozen-lockfile --ignore-scripts
+        run: pnpm --filter '@winter-love/tilekit' install --frozen-lockfile --ignore-scripts
 
       - uses: dtolnay/rust-toolchain@master
         with:
@@ -83,7 +84,7 @@ jobs:
       - name: Prepare static deployment artifact
         shell: bash
         run: |
-          for file in index.html main.js engine/tilekit.js engine/tilekit_bg.wasm \
+          for file in index.html main.js wasi.js create-wasi.js engine/tilekit.js engine/tilekit_bg.wasm \
             assets/town.luau assets/models/voxel/town/player.glb; do
             test -s "apps/tilekit/dist/$file" || {
               echo "::error::Missing build output: $file"

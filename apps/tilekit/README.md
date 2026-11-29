@@ -349,7 +349,7 @@ make serve
 
 [자판기 dev](http://127.0.0.1:3411/?example=vending)에서 물을 받은 뒤 [복셀 레시피](assets/voxel/vending.json)의 색을 바꿔 실시간 외형 갱신을 확인할 수 있다.
 
-`make web-ui`는 워크스페이스의 UnoCSS `presetMini`로 HTML의 유틸리티 클래스를 처리하고, 생성한 스타일을 배포 HTML에 포함한다. `scripts/write-web-preview.mjs`는 엔진 소스에 의존하지 않는 UI 빌드 도구다.
+`make web-ui`는 Vite로 SolidJS 2 기반 대화창·설정 UI를 번들링한다. UnoCSS `presetMini`는 HTML과 JSX에서 사용하는 스타일을 배포 HTML에 넣는다. `scripts/write-web-preview.mjs`는 브라우저에서 WASM을 초기화하는 WASI 모듈도 같은 배포 폴더에 복사한다.
 
 ### Vercel 배포
 

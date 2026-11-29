@@ -1,3 +1,9 @@
+import {render} from '@solidjs/web'
+import {createComponent, createSignal} from 'solid-js'
+import {GameScreen} from './GameScreen'
+import {PreviewTools} from './PreviewTools'
+import {ScriptDialog} from './ScriptDialog'
+import {DEFAULT_SUN_TIME, SunTime} from './SunTime'
 import init, {
   Action,
   clear_game_input,
@@ -14,57 +20,23 @@ import init, {
   set_preview_sun_time,
   start_preview,
   stop,
-} from './engine/tilekit.js'
-import {bindGameScreen} from './screen.js'
-import {connectMemory} from './wasi.js'
+} from '/engine/tilekit.js'
+import {connectMemory} from '/wasi.js'
 
-function requestPreview(button, request) {
-  button.disabled = true
+const townSettings = document.getElementById('town-settings')
+
+function reportFailure(request) {
   try {
     request()
   } catch (error) {
-    button.disabled = false
     showError(error)
   }
 }
-
-const scriptDialog = document.getElementById('script-dialog')
-const scriptButton = document.getElementById('view-script')
-const townSettings = document.getElementById('town-settings')
-scriptButton.addEventListener('click', () => scriptDialog.showModal())
 
 function showError(error) {
   const notice = document.getElementById('error')
   notice.textContent = error instanceof Error ? error.message : String(error)
   notice.hidden = false
-}
-
-function bindSunTime() {
-  const minutesPerHour = 60
-  const controls = document.getElementById('sun-time-controls')
-  const input = document.getElementById('sun-time')
-  const output = document.getElementById('sun-time-label')
-  const update = () => {
-    const minutes = input.valueAsNumber
-    const hour = String(Math.floor(minutes / minutesPerHour)).padStart(2, '0')
-    const minute = String(minutes % minutesPerHour).padStart(2, '0')
-    const label = `${hour}:${minute}`
-    try {
-      set_preview_sun_time(minutes / minutesPerHour)
-      output.value = label
-      input.setAttribute('aria-valuetext', label)
-    } catch (error) {
-      showError(error)
-    }
-  }
-  controls.hidden = false
-  controls.disabled = false
-  input.addEventListener('input', update)
-  update()
-  return () => {
-    input.removeEventListener('input', update)
-    controls.disabled = true
-  }
 }
 
 function applyOverlays() {
@@ -119,7 +91,7 @@ function handleFocusedActivation(event, controls, screenDialog) {
   return true
 }
 
-function bindGameControls(controls) {
+function bindGameControls(controls, scriptDialog) {
   const listeners = new AbortController()
   const options = {signal: listeners.signal}
   const keyOptions = {...options, capture: true}
@@ -193,7 +165,6 @@ function bindGameControls(controls) {
     keyOptions,
   )
   globalThis.addEventListener('blur', clear_game_input, options)
-  scriptButton.addEventListener('click', clear_game_input, options)
   townSettings.addEventListener(
     'beforetoggle',
     (event) => {
@@ -305,11 +276,10 @@ try {
   const gameControls = document.getElementById('game-controls')
   document.body.dataset.view = town ? 'game' : 'examples'
   if (town) {
-    document.getElementById('overlay-menu').open = false
     gameControls.querySelector('[data-action="Cancel"]').textContent = '수첩'
   } else {
     document.title = 'Tilekit 예제'
-    document.getElementById('example-header').after(document.getElementById('preview-tools'))
+    document.getElementById('example-header').after(document.getElementById('preview-tools-root'))
     document.getElementById('game').setAttribute('aria-label', '3D 블록 미리보기')
     document.getElementById('example-state').textContent = ''
     document.getElementById('example-help').textContent = help
@@ -317,16 +287,12 @@ try {
   }
   gameControls.hidden = !explores
   document.getElementById('debug-status').hidden = explores
-  document.getElementById('script-path').textContent = scriptPath
   const showsProps = ['properties', 'group', 'mesh', 'collision', 'mover'].includes(example)
   const showsBoulder = example === 'boulder'
   const showsMover = example === 'mover'
   const showsSound = example === 'sound'
   const showsVoxel = example === 'voxel'
-  document.getElementById('change-props').hidden =
-    !showsProps && !showsSound && !showsBoulder && !showsVoxel
   document.getElementById('props-status').hidden = !showsProps
-  document.getElementById('click-pair').hidden = example !== 'frames'
   const showsFrames = example === 'frames' || example === 'collision'
   document.getElementById('frame-break').hidden = !showsFrames
   document.getElementById('frame-state').hidden = !showsFrames
@@ -337,167 +303,179 @@ try {
   document.getElementById('list-state').hidden = !showsList
   document.getElementById('example-status').hidden =
     example !== 'collision' && !explores && !showsBoulder && !showsMover && !showsVoxel
+  const showGeometry = !explores && !showsVoxel && example !== 'terrain'
+  const [source, setSource] = createSignal(null)
+  const [phase, setPhase] = createSignal(
+    /** @type {import('./PreviewTools').PreviewPhase} */ ('idle'),
+  )
+  const running = () => phase() === 'running'
+  const [previewReady, setPreviewReady] = createSignal(false)
+  const [pending, setPending] = createSignal(null)
+  const [audioEnabled, setAudioEnabled] = createSignal(false)
+  const [audioBusy, setAudioBusy] = createSignal(false)
+
+  const propsLabels = {
+    boulder: '바위 놓기 / 초기화',
+    collision: '한 칸 이동',
+    mesh: '애니메이션 전환',
+    mover: 'mover 교체',
+    sound: '사운드 상태 전환',
+    voxel: '낮 / 밤 전환',
+  }
+  const propsLabel = propsLabels[example] ?? (showsProps ? 'props 변경' : null)
+  const requestPreview = (button, request) => {
+    setPending(button)
+    try {
+      request()
+    } catch (error) {
+      setPending(null)
+      showError(error)
+    }
+  }
+  const toggleAudio = async () => {
+    const enabled = !audioEnabled()
+    setAudioBusy(true)
+    try {
+      await set_game_audio_enabled(enabled)
+      if (running()) {
+        setAudioEnabled(enabled)
+      }
+    } catch (error) {
+      if (running()) {
+        showError(error)
+      }
+    } finally {
+      setAudioBusy(false)
+    }
+  }
+  let disconnect
+  const stopGame = async () => {
+    if (disconnect === undefined) {
+      return
+    }
+    disconnect()
+    setPhase('stopping')
+    try {
+      await stop()
+      setPhase('stopped')
+    } catch (error) {
+      console.error(error)
+      setPhase('stopFailed')
+      showError(error)
+    }
+  }
+  render(
+    () =>
+      createComponent(ScriptDialog, {
+        path: scriptPath,
+        get source() {
+          return source()
+        },
+      }),
+    document.getElementById('script-root'),
+  )
+  const scriptDialog = document.getElementById('script-dialog')
+  render(
+    () =>
+      createComponent(PreviewTools, {
+        get audioBusy() {
+          return audioBusy()
+        },
+        get audioEnabled() {
+          return audioEnabled()
+        },
+        onAudio: toggleAudio,
+        onOverlays: () => reportFailure(applyOverlays),
+        onPair: () => requestPreview('pair', request_preview_click_pair),
+        onProps: () => requestPreview('props', request_preview_click),
+        onShowScript: () => {
+          if (running()) {
+            clear_game_input()
+          }
+          scriptDialog.showModal()
+        },
+        onStop: stopGame,
+        get pending() {
+          return pending()
+        },
+        get phase() {
+          return phase()
+        },
+        get previewReady() {
+          return previewReady()
+        },
+        propsLabel,
+        showAudio: showsSound || town,
+        showGeometry,
+        showPair: example === 'frames',
+        get source() {
+          return source()
+        },
+        town,
+      }),
+    document.getElementById('preview-tools-root'),
+  )
+  if (town) {
+    render(
+      () =>
+        createComponent(SunTime, {
+          onChange: (hours) => reportFailure(() => set_preview_sun_time(hours)),
+          get running() {
+            return running()
+          },
+        }),
+      document.getElementById('sun-time-root'),
+    )
+  }
   const response = await fetch(`./${scriptPath}`, {cache: 'no-store'})
   if (!response.ok) {
     throw new Error(`스크립트를 읽지 못했습니다: HTTP ${response.status}`)
   }
-  const source = await response.text()
-  document.getElementById('script-source').textContent = source
-  scriptButton.disabled = false
+  const script = await response.text()
+  setSource(script)
   const engine = await init({
     // oxlint-disable-next-line eslint-js/camelcase -- wasm-bindgen이 생성한 옵션 이름을 따른다.
-    module_or_path: fetch(new URL('./engine/tilekit_bg.wasm', import.meta.url), {
+    module_or_path: fetch('./engine/tilekit_bg.wasm', {
       cache: 'no-store',
     }),
   })
   connectMemory(engine.memory)
-  const unbindScreen = bindGameScreen({
-    cancel: () => {
-      try {
-        request_game_action(Action.Cancel)
-      } catch (error) {
-        showError(error)
-      }
-    },
-    choose: (revision, index) => {
-      try {
-        request_screen_choice(revision, index)
-      } catch (error) {
-        showError(error)
-      }
-    },
-    scriptDialog,
-  })
-  const showGeometry = !explores && !showsVoxel && example !== 'terrain'
-  start_preview(source, showGeometry)
-  const unbindSunTime = town ? bindSunTime() : undefined
-  const unbindControls = bindGameControls(gameControls)
-  const previewControls = document.getElementById('preview-controls')
-  previewControls.disabled = false
-  if (!showGeometry) {
-    for (const option of ['show-grid', 'show-occupancy', 'show-guides']) {
-      document.getElementById(option).checked = false
-    }
+  const unbindScreen = render(
+    () =>
+      createComponent(GameScreen, {
+        onCancel: () => reportFailure(() => request_game_action(Action.Cancel)),
+        onChoose: (revision, index) => reportFailure(() => request_screen_choice(revision, index)),
+        scriptDialog,
+      }),
+    document.getElementById('game-screen-root'),
+  )
+  start_preview(script, showGeometry)
+  if (town) {
+    reportFailure(() => set_preview_sun_time(DEFAULT_SUN_TIME))
   }
-  previewControls.addEventListener('change', applyOverlays)
-  const stopButton = document.getElementById('stop')
-  const pairButton = document.getElementById('click-pair')
-  const propsButton = document.getElementById('change-props')
-  if (example === 'mesh') {
-    propsButton.textContent = '애니메이션 전환'
-  }
-  if (example === 'collision') {
-    propsButton.textContent = '한 칸 이동'
-  }
-  if (showsBoulder) {
-    propsButton.textContent = '바위 놓기 / 초기화'
-  }
-  if (showsMover) {
-    propsButton.textContent = 'mover 교체'
-  }
-  if (showsVoxel) {
-    propsButton.textContent = '낮 / 밤 전환'
-  }
-  const audioButton = document.getElementById('enable-audio')
-  if (showsSound) {
-    propsButton.textContent = '사운드 상태 전환'
-  }
-  if (showsSound || town) {
-    let audioEnabled = false
-    audioButton.hidden = false
-    audioButton.disabled = false
-    audioButton.addEventListener('click', async () => {
-      const enabled = !audioEnabled
-      audioButton.disabled = true
-      try {
-        await set_game_audio_enabled(enabled)
-        if (stopButton.disabled) {
-          return
-        }
-        audioEnabled = enabled
-        audioButton.textContent = enabled ? '소리 끄기' : '소리 켜기'
-      } catch (error) {
-        if (!stopButton.disabled) {
-          showError(error)
-        }
-      } finally {
-        audioButton.disabled = stopButton.disabled
-      }
-    })
-  }
-  stopButton.disabled = false
-  const frameObserver = new MutationObserver(() => {
-    pairButton.disabled = stopButton.disabled
-    propsButton.disabled = stopButton.disabled
-  })
+  const unbindControls = bindGameControls(gameControls, scriptDialog)
   const frameState = document.getElementById('frame-state')
+  const frameObserver = new MutationObserver(() => {
+    setPreviewReady(frameState.textContent !== '')
+    setPending(null)
+  })
   frameObserver.observe(frameState, {childList: true})
-  pairButton.disabled = frameState.textContent === ''
-  propsButton.disabled = frameState.textContent === ''
-  propsButton.addEventListener('click', () => requestPreview(propsButton, request_preview_click))
-  pairButton.addEventListener('click', () => requestPreview(pairButton, request_preview_click_pair))
+  setPreviewReady(frameState.textContent !== '')
   let closeDevUpdates
-  if (document.querySelector('meta[name="tilekit-dev"]')) {
-    const {bindDevUpdates} = await import('./dev.js')
-    const hotError = '[dev]'
-    const notice = document.getElementById('error')
-    closeDevUpdates = bindDevUpdates({
-      onError: (error) =>
-        showError(`${hotError} ${error instanceof Error ? error.message : error}`),
-      onSuccess: () => {
-        if (notice.textContent.startsWith(hotError)) {
-          notice.hidden = true
-        }
-      },
-      reloadAsset: reloadPreviewAsset,
-      reloadAudio: reloadGameAudioAsset,
-      replaceScript: async (newSource) => {
-        await replacePreviewScript(newSource, scriptPath)
-        document.getElementById('script-source').textContent = newSource
-      },
-      restart: async () => {
-        try {
-          await stop()
-        } finally {
-          globalThis.location.reload()
-        }
-      },
-      scriptPath,
-    })
-  }
-  stopButton.addEventListener('click', async () => {
+  disconnect = () => {
+    disconnect = undefined
     closeDevUpdates?.()
     unbindControls()
-    unbindSunTime?.()
     unbindScreen()
-    previewControls.disabled = true
-    propsButton.disabled = true
-    pairButton.disabled = true
-    audioButton.disabled = true
     frameObserver.disconnect()
-    stopButton.disabled = true
-    stopButton.textContent = '종료 중…'
-    stopButton.setAttribute('aria-busy', 'true')
-    try {
-      await stop()
-      stopButton.textContent = '종료됨'
-    } catch (error) {
-      console.error(error)
-      stopButton.textContent = '종료 오류'
-      showError(error)
-    } finally {
-      stopButton.removeAttribute('aria-busy')
-    }
-  })
+  }
   globalThis.addEventListener(
     'pagehide',
     () => {
-      closeDevUpdates?.()
-      unbindControls()
-      unbindSunTime?.()
-      unbindScreen()
-      frameObserver.disconnect()
-      stop().catch(console.error)
+      if (disconnect !== undefined) {
+        disconnect()
+        stop().catch(console.error)
+      }
     },
     {once: true},
   )
@@ -506,6 +484,48 @@ try {
       globalThis.location.reload()
     }
   })
+  setPhase('running')
+  if (document.querySelector('meta[name="tilekit-dev"]')) {
+    const hotError = '[dev]'
+    const notice = document.getElementById('error')
+    const showHotError = (error) => {
+      if (disconnect !== undefined) {
+        showError(`${hotError} ${error instanceof Error ? error.message : error}`)
+      }
+    }
+    import('./dev.js')
+      .then(({bindDevUpdates}) => {
+        if (disconnect === undefined) {
+          return
+        }
+        closeDevUpdates = bindDevUpdates({
+          onError: showHotError,
+          onSuccess: () => {
+            if (notice.textContent.startsWith(hotError)) {
+              notice.hidden = true
+            }
+          },
+          reloadAsset: reloadPreviewAsset,
+          reloadAudio: reloadGameAudioAsset,
+          replaceScript: async (newSource) => {
+            await replacePreviewScript(newSource, scriptPath)
+            if (disconnect !== undefined) {
+              setSource(newSource)
+            }
+          },
+          restart: async () => {
+            disconnect?.()
+            try {
+              await stop()
+            } finally {
+              globalThis.location.reload()
+            }
+          },
+          scriptPath,
+        })
+      })
+      .catch(showHotError)
+  }
 } catch (error) {
   console.error(error)
   showError(error)

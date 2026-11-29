@@ -14,11 +14,12 @@ export function bindDevUpdates({
   onSuccess,
 }) {
   const events = openUpdates()
+  const session = new AbortController()
+  const {signal} = session
   const errors = new Map()
   let queue = Promise.resolve()
-  let closed = false
   const showError = (key, error) => {
-    if (closed) {
+    if (signal.aborted) {
       return
     }
     const removed = errors.delete(key)
@@ -35,49 +36,56 @@ export function bindDevUpdates({
     }
   }
   const close = () => {
-    closed = true
+    session.abort()
     events.close()
   }
-  events.addEventListener('message', (event) => {
-    queue = queue
-      .then(async () => {
-        if (closed) {
-          return
-        }
-        const update = JSON.parse(event.data)
-        if (update.kind === 'error') {
-          showError(update.key, update.message)
-        } else if (update.kind === 'bake-recovered') {
-          showError('bake')
-        } else if (update.kind === 'restart') {
-          close()
-          await restart()
-        } else if (update.kind === 'script' && update.path === scriptPath) {
-          try {
-            const response = await fetch(`./${scriptPath}`, {cache: 'no-store'})
-            if (!response.ok) {
-              throw new Error(`Luau · HTTP ${response.status}`)
+  events.addEventListener(
+    'message',
+    (event) => {
+      queue = queue
+        .then(async () => {
+          if (signal.aborted) {
+            return
+          }
+          const update = JSON.parse(event.data)
+          if (update.kind === 'error') {
+            showError(update.key, update.message)
+          } else if (update.kind === 'bake-recovered') {
+            showError('bake')
+          } else if (update.kind === 'restart') {
+            close()
+            await restart()
+          } else if (update.kind === 'script' && update.path === scriptPath) {
+            try {
+              const response = await fetch(`./${scriptPath}`, {cache: 'no-store', signal})
+              if (!response.ok) {
+                throw new Error(`Luau · HTTP ${response.status}`)
+              }
+              const source = await response.text()
+              if (!signal.aborted) {
+                await replaceScript(source)
+                showError(update.path)
+              }
+            } catch (error) {
+              showError(update.path, error)
             }
-            await replaceScript(await response.text())
-            showError(update.path)
-          } catch (error) {
-            showError(update.path, error)
+          } else if (
+            update.kind === 'model' ||
+            update.kind === 'texture' ||
+            update.kind === 'sound'
+          ) {
+            const path = update.path.slice('assets/'.length)
+            try {
+              await (update.kind === 'sound' ? reloadAudio(path) : reloadAsset(path))
+              showError(update.path)
+            } catch (error) {
+              showError(update.path, error)
+            }
           }
-        } else if (
-          update.kind === 'model' ||
-          update.kind === 'texture' ||
-          update.kind === 'sound'
-        ) {
-          const path = update.path.slice('assets/'.length)
-          try {
-            await (update.kind === 'sound' ? reloadAudio(path) : reloadAsset(path))
-            showError(update.path)
-          } catch (error) {
-            showError(update.path, error)
-          }
-        }
-      })
-      .catch((error) => showError('server', error))
-  })
+        })
+        .catch((error) => showError('server', error))
+    },
+    {signal},
+  )
   return close
 }

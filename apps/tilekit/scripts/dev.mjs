@@ -259,6 +259,7 @@ const engineSources = new Set([
   'web/audio.js',
   'web/screen-events.js',
 ])
+const webSources = new Set(['scripts/write-web-preview.mjs', 'vite.config.ts'])
 const voxelSources = new Set(['scripts/bake-voxel.py', 'Makefile'])
 const pending = new Set()
 
@@ -270,9 +271,7 @@ function report(error, key = 'server') {
 
 async function publishChanges(paths) {
   const engineChanged = paths.some((path) => path.startsWith('src/') || engineSources.has(path))
-  const webChanged = paths.some(
-    (path) => path.startsWith('web/') || path === 'scripts/write-web-preview.mjs',
-  )
+  const webChanged = paths.some((path) => path.startsWith('web/') || webSources.has(path))
   const files = paths.filter((path) =>
     /^assets\/(?:[^/]+\.luau|(?:models|sounds)\/.+\.(?:glb|png|jpeg|jpg|webp|wav|mp3|ogg))$/u.test(
       path,
@@ -350,7 +349,7 @@ const watchers = ['assets', 'src', 'web', 'scripts'].map((directory) =>
 )
 watchers.push(
   watch(root, (_, file) => {
-    if (engineSources.has(file)) {
+    if (engineSources.has(file) || webSources.has(file)) {
       changed(file)
     }
   }),

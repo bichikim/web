@@ -1,4 +1,4 @@
-import {copyFile, mkdir, readFile, writeFile} from 'node:fs/promises'
+import {copyFile, readdir, readFile, writeFile} from 'node:fs/promises'
 
 const webDirectory = new URL('../web/', import.meta.url)
 const outputDirectory = new URL('../dist/', import.meta.url)
@@ -9,16 +9,18 @@ const outputDirectory = new URL('../dist/', import.meta.url)
  * HTML과 생성 옵션을 받아 삽입할 CSS를 반환한다.
  */
 export async function writeWebPreview(generator) {
-  const html = await readFile(new URL('index.html', webDirectory), 'utf8')
+  const index = new URL('index.html', outputDirectory)
+  const html = await readFile(index, 'utf8')
+  const components = (await readdir(webDirectory)).filter((name) => name.endsWith('.tsx'))
+  const templates = await Promise.all(
+    components.map((name) => readFile(new URL(name, webDirectory), 'utf8')),
+  )
   /** @type {string[]} */
   const wasiAssets = JSON.parse(await readFile(new URL('wasi-assets.json', webDirectory), 'utf8'))
-  const {css} = await generator.generate(html, {preflights: false})
+  const {css} = await generator.generate([html, ...templates].join('\n'), {preflights: false})
   const output = html.replace('<style data-unocss></style>', `<style data-unocss>${css}</style>`)
-  await mkdir(outputDirectory, {recursive: true})
   await Promise.all(
-    ['main.js', 'dev.js', 'screen.js', ...wasiAssets].map((name) =>
-      copyFile(new URL(name, webDirectory), new URL(name, outputDirectory)),
-    ),
+    wasiAssets.map((name) => copyFile(new URL(name, webDirectory), new URL(name, outputDirectory))),
   )
-  await writeFile(new URL('index.html', outputDirectory), output)
+  await writeFile(index, output)
 }

@@ -118,7 +118,10 @@ test('renders a loop, moves it without restarting, and follows block placement',
   await expect(runtime).toContainText('컴포넌트 실행 1 · 블록 2 · 구독 2')
   await expect(page.locator('#error')).toBeHidden()
   await page.getByRole('button', {exact: true, name: '종료'}).click()
-  await expect(page.getByRole('button', {exact: true, name: '종료됨'})).toBeVisible()
+  await expect(page.getByRole('button', {exact: true, name: '종료됨'})).toBeDisabled()
+  const audio = page.getByRole('button', {name: '소리 끄기'})
+  await expect(audio).toBeVisible()
+  await expect(audio).toBeDisabled()
   await expect.poll(() => page.evaluate(() => tilekitAudioProbe.context?.state)).toBe('closed')
 })
 
