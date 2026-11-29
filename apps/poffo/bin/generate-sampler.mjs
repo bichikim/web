@@ -54,7 +54,9 @@ export const generateSampler = async (destination, manifestPath = manifestFile) 
     throw Error('sampler-bundle-invalid: expected a standalone ESM evaluator')
   }
   await mkdir(destination, {recursive: true})
-  await writeFile(join(destination, 'sample.mjs'), chunk.code)
+  // Rolldown region markers embed paths relative to the invocation directory.
+  const code = chunk.code.replace(/^\/\/#(?:region|endregion)\b[^\n]*\n/gmu, '')
+  await writeFile(join(destination, 'sample.mjs'), code)
   await collectNotices(
     [
       ...Object.keys(chunk.modules),
@@ -69,7 +71,7 @@ export const generateSampler = async (destination, manifestPath = manifestFile) 
     join(destination, 'sample-version.json'),
     `${JSON.stringify(
       {
-        bundleSha256: digest(chunk.code),
+        bundleSha256: digest(code),
         engineVersion: manifest.version,
         generatorSha256: digest(await readFile(new URL('./generate-sampler.mjs', import.meta.url))),
         noticesSha256: digest(notices),
