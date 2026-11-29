@@ -1,3 +1,4 @@
+import type {JSX} from '@solidjs/web'
 import {createSignal, For, Show} from 'solid-js'
 import {fetchReleaseDownloads, type ReleaseDownloads} from '../content/downloads'
 import {SIcon} from './SIcon'
@@ -13,6 +14,11 @@ export const SDownloadPopover = () => {
     setRelease(await fetchReleaseDownloads())
     setLoading(false)
   }
+  const handleToggle: JSX.EventHandler<HTMLElement, ToggleEvent> = async (event) => {
+    if (event.currentTarget.matches(':popover-open')) {
+      await refresh()
+    }
+  }
 
   return (
     <section
@@ -20,11 +26,7 @@ export const SDownloadPopover = () => {
       popover="auto"
       role="dialog"
       aria-labelledby="download-heading"
-      on:toggle={async (event) => {
-        if (event.currentTarget.matches(':popover-open')) {
-          await refresh()
-        }
-      }}
+      onToggle={handleToggle}
       class="fixed bottom-auto left-auto right-4 top-20 m-0 w-[min(23rem,calc(100vw-2rem))] rounded-5
         border border-solid border-ink/10 bg-[#fcfbff] p-6 text-ink
         shadow-[0_16px_60px_-16px_#35244740] sm:right-7"
