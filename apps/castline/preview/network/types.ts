@@ -1,0 +1,27 @@
+import {type Duel, type Order, type Side} from '../duel/types'
+import {type Handoffs} from './handoff'
+import {type PrivateLogs, type RecordedPhase, type ReplayArchive} from './replay'
+import {type RoomChanges} from './room-changes'
+import {type RoomSeats} from './room-seats'
+
+export type RoomStream = (message: string) => void
+
+export interface Room {
+  readonly agents: Set<string>
+  readonly changes: RoomChanges
+  readonly code: string
+  readonly created: number
+  readonly seats: RoomSeats
+  readonly watchKey: string
+  readonly watchers: Set<RoomStream>
+  handoffs: Handoffs
+  strategies: Partial<Record<Side, string>>
+  readonly peers: Record<Side, Map<RoomStream, string>>
+  orders: Partial<Record<Side, readonly Order[]>>
+  scripts: PrivateLogs
+  duel: Duel
+  history: RecordedPhase[]
+  match: number
+  readonly replays: ReplayArchive
+  revision: number
+}

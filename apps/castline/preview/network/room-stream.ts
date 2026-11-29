@@ -1,31 +1,9 @@
 import {type ServerResponse} from 'node:http'
-import {type Duel, type Order, type Side, SIDES} from '../duel/types'
-import {type Handoffs} from './handoff'
+import {type Side, SIDES} from '../duel/types'
 import {type RoomLinks, type RoomSnapshot, type RoomTicket} from './protocol'
-import {type PrivateLogs, recordedLog, type RecordedPhase, type ReplayArchive} from './replay'
-import {type RoomChanges} from './room-changes'
-import {type RoomSeats} from './room-seats'
+import {recordedLog} from './replay'
+import {type Room, type RoomStream} from './types'
 import {publicDuel, publicPacket} from './visibility'
-
-export interface Room {
-  agents: Set<string>
-  changes: RoomChanges
-  code: string
-  created: number
-  revision: number
-  seats: RoomSeats
-  watchKey: string
-  watchers: Set<ServerResponse>
-  handoffs: Handoffs
-  strategies: Partial<Record<Side, string>>
-  peers: Record<Side, Map<ServerResponse, string>>
-  orders: Partial<Record<Side, readonly Order[]>>
-  scripts: PrivateLogs
-  duel: Duel
-  history: RecordedPhase[]
-  match: number
-  replays: ReplayArchive
-}
 
 const httpOk = 200
 
@@ -90,13 +68,13 @@ export function broadcast(room: Room): void {
   room.changes.publish()
   for (const side of SIDES) {
     for (const [peer, token] of room.peers[side]) {
-      peer.write(streamPayload(room, room.seats.authorize(token) ?? undefined))
+      peer(streamPayload(room, room.seats.authorize(token) ?? undefined))
     }
   }
   if (room.watchers.size > 0) {
     const message = streamPayload(room)
     for (const viewer of room.watchers) {
-      viewer.write(message)
+      viewer(message)
     }
   }
 }
@@ -113,9 +91,12 @@ function openStream(response: ServerResponse): void {
 export function connect(response: ServerResponse, room: Room, seat: RoomTicket): void {
   openStream(response)
   const peers = room.peers[seat.side]
-  peers.set(response, seat.token)
-  response.on('close', () => {
-    peers.delete(response)
+  const send: RoomStream = (message) => {
+    response.write(message)
+  }
+  peers.set(send, seat.token)
+  response.once('close', () => {
+    peers.delete(send)
     broadcast(room)
   })
   broadcast(room)
@@ -123,7 +104,10 @@ export function connect(response: ServerResponse, room: Room, seat: RoomTicket):
 
 export function watch(response: ServerResponse, room: Room): void {
   openStream(response)
-  room.watchers.add(response)
-  response.on('close', () => room.watchers.delete(response))
-  response.write(streamPayload(room))
+  const send: RoomStream = (message) => {
+    response.write(message)
+  }
+  room.watchers.add(send)
+  response.once('close', () => room.watchers.delete(send))
+  send(streamPayload(room))
 }

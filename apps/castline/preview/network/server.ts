@@ -1,5 +1,4 @@
 /* eslint-disable no-magic-numbers -- Standard HTTP statuses and limits for accountless rooms. */
-import {randomBytes} from 'node:crypto'
 import {type IncomingMessage, type ServerResponse} from 'node:http'
 import {type Plugin, type PreviewServer, type ViteDevServer} from 'vite'
 import {prepare} from '../duel/prepare'
@@ -13,15 +12,11 @@ import {agentLog, agentState} from './agent-state'
 import {claimHandoff, issueHandoff} from './handoff'
 import {type AgentAccess, type AgentReplayAccess, type AgentRooms, serveMcp} from './mcp'
 import {type RoomResponse, type RoomTicket} from './protocol'
-import {recordedLog, ReplayArchive} from './replay'
-import {RoomChanges} from './room-changes'
-import {RoomSeats} from './room-seats'
-import {broadcast, connect, type Room, roomLinks, snapshot, watch, watchPath} from './room-stream'
+import {recordedLog} from './replay'
+import {broadcast, connect, roomLinks, snapshot, watch, watchPath} from './room-stream'
+import {Rooms} from './rooms'
+import {type Room} from './types'
 
-const alphabet = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'
-const codeLength = 6
-const maxRooms = 256
-const lifetime = 12 * 60 * 60 * 1000
 const maxBody = 12_000
 const roomRoute = /^\/api\/rooms(?:\/(?<code>[A-Z2-9]{6})(?:\/(?<action>[^/]+))?)?$/u
 const watchRoute = /^\/api\/watch\/(?<key>[A-Za-z0-9_-]{32})(?:\/(?<action>events))?$/u
@@ -43,9 +38,6 @@ const roomActions = new Set([
   'submit',
 ])
 const has = (room: Room, side: Side): boolean => Object.hasOwn(room.orders, side)
-
-const makeCode = (): string =>
-  Array.from(randomBytes(codeLength), (byte) => alphabet[byte % alphabet.length]).join('')
 
 function json(response: ServerResponse, status: number, value: unknown): void {
   response.writeHead(status, {
@@ -141,42 +133,13 @@ function submit(
   return {status: 200, value: {ok: true}}
 }
 
-function createRoom(rooms: Map<string, Room>, response: ServerResponse): void {
-  const now = Date.now()
-  for (const [code, room] of rooms) {
-    if (now - room.created > lifetime && !room.peers.wizard.size && !room.peers.opponent.size) {
-      rooms.delete(code)
-    }
-  }
-  if (rooms.size >= maxRooms) {
+function createRoom(rooms: Rooms, response: ServerResponse): void {
+  const host = rooms.create(Date.now())
+  if (host === null) {
     json(response, 503, {message: '열 수 있는 대결방 수를 초과했습니다.'})
     return
   }
-  let code = makeCode()
-  while (rooms.has(code)) {
-    code = makeCode()
-  }
-  const room: Room = {
-    agents: new Set(),
-    changes: new RoomChanges(),
-    code,
-    created: now,
-    duel: createDuel(),
-    handoffs: {},
-    history: [],
-    match: 1,
-    orders: {},
-    peers: {opponent: new Map(), wizard: new Map()},
-    replays: new ReplayArchive(),
-    revision: 0,
-    scripts: {},
-    seats: new RoomSeats(code),
-    strategies: {},
-    watchers: new Set(),
-    watchKey: randomBytes(24).toString('base64url'),
-  }
-  rooms.set(code, room)
-  json(response, 201, room.seats.join('wizard'))
+  json(response, 201, host)
 }
 
 function guest(room: Room, response: ServerResponse): void {
@@ -223,7 +186,7 @@ function attachAgent({room, seat}: {room: Room; seat: RoomTicket}): void {
   }
 }
 
-function agentRooms(rooms: ReadonlyMap<string, Room>): AgentRooms {
+function agentRooms(rooms: Rooms): AgentRooms {
   function findRoom(code: string): Room {
     const room = rooms.get(code)
     if (!room) {
@@ -516,12 +479,12 @@ async function roomAction(
 }
 
 function serveWatch(
-  rooms: ReadonlyMap<string, Room>,
+  rooms: Rooms,
   key: string,
   action: string | undefined,
   response: ServerResponse,
 ): void {
-  const room = [...rooms.values()].find((entry) => entry.watchKey === key)
+  const room = rooms.findByWatchKey(key)
   if (!room) {
     json(response, 404, {message: '관전할 대결방을 찾을 수 없습니다.'})
   } else if (action === 'events') {
@@ -532,7 +495,7 @@ function serveWatch(
 }
 
 export function createRoomHandler() {
-  const rooms = new Map<string, Room>()
+  const rooms = new Rooms()
   const agents = agentRooms(rooms)
   return async (request: IncomingMessage, response: ServerResponse): Promise<boolean> => {
     const url = new URL(request.url ?? '/', 'http://room.invalid')
