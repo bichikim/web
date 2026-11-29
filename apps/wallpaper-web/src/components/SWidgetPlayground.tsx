@@ -27,6 +27,7 @@ export const SWidgetPlayground = () => {
   const speech = useCharacterSpeech()
   const [runway, setRunway] = createSignal<HTMLElement | null>(null)
   const [stage, setStage] = createSignal<HTMLDivElement | null>(null)
+  const [backdropStarted, setBackdropStarted] = createSignal(false)
   const story = useDesktopStory({dragging: preview.dragging, onRequest: speech.unlock, stage})
   const introductionRunway = createMemo(() => (story.frame().active ? runway() : null))
   useStoryNarration({frame: story.frame, ready: () => preview.phase() === 'ready', speech})
@@ -48,7 +49,15 @@ export const SWidgetPlayground = () => {
       hideOpenPopovers(element)
     }
   })
+  createEffect(preview.phase, (phase) => {
+    if (phase === 'ready' || phase === 'error') {
+      setBackdropStarted(true)
+    }
+  })
   onSettled(() => {
+    if (!globalThis.matchMedia?.('(pointer: coarse)').matches) {
+      setBackdropStarted(true)
+    }
     preview.activate()
   })
   return (
@@ -66,21 +75,23 @@ export const SWidgetPlayground = () => {
           '--story-width': `${story.viewportWidth()}px`,
         }}
       >
-        <SPlaygroundBackdrop
-          background={
-            story.scenes().incoming.visible
-              ? story.scenes().incoming.background
-              : preview.background()
-          }
-          previousBackground={
-            story.scenes().outgoing?.visible
-              ? story.scenes().outgoing?.background
-              : preview.background()
-          }
-          playing={!story.frame().transitioning}
-          prepareStreet={story.frame().active && !story.frame().transitioning}
-          transition={story.scenes().transition}
-        />
+        <Show when={backdropStarted()}>
+          <SPlaygroundBackdrop
+            background={
+              story.scenes().incoming.visible
+                ? story.scenes().incoming.background
+                : preview.background()
+            }
+            previousBackground={
+              story.scenes().outgoing?.visible
+                ? story.scenes().outgoing?.background
+                : preview.background()
+            }
+            playing={!story.frame().transitioning}
+            prepareStreet={story.frame().active && !story.frame().transitioning}
+            transition={story.scenes().transition}
+          />
+        </Show>
         <SStoryMask outgoing transition={story.scenes().transition}>
           <Show when={story.scenes().outgoing} keyed>
             {(frame) => <SDesktopStory animated={false} frame={frame} />}
