@@ -61,8 +61,8 @@ afterEach(() => {
 
 describe('createPlayerRenderer', () => {
   test.each([
-    {height: 480, initialHeight: 480, width: 384, initialWidth: 384},
-    {height: 0, initialHeight: 1, width: 0, initialWidth: 1},
+    {height: 480, initialHeight: 480, initialWidth: 384, width: 384},
+    {height: 0, initialHeight: 1, initialWidth: 1, width: 0},
   ])(
     'should size the initial render surface for a $width × $height host',
     async ({height, width, initialHeight, initialWidth}) => {
