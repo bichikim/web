@@ -48,6 +48,7 @@ export interface RoomSnapshot {
   ready: boolean
   joined: boolean
   hasReplay: boolean
+  match: number
   revision: number
   duel: Duel
   submitted: Record<Side, boolean>

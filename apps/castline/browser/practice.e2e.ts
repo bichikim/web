@@ -1,4 +1,5 @@
 import {expect, test} from 'playwright/test'
+import {createRoom} from './fixtures'
 
 test('the spell editor enforces its limit and submits a practice order with Enter', async ({
   page,
@@ -26,4 +27,19 @@ test('the spell editor enforces its limit and submits a practice order with Ente
       .getByText(/불 볼트/u)
       .first(),
   ).toBeVisible()
+})
+
+test('a new practice starts with an empty base tactic after leaving a room', async ({
+  page,
+  request,
+}) => {
+  const {links} = await createRoom(request)
+  await page.goto(links.invitationPath)
+  const editor = page.getByRole('textbox', {name: '한 판 동안 사용할 TypeScript'})
+  await page.getByText('기본 전술 코드', {exact: true}).click()
+  await editor.fill('function main() {}')
+  await page.getByRole('button', {name: '방 나가기'}).click()
+  await page.getByRole('button', {name: '로컬 연습'}).click()
+  await page.getByText('기본 전술 코드', {exact: true}).click()
+  await expect(editor).toHaveValue('')
 })

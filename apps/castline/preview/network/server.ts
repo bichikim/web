@@ -44,9 +44,8 @@ const roomActions = new Set([
 ])
 const has = (room: Room, side: Side): boolean => Object.hasOwn(room.orders, side)
 
-function makeCode(): string {
-  return Array.from(randomBytes(codeLength), (byte) => alphabet[byte % alphabet.length]).join('')
-}
+const makeCode = (): string =>
+  Array.from(randomBytes(codeLength), (byte) => alphabet[byte % alphabet.length]).join('')
 
 function json(response: ServerResponse, status: number, value: unknown): void {
   response.writeHead(status, {
@@ -392,6 +391,7 @@ function resetMatch(room: Room, seat: RoomTicket, response: ServerResponse): voi
     match: room.match + 1,
     orders: {},
     scripts: {},
+    strategies: {},
   })
   room.revision += 1
   broadcast(room)

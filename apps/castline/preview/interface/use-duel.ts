@@ -122,12 +122,17 @@ export function useDuel(options: UseDuelOptions) {
     if (session !== token) {
       return
     }
-    recovery.update(room(), next)
+    const previous = room()
+    recovery.update(previous, next)
     setRoom(next)
-    if (revision === null) {
+    const newMatch = previous === null || previous.match !== next.match
+    if (newMatch) {
       tactics.start(next.base)
+    } else if (previous.base !== next.base && (!previous.canControl || !next.canControl)) {
+      tactics.editBase(next.base ?? '')
     }
     if (
+      newMatch ||
       replay.active() ||
       revision === null ||
       next.revision !== revision + 1 ||
@@ -207,7 +212,8 @@ export function useDuel(options: UseDuelOptions) {
     setOnline(false)
     setError(null)
     setBusy(false)
-    advance(fresh)
+    tactics.start()
+    setDuel(fresh)
     setHistory([])
     setCode('')
     historyReplace(location.pathname)

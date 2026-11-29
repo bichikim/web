@@ -178,3 +178,31 @@ test('leaving a duel releases its arena and practice mounts a new one', async ({
   await expect(canvas).toBeVisible()
   await expect(arena.getByRole('status')).toHaveCount(0, {timeout: 15_000})
 })
+
+test('the browser loads the saved base tactic when it regains control of its seat', async ({
+  baseURL,
+  page,
+  request,
+}) => {
+  const {links, wizard} = await createRoom(request)
+  const invitation = new URL(links.invitationPath, baseURL)
+  const key = new URLSearchParams(invitation.hash.slice(1)).get('player')
+  await page.goto(invitation.href)
+  await expect(page.getByRole('button', {name: /주문 확정/u})).toBeEnabled()
+
+  const room = `/api/rooms/${wizard.code}`
+  const recovered = await request.post(`${room}/claim`, {data: {key}})
+  await expect(recovered).toBeOK()
+  const headers = seatHeaders(await recovered.json())
+  await expect(await request.post(`${room}/control`, {headers})).toBeOK()
+  const takeControl = page.getByRole('button', {name: '조작 이어받기'})
+  await expect(takeControl).toBeEnabled()
+
+  const base = "function main() { cast('fire-bolt', 'enemy') }"
+  await expect(
+    await request.post(`${room}/submit`, {data: {base, revision: 0, source: ''}, headers}),
+  ).toBeOK()
+  await takeControl.click()
+  await page.getByText('기본 전술 코드', {exact: true}).click()
+  await expect(page.getByRole('textbox', {name: '한 판 동안 사용할 TypeScript'})).toHaveValue(base)
+})

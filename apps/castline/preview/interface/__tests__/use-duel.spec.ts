@@ -125,6 +125,7 @@ describe('useDuel', () => {
       history: [],
       joined: true,
       last: null,
+      match: 1,
       ready: true,
       revision: 0,
       side: ticket.side,

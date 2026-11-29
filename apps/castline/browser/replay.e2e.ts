@@ -4,7 +4,7 @@ import {createRoom, seatHeaders} from './fixtures'
 
 const volley = "cast('fire-bolt','enemy')\n".repeat(4)
 
-async function finishMatch(request: APIRequestContext, wizard: RoomTicket) {
+async function finishMatch(request: APIRequestContext, wizard: RoomTicket, base?: string) {
   const guest = await request.post(`/api/rooms/${wizard.code}/join`)
   await expect(guest).toBeOK()
   const opponent: RoomTicket = await guest.json()
@@ -14,7 +14,11 @@ async function finishMatch(request: APIRequestContext, wizard: RoomTicket) {
     await Promise.all(
       [wizard, opponent].map(async (seat) => {
         const response = await request.post(`/api/rooms/${seat.code}/submit`, {
-          data: {revision, source: seat.side === 'wizard' ? source : ''},
+          data: {
+            ...(seat.side === 'wizard' && revision === 0 ? {base} : {}),
+            revision,
+            source: seat.side === 'wizard' ? source : '',
+          },
           headers: seatHeaders(seat),
         })
         await expect(response).toBeOK()
@@ -46,4 +50,23 @@ test('replay seeks between boards and can restart from its last frame', async ({
   await page.getByRole('button', {name: '현재 대결로'}).click()
   await expect(page.getByRole('heading', {name: '대결 기록'})).toHaveCount(0)
   await expect(hp).toHaveAttribute('value', '0')
+})
+
+test('a rematch starts with an empty base tactic and keeps the prior replay', async ({
+  page,
+  request,
+}) => {
+  const {links, wizard} = await createRoom(request)
+  await finishMatch(request, wizard, 'function main() {}')
+  await page.goto(links.playerPath)
+  await page.getByRole('button', {name: '조작 이어받기'}).click()
+  await page.getByRole('button', {name: '다시 결투'}).click()
+  await page.getByText('기본 전술 코드', {exact: true}).click()
+  const editor = page.getByRole('textbox', {name: '한 판 동안 사용할 TypeScript'})
+  await expect(editor).toHaveValue('')
+  await expect(page.getByRole('button', {name: '대결 다시보기'})).toBeVisible()
+
+  await page.reload()
+  await page.getByText('기본 전술 코드', {exact: true}).click()
+  await expect(editor).toHaveValue('')
 })

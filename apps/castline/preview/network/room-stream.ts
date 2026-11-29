@@ -72,6 +72,7 @@ export function snapshot(room: Room, seat?: RoomTicket): RoomSnapshot {
     history: room.history.map((phase) => recordedLog(phase, side)),
     joined,
     last: latest ? publicPacket(latest.packet, side) : null,
+    match: room.match,
     ready: joined,
     revision: room.revision,
     side: side ?? 'wizard',
