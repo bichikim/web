@@ -1,0 +1,10 @@
+    pub fn has_click_handler(&self, target: &str) -> bool {
+/* next hook */
+        fields.add_field_method_get("subscribe", |lua, block| {
+/* next hook */
+|lua, (event, handler): (String, Function)| {
+/* next hook */
+let path = {
+/* next hook */
+            };
+            self.interrupts.set(0);

@@ -1,0 +1,83 @@
+function openUpdates() {
+  const url = new URL('./__tilekit_events', document.baseURI)
+  url.searchParams.set('since', document.querySelector('meta[name="tilekit-dev"]').content)
+  return new EventSource(url)
+}
+
+export function bindDevUpdates({
+  scriptPath,
+  replaceScript,
+  reloadAsset,
+  reloadAudio,
+  restart,
+  onError,
+  onSuccess,
+}) {
+  const events = openUpdates()
+  const errors = new Map()
+  let queue = Promise.resolve()
+  let closed = false
+  const showError = (key, error) => {
+    if (closed) {
+      return
+    }
+    const removed = errors.delete(key)
+    if (error) {
+      errors.set(key, error)
+    }
+    if (removed || error) {
+      const latest = [...errors.values()].at(-1)
+      if (latest) {
+        onError(latest)
+      } else {
+        onSuccess()
+      }
+    }
+  }
+  const close = () => {
+    closed = true
+    events.close()
+  }
+  events.addEventListener('message', (event) => {
+    queue = queue
+      .then(async () => {
+        if (closed) {
+          return
+        }
+        const update = JSON.parse(event.data)
+        if (update.kind === 'error') {
+          showError(update.key, update.message)
+        } else if (update.kind === 'bake-recovered') {
+          showError('bake')
+        } else if (update.kind === 'restart') {
+          close()
+          await restart()
+        } else if (update.kind === 'script' && update.path === scriptPath) {
+          try {
+            const response = await fetch(`./${scriptPath}`, {cache: 'no-store'})
+            if (!response.ok) {
+              throw new Error(`Luau · HTTP ${response.status}`)
+            }
+            await replaceScript(await response.text())
+            showError(update.path)
+          } catch (error) {
+            showError(update.path, error)
+          }
+        } else if (
+          update.kind === 'model' ||
+          update.kind === 'texture' ||
+          update.kind === 'sound'
+        ) {
+          const path = update.path.slice('assets/'.length)
+          try {
+            await (update.kind === 'sound' ? reloadAudio(path) : reloadAsset(path))
+            showError(update.path)
+          } catch (error) {
+            showError(update.path, error)
+          }
+        }
+      })
+      .catch((error) => showError('server', error))
+  })
+  return close
+}

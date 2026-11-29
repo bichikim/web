@@ -1,0 +1,168 @@
+{
+  "date": "2026-11-17",
+  "runtime": "Node 24.22.1 / real WebAssembly.Memory",
+  "before_sha256": "4d1c013a2209f0b62abbc50d2ec65fe44a5e7c07e613ab69c807607f4da515fd",
+  "normalization": "Date.now fixed in isolated processes to 1700000000123; varying monotonic timestamp is checked positive and its 8 bytes cleared before comparing memory. No other result or memory byte is normalized.",
+  "identical": true,
+  "trace": [
+    {
+      "exports": [
+        "clock_time_get",
+        "connectMemory",
+        "environ_get",
+        "environ_sizes_get",
+        "fd_close",
+        "fd_fdstat_get",
+        "fd_seek",
+        "fd_write",
+        "proc_exit"
+      ]
+    },
+    {
+      "operation": "clock without memory",
+      "error": {
+        "name": "Error",
+        "message": "WASI 메모리가 연결되지 않았습니다."
+      }
+    },
+    {
+      "operation": "unknown clock without memory",
+      "result": 28
+    },
+    {
+      "operation": "unknown descriptor without memory",
+      "result": 8
+    },
+    {
+      "operation": "empty environment without memory",
+      "result": 0
+    },
+    {
+      "operation": "environment sizes without memory",
+      "error": {
+        "name": "Error",
+        "message": "WASI 메모리가 연결되지 않았습니다."
+      }
+    },
+    {
+      "operation": "fd_close",
+      "result": 8
+    },
+    {
+      "operation": "fd_seek",
+      "result": 8
+    },
+    {
+      "operation": "fd_fdstat_get",
+      "result": 8
+    },
+    {
+      "operation": "exit",
+      "error": {
+        "name": "Error",
+        "message": "Wasm 실행이 종료됐습니다: 7"
+      }
+    },
+    {
+      "operation": "realtime",
+      "result": 0
+    },
+    {
+      "operation": "monotonic",
+      "result": {
+        "result": 0,
+        "positive": true
+      }
+    },
+    {
+      "operation": "stdout vectors",
+      "result": 0
+    },
+    {
+      "operation": "stderr vectors",
+      "result": 0
+    },
+    {
+      "operation": "empty vectors",
+      "result": 0
+    },
+    {
+      "operation": "environment sizes",
+      "result": 0
+    },
+    {
+      "operation": "clock bounds",
+      "error": {
+        "name": "RangeError",
+        "message": "Offset is outside the bounds of the DataView"
+      }
+    },
+    {
+      "operation": "vector bounds",
+      "error": {
+        "name": "RangeError",
+        "message": "Offset is outside the bounds of the DataView"
+      }
+    },
+    {
+      "operation": "written bounds",
+      "error": {
+        "name": "RangeError",
+        "message": "Offset is outside the bounds of the DataView"
+      }
+    },
+    {
+      "operation": "environment bounds",
+      "error": {
+        "name": "RangeError",
+        "message": "Offset is outside the bounds of the DataView"
+      }
+    },
+    {
+      "operation": "partial output then payload bounds",
+      "error": {
+        "name": "RangeError",
+        "message": "Invalid typed array length: 3"
+      }
+    },
+    {
+      "output": [
+        ["stdout", "한글"],
+        ["stdout", "ok\n"],
+        ["stderr", "한글"],
+        ["stderr", "ok\n"],
+        ["stdout", "한글"]
+      ],
+      "memory": [
+        128, 0, 0, 0, 6, 0, 0, 0, 0, 0, 1, 0, 3, 0, 0, 0, 0, 213, 126, 61, 254, 156, 151, 23, 0, 0,
+        0, 0, 0, 0, 0, 0, 9, 0, 0, 0, 9, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0
+      ]
+    },
+    {
+      "operation": "grow",
+      "result": {
+        "previous": 1,
+        "detached": true
+      }
+    },
+    {
+      "operation": "clock after grow",
+      "result": 0
+    },
+    {
+      "operation": "grow past maximum",
+      "error": {
+        "name": "RangeError",
+        "message": "WebAssembly.Memory.grow(): Maximum memory size exceeded"
+      }
+    },
+    {
+      "operation": "clock after failed grow",
+      "result": 0
+    },
+    {
+      "grownMemory": [0, 213, 126, 61, 254, 156, 151, 23, 0, 213, 126, 61, 254, 156, 151, 23]
+    }
+  ]
+}

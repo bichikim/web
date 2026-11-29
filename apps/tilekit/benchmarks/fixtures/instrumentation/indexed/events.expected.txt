@@ -1,0 +1,19 @@
+    let dispatch_start = web_time::Instant::now(); let context = DispatchContext {
+/* next hook */
+        let setup_start = web_time::Instant::now();
+        let screen = lua.create_table_from([
+/* next hook */
+        crate::record_phase("prelude", setup_start.elapsed());
+        let result = runner.call::<()>
+/* next hook */
+    let result = crate::measure_phase("scope", || lua.scope(|scope| {
+/* next hook */
+    })); crate::record_phase("dispatch", dispatch_start.elapsed()); result
+}
+
+impl DispatchContext
+/* next hook */
+let result = crate::measure_phase("runner", || runner.call::<()>((
+/* next hook */
+        )));
+        let cleared

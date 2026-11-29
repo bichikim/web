@@ -1,0 +1,106 @@
+{
+  "size": [1, 1.375, 0.75],
+  "materials": {
+    "cabinet": {"color": "#267E80"},
+    "trim": {"color": "#EDCE9D"},
+    "glass": {"color": "#244051"},
+    "shadow": {"color": "#132832"},
+    "sign": {"color": "#F9BE67", "emissive": "#FF943A"},
+    "bottle": {"color": "#E38372"},
+    "label": {"color": "#E3EFE3"}
+  },
+  "operations": [
+    {
+      "shape": "box",
+      "center": [0, 0.055, 0],
+      "size": [0.76, 0.11, 0.58],
+      "radius": 0.035,
+      "material": "shadow"
+    },
+    {
+      "shape": "box",
+      "center": [0, 0.68, 0],
+      "size": [0.9, 1.24, 0.64],
+      "radius": 0.15,
+      "material": "cabinet"
+    },
+    {
+      "shape": "box",
+      "center": [0, 1.12, 0.308],
+      "size": [0.62, 0.17, 0.088],
+      "radius": 0.036,
+      "material": "trim"
+    },
+    {
+      "shape": "box",
+      "center": [-0.1, 0.752, 0.32],
+      "size": [0.46, 0.48, 0.12],
+      "radius": 0.05,
+      "material": null
+    },
+    {
+      "shape": "box",
+      "center": [-0.1, 0.752, 0.259],
+      "size": [0.43, 0.45, 0.035],
+      "radius": 0.014,
+      "material": "glass"
+    },
+    {
+      "shape": "box",
+      "center": [-0.1, 0.62, 0.299],
+      "size": [0.38, 0.032, 0.05],
+      "material": "trim"
+    },
+    {
+      "shape": "ellipsoid",
+      "center": [-0.22, 0.739, 0.3],
+      "size": [0.1, 0.218, 0.09],
+      "material": "bottle"
+    },
+    {
+      "shape": "ellipsoid",
+      "center": [-0.085, 0.757, 0.3],
+      "size": [0.11, 0.248, 0.09],
+      "material": "sign"
+    },
+    {
+      "shape": "ellipsoid",
+      "center": [0.047, 0.729, 0.3],
+      "size": [0.102, 0.19, 0.09],
+      "material": "label"
+    },
+    {
+      "shape": "box",
+      "center": [-0.065, 0.276, 0.32],
+      "size": [0.52, 0.172, 0.14],
+      "radius": 0.04,
+      "material": null
+    },
+    {
+      "shape": "box",
+      "center": [-0.065, 0.276, 0.246],
+      "size": [0.503, 0.147, 0.035],
+      "radius": 0.012,
+      "material": "shadow"
+    },
+    {
+      "shape": "box",
+      "center": [0.269, 0.708, 0.32],
+      "size": [0.135, 0.29, 0.048],
+      "radius": 0.022,
+      "material": "trim"
+    },
+    {
+      "shape": "ellipsoid",
+      "center": [0.269, 0.75, 0.351],
+      "size": [0.079, 0.079, 0.036],
+      "material": "sign"
+    },
+    {
+      "shape": "box",
+      "center": [0.269, 0.65, 0.347],
+      "size": [0.065, 0.029, 0.026],
+      "material": "shadow"
+    }
+  ]
+}

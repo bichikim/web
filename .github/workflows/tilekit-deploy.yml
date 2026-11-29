@@ -1,0 +1,172 @@
+name: Deploy Tilekit to Vercel
+
+on:
+  push:
+    branches:
+      - 'codex/tilekit-*'
+    paths:
+      - 'apps/tilekit/**'
+      - '.github/workflows/tilekit-deploy.yml'
+  workflow_dispatch:
+
+run-name: Deploy Tilekit from ${{ github.ref_name }} at ${{ github.sha }}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tilekit-deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  VERCEL_CLI_VERSION: 59.5.0
+  VERCEL_ORG_ID: team_Ic8YKQ9jWkFLhVzeljhB4ZLV
+  VERCEL_PROJECT_ID: ${{ vars.TILEKIT_VERCEL_PROJECT_ID }}
+
+jobs:
+  build:
+    if: >-
+      github.ref_type == 'branch' &&
+      (github.ref_name == 'dev' || github.ref_name == 'main' ||
+      startsWith(github.ref_name, 'codex/tilekit-'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check Vercel project configuration
+        run: |
+          test -n "$VERCEL_PROJECT_ID" || {
+            echo '::error::Set the TILEKIT_VERCEL_PROJECT_ID Actions variable.'
+            exit 1
+          }
+
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+        with:
+          run_install: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24.x
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+      - name: Install web build dependencies
+        run: pnpm --filter '@winter-love/unocss-config...' install --frozen-lockfile --ignore-scripts
+
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.96.0
+          targets: wasm32-unknown-unknown
+      - name: Install WASI SDK and wasm-bindgen
+        shell: bash
+        working-directory: ${{ runner.temp }}
+        run: |
+          sdk=wasi-sdk-34.0-x86_64-linux
+          bindgen=wasm-bindgen-0.2.129-x86_64-unknown-linux-musl
+          curl --fail --silent --show-error --location --retry 3 --output "$sdk.tar.gz" \
+            "https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-34/$sdk.tar.gz"
+          curl --fail --silent --show-error --location --retry 3 --output "$bindgen.tar.gz" \
+            "https://github.com/wasm-bindgen/wasm-bindgen/releases/download/0.2.129/$bindgen.tar.gz"
+          sha256sum --check <<EOF
+          b761e3a0721dbae9c09a0059e5fdb2bf917d1b4a8a7b430fb3b5aafb0984b2c4  $sdk.tar.gz
+          82d12bb940e2d4e72e0d5605387fc1b8ca179044e012b620f0ce4e7440e8320e  $bindgen.tar.gz
+          EOF
+          mkdir "$sdk" "$bindgen"
+          tar -xzf "$sdk.tar.gz" -C "$sdk" --strip-components=1
+          tar -xzf "$bindgen.tar.gz" -C "$bindgen" --strip-components=1
+          echo "WASI_SDK_PATH=$RUNNER_TEMP/$sdk" >> "$GITHUB_ENV"
+          echo "WASM_BINDGEN=$RUNNER_TEMP/$bindgen/wasm-bindgen" >> "$GITHUB_ENV"
+
+      - name: Build Tilekit web release
+        run: make -C apps/tilekit web
+
+      - name: Prepare static deployment artifact
+        shell: bash
+        run: |
+          for file in index.html main.js engine/tilekit.js engine/tilekit_bg.wasm \
+            assets/town.luau assets/models/voxel/town/player.glb; do
+            test -s "apps/tilekit/dist/$file" || {
+              echo "::error::Missing build output: $file"
+              exit 1
+            }
+          done
+          mkdir -p .vercel/output/static
+          cp -R apps/tilekit/dist/. .vercel/output/static/
+          cat > .vercel/output/config.json <<'JSON'
+          {
+            "version": 3,
+            "routes": [{"src": "/", "dest": "/index.html"}, {"handle": "filesystem"}],
+            "overrides": {"engine/tilekit_bg.wasm": {"contentType": "application/wasm"}}
+          }
+          JSON
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tilekit-static
+          path: .vercel/output
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: Tilekit – ${{ github.ref_name == 'main' && 'production' || 'preview' }}
+      url: ${{ steps.deploy.outputs.url }}
+    steps:
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24.x
+      - name: Install Vercel CLI
+        run: npm install --global "vercel@$VERCEL_CLI_VERSION"
+      - uses: actions/download-artifact@v4
+        with:
+          name: tilekit-static
+          path: .vercel/output
+
+      - name: Deploy prebuilt Tilekit
+        id: deploy
+        shell: bash
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          test -n "$VERCEL_TOKEN" || {
+            echo '::error::Set the VERCEL_TOKEN Actions secret.'
+            exit 1
+          }
+          case "$GITHUB_REF" in
+            refs/heads/dev|refs/heads/codex/tilekit-*) target=(--target=preview) ;;
+            refs/heads/main) target=(--prod --skip-domain) ;;
+            *) exit 1 ;;
+          esac
+          deployment_url="$(vercel deploy --prebuilt --yes "${target[@]}" \
+            --token="$VERCEL_TOKEN" --meta githubCommitSha="$GITHUB_SHA" \
+            --meta githubCommitRef="$GITHUB_REF_NAME")"
+          if [[ ! "$deployment_url" =~ ^https://[a-z0-9.-]+\.vercel\.app$ ]]; then
+            echo '::error::Vercel did not return a deployment URL.'
+            exit 1
+          fi
+          echo "url=$deployment_url" >> "$GITHUB_OUTPUT"
+          echo "Deployment: $deployment_url" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Check deployed game and assets
+        shell: bash
+        env:
+          DEPLOYMENT_URL: ${{ steps.deploy.outputs.url }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          for path in / '/?example=lifecycle' /assets/town.luau /engine/tilekit.js \
+            /engine/tilekit_bg.wasm /assets/models/voxel/town/player.glb; do
+            response="$(vercel curl "$path" --deployment="$DEPLOYMENT_URL" -- \
+              --head --silent --show-error --max-time 30 --output /dev/null \
+              --write-out '%{http_code} %{content_type}')"
+            if [[ "$response" != '200 '* ]]; then
+              echo "::error::Unexpected response for $path: $response"
+              exit 1
+            fi
+            if [[ "$path" == *.wasm && "$response" != '200 application/wasm'* ]]; then
+              echo "::error::Unexpected WebAssembly content type: $response"
+              exit 1
+            fi
+          done

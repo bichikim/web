@@ -1,0 +1,35 @@
+{
+  "resolution": 24,
+  "size": [0.25, 0.41666667, 0.33333333],
+  "materials": {
+    "coat": {
+      "color": "#906B96"
+    },
+    "coat-shadow": {
+      "color": "#674D75"
+    },
+    "skin": {
+      "color": "#F0BC91"
+    }
+  },
+  "operations": [
+    {
+      "shape": "box",
+      "center": [0, 0.232, 0],
+      "size": [0.125, 0.29166667, 0.25],
+      "material": "coat-shadow"
+    },
+    {
+      "shape": "box",
+      "center": [0, 0.295, 0.02],
+      "size": [0.125, 0.20833333, 0.20833333],
+      "material": "coat"
+    },
+    {
+      "shape": "box",
+      "center": [0, 0.0625, 0.02],
+      "size": [0.125, 0.125, 0.20833333],
+      "material": "skin"
+    }
+  ]
+}

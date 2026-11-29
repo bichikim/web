@@ -1,0 +1,26 @@
+{
+  "platform": "macOS-26.5.2-arm64-arm-64bit-Mach-O",
+  "rustc": "rustc 1.96.0 (ac68faa20 2026-05-25)\nbinary: rustc\ncommit-hash: ac68faa20c58cbccd01ee7208bf3b6e93a7d7f96\ncommit-date: 2026-05-25\nhost: aarch64-apple-darwin\nrelease: 1.96.0\nLLVM version: 22.1.2\n",
+  "date": "2026-11-14",
+  "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36",
+  "crossOriginIsolated": true,
+  "clock_quantum_us": 5,
+  "native_warm_records": 48,
+  "wasm_warm_records": 48,
+  "initial_sequence_records_per_environment": 18,
+  "retention_records_per_environment": 12,
+  "diagnostic_sha256": {
+    "dist/sequence-bound-gc": "0931ed95bcffd9a47a274901f5eee2f668f576a4797ed7a598af5cf315759329",
+    "dist/sequence-capacity-gc": "2e99191c2d8324008288bdd8ed05539ba86b1bf7ceab4ea84cb5850887c85e2d",
+    "dist/sequence-compact-gc": "189206c52c287f71586995981cd9c24da0c8f3822df720ee49481dba7980fbe7",
+    "dist/sequence-gc2-gc": "fcb390c9cdd4694a66c4258adcd01e95945b2ed5a6801c030faeb142db749dbc",
+    "dist/sequence-gc4-gc": "79fba8c99af900307d421b249ce60d8fa362205b5afeaf25b1fa4512d9b468a5",
+    "dist/sequence-gc8-gc": "2fad2f5070414392b07592f2dc616b44c3aa4ce83c56ce907c597c92af158011",
+    "dist/sequence-granular-gc": "7e367a6fbb2ab9e2706a7a177696118a3b17bf7d2c88cd0ba3e8c895cb4e6c30",
+    "dist/sequence-indexed-gc": "fb9a05aa230d0735d26d884be0d9e9433be8a3dc01cc937e96cd651466946e7e",
+    "dist/sequence-lean-gc": "16f25f1d979b5372aa104326552960bfbf5cca8fd0cb2099f865a7de095ebbfb",
+    "dist/sequence-prepared-gc": "4cd6ec10f18a5bbb6966aea76bc8baed359398f4e20dafb8032d108389a8d066",
+    "dist/sequence-probe-gc": "bb687adb49fb31df218803487e69aaaf41a3b16c165d776eeb5fde0531a7f345",
+    "dist/sequence-publication-gc": "99dc4e184aee8b45a5d2950043ff1391bcf0a184ed38aecf9064c641692a6e47"
+  }
+}

@@ -1,0 +1,18 @@
+    pub fn has_click_handler(&self, target: &str) -> bool {
+/* next hook */
+        fields.add_field_method_get("subscribe", |lua, block| {
+/* next hook */
+|lua, (event, handler): (String, Function)| {
+/* next hook */
+                let dispose = lua.create_function(move |_, ()| {
+/* next hook */
+        let ids: Vec<_> =
+/* next hook */
+let path = {
+/* next hook */
+            };
+            self.interrupts.set(0);
+/* next hook */
+            event.set_metatable(Some(metatable))?;
+/* next hook */
+            Ok(event)
