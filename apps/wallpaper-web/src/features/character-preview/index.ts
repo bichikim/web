@@ -63,11 +63,7 @@ export const useCharacterPreview = (options: CharacterPreviewOptions) => {
     const view = canvas.ownerDocument.defaultView
     const requestedWorker = new URLSearchParams(view?.location.search).get('worker')
     const android = /\bAndroid\b/iu.test(view?.navigator.userAgent ?? '')
-    const defaultWorker = android ? 'javascript' : 'rust'
-    const workerRuntime =
-      requestedWorker === 'javascript' || requestedWorker === 'rust'
-        ? requestedWorker
-        : defaultWorker
+    const workerRuntime = requestedWorker === 'javascript' ? 'javascript' : 'rust'
     const cancellation = new AbortController()
     let active: Player | null = null
     let gaze: ReturnType<typeof connectCharacterLook> | null = null

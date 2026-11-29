@@ -104,11 +104,12 @@ const androidUserAgent = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36'
 const desktopUserAgent = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36'
 
 test.each([
-  {platform: 'Android', url: '/', workerRuntime: 'javascript'},
+  {platform: 'Android', renderer: 'pixi', url: '/', workerRuntime: 'rust'},
   {platform: 'desktop', url: '/', workerRuntime: 'rust'},
+  {platform: 'Android', url: '/?worker=javascript', workerRuntime: 'javascript'},
   {platform: 'desktop', url: '/?worker=javascript', workerRuntime: 'javascript'},
   {platform: 'Android', renderer: 'pixi', url: '/?worker=rust', workerRuntime: 'rust'},
-  {platform: 'Android', url: '/?worker=unknown', workerRuntime: 'javascript'},
+  {platform: 'Android', renderer: 'pixi', url: '/?worker=unknown', workerRuntime: 'rust'},
   {platform: 'desktop', url: '/?worker=unknown', workerRuntime: 'rust'},
 ])('should select $workerRuntime for $url on $platform', async (scenario) => {
   const {platform, renderer, url, workerRuntime} = scenario
