@@ -1,6 +1,6 @@
-import {expect, type Page, test} from 'playwright/test'
+import {expect, type Page} from 'playwright/test'
 import {createDemoDocument, serializeDocument} from '@winter-love/puppet/player'
-import {activateMenu, installDesktop} from './fixtures/desktop'
+import {activateMenu, test} from './fixtures/desktop'
 
 test.use({launchOptions: {args: []}, permissions: []})
 
@@ -9,8 +9,8 @@ const modelFile = () => ({
   name: 'model.json',
 })
 
-test('should open files from a native event without browser user activation', async ({page}) => {
-  await installDesktop(page, {
+test('should open files from a native event without browser user activation', async ({installDesktop, page}) => {
+  await installDesktop({
     automaticAction: 'document-open',
     initialFile: modelFile(),
     platform: 'MacIntel',
@@ -24,10 +24,11 @@ const openDocument = async (page: Page, action = 'document-open') => {
   await activateMenu(page, action)
 }
 
-test('should download only the current JSON export after a superseded atlas finishes', async ({
+test('should save only the current JSON export after a superseded atlas finishes', async ({
+  installDesktop,
   page,
 }) => {
-  await installDesktop(page, {platform: 'MacIntel'})
+  await installDesktop({platform: 'MacIntel'})
   await page.goto('/editor')
   await openDocument(page)
   await expect(page.getByRole('button', {name: 'mesh-preview 레이어 선택'})).toBeVisible()
@@ -47,28 +48,24 @@ test('should download only the current JSON export after a superseded atlas fini
       root.dataset.atlasEncoded = 'true'
       return encoded
     }
-    document.addEventListener('click', ({target}) => {
-      if (target instanceof HTMLAnchorElement && target.download === 'puppet-model.json') {
-        root.dataset.jsonDownloads = String(Number(root.dataset.jsonDownloads ?? 0) + 1)
-      }
-    })
   })
 
   await activateMenu(page, 'atlas-export')
   const root = page.locator('html')
   await expect(root).toHaveAttribute('data-atlas-decoding', 'true')
-  const downloaded = page.waitForEvent('download')
   await activateMenu(page, 'json-export')
-  expect((await downloaded).suggestedFilename()).toBe('puppet-model.json')
+  await expect.poll(() => page.evaluate(() => globalThis.poffoDesktop.savedFiles())).toEqual([
+    '/selected/puppet-model.json',
+  ])
 
   await page.evaluate(() => globalThis.dispatchEvent(new Event('release-test-atlas')))
   await expect(root).toHaveAttribute('data-atlas-encoded', 'true')
   await page.evaluate(() => new Promise(requestAnimationFrame))
-  await expect(root).toHaveAttribute('data-json-downloads', '1')
+  expect(await page.evaluate(() => globalThis.poffoDesktop.savedFiles())).toEqual(['/selected/puppet-model.json'])
 })
 
-test('should report native read failures without replacing the current model', async ({page}) => {
-  await installDesktop(page, {
+test('should report native read failures without replacing the current model', async ({installDesktop, page}) => {
+  await installDesktop({
     automaticAction: 'document-open',
     initialFile: modelFile(),
     platform: 'MacIntel',
@@ -83,9 +80,10 @@ test('should report native read failures without replacing the current model', a
 
 for (const platform of ['MacIntel', 'Win32'] as const) {
   test(`should preview, cancel and persist a color theme from the ${platform} native menu`, async ({
+    installDesktop,
     page,
   }) => {
-    await installDesktop(page, {platform})
+    await installDesktop({platform})
     await page.goto('/editor')
     await activateMenu(page, 'color-theme-open')
     const dialog = page.getByRole('dialog', {exact: true, name: '색 테마'})
@@ -106,9 +104,10 @@ for (const platform of ['MacIntel', 'Win32'] as const) {
   })
 
   test(`should move file, history and help actions to the ${platform} native menu`, async ({
+    installDesktop,
     page,
   }) => {
-    await installDesktop(page, {platform})
+    await installDesktop({platform})
     await page.goto('/editor')
     await expect(page.getByRole('button', {exact: true, name: '모델링'})).toBeVisible()
     await expect(page.getByRole('button', {name: '메인 메뉴'})).toHaveCount(0)
@@ -121,9 +120,10 @@ for (const platform of ['MacIntel', 'Win32'] as const) {
     await expect(page.getByLabel('파츠 0개')).toBeVisible()
     await activateMenu(page, 'redo')
     await expect(page.getByRole('button', {name: 'mesh-preview 레이어 선택'})).toBeVisible()
-    const downloaded = page.waitForEvent('download')
     await activateMenu(page, 'json-export')
-    expect((await downloaded).suggestedFilename()).toBe('puppet-model.json')
+    await expect.poll(() => page.evaluate(() => globalThis.poffoDesktop.savedFiles())).toEqual([
+      '/selected/puppet-model.json',
+    ])
     await activateMenu(page, 'help-open')
     await expect(page.getByRole('heading', {name: 'Puppet 도움말'})).toBeVisible()
     await page.getByRole('button', {name: 'Dismiss'}).click()
@@ -131,9 +131,10 @@ for (const platform of ['MacIntel', 'Win32'] as const) {
   })
 
   test(`should preserve text undo and redo without changing the model on ${platform}`, async ({
+    installDesktop,
     page,
   }) => {
-    await installDesktop(page, {platform})
+    await installDesktop({platform})
     await page.goto('/editor')
     await openDocument(page)
     const layer = page.getByRole('button', {name: 'mesh-preview 레이어 선택'})
@@ -152,8 +153,8 @@ for (const platform of ['MacIntel', 'Win32'] as const) {
   })
 }
 
-test('should enable native text history even when the document has no history', async ({page}) => {
-  await installDesktop(page, {platform: 'MacIntel'})
+test('should enable native text history even when the document has no history', async ({installDesktop, page}) => {
+  await installDesktop({platform: 'MacIntel'})
   await page.goto('/editor')
   const filter = page.getByRole('textbox', {name: '레이어 이름 필터'})
   await filter.pressSequentially('m')
@@ -170,9 +171,10 @@ test('should enable native text history even when the document has no history', 
 })
 
 test('should route native model and studio actions only to the active workspace', async ({
+  installDesktop,
   page,
 }) => {
-  await installDesktop(page, {platform: 'MacIntel'})
+  await installDesktop({platform: 'MacIntel'})
   await page.goto('/editor')
   await openDocument(page)
   await expect(page.getByRole('button', {name: 'mesh-preview 레이어 선택'})).toBeVisible()
@@ -211,8 +213,8 @@ test('should route native model and studio actions only to the active workspace'
     .toBe(false)
 })
 
-test('should retain the web menu when native initialization fails', async ({page}) => {
-  await installDesktop(page, {platform: 'MacIntel', rejectInitialization: true})
+test('should retain the web menu when native initialization fails', async ({installDesktop, page}) => {
+  await installDesktop({platform: 'MacIntel', rejectInitialization: true})
   await page.goto('/editor')
   await page.getByRole('button', {name: '메인 메뉴'}).click()
   await page.getByLabel('불러오기', {exact: true}).setInputFiles({

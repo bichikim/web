@@ -16,3 +16,6 @@ runs:
       env:
         POFFO_VERCEL_OUTPUT: ${{ inputs.vercel-output }}
       run: pnpm exec playwright test --config apps/poffo/playwright.config.ts
+    - name: Verify authoring comparison on its development server
+      shell: bash
+      run: pnpm exec playwright test --config apps/poffo/playwright.comparison.config.ts

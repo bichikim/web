@@ -3,6 +3,7 @@ import {constants} from 'node:http2'
 import {once} from 'node:events'
 import {mkdir, readFile, writeFile} from 'node:fs/promises'
 import {dirname, join} from 'node:path'
+import {getLoopbackPort, getOriginPath} from '../../validation/runtime/proxy-target.mjs'
 import type {HostConnection} from '../../src/backend/node/start-node-host'
 
 interface ObserveHostOptions {
@@ -17,6 +18,7 @@ interface ObserveHostOptions {
 /** Forwards test traffic without changing the installed application or retaining capabilities. */
 export const observeHostRequests = async (options: ObserveHostOptions) => {
   const {connection, workspace, path} = options
+  const port = getLoopbackPort(connection.url)
   const descriptor = join(workspace, '.poffo/connection.json')
   const original = await readFile(descriptor, 'utf8')
   await mkdir(dirname(path), {recursive: true})
@@ -29,17 +31,25 @@ export const observeHostRequests = async (options: ObserveHostOptions) => {
     writes = writes.then(() => writeFile(path, JSON.stringify(records, null, 2)))
   }
   const proxy = createServer((request, response) => {
-    const target = new URL(request.url ?? '/', connection.url)
+    const requestPath = getOriginPath(request.url)
+    if (requestPath === undefined) {
+      response.writeHead(constants.HTTP_STATUS_BAD_REQUEST).end()
+      return
+    }
+    const [pathname] = requestPath.split('?', 1)
     identifier += 1
     const id = identifier
     const started = Date.now()
-    const upstream = forwardRequest(target, {
+    const upstream = forwardRequest({
       headers: {
         ...request.headers,
-        host: target.host,
+        host: `127.0.0.1:${port}`,
         ...(request.headers.origin === url ? {origin: connection.url} : {}),
       },
+      hostname: '127.0.0.1',
       method: request.method,
+      path: requestPath,
+      port,
     })
     const chunks: Buffer[] = []
     let size = 0
@@ -52,11 +62,7 @@ export const observeHostRequests = async (options: ObserveHostOptions) => {
     })
     request.once('end', () => {
       let operation: string | undefined
-      if (
-        target.pathname === '/api/command' &&
-        request.method === 'POST' &&
-        size <= METADATA_LIMIT
-      ) {
+      if (pathname === '/api/command' && request.method === 'POST' && size <= METADATA_LIMIT) {
         try {
           const body: unknown = JSON.parse(Buffer.concat(chunks).toString('utf8'))
           if (
@@ -65,13 +71,13 @@ export const observeHostRequests = async (options: ObserveHostOptions) => {
             'operation' in body &&
             typeof body.operation === 'string'
           ) {
-            operation = body.operation
+            ;({operation} = body)
           }
         } catch {
           // The application owns malformed input handling; observation must not replace it.
         }
       }
-      record({id, method: request.method, operation, path: target.pathname, phase: 'request', size})
+      record({id, method: request.method, operation, path: pathname, phase: 'request', size})
     })
     upstream.once('response', (incoming) => {
       record({elapsed: Date.now() - started, id, phase: 'headers', status: incoming.statusCode})

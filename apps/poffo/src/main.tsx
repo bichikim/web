@@ -97,7 +97,9 @@ const startApplication = (
   )
 
 const initialize = async () => {
-  await initializeDesktopMenu(import.meta.env.DEV ? DEVELOPMENT_EXAMPLES : [])
+  await initializeDesktopMenu(import.meta.env.DEV ? DEVELOPMENT_EXAMPLES : []).catch(
+    (cause: unknown) => console.error('Poffo desktop menus could not be created.', cause),
+  )
   const attachment = await connectDesktopBackend()
   startApplication(attachment?.connection ?? null)
 }
