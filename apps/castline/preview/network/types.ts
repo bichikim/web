@@ -14,11 +14,13 @@ export interface Room {
   readonly changes: RoomChanges
   readonly code: string
   readonly created: number
+  readonly creator: string
   readonly seats: RoomSeats
   readonly watchKey: string
   readonly watchers: Set<RoomStream>
   handoffs: Handoffs
   strategies: Partial<Record<Side, string>>
+  readonly pending: Set<Side>
   readonly peers: Record<Side, Map<RoomStream, string>>
   orders: Partial<Record<Side, readonly Order[]>>
   scripts: PrivateLogs

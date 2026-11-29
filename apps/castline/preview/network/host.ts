@@ -3,6 +3,7 @@ import {createReadStream} from 'node:fs'
 import {stat} from 'node:fs/promises'
 import {createServer, type IncomingMessage, type ServerResponse} from 'node:http'
 import {extname, isAbsolute, relative, resolve} from 'node:path'
+import {isMainThread} from 'node:worker_threads'
 import {createRoomHandler} from './server'
 
 const CONTENT_TYPES: Readonly<Record<string, string>> = {
@@ -16,7 +17,7 @@ const CONTENT_TYPES: Readonly<Record<string, string>> = {
 const root = resolve(process.argv[2] ?? 'apps/castline/preview/dist/web')
 const host = process.env.CASTLINE_HOST ?? '127.0.0.1'
 const port = Number(process.env.CASTLINE_PORT ?? 4197)
-const rooms = createRoomHandler()
+const rooms = createRoomHandler(new URL(import.meta.url))
 
 function message(response: ServerResponse, status: number, text: string): void {
   response.writeHead(status, {'content-type': 'text/plain; charset=utf-8'})
@@ -59,13 +60,17 @@ async function deliver(request: IncomingMessage, response: ServerResponse): Prom
   }
 }
 
-createServer((request, response) => {
-  deliver(request, response).catch((error: unknown) => {
-    console.error(error)
-    if (response.headersSent) {
-      response.destroy()
-    } else {
-      message(response, 500, 'Castline 서버에서 요청을 처리할 수 없습니다.')
-    }
-  })
-}).listen(port, host, () => console.log(`Castline · http://${host}:${port}/`))
+if (isMainThread) {
+  createServer((request, response) => {
+    deliver(request, response).catch((error: unknown) => {
+      console.error(error)
+      if (response.headersSent) {
+        response.destroy()
+      } else {
+        message(response, 500, 'Castline 서버에서 요청을 처리할 수 없습니다.')
+      }
+    })
+  }).listen(port, host, () => console.log(`Castline · http://${host}:${port}/`))
+} else {
+  await import('../tactics/server-thread.ts')
+}

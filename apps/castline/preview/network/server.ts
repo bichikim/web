@@ -1,18 +1,14 @@
 /* eslint-disable no-magic-numbers -- Standard HTTP statuses and limits for accountless rooms. */
 import {type IncomingMessage, type ServerResponse} from 'node:http'
 import {type Plugin, type PreviewServer, type ViteDevServer} from 'vite'
-import {prepare} from '../duel/prepare'
-import {createDuel, resolvePhase} from '../duel/resolve-phase'
-import {type Side} from '../duel/types'
-import {execute} from '../tactics/execute'
-import {skippedTactic, type TacticSubmission} from '../tactics/source'
-import {tacticContext} from '../tactics/tactic-context'
+import {createDuel} from '../duel/resolve-phase'
 import {serveGuide} from './agent-guide'
 import {agentLog, agentState} from './agent-state'
 import {claimHandoff, issueHandoff} from './handoff'
 import {type AgentAccess, type AgentReplayAccess, type AgentRooms, serveMcp} from './mcp'
-import {type RoomResponse, type RoomTicket} from './protocol'
+import {type RoomTicket} from './protocol'
 import {recordedLog} from './replay'
+import {createOrderPlacement, type PlaceOrder, type SubmissionResult} from './room-orders'
 import {broadcast, connect, roomLinks, snapshot, watch, watchPath} from './room-stream'
 import {Rooms} from './rooms'
 import {type Room} from './types'
@@ -37,7 +33,6 @@ const roomActions = new Set([
   'seat',
   'submit',
 ])
-const has = (room: Room, side: Side): boolean => Object.hasOwn(room.orders, side)
 
 function json(response: ServerResponse, status: number, value: unknown): void {
   response.writeHead(status, {
@@ -71,70 +66,14 @@ function authorize(request: IncomingMessage, url: URL, room: Room): RoomTicket |
   return room.seats.authorize(token)
 }
 
-interface SubmissionResult {
-  readonly status: number
-  readonly value: RoomResponse & {readonly ok?: true}
-}
-
-function submit(
-  room: Room,
-  side: Side,
-  {base, source}: TacticSubmission,
-  revision: number,
-): SubmissionResult {
-  const {duel} = room
-  if (revision !== room.revision) {
-    return {
-      status: 409,
-      value: {message: '전투 단계가 바뀌었습니다. 현재 화면에서 다시 제출하세요.'},
-    }
+function createRoom(rooms: Rooms, request: IncomingMessage, response: ServerResponse): void {
+  const now = Date.now()
+  const caller = request.socket.remoteAddress ?? ''
+  if (rooms.atCallerLimit(caller, now)) {
+    json(response, 429, {message: '대결방을 너무 많이 만들었습니다. 잠시 뒤 다시 시도하세요.'})
+    return
   }
-  if (!room.seats.claimed('opponent') || has(room, side) || duel.phase === 'ended') {
-    return {status: 409, value: {message: '현재 단계에서 주문을 제출할 수 없습니다.'}}
-  }
-  const chosen = execute(source, tacticContext(duel, side), duel.phase, base)
-  if (!chosen.ok) {
-    return {status: 422, value: {issue: chosen.issue}}
-  }
-  const ready = prepare(duel, side, chosen.orders)
-  if (!ready.ok) {
-    return {status: 422, value: {message: ready.message}}
-  }
-  room.orders[side] = chosen.orders
-  const skip = base === undefined && !source.trim()
-  room.scripts[side] = {
-    source: source.trim() ? source : (base ?? ''),
-    trace: skip ? skippedTactic : chosen.trace,
-  }
-  if (base !== undefined) {
-    room.strategies[side] = base
-  }
-  if (has(room, 'wizard') && has(room, 'opponent')) {
-    const result = resolvePhase(duel, room.orders.wizard ?? null, room.orders.opponent ?? null)
-    if (!result.ok) {
-      room.orders = {}
-      room.scripts = {}
-      broadcast(room)
-      return {status: 409, value: {message: result.message}}
-    }
-    room.duel = result.duel
-    room.history.push({
-      packet: {after: result.duel, before: duel, events: result.events},
-      scripts: room.scripts,
-    })
-    if (result.duel.phase === 'ended') {
-      room.replays.save(room.match, room.history)
-    }
-    room.revision += 1
-    room.orders = {}
-    room.scripts = {}
-  }
-  broadcast(room)
-  return {status: 200, value: {ok: true}}
-}
-
-function createRoom(rooms: Rooms, response: ServerResponse): void {
-  const host = rooms.create(Date.now())
+  const host = rooms.create(now, caller)
   if (host === null) {
     json(response, 503, {message: '열 수 있는 대결방 수를 초과했습니다.'})
     return
@@ -186,7 +125,7 @@ function attachAgent({room, seat}: {room: Room; seat: RoomTicket}): void {
   }
 }
 
-function agentRooms(rooms: Rooms): AgentRooms {
+function agentRooms(rooms: Rooms, placeOrder: PlaceOrder): AgentRooms {
   function findRoom(code: string): Room {
     const room = rooms.get(code)
     if (!room) {
@@ -278,9 +217,9 @@ function agentRooms(rooms: Rooms): AgentRooms {
       attachAgent(client)
       return readAgent(client.room, client.seat)
     },
-    submit: (input) => {
+    submit: async (input) => {
       const {room, seat} = authorizeAgent(input)
-      const {status, value} = placeOrder(room, seat, input, input.revision)
+      const {status, value} = await placeOrder(room, seat, input, input.revision)
       return {
         ok: status === 200,
         state: readAgent(room, seat),
@@ -309,25 +248,11 @@ function transferControl(room: Room, seat: RoomTicket): void {
   }
 }
 
-function placeOrder(
-  room: Room,
-  seat: RoomTicket,
-  order: TacticSubmission,
-  revision: number,
-): SubmissionResult {
-  if (!room.seats.canControl(seat)) {
-    return {
-      status: 403,
-      value: {message: '이 연결은 보기 전용입니다. 조작을 이어받은 뒤 주문하세요.'},
-    }
-  }
-  return submit(room, seat.side, order, revision)
-}
-
 async function submitFromBrowser(
   room: Room,
   seat: RoomTicket,
   request: IncomingMessage,
+  placeOrder: PlaceOrder,
 ): Promise<SubmissionResult> {
   const {base, source, revision} = await body(request)
   if (typeof revision !== 'number' || typeof source !== 'string') {
@@ -365,6 +290,7 @@ interface RoomRequest {
   request: IncomingMessage
   response: ServerResponse
   url: URL
+  placeOrder: PlaceOrder
 }
 
 async function seatAction(
@@ -424,7 +350,7 @@ async function seatAction(
       json(response, 201, {key: issueHandoff(room.handoffs, seat.side, Date.now())})
       return
     case 'POST submit': {
-      const {status, value} = await submitFromBrowser(room, seat, request)
+      const {status, value} = await submitFromBrowser(room, seat, request, connection.placeOrder)
       json(response, status, value)
       return
     }
@@ -494,9 +420,10 @@ function serveWatch(
   }
 }
 
-export function createRoomHandler() {
+export function createRoomHandler(workerEntry: URL) {
   const rooms = new Rooms()
-  const agents = agentRooms(rooms)
+  const placeOrder = createOrderPlacement(rooms, workerEntry)
+  const agents = agentRooms(rooms, placeOrder)
   return async (request: IncomingMessage, response: ServerResponse): Promise<boolean> => {
     const url = new URL(request.url ?? '/', 'http://room.invalid')
     if (url.pathname === '/mcp') {
@@ -529,7 +456,7 @@ export function createRoomHandler() {
     }
     try {
       if (request.method === 'POST' && code === undefined) {
-        createRoom(rooms, response)
+        createRoom(rooms, request, response)
         return true
       }
       const room = code ? rooms.get(code) : undefined
@@ -537,7 +464,7 @@ export function createRoomHandler() {
         json(response, 404, {message: '대결방을 찾을 수 없습니다. 초대 코드를 확인하세요.'})
         return true
       }
-      await roomAction(action, room, {request, response, url})
+      await roomAction(action, room, {placeOrder, request, response, url})
     } catch (error) {
       const message = error instanceof Error ? error.message : '대결방 요청을 처리할 수 없습니다.'
       if (response.headersSent) {
@@ -550,8 +477,8 @@ export function createRoomHandler() {
   }
 }
 
-export function roomPlugin(): Plugin {
-  const handle = createRoomHandler()
+export function roomPlugin(workerEntry: URL): Plugin {
+  const handle = createRoomHandler(workerEntry)
   function install(server: ViteDevServer | PreviewServer): void {
     server.middlewares.use(async (request, response, next) => {
       if (!(await handle(request, response))) {

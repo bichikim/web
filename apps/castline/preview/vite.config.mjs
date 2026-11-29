@@ -13,5 +13,9 @@ export default {
       },
     },
   },
-  plugins: [UnoCSS({presets: [presetWind3()]}), solid(), roomPlugin()],
+  plugins: [
+    UnoCSS({presets: [presetWind3()]}),
+    solid(),
+    roomPlugin(new URL('./tactics/server-thread.ts', import.meta.url)),
+  ],
 }

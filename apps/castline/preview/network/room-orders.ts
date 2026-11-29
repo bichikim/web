@@ -1,0 +1,133 @@
+/* eslint-disable no-magic-numbers -- HTTP statuses returned by the shared order placement boundary. */
+import {prepare} from '../duel/prepare'
+import {resolvePhase} from '../duel/resolve-phase'
+import {type Phase, type Side} from '../duel/types'
+import {type ScriptResult} from '../tactics/execute'
+import {createServerTactics} from '../tactics/run-server-tactic'
+import {skippedTactic, type TacticSubmission} from '../tactics/source'
+import {tacticContext} from '../tactics/tactic-context'
+import {type RoomResponse, type RoomTicket} from './protocol'
+import {broadcast} from './room-stream'
+import {type Rooms} from './rooms'
+import {type Room} from './types'
+
+const has = (room: Room, side: Side): boolean => Object.hasOwn(room.orders, side)
+
+export interface SubmissionResult {
+  readonly status: number
+  readonly value: RoomResponse & {readonly ok?: true}
+}
+
+function submissionPhase(room: Room, seat: RoomTicket, revision: number): Phase | SubmissionResult {
+  if (!room.seats.canControl(seat)) {
+    return {
+      status: 403,
+      value: {message: '이 연결은 보기 전용입니다. 조작을 이어받은 뒤 주문하세요.'},
+    }
+  }
+  const {phase} = room.duel
+  if (revision !== room.revision) {
+    return {
+      status: 409,
+      value: {message: '전투 단계가 바뀌었습니다. 현재 화면에서 다시 제출하세요.'},
+    }
+  }
+  if (!room.seats.claimed('opponent') || has(room, seat.side) || phase === 'ended') {
+    return {status: 409, value: {message: '현재 단계에서 주문을 제출할 수 없습니다.'}}
+  }
+  return phase
+}
+
+function submit(
+  room: Room,
+  side: Side,
+  {base, source}: TacticSubmission,
+  chosen: ScriptResult,
+): SubmissionResult {
+  const {duel} = room
+  if (!chosen.ok) {
+    return {status: 422, value: {issue: chosen.issue}}
+  }
+  const ready = prepare(duel, side, chosen.orders)
+  if (!ready.ok) {
+    return {status: 422, value: {message: ready.message}}
+  }
+  room.orders[side] = chosen.orders
+  const skip = base === undefined && !source.trim()
+  room.scripts[side] = {
+    source: source.trim() ? source : (base ?? ''),
+    trace: skip ? skippedTactic : chosen.trace,
+  }
+  if (base !== undefined) {
+    room.strategies[side] = base
+  }
+  if (has(room, 'wizard') && has(room, 'opponent')) {
+    const result = resolvePhase(duel, room.orders.wizard ?? null, room.orders.opponent ?? null)
+    if (!result.ok) {
+      room.orders = {}
+      room.scripts = {}
+      broadcast(room)
+      return {status: 409, value: {message: result.message}}
+    }
+    room.duel = result.duel
+    room.history.push({
+      packet: {after: result.duel, before: duel, events: result.events},
+      scripts: room.scripts,
+    })
+    if (result.duel.phase === 'ended') {
+      room.replays.save(room.match, room.history)
+    }
+    room.revision += 1
+    room.orders = {}
+    room.scripts = {}
+  }
+  broadcast(room)
+  return {status: 200, value: {ok: true}}
+}
+
+export type PlaceOrder = (
+  room: Room,
+  seat: RoomTicket,
+  order: TacticSubmission,
+  revision: number,
+) => Promise<SubmissionResult>
+
+export function createOrderPlacement(rooms: Rooms, entry: URL): PlaceOrder {
+  const run = createServerTactics(entry)
+  const unavailable: SubmissionResult = {
+    status: 503,
+    value: {message: '전술을 실행할 수 없습니다. 잠시 뒤 다시 시도하세요.'},
+  }
+
+  return async (room, seat, order, revision) => {
+    const phase = submissionPhase(room, seat, revision)
+    if (typeof phase !== 'string') {
+      return phase
+    }
+    if (room.pending.has(seat.side)) {
+      return {status: 409, value: {message: '이미 이 자리의 주문을 처리하고 있습니다.'}}
+    }
+    if (order.base === undefined && order.source === '') {
+      return submit(room, seat.side, order, {ok: true, orders: [], trace: skippedTactic})
+    }
+    room.pending.add(seat.side)
+    try {
+      const result = await run({...order, context: tacticContext(room.duel, seat.side), phase})
+      if (!result) {
+        return unavailable
+      }
+      const current = submissionPhase(room, seat, revision)
+      if (typeof current !== 'string') {
+        return current
+      }
+      if (rooms.get(room.code) !== room) {
+        return {status: 404, value: {message: '대결방을 찾을 수 없습니다.'}}
+      }
+      return submit(room, seat.side, order, result)
+    } catch {
+      return unavailable
+    } finally {
+      room.pending.delete(seat.side)
+    }
+  }
+}

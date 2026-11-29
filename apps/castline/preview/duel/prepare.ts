@@ -179,7 +179,8 @@ function targetFor(duel: Duel, side: Side, spell: Spell, order: Order): SpellTar
   return {...chosen, direction, location: {...chosen.location, position}, size}
 }
 
-function requirement(duel: Duel, side: Side, spell: Spell, target: Location): Rejected | null {
+function requirement(context: CastingContext, spell: Spell, target: Location): Rejected | null {
+  const {duel, planned, side} = context
   if (spell.id === 'wind-interrupt' && !duel.casting.some((cast) => cast.source === target.side)) {
     return reject('상대가 시전 중일 때만 방해할 수 있습니다.')
   }
@@ -194,7 +195,10 @@ function requirement(duel: Duel, side: Side, spell: Spell, target: Location): Re
   }
   if (
     spell.id === 'summon-dragon' &&
-    duel.summons.some((entry) => entry.owner === side && entry.spell === spell.id && entry.hp > 0)
+    (planned.some((cast) => cast.id === spell.id) ||
+      duel.summons.some(
+        (entry) => entry.owner === side && entry.spell === spell.id && entry.hp > 0,
+      ))
   ) {
     return reject('드래곤은 한 마리만 유지할 수 있습니다.')
   }
@@ -256,7 +260,7 @@ function prepareCast(context: CastingContext, order: Order, index: number): Vali
   ) {
     return reject('같은 소환물을 컨슘 대상으로 두 번 지정했습니다.')
   }
-  const missing = requirement(duel, side, spell, target)
+  const missing = requirement(context, spell, target)
   if (missing) {
     return missing
   }

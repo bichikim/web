@@ -1,9 +1,9 @@
 import ts from '@typescript/typescript6'
-import {BASE_SCRIPT_LIMIT, SCRIPT_LIMIT} from '../duel/catalog'
-import {type Order, type Phase} from '../duel/types'
-import {isOrder, tacticApi} from './api'
-import {type TacticContext} from './tactic-context'
-import {normalize, scriptLength, type TacticCondition, type TacticTrace} from './source'
+import {BASE_SCRIPT_LIMIT, SCRIPT_LIMIT} from '../duel/catalog.ts'
+import type {Order, Phase} from '../duel/types'
+import {isOrder, tacticApi} from './api.ts'
+import type {TacticContext} from './tactic-context'
+import {normalize, scriptLength, type TacticCondition, type TacticTrace} from './source.ts'
 
 export interface Issue {
   line: number
@@ -21,6 +21,7 @@ type Returned = {value: unknown}
 
 type NumericOperation<Value> = (left: number, right: number) => Value
 
+const MAX_STRING_LENGTH = 4_096
 const blockedKeys = new Set(['__proto__', 'constructor', 'prototype'])
 const traceLimit = 12
 const conditionLimit = 140
@@ -105,10 +106,10 @@ function readValue(value: unknown, key: string): unknown {
   if (typeof value === 'string' && key === 'length') {
     return value.length
   }
-  if (!canRead(value, key)) {
+  if (typeof value !== 'object' || value === null || blockedKeys.has(key)) {
     throw new Error(`읽을 수 없는 속성: ${key}`)
   }
-  return value[key]
+  return canRead(value, key) ? value[key] : undefined
 }
 
 function readName(node: ts.Node): string {
@@ -125,6 +126,26 @@ function lookup(scopes: Scope, name: string): unknown {
     }
   }
   throw new Error(`알 수 없는 이름: ${name}`)
+}
+
+function boundedString(length: number): void {
+  if (length > MAX_STRING_LENGTH) {
+    throw new Error('전술의 중간 문자열 한도를 넘었습니다.')
+  }
+}
+
+function scalarValue(value: unknown): string | number | boolean | null | undefined {
+  if (value === null || value === undefined) {
+    return value
+  }
+  if (typeof value === 'string') {
+    boundedString(value.length)
+    return value
+  }
+  if (typeof value === 'number' || typeof value === 'boolean') {
+    return value
+  }
+  throw new Error('숫자나 문자열로 바꿀 수 없는 전술 값입니다.')
 }
 
 function valueOfBinary(kind: number, left: unknown, right: () => unknown): unknown {
@@ -144,14 +165,15 @@ function valueOfBinary(kind: number, left: unknown, right: () => unknown): unkno
     case ts.SyntaxKind.PlusToken: {
       const value = right()
       if (typeof left === 'string' && typeof value === 'string') {
+        boundedString(left.length + value.length)
         return left + value
       }
-      return Number(left) + Number(value)
+      return Number(scalarValue(left)) + Number(scalarValue(value))
     }
     default: {
       const operation = arithmetic.get(kind) ?? comparisons.get(kind)
       if (operation) {
-        return operation(Number(left), Number(right()))
+        return operation(Number(scalarValue(left)), Number(scalarValue(right())))
       }
       throw new Error('이 연산자는 사용할 수 없습니다.')
     }
@@ -297,7 +319,7 @@ export function execute(
       position.node = node
       const key = ts.isPropertyAccessExpression(node)
         ? node.name.text
-        : String(expression(node.argumentExpression, scope))
+        : String(scalarValue(expression(node.argumentExpression, scope)))
       return readValue(value, key)
     }
     if (ts.isPrefixUnaryExpression(node)) {
@@ -306,9 +328,9 @@ export function execute(
         case ts.SyntaxKind.ExclamationToken:
           return !value
         case ts.SyntaxKind.MinusToken:
-          return -Number(value)
+          return -Number(scalarValue(value))
         case ts.SyntaxKind.PlusToken:
-          return Number(value)
+          return Number(scalarValue(value))
         default:
           throw new Error('이 단항 연산자는 사용할 수 없습니다.')
       }

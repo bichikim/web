@@ -25,6 +25,7 @@ describe('Rooms', () => {
 
   it('should prune an idle room only after the lifetime boundary', () => {
     const {room, rooms} = createRoom()
+    room.seats.join('opponent')
     expect(rooms.create(expires)).not.toBeNull()
     expect(rooms.get(room.code)).toBe(room)
 
@@ -50,7 +51,32 @@ describe('Rooms', () => {
     const created = Array.from({length: maxRooms}, () => rooms.create(started))
     expect(new Set(created.map((host) => host?.code)).size).toBe(maxRooms)
     expect(created).not.toContain(null)
-    expect(rooms.create(expires)).toBeNull()
+    expect(rooms.create(started + 5 * 60 * 1000)).toBeNull()
     expect(rooms.create(expires + 1)).not.toBeNull()
+  })
+})
+
+describe('room admission', () => {
+  it('should limit unfinished allocations by caller and reclaim them after five idle minutes', () => {
+    const rooms = new Rooms()
+    const caller = '192.0.2.1'
+    const idleExpiry = started + 5 * 60 * 1000 + 1
+    const allocated = Array.from({length: 8}, () => rooms.create(started, caller))
+    expect(allocated).not.toContain(null)
+    expect(rooms.atCallerLimit(caller, started)).toBe(true)
+    expect(rooms.atCallerLimit('192.0.2.2', started)).toBe(false)
+    expect(rooms.atCallerLimit(caller, idleExpiry)).toBe(false)
+  })
+  it('should count recent allocations even after a guest joins each room', () => {
+    const rooms = new Rooms()
+    const caller = '192.0.2.1'
+    for (let count = 0; count < 32; count += 1) {
+      const host = rooms.create(started, caller)
+      if (host) {
+        rooms.get(host.code)?.seats.join('opponent')
+      }
+    }
+    expect(rooms.atCallerLimit(caller, started)).toBe(true)
+    expect(rooms.atCallerLimit(caller, started + 60_000)).toBe(false)
   })
 })

@@ -60,7 +60,7 @@ export interface AgentRooms {
   history(access: AgentAccess, limit: number): readonly ReturnType<typeof agentLog>[]
   replays(access: AgentReplayAccess): readonly ReplaySummary[]
   replay(access: AgentReplayAccess, selection: ReplaySelection): DuelReplay
-  submit(input: AgentSubmission): {ok: boolean; state: AgentState; error?: RoomResponse}
+  submit(input: AgentSubmission): Promise<{ok: boolean; state: AgentState; error?: RoomResponse}>
   wait(access: AgentAccess, cursor: number, signal: AbortSignal): Promise<AgentState>
   leave(access: AgentAccess): void
 }
@@ -164,8 +164,8 @@ function castlineServer(rooms: AgentRooms, requestSignal: AbortSignal, origin: s
         '현재 revision에 단계별 TypeScript를 확정합니다. 빈 source에 base를 생략하면 넘깁니다.',
       inputSchema: submissionSchema,
     },
-    (input) => {
-      const submitted = rooms.submit(input)
+    async (input) => {
+      const submitted = await rooms.submit(input)
       return result(submitted, !submitted.ok)
     },
   )

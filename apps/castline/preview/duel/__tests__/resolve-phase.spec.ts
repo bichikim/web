@@ -282,3 +282,38 @@ describe('field and mana interactions', () => {
     expect(resolved.duel.fighters.opponent.hp).toBe(17)
   })
 })
+
+describe('dragon orders', () => {
+  it('should enforce one dragon per caster across a single submission', () => {
+    const duel = createDuel()
+    duel.fighters.wizard.mana.fire = 4
+    const dragon = cast('summon-dragon', 'self')
+
+    expect(resolvePhase(duel, [dragon, dragon], null)).toMatchObject({
+      message: expect.stringContaining('한 마리'),
+      ok: false,
+    })
+    expect(step(duel, dragon).summons).toHaveLength(1)
+  })
+
+  it.each([null, cast('quick-guard')])(
+    'should let a bolt aimed at a center dragon bypass defenses with reaction %j',
+    (reaction) => {
+      const duel = createDuel()
+      duel.fighters.opponent.mana.earth = 4
+      const summoned = step(duel, null, [
+        cast('summon-boulder', 'self', 'front'),
+        cast('summon-dragon', 'self'),
+      ])
+      const next = step(summoned)
+      const dragon = next.summons.find(({spell}) => spell === 'summon-dragon')
+      const flight = step(next, cast('ice-bolt', dragon?.id))
+      const hit = step(flight, null, reaction)
+
+      expect(hit.summons.find(({id}) => id === dragon?.id)?.hp).toBeLessThan(dragon?.hp ?? 0)
+      expect(hit.summons.find(({spell}) => spell === 'summon-boulder')?.hp).toBe(
+        flight.summons.find(({spell}) => spell === 'summon-boulder')?.hp,
+      )
+    },
+  )
+})

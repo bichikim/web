@@ -1,6 +1,6 @@
-import {MAX_SEQUENCE} from '../duel/catalog'
-import {type Order} from '../duel/types'
-import {type TacticContext} from './tactic-context'
+import {MAX_SEQUENCE} from '../duel/catalog.ts'
+import type {Order} from '../duel/types'
+import type {TacticContext} from './tactic-context'
 
 function isAtom(value: unknown): value is Order {
   return (

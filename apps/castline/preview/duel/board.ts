@@ -25,8 +25,8 @@ export const nearby = (position: Position): readonly Position[] =>
   position === 'center' ? ADJACENT : ['center']
 export const sameLocation = (first: Location, second: Location): boolean =>
   first.side === second.side && first.position === second.position
-export const canBlockProjectile = (cast: Pick<Cast, 'reachable' | 'target'>): boolean =>
-  cast.reachable && cast.target.position === 'center'
+export const canBlockProjectile = (cast: Pick<Cast, 'reachable' | 'target' | 'unit'>): boolean =>
+  cast.reachable && cast.target.position === 'center' && cast.unit === cast.target.side
 
 export function occupants(duel: Duel, location: Location): string[] {
   const summons = duel.summons.filter((unit) => unit.hp > 0 && sameLocation(unit, location))

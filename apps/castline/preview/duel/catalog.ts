@@ -1,5 +1,5 @@
-import data from '../../docs/magic.json'
-import {type Element, type GroundStatus, type Phase, type Position, type Size} from './types'
+import data from '../../docs/magic.json' with {type: 'json'}
+import type {Element, GroundStatus, Phase, Position, Size} from './types'
 
 export interface SpellStats {
   readonly manaCost: number

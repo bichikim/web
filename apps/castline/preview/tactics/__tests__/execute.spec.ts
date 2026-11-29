@@ -111,3 +111,44 @@ describe('execute', () => {
     expect(execute(`//${'🔥'.repeat(399)}`, context(), 'main')).toMatchObject({ok: false})
   })
 })
+
+describe('tactic data properties', () => {
+  it('should let empty battle lists fall through to a fallback order', () => {
+    const script =
+      "const spirit = battle.summons('self')[0]; " +
+      "if (spirit) cast('consume', spirit.id); else magic.bolt('fire')"
+    expect(execute(script, context(), 'main')).toMatchObject({
+      ok: true,
+      orders: [{id: 'fire-bolt'}],
+    })
+    expect(
+      execute('if (battle.incomingProjectiles()[0]) magic.quickGuard()', context(), 'react'),
+    ).toMatchObject({ok: true, orders: []})
+  })
+
+  it('should keep blocked properties and inherited values inaccessible', () => {
+    expect(execute('const value = battle.self().constructor', context(), 'main')).toMatchObject({
+      ok: false,
+    })
+    expect(
+      execute('if (battle.self().toString === undefined) magic.bolt("fire")', context(), 'main'),
+    ).toMatchObject({ok: true, orders: [{id: 'fire-bolt'}]})
+  })
+})
+
+it('should reject concatenation exceeding the intermediate string limit', () => {
+  const part = 'x'.repeat(300)
+  const words = Array.from({length: 14}, () => 'part').join('+')
+  const script = `const part = '${part}'; const word = ${words}`
+  expect(execute(script, context(), 'main')).toMatchObject({
+    issue: {message: expect.stringContaining('문자열 한도')},
+    ok: false,
+  })
+})
+
+it('should reject implicit numeric coercion of collections', () => {
+  expect(execute('const value = +[1, 2]', context(), 'main')).toMatchObject({
+    issue: {message: expect.stringContaining('바꿀 수 없는')},
+    ok: false,
+  })
+})
