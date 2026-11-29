@@ -62,9 +62,8 @@ export const useCharacterPreview = (options: CharacterPreviewOptions) => {
     }
     const view = canvas.ownerDocument.defaultView
     const requestedWorker = new URLSearchParams(view?.location.search).get('worker')
-    const defaultWorker = /\bAndroid\b/iu.test(view?.navigator.userAgent ?? '')
-      ? 'javascript'
-      : 'rust'
+    const android = /\bAndroid\b/iu.test(view?.navigator.userAgent ?? '')
+    const defaultWorker = android ? 'javascript' : 'rust'
     const workerRuntime =
       requestedWorker === 'javascript' || requestedWorker === 'rust'
         ? requestedWorker
@@ -86,6 +85,7 @@ export const useCharacterPreview = (options: CharacterPreviewOptions) => {
         onFrame: ready.render,
         renderGeometryOnly: true,
         resolution: Math.min(devicePixelRatio, RESOLUTION_LIMIT) * RENDER_SCALE,
+        workerGeometry: android && workerRuntime === 'rust' ? 'cpu' : undefined,
         workerRuntime,
       })
       if (cancellation.signal.aborted) {

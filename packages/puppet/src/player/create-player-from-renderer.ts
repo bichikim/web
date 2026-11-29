@@ -28,6 +28,7 @@ export const createPlayerFromRenderer = async (
     renderGeometryOnly: options.renderGeometryOnly,
     runtime,
     supported: options.random === undefined,
+    workerGeometry: options.workerGeometry,
     workerRuntime: options.workerRuntime,
   })
   renderer.subscribeFrame(buffering.advance)

@@ -1,6 +1,7 @@
 import {createBufferWorker} from './create-buffer-worker'
 import type {PlayerRuntime} from '../create-player-runtime'
 import type {PlayerRuntimeState} from '../player-runtime-types'
+import type {PlayerCreationOptions} from '../player-types'
 import type {RendererController} from '../rendering/create-renderer-controller'
 import {applyRuntimeInputs} from './apply-runtime-inputs'
 import {captureRuntimeInputs} from './capture-runtime-inputs'
@@ -21,7 +22,7 @@ import {
   type RuntimeInputs,
 } from './types'
 
-interface CreateBufferingControllerOptions {
+interface CreateBufferingControllerOptions extends Pick<PlayerCreationOptions, 'workerGeometry'> {
   /** Owns validated controls and the most recently presented checkpoint. */
   readonly runtime: PlayerRuntime
   readonly workerRuntime?: PlayerWorkerRuntime
@@ -233,7 +234,10 @@ export const createBufferingController = (options: CreateBufferingControllerOpti
           acknowledged: options.runtime.acknowledgedNotices,
           audio: options.runtime.audio(),
           async connectGeometry() {
-            const connection = await options.renderer.connectGeometry?.()
+            const connection =
+              options.workerGeometry === 'cpu'
+                ? undefined
+                : await options.renderer.connectGeometry?.()
             connection?.closed.then(() => {
               if (owner === session && !disposed && enabled) {
                 epoch += 1

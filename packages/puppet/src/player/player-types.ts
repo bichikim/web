@@ -166,6 +166,8 @@ export interface PlayerCreationOptions {
   readonly buffering?: boolean
   /** Rust playback evaluates rendered parts and their mask and Glue dependencies in scenes without offscreen layers. Omitted, evaluates all parts. */
   readonly renderGeometryOnly?: boolean
+  /** Browser Rust playback evaluates vertices on the CPU when set to `cpu`. Auto uses the renderer's shared geometry when available. */
+  readonly workerGeometry?: 'auto' | 'cpu'
   /** Numeric playback runtime when buffering is enabled; omitted, retain JavaScript orchestration. */
   readonly workerRuntime?: PlayerWorkerRuntime
   /** Reports requested and actual buffering status; omitted, use getPlayerBufferingInfo to query it. */
