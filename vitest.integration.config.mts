@@ -38,6 +38,7 @@ export default mergeConfig(baseConfig, {
       ...visualRegressionProjects,
       './packages/puppet/vitest.storybook.config.mts',
       './packages/puppet/vitest.browser.config.ts',
+      './apps/poffo/vitest.backend.config.ts',
     ],
   },
 })

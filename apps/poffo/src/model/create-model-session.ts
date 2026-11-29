@@ -1,5 +1,7 @@
-import {createModelBinding, type ModelBinding, type ModelChange} from '@winter-love/puppet/editor'
+import {createSignal, onCleanup} from 'solid-js'
+import type {LocalModelBinding, ModelChange} from '@winter-love/puppet/model'
 import type {PuppetDocument} from '@winter-love/puppet/player'
+import {createModelBackend} from '../backend/create-model-backend'
 
 export interface CreateModelSessionOptions {
   /** Identity of the shared model; retained while changing pages. */
@@ -10,14 +12,19 @@ export interface CreateModelSessionOptions {
   readonly onCommit?: (document: PuppetDocument, change: ModelChange) => void
 }
 
-/** Owns the single mutable document/history state used by Editor, Studio and Viewer. */
-export const createModelSession = (options: CreateModelSessionOptions): ModelBinding =>
-  createModelBinding({
-    document: options.document,
-    onApply: ({state, change}) => {
-      if (change?.phase === 'commit' && change.kind !== 'reset') {
-        options.onCommit?.(state.document, change)
-      }
-    },
-    sessionId: options.sessionId,
-  })
+/** Connects the common backend to Solid readers; this view does not own another history. */
+export const createModelSession = (options: CreateModelSessionOptions): LocalModelBinding => {
+  const backend = createModelBackend(options)
+  const [view, setView] = createSignal(backend.read())
+  const read = () => {
+    view()
+    return backend.read()
+  }
+  onCleanup(backend.subscribe(setView))
+  return {
+    document: () => read().document,
+    read,
+    request: backend.request,
+    revision: () => read().revision,
+  }
+}
