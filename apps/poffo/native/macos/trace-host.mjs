@@ -5,6 +5,8 @@ import {readFile, writeFile} from 'node:fs/promises'
 import {createServer, request as forwardRequest} from 'node:http'
 import {join} from 'node:path'
 import {createInterface} from 'node:readline'
+import {constants} from 'node:http2'
+import {getLoopbackPort, getOriginPath} from '../../validation/runtime/proxy-target.mjs'
 
 /** Observes real commands through an isolated CLI host; authorization headers are never recorded. */
 export const traceNativeSave = async ({executable, workspace, output}) => {
@@ -17,23 +19,30 @@ export const traceNativeSave = async ({executable, workspace, output}) => {
   const signal = AbortSignal.timeout(STARTUP_LIMIT)
   const ready = new Promise((resolve, reject) => {
     lines.on('line', (line) => {
-      if (JSON.parse(line).ready === true) {
-        resolve()
+      const message = JSON.parse(line)
+      if (message.ready === true) {
+        resolve(message)
       }
     })
     child.once('error', reject)
     child.once('exit', (code) => reject(new Error(`Trace host exited: ${code}`)))
     signal.addEventListener('abort', () => reject(signal.reason), {once: true})
   })
-  await ready.catch((error) => {
-    child.stdin.end()
-    child.kill()
-    throw error
-  })
-  lines.close()
   const descriptor = join(workspace, '.poffo/connection.json')
-  const original = await readFile(descriptor, 'utf8')
-  const upstream = JSON.parse(original)
+  const {original, port, upstream} = await ready
+    .then(async (host) => {
+      lines.close()
+      const original = await readFile(descriptor, 'utf8')
+      const upstream = JSON.parse(original)
+      assert.equal(upstream.sessionId, host.sessionId)
+      assert.equal(upstream.url, host.url)
+      return {original, port: getLoopbackPort(host.url), upstream}
+    })
+    .catch((error) => {
+      child.stdin.end()
+      child.kill()
+      throw error
+    })
   const records = []
   let stream
   let lastStreamData
@@ -45,11 +54,19 @@ export const traceNativeSave = async ({executable, workspace, output}) => {
     )
   }
   const proxy = createServer((request, response) => {
-    const route = new URL(request.url, upstream.url)
+    const requestPath = getOriginPath(request.url)
+    if (requestPath === undefined) {
+      response.writeHead(constants.HTTP_STATUS_BAD_REQUEST).end()
+      return
+    }
+    const [pathname] = requestPath.split('?', 1)
     const started = Date.now()
-    const target = forwardRequest(route, {
-      headers: {...request.headers, host: route.host},
+    const target = forwardRequest({
+      headers: {...request.headers, host: `127.0.0.1:${port}`},
+      hostname: '127.0.0.1',
       method: request.method,
+      path: requestPath,
+      port,
     })
     let size = 0
     let command
@@ -62,14 +79,14 @@ export const traceNativeSave = async ({executable, workspace, output}) => {
       }
     })
     request.on('end', () => {
-      if (request.method === 'POST' && route.pathname === '/api/command' && size <= TRACE_LIMIT) {
+      if (request.method === 'POST' && pathname === '/api/command' && size <= TRACE_LIMIT) {
         command = JSON.parse(Buffer.concat(chunks).toString('utf8'))
         record({operation: command.operation, phase: 'request'})
       }
     })
     target.on('response', (incoming) => {
       response.writeHead(incoming.statusCode, incoming.headers)
-      if (route.pathname === '/api/events') {
+      if (pathname === '/api/events') {
         stream = response
         incoming.on('data', () => {
           lastStreamData = Date.now()
@@ -92,11 +109,11 @@ export const traceNativeSave = async ({executable, workspace, output}) => {
       incoming.pipe(response)
     })
     target.on('error', (error) => {
-      record({error: error.message, path: route.pathname})
+      record({error: error.message, path: pathname})
       response.destroy(error)
     })
     response.on('close', () => {
-      if (route.pathname === '/api/events') {
+      if (pathname === '/api/events') {
         record({
           elapsed: Date.now() - started,
           idle: Date.now() - lastStreamData,
