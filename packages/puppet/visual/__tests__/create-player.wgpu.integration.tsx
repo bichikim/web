@@ -318,11 +318,10 @@ gpuTest.each(['mask-only', 'invisible', 'transparent', 'culled'] as const)(
   },
 )
 
-gpuTest.each([undefined, 'cpu'] as const)(
-  'should settle buffered Rust inputs during continuous playback with worker geometry %s',
-  async (workerGeometry) => {
+gpuTest(
+  'should settle buffered Rust inputs after canvas display during continuous playback',
+  async () => {
     const canvas = document.createElement('canvas')
-    const postMessage = vi.spyOn(Worker.prototype, 'postMessage')
     let submissions = 0
     let complete = () => {}
     const displayed = new Promise<void>((resolve) => {
@@ -340,16 +339,10 @@ gpuTest.each([undefined, 'cpu'] as const)(
           }
         },
         renderer: 'wgpu',
-        workerGeometry,
         workerRuntime: 'rust',
       })
       players.push(player)
       await displayed
-      const initialization = postMessage.mock.calls
-        .map(([message]) => message)
-        .find((message) => message.kind === 'initialize' && message.document !== undefined)
-      expect(initialization).toBeDefined()
-      expect(initialization.geometry === undefined).toBe(workerGeometry === 'cpu')
       player.pause()
       await expect(flushPlayerInputs(player)).resolves.toBe('applied')
       expect(player.getRenderingInfo().runtime).toBe('wgpu')

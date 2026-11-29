@@ -83,9 +83,9 @@ export const useCharacterPreview = (options: CharacterPreviewOptions) => {
         document,
         framing: 'viewport',
         onFrame: ready.render,
+        renderer: android && workerRuntime === 'rust' ? 'pixi' : undefined,
         renderGeometryOnly: true,
         resolution: Math.min(devicePixelRatio, RESOLUTION_LIMIT) * RENDER_SCALE,
-        workerGeometry: android && workerRuntime === 'rust' ? 'cpu' : undefined,
         workerRuntime,
       })
       if (cancellation.signal.aborted) {

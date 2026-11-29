@@ -107,11 +107,11 @@ test.each([
   {platform: 'Android', url: '/', workerRuntime: 'javascript'},
   {platform: 'desktop', url: '/', workerRuntime: 'rust'},
   {platform: 'desktop', url: '/?worker=javascript', workerRuntime: 'javascript'},
-  {platform: 'Android', url: '/?worker=rust', workerGeometry: 'cpu', workerRuntime: 'rust'},
+  {platform: 'Android', renderer: 'pixi', url: '/?worker=rust', workerRuntime: 'rust'},
   {platform: 'Android', url: '/?worker=unknown', workerRuntime: 'javascript'},
   {platform: 'desktop', url: '/?worker=unknown', workerRuntime: 'rust'},
 ])('should select $workerRuntime for $url on $platform', async (scenario) => {
-  const {platform, url, workerGeometry, workerRuntime} = scenario
+  const {platform, renderer, url, workerRuntime} = scenario
   vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(
     platform === 'Android' ? androidUserAgent : desktopUserAgent,
   )
@@ -120,8 +120,7 @@ test.each([
   try {
     setup()
     await waitFor(() => expect(createPlayer).toHaveBeenCalledOnce(), {interval: 1})
-    expect(vi.mocked(createPlayer).mock.lastCall?.[0]).toMatchObject({workerRuntime})
-    expect(vi.mocked(createPlayer).mock.lastCall?.[0].workerGeometry).toBe(workerGeometry)
+    expect(vi.mocked(createPlayer).mock.lastCall?.[0]).toMatchObject({renderer, workerRuntime})
   } finally {
     history.replaceState(history.state, '', previousUrl)
   }
