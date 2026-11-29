@@ -1,6 +1,6 @@
 import {createSignal} from 'solid-js'
 import type {Meta, StoryObj} from 'storybook-solidjs-vite'
-import {fn} from 'storybook/test'
+import {expect, fn, within} from 'storybook/test'
 
 import type {PuppetParameterValues} from '../../deformation'
 import {createDemoDocument} from '../../player'
@@ -78,4 +78,15 @@ export const Interactive: Story = {
 
 export const Empty: Story = {
   args: {bindings: [], parameters: []},
+  play: async ({canvasElement}) => {
+    const canvas = within(canvasElement)
+    await expect(canvas.getByText('Parameter를 추가하세요.')).toBeVisible()
+  },
+  render: (args) => (
+    <EditorKeyformPanel
+      {...args}
+      bindings={args.bindings ?? []}
+      parameters={args.parameters ?? []}
+    />
+  ),
 }

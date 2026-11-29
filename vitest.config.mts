@@ -5,6 +5,8 @@ import baseConfig from './vitest.base.config.mts'
 
 export default {
   test: {
+    // The Poffo project also runs Puppet tests outside its Vite root.
+    coverage: {allowExternal: true},
     // Shared inputs and files read outside the module graph can affect every unit test.
     forceRerunTriggers: [
       ...configDefaults.forceRerunTriggers,
