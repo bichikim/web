@@ -68,46 +68,48 @@ export function broadcast(room: Room): void {
   room.changes.publish()
   for (const side of SIDES) {
     for (const [peer, token] of room.peers[side]) {
-      peer(streamPayload(room, room.seats.authorize(token) ?? undefined))
+      peer.send(streamPayload(room, room.seats.authorize(token) ?? undefined))
     }
   }
   if (room.watchers.size > 0) {
     const message = streamPayload(room)
     for (const viewer of room.watchers) {
-      viewer(message)
+      viewer.send(message)
     }
   }
 }
 
-function openStream(response: ServerResponse): void {
+function openStream(response: ServerResponse): RoomStream {
   response.writeHead(httpOk, {
     'cache-control': 'no-store, no-transform',
     'content-type': 'text/event-stream; charset=utf-8',
     'x-accel-buffering': 'no',
   })
   response.flushHeaders()
+  return {
+    close: () => {
+      response.end()
+    },
+    send: (message) => {
+      response.write(message)
+    },
+  }
 }
 
 export function connect(response: ServerResponse, room: Room, seat: RoomTicket): void {
-  openStream(response)
+  const stream = openStream(response)
   const peers = room.peers[seat.side]
-  const send: RoomStream = (message) => {
-    response.write(message)
-  }
-  peers.set(send, seat.token)
+  peers.set(stream, seat.token)
   response.once('close', () => {
-    peers.delete(send)
+    peers.delete(stream)
     broadcast(room)
   })
   broadcast(room)
 }
 
 export function watch(response: ServerResponse, room: Room): void {
-  openStream(response)
-  const send: RoomStream = (message) => {
-    response.write(message)
-  }
-  room.watchers.add(send)
-  response.once('close', () => room.watchers.delete(send))
-  send(streamPayload(room))
+  const stream = openStream(response)
+  room.watchers.add(stream)
+  response.once('close', () => room.watchers.delete(stream))
+  stream.send(streamPayload(room))
 }

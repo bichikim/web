@@ -34,12 +34,12 @@ describe('Rooms', () => {
 
   it('should keep a connected room and prune it after the last player disconnects', () => {
     const {host, room, rooms} = createRoom()
-    const send = vi.fn()
-    room.peers.wizard.set(send, host.token)
+    const stream = {close: vi.fn(), send: vi.fn()}
+    room.peers.wizard.set(stream, host.token)
     rooms.create(expires + 1)
     expect(rooms.findByWatchKey(room.watchKey)).toBe(room)
 
-    room.peers.wizard.delete(send)
+    room.peers.wizard.delete(stream)
     rooms.create(expires + 2)
     expect(rooms.findByWatchKey(room.watchKey)).toBeUndefined()
   })

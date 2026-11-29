@@ -74,6 +74,10 @@ export class Rooms {
         !room.peers.opponent.size
       ) {
         this.rooms.delete(code)
+        for (const watcher of room.watchers) {
+          watcher.close()
+        }
+        room.watchers.clear()
       }
     }
   }

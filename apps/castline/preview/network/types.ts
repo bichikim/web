@@ -4,7 +4,10 @@ import {type PrivateLogs, type RecordedPhase, type ReplayArchive} from './replay
 import {type RoomChanges} from './room-changes'
 import {type RoomSeats} from './room-seats'
 
-export type RoomStream = (message: string) => void
+export interface RoomStream {
+  send(message: string): void
+  close(): void
+}
 
 export interface Room {
   readonly agents: Set<string>
