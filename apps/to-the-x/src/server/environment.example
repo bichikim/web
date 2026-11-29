@@ -1,0 +1,14 @@
+TO_THE_X_LLM_PROVIDER=ollama
+TO_THE_X_LLM_MODEL=orcarouter/Qwen3.8-27B-Uncensored:mlx-4bit
+TO_THE_X_OLLAMA_URL=http://127.0.0.1:11434
+TO_THE_X_OLLAMA_MODELS=orcarouter/Qwen3.8-27B-Uncensored:mlx-4bit
+
+# OpenAI can also read the server's OPENAI_API_KEY. An app key takes precedence.
+TO_THE_X_OPENAI_API_KEY=
+TO_THE_X_OPENAI_MODELS=gpt-6-luna,gpt-6.1-sol,gpt-6-astra
+
+# OpenRouter requires an explicit model and a separate server-only key.
+# TO_THE_X_LLM_PROVIDER=openrouter
+# TO_THE_X_LLM_MODEL=
+# TO_THE_X_OPENROUTER_API_KEY=
+# TO_THE_X_OPENROUTER_MODELS=

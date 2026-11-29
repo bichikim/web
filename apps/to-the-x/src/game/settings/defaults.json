@@ -1,0 +1,877 @@
+{
+  "schemaVersion": 1,
+  "balance": {
+    "archiveEnergy": 8,
+    "armorAbsorption": 0.3,
+    "armorRepair": 20,
+    "batteryCapacity": 80,
+    "birthMaturityTurns": 4,
+    "buildEnergy": 6,
+    "cargoBase": 180,
+    "cargoModule": 100,
+    "colonyGenerator": 6,
+    "colonyMinimum": 20,
+    "crewMinimum": 29,
+    "crewReserve": 20,
+    "cruiseDistanceScale": 8,
+    "cruiseMinimumDistance": 8,
+    "defaultHarvestEnergy": 10,
+    "driftDecay": 3,
+    "droneArmorCost": 20,
+    "droneDamage": 15,
+    "droneThreshold": 6,
+    "energyPerResource": 2,
+    "foodPerFarm": 5,
+    "gardenCapacity": 40,
+    "gardenGrowth": 2,
+    "gardenMinimum": 4,
+    "gardenSeed": 12,
+    "groundConstructionRate": 20,
+    "habitatCapacity": 60,
+    "habitatResearchBonus": 0.01,
+    "hangarCapacity": 3,
+    "hullRepair": 15,
+    "influenceCap": 60,
+    "influencePerTurn": 3,
+    "influencePopulation": 60,
+    "initialPopulation": 200,
+    "instructionEnergy": 2,
+    "lifeEnergyPopulation": 20,
+    "lifeResourcePopulation": 30,
+    "localSharingDistance": 190,
+    "maxOrderAmount": 10000,
+    "minimumYears": 1000,
+    "moduleSectionSpace": 18,
+    "naturalFoodCapacity": 300,
+    "navigationMultiplier": 1.5,
+    "percent": 100,
+    "populationDecay": 2,
+    "populationPerSpace": 20,
+    "colonyRecyclingRatio": 0.25,
+    "recyclingRatio": 0.5,
+    "refugeePopulation": 12,
+    "repairEnergy": 8,
+    "researchPersonnel": 5,
+    "researchWorkerRatio": 4,
+    "restorationStock": 20,
+    "salvageCost": 18,
+    "scoutEnergy": 6,
+    "sectionWork": 12,
+    "settlementEnergy": 12,
+    "shieldCapacity": 10,
+    "shipConstructionRate": 5,
+    "shipHabitat": 0.7,
+    "shipMaxHealth": 100,
+    "shortageDeaths": 4,
+    "shortageThreshold": 3,
+    "solarEnergy": 18,
+    "survivalForecastTurns": 1000,
+    "survivalRequiredTurns": 100,
+    "trainingCapacity": 10,
+    "travelEnergy": 4,
+    "upgradedFarmBonus": 2,
+    "upgradedRecyclingRatio": 0.3,
+    "upgradeEnergy": 5,
+    "vesselEnergy": 12,
+    "vesselHold": 24,
+    "warpCriticalChance": 0.05,
+    "warpCriticalDamage": 65,
+    "warpDropDamage": 55,
+    "warpDropDamageChance": 0.8,
+    "warpIncidentDamage": 25,
+    "warpIncidentThreshold": 0.35,
+    "warpRange": 20,
+    "warpStartEnergy": 60,
+    "workEnergy": 4,
+    "workShortageRatio": 8
+  },
+  "initial": {
+    "home": {
+      "minimumSpace": 18,
+      "crew": 40,
+      "facilities": {
+        "shipyard": {"count": 1, "level": 1, "staffRatio": 1},
+        "farm": {
+          "count": 2,
+          "level": 1,
+          "staffRatio": 1
+        },
+        "foundry": {
+          "count": 1,
+          "level": 1,
+          "staffRatio": 1
+        },
+        "generator": {
+          "count": 4,
+          "level": 1,
+          "staffRatio": 1
+        },
+        "laboratory": {
+          "count": 1,
+          "level": 1,
+          "staffRatio": 1
+        },
+        "mine": {
+          "count": 1,
+          "level": 1,
+          "staffRatio": 1
+        },
+        "workshop": {
+          "count": 1,
+          "level": 1,
+          "staffRatio": 1
+        }
+      },
+      "sources": {
+        "food": 0,
+        "energy-source": 100,
+        "metal": 0,
+        "rare": 0
+      },
+      "warehouse": {
+        "alloy": 60,
+        "consumables": 40,
+        "energy-source": 55,
+        "metal": 300,
+        "rare": 0
+      }
+    },
+    "influence": 15,
+    "mothership": {
+      "modules": {
+        "academy": 0,
+        "battery": 0,
+        "cloning": 0,
+        "exploration": 0,
+        "fertility": 0,
+        "foundry": 0,
+        "habitat": 0,
+        "hangar": 0,
+        "hydroponics": 0,
+        "laboratory": 0,
+        "observatory": 0,
+        "reactor": 1,
+        "recycler": 0,
+        "shield": 0,
+        "shipyard": 0,
+        "construction-yard": 0,
+        "solar": 0,
+        "storage": 0,
+        "workshop": 0,
+        "warp": 1
+      },
+      "sections": 1,
+      "crafts": {
+        "scout": 0,
+        "miner": 0
+      },
+      "priority": [
+        "habitat",
+        "hangar",
+        "reactor",
+        "solar",
+        "observatory",
+        "hydroponics",
+        "recycler",
+        "shield",
+        "battery",
+        "storage"
+      ]
+    },
+    "craft": {
+      "allocation": 8,
+      "hull": 100
+    },
+    "settlement": {
+      "facilities": {
+        "generator": 1
+      },
+      "warehouse": {
+        "metal": 0,
+        "alloy": 0,
+        "food": 20,
+        "energy-source": 0,
+        "consumables": 2,
+        "rare": 0
+      }
+    }
+  },
+  "mothershipBuild": {
+    "cost": {
+      "alloy": 24,
+      "consumables": 8,
+      "metal": 80
+    },
+    "energyPerTurn": 4,
+    "required": 30
+  },
+  "causes": {
+    "collapse": {
+      "armor": 100,
+      "deadline": 20,
+      "description": "600일의 준비 시간. 식량이 부족해 보급 확보가 급하다.",
+      "hull": 100,
+      "initialFood": 25,
+      "name": "생태계 붕괴"
+    },
+    "flare": {
+      "armor": 100,
+      "deadline": 10,
+      "description": "300일 후 고향 소실. 준비할 물자는 풍부하지만 시간이 없다.",
+      "hull": 100,
+      "initialFood": 100,
+      "name": "항성 폭주"
+    },
+    "war": {
+      "armor": 55,
+      "deadline": 12,
+      "description": "360일의 준비 시간. 선체·장갑이 손상된 채로 시작한다.",
+      "hull": 70,
+      "initialFood": 100,
+      "name": "마지막 전쟁"
+    }
+  },
+  "modules": {
+    "academy": {
+      "cost": {
+        "metal": 16
+      },
+      "description": "인구·직군을 다른 직군으로 전환",
+      "name": "직무 전환실",
+      "space": 2,
+      "upkeep": 2,
+      "work": 8
+    },
+    "battery": {
+      "cost": {
+        "metal": 24
+      },
+      "description": "남은 에너지를 80까지 다음 턴에 비축.",
+      "name": "에너지 비축 시설",
+      "space": 1,
+      "upkeep": 0,
+      "work": 10
+    },
+    "cloning": {
+      "cost": {
+        "alloy": 12,
+        "consumables": 10,
+        "metal": 30
+      },
+      "description": "",
+      "name": "클론 장치",
+      "personnel": 5,
+      "space": 8,
+      "upkeep": 12,
+      "work": 16
+    },
+    "exploration": {
+      "cost": {
+        "metal": 20
+      },
+      "description": "",
+      "name": "탐사 모듈",
+      "space": 1,
+      "upkeep": 0,
+      "work": 8
+    },
+    "fertility": {
+      "cost": {
+        "alloy": 6,
+        "consumables": 6,
+        "metal": 20
+      },
+      "description": "",
+      "name": "체외수정 장치",
+      "personnel": 5,
+      "space": 6,
+      "upkeep": 6,
+      "work": 12
+    },
+    "foundry": {
+      "cost": {
+        "consumables": 2,
+        "metal": 24
+      },
+      "description": "금속을 합금으로 가공",
+      "name": "합금 제련실",
+      "personnel": 10,
+      "space": 2,
+      "upkeep": 4,
+      "work": 12
+    },
+    "habitat": {
+      "cost": {
+        "metal": 24
+      },
+      "description": "수용 인원 +60. 생명유지 에너지 증가.",
+      "name": "거주 구획",
+      "space": 2,
+      "upkeep": 2,
+      "work": 10
+    },
+    "hangar": {
+      "cost": {
+        "metal": 25
+      },
+      "description": "일반 함선 3척 수용. 귀환 공간 확보.",
+      "name": "함선 격납 시설",
+      "space": 2,
+      "upkeep": 1,
+      "work": 10
+    },
+    "hydroponics": {
+      "cost": {
+        "food": 12,
+        "metal": 26
+      },
+      "description": "작업자가 식량원을 식량으로 가공. 재배실의 자연 생산량 내에서 수확.",
+      "name": "식량 재배실",
+      "personnel": 10,
+      "space": 2,
+      "upkeep": 6,
+      "work": 12
+    },
+    "laboratory": {
+      "cost": {
+        "consumables": 2,
+        "metal": 24
+      },
+      "description": "연구원을 배치해 연구력을 생산",
+      "name": "연구실",
+      "personnel": 10,
+      "space": 2,
+      "upkeep": 2,
+      "work": 10
+    },
+    "observatory": {
+      "cost": {
+        "metal": 30
+      },
+      "description": "모함 에너지를 투입해 워프 경로 확보.",
+      "name": "관측 구역",
+      "space": 2,
+      "upkeep": 2,
+      "work": 12
+    },
+    "reactor": {
+      "cost": {
+        "metal": 32
+      },
+      "description": "에너지원 2로 에너지 30 생산.",
+      "name": "발전기",
+      "space": 2,
+      "upkeep": 0,
+      "work": 12
+    },
+    "recycler": {
+      "cost": {
+        "metal": 22
+      },
+      "description": "소비한 식량의 일부를 저장 식량원으로 회수.",
+      "name": "식량 순환 처리기",
+      "space": 1,
+      "upkeep": 4,
+      "work": 10
+    },
+    "shield": {
+      "cost": {
+        "metal": 28
+      },
+      "description": "가동 중 피격 피해 10 방호. 에너지 부족 시 정지.",
+      "name": "보호막 발생기",
+      "space": 1,
+      "upkeep": 3,
+      "work": 10
+    },
+    "construction-yard": {
+      "cost": {"metal": 12},
+      "description": "",
+      "name": "건설 시설",
+      "space": 1,
+      "upkeep": 0,
+      "work": 8
+    },
+    "shipyard": {
+      "cost": {
+        "metal": 12
+      },
+      "description": "",
+      "name": "함선 생산 시설",
+      "space": 1,
+      "upkeep": 0,
+      "work": 8
+    },
+    "solar": {
+      "cost": {
+        "metal": 18
+      },
+      "description": "일반 공간에서 에너지 18 생산.",
+      "name": "항성광 발전판",
+      "space": 1,
+      "upkeep": 0,
+      "work": 8
+    },
+    "storage": {
+      "cost": {
+        "metal": 20
+      },
+      "description": "화물 적재량 +100.",
+      "name": "화물 구획",
+      "space": 1,
+      "upkeep": 0,
+      "work": 8
+    },
+    "workshop": {
+      "cost": {
+        "metal": 18
+      },
+      "description": "금속을 소모품으로 가공",
+      "name": "소모품 제작실",
+      "personnel": 10,
+      "space": 2,
+      "upkeep": 3,
+      "work": 10
+    },
+    "warp": {
+      "cost": {
+        "alloy": 8,
+        "metal": 32
+      },
+      "description": "",
+      "name": "워프 장치",
+      "space": 3,
+      "upkeep": 0,
+      "work": 12
+    }
+  },
+  "facilities": {
+    "construction-yard": {
+      "cost": {"metal": 12},
+      "effects": {},
+      "levels": [1, 2, 3],
+      "name": "건설 시설",
+      "personnel": 1,
+      "profession": "worker",
+      "space": 1,
+      "upkeep": 0
+    },
+    "shipyard": {
+      "cost": {"metal": 20},
+      "effects": {},
+      "levels": [1, 2, 3],
+      "name": "함선 생산 시설",
+      "personnel": 10,
+      "profession": "worker",
+      "space": 1,
+      "upkeep": 0
+    },
+    "farm": {
+      "cost": {
+        "food": 5,
+        "metal": 15
+      },
+      "effects": {},
+      "name": "식량 생산 시설",
+      "personnel": 10,
+      "profession": "worker",
+      "recipe": "cultivate",
+      "space": 1,
+      "upkeep": 0,
+      "levels": [1, 2, 3]
+    },
+    "foundry": {
+      "cost": {
+        "consumables": 2,
+        "metal": 24
+      },
+      "effects": {},
+      "name": "합금 제련 시설",
+      "personnel": 10,
+      "profession": "worker",
+      "recipe": "smelt",
+      "space": 1,
+      "upkeep": 0,
+      "levels": [1, 2, 3]
+    },
+    "generator": {
+      "cost": {
+        "metal": 18
+      },
+      "effects": {},
+      "name": "발전 시설",
+      "personnel": 10,
+      "profession": "worker",
+      "recipe": "generate",
+      "space": 1,
+      "upkeep": 0,
+      "levels": [1, 2, 3]
+    },
+    "laboratory": {
+      "cost": {
+        "consumables": 2,
+        "metal": 24
+      },
+      "effects": {
+        "research": 3
+      },
+      "name": "연구 시설",
+      "personnel": 10,
+      "profession": "researcher",
+      "space": 1,
+      "upkeep": 2,
+      "levels": [1, 2, 3]
+    },
+    "mine": {
+      "cost": {
+        "metal": 18
+      },
+      "effects": {},
+      "name": "금속 채굴 시설",
+      "personnel": 10,
+      "profession": "worker",
+      "recipe": "mine",
+      "space": 1,
+      "upkeep": 0,
+      "levels": [1, 2, 3]
+    },
+    "relay": {
+      "cost": {
+        "metal": 20
+      },
+      "effects": {
+        "range": 100
+      },
+      "name": "자동운송 중계소",
+      "personnel": 10,
+      "profession": "worker",
+      "space": 1,
+      "upkeep": 2,
+      "levels": [1, 2, 3]
+    },
+    "solar": {
+      "cost": {
+        "consumables": 2,
+        "metal": 18
+      },
+      "effects": {},
+      "name": "항성광 발전 시설",
+      "personnel": 10,
+      "profession": "worker",
+      "recipe": "collect",
+      "space": 1,
+      "upkeep": 0,
+      "levels": [1, 2, 3]
+    },
+    "workshop": {
+      "cost": {
+        "metal": 18
+      },
+      "effects": {},
+      "name": "소모품 제작 시설",
+      "personnel": 10,
+      "profession": "worker",
+      "recipe": "manufacture",
+      "space": 1,
+      "upkeep": 0,
+      "levels": [1, 2, 3]
+    }
+  },
+  "research": {
+    "cultivation": {
+      "description": "식량 생산량 +2. 새 환경 적응.",
+      "name": "식량 재배 기술",
+      "required": 40
+    },
+    "logistics": {
+      "description": "동일 항성계의 기반 간 공급 범위 확장.",
+      "name": "행성 간 자동운송",
+      "required": 35
+    },
+    "navigation": {
+      "description": "추진계 업그레이드로 일반 항해 효율·워프 거리 증가.",
+      "name": "항법 효율화",
+      "required": 25
+    },
+    "recycling": {
+      "description": "식민지 식량원 회수. 모함 순환 효율 개선.",
+      "name": "폐쇄형 식량 순환",
+      "required": 30
+    }
+  },
+  "conversions": {
+    "clone": {
+      "facility": "cloning",
+      "inputs": {
+        "consumables": 3,
+        "energy": 12,
+        "food": 2
+      },
+      "outputs": {
+        "population": 4
+      },
+      "turns": 1
+    },
+    "collect": {
+      "facility": "solar",
+      "inputs": {
+        "starlight": 6
+      },
+      "outputs": {
+        "energy": 6
+      },
+      "turns": 1
+    },
+    "cultivate": {
+      "facility": "farm",
+      "inputs": {
+        "energy": 2,
+        "food-source": 6
+      },
+      "outputs": {
+        "food": 6
+      },
+      "turns": 1
+    },
+    "fertilize": {
+      "facility": "fertility",
+      "inputs": {
+        "consumables": 1,
+        "energy": 6,
+        "food": 4
+      },
+      "outputs": {
+        "population": 3
+      },
+      "turns": 1
+    },
+    "generate": {
+      "facility": "generator",
+      "inputs": {
+        "energy-source": 1
+      },
+      "outputs": {
+        "energy": 9
+      },
+      "turns": 1
+    },
+    "manufacture": {
+      "facility": "workshop",
+      "inputs": {
+        "energy": 2,
+        "metal": 1
+      },
+      "outputs": {
+        "consumables": 3
+      },
+      "turns": 1
+    },
+    "mine": {
+      "facility": "mine",
+      "inputs": {
+        "energy": 2,
+        "metal-ore": 6
+      },
+      "outputs": {
+        "metal": 6
+      },
+      "turns": 1
+    },
+    "portable-food": {
+      "facility": "miner",
+      "inputs": {
+        "energy": 2,
+        "food-source": 1
+      },
+      "outputs": {
+        "food": 1
+      },
+      "turns": 1
+    },
+    "portable-energy-source": {
+      "facility": "miner",
+      "inputs": {
+        "energy": 2,
+        "energy-source": 1
+      },
+      "outputs": {
+        "energy-source": 1
+      },
+      "turns": 1
+    },
+    "portable-metal": {
+      "facility": "miner",
+      "inputs": {
+        "energy": 2,
+        "metal-ore": 1
+      },
+      "outputs": {
+        "metal": 1
+      },
+      "turns": 1
+    },
+    "react": {
+      "facility": "reactor",
+      "inputs": {
+        "energy-source": 2
+      },
+      "outputs": {
+        "energy": 30
+      },
+      "turns": 1
+    },
+    "recycle": {
+      "facility": "recycler",
+      "inputs": {
+        "food": 1
+      },
+      "outputs": {
+        "food-source": 1
+      },
+      "turns": 0
+    },
+    "smelt": {
+      "facility": "foundry",
+      "inputs": {
+        "energy": 4,
+        "metal": 3
+      },
+      "outputs": {
+        "alloy": 2
+      },
+      "turns": 1
+    }
+  },
+  "development": {
+    "peoplePerBuild": 10,
+    "materialGrowth": 1.6,
+    "energyGrowth": 1.5,
+    "supplyGrowth": 2,
+    "supplyDivisor": 10,
+    "basicModuleCount": 2,
+    "maxFacilityLevel": 3,
+    "facilityWork": 30,
+    "facilityEnergy": 2,
+    "maxRecovery": 1,
+    "sectionMetal": 32
+  },
+  "commands": {
+    "analyze": 8,
+    "demolish": 4,
+    "evacuate": 4,
+    "surface": 10
+  },
+  "settlement": {
+    "colonyHabitat": 0.9,
+    "minimumHabitat": 0.7,
+    "outpostCount": 3,
+    "shipCount": 3
+  },
+  "generation": {
+    "habitat": {
+      "ceilingFloor": 0.72,
+      "ceilingRange": 0.25
+    },
+    "development": {
+      "developableInlandShare": 0.55,
+      "homeDevelopableInlandShare": 0.72,
+      "earthSurfaceDistricts": 72
+    },
+    "resources": {
+      "biosphereChance": 0.65,
+      "foodPerArea": 240,
+      "sourcePerMass": 100,
+      "growthRatio": 0.04,
+      "metalPerArea": 240,
+      "minimumRatio": 0.1,
+      "richMultiplier": 4,
+      "richnessFloor": 0.6,
+      "richnessSpread": 0.8,
+      "richProbability": 0.08,
+      "scale": {
+        "food": 1,
+        "energy-source": 1,
+        "metal": 1
+      }
+    },
+    "accessibility": {
+      "gas-giant": {
+        "energy-source": 6,
+        "metal": 0
+      },
+      "ice-giant": {
+        "energy-source": 4,
+        "metal": 0
+      },
+      "icy": {
+        "energy-source": 2,
+        "metal": 0.45
+      },
+      "rocky": {
+        "energy-source": 0.35,
+        "metal": 1
+      }
+    },
+    "start": {
+      "homeDevelopedShare": 0.8,
+      "minimumHabitat": 0.9,
+      "minimumSpace": 15,
+      "candidateDistance": 150,
+      "settlers": 30,
+      "startupSource": 6,
+      "maximumPaths": 3
+    },
+    "exploration": {
+      "minimumChance": 0.15,
+      "chanceSpread": 0.45
+    },
+    "resourceModel": {
+      "minimumHabitat": 0.35,
+      "areaExponent": 0.65,
+      "massExponent": 0.5,
+      "metallicityExponent": 0.5,
+      "metallicityBase": 10,
+      "referenceTemperature": 255,
+      "habitatFloor": 0.1
+    }
+  },
+  "operations": {
+    "craftConsumables": 0.25,
+    "craftFood": 1,
+    "modulePersonnel": 10,
+    "minimumRouteWork": 8,
+    "populationGrowth": 1,
+    "professionTrainingTurns": 1,
+    "craftWork": 10,
+    "reclaimSpace": 2,
+    "reclaimRegenerationLoss": 2,
+    "craftReturnTurns": 1
+  },
+  "actionCosts": {
+    "settle": {
+      "alloy": 12,
+      "consumables": 4,
+      "food": 30,
+      "metal": 40
+    },
+    "reclaim": {
+      "metal": 12
+    },
+    "restore": {},
+    "craft": {
+      "alloy": 6,
+      "consumables": 2,
+      "metal": 12
+    },
+    "upgrade": {
+      "metal": 12
+    },
+    "repair": {
+      "consumables": 2,
+      "metal": 10
+    },
+    "assist": {
+      "food": 10
+    }
+  }
+}

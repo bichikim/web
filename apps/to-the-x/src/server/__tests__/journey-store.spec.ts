@@ -1,0 +1,71 @@
+/** @vitest-environment node */
+import {mkdtempSync, readdirSync, rmSync, writeFileSync} from 'node:fs'
+import {tmpdir} from 'node:os'
+import {join} from 'node:path'
+import {expect, it, vi} from 'vitest'
+import {createGame} from '../../game/create'
+import {STATE_VERSION} from '../../game/types'
+import {createJourneyStore} from '../journey-store'
+import {createJourneyTimeline} from '../journey-timeline'
+
+const initial = createGame({cause: 'flare', seed: 731})
+
+it('should restore a paused journey with immediate staffing and only valid saved orders', () => {
+  const directory = mkdtempSync(join(tmpdir(), 'to-the-x-journey-'))
+  vi.stubEnv('TO_THE_X_SESSION_DIR', directory)
+  try {
+    const store = createJourneyStore(true)
+    const timeline = createJourneyTimeline(initial, 0)
+    const token = store.create(timeline)
+    const [home, ...planets] = initial.planets
+    const [first, second, ...buildings] = home.buildings
+    const training = `training:${second.id}`
+    const build = {facility: 'farm', planet: home.id, type: 'facility'}
+    const saved = {
+      ...timeline,
+      paused: true,
+      pausedOrders: [0, 1],
+      state: {
+        ...initial,
+        orders: [{amount: 2, building: second.id, planet: home.id, type: 'staff-facility'}, build],
+        pausedTasks: [training, 'training:ship'],
+        planets: [
+          {
+            ...home,
+            buildings: [
+              {...first, enabled: false},
+              {...second, staff: 1, training: {amount: 5, progress: 0, required: 1}},
+              ...buildings,
+            ],
+          },
+          ...planets,
+        ],
+        sharedPausedTasks: [training, 'research:navigation'],
+        version: 7,
+      },
+    }
+    writeFileSync(join(directory, readdirSync(directory)[0]), JSON.stringify(saved))
+    const restored = store.load(token)!
+    expect(restored).toMatchObject({
+      paused: true,
+      pausedOrders: [0],
+      revision: timeline.revision + 1,
+      state: {
+        orders: [build],
+        pausedTasks: ['training:ship'],
+        sharedPausedTasks: ['research:navigation'],
+        version: STATE_VERSION,
+      },
+    })
+    const [stopped, staffed] = restored.state.planets[0].buildings
+    expect(stopped.staff).toBe(0)
+    expect(staffed.staff).toBe(second.staff)
+    expect(staffed).not.toHaveProperty('training')
+    expect(restored.state.planets[0].population).toBe(home.population)
+    store.save(token, restored)
+    expect(store.load(token)?.revision).toBe(restored.revision)
+  } finally {
+    vi.unstubAllEnvs()
+    rmSync(directory, {force: true, recursive: true})
+  }
+})
