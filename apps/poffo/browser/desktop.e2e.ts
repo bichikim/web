@@ -9,7 +9,10 @@ const modelFile = () => ({
   name: 'model.json',
 })
 
-test('should open files from a native event without browser user activation', async ({installDesktop, page}) => {
+test('should open files from a native event without browser user activation', async ({
+  installDesktop,
+  page,
+}) => {
   await installDesktop({
     automaticAction: 'document-open',
     initialFile: modelFile(),
@@ -54,17 +57,22 @@ test('should save only the current JSON export after a superseded atlas finishes
   const root = page.locator('html')
   await expect(root).toHaveAttribute('data-atlas-decoding', 'true')
   await activateMenu(page, 'json-export')
-  await expect.poll(() => page.evaluate(() => globalThis.poffoDesktop.savedFiles())).toEqual([
-    '/selected/puppet-model.json',
-  ])
+  await expect
+    .poll(() => page.evaluate(() => globalThis.poffoDesktop.savedFiles()))
+    .toEqual(['/selected/puppet-model.json'])
 
   await page.evaluate(() => globalThis.dispatchEvent(new Event('release-test-atlas')))
   await expect(root).toHaveAttribute('data-atlas-encoded', 'true')
   await page.evaluate(() => new Promise(requestAnimationFrame))
-  expect(await page.evaluate(() => globalThis.poffoDesktop.savedFiles())).toEqual(['/selected/puppet-model.json'])
+  expect(await page.evaluate(() => globalThis.poffoDesktop.savedFiles())).toEqual([
+    '/selected/puppet-model.json',
+  ])
 })
 
-test('should report native read failures without replacing the current model', async ({installDesktop, page}) => {
+test('should report native read failures without replacing the current model', async ({
+  installDesktop,
+  page,
+}) => {
   await installDesktop({
     automaticAction: 'document-open',
     initialFile: modelFile(),
@@ -121,9 +129,9 @@ for (const platform of ['MacIntel', 'Win32'] as const) {
     await activateMenu(page, 'redo')
     await expect(page.getByRole('button', {name: 'mesh-preview 레이어 선택'})).toBeVisible()
     await activateMenu(page, 'json-export')
-    await expect.poll(() => page.evaluate(() => globalThis.poffoDesktop.savedFiles())).toEqual([
-      '/selected/puppet-model.json',
-    ])
+    await expect
+      .poll(() => page.evaluate(() => globalThis.poffoDesktop.savedFiles()))
+      .toEqual(['/selected/puppet-model.json'])
     await activateMenu(page, 'help-open')
     await expect(page.getByRole('heading', {name: 'Puppet 도움말'})).toBeVisible()
     await page.getByRole('button', {name: 'Dismiss'}).click()
@@ -153,7 +161,10 @@ for (const platform of ['MacIntel', 'Win32'] as const) {
   })
 }
 
-test('should enable native text history even when the document has no history', async ({installDesktop, page}) => {
+test('should enable native text history even when the document has no history', async ({
+  installDesktop,
+  page,
+}) => {
   await installDesktop({platform: 'MacIntel'})
   await page.goto('/editor')
   const filter = page.getByRole('textbox', {name: '레이어 이름 필터'})
@@ -213,7 +224,10 @@ test('should route native model and studio actions only to the active workspace'
     .toBe(false)
 })
 
-test('should retain the web menu when native initialization fails', async ({installDesktop, page}) => {
+test('should retain the web menu when native initialization fails', async ({
+  installDesktop,
+  page,
+}) => {
   await installDesktop({platform: 'MacIntel', rejectInitialization: true})
   await page.goto('/editor')
   await page.getByRole('button', {name: '메인 메뉴'}).click()

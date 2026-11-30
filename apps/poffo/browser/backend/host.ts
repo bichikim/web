@@ -8,7 +8,12 @@ import {connectionSchema} from '../../src/backend/protocol'
 
 export const cliPath = fileURLToPath(new URL('../../bin/poffo.mjs', import.meta.url))
 
-export const startHost = async (workspace: string, file?: string, mode = 'start', origin?: string) => {
+export const startHost = async (
+  workspace: string,
+  file?: string,
+  mode = 'start',
+  origin?: string,
+) => {
   const child = spawn(
     process.execPath,
     [
