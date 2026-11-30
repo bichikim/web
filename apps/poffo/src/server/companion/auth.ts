@@ -7,6 +7,8 @@ const AUTH_RATE_LIMIT = 5
 const OTP_RESEND_SECONDS = 60
 const OTP_HOUR_SECONDS = 3600
 const OTP_RECIPIENT_HOURLY_LIMIT = 5
+const OTP_CLIENT_HOURLY_LIMIT = 15
+const OTP_GLOBAL_HOURLY_LIMIT = 150
 const AUTH_TIMEOUT = 12_000
 const AUTH_INPUT_BYTES = 4096
 const SESSION_BYTES = 16_384
@@ -104,16 +106,38 @@ const recipientDigest = async (email: string): Promise<string> => {
   return Buffer.from(digest).toString('hex')
 }
 
+const deliveryMailbox = (email: string): string => {
+  const separator = email.lastIndexOf('@')
+  const domain = email.slice(separator + 1)
+  if (domain !== 'gmail.com' && domain !== 'googlemail.com') {
+    return email
+  }
+  const localPart = email.slice(0, separator).replace(/\+.*/u, '').replaceAll('.', '')
+  return `${localPart}@gmail.com`
+}
+
 const allowCodeDelivery = async (options: CompanionOptions, email: string): Promise<boolean> => {
   const {clientAddress, rateLimit} = options
-  if (!(await rateLimit(`auth:send:ip:${clientAddress}`, AUTH_RATE_LIMIT))) {
+  const allowedClient =
+    (await rateLimit(`auth:send:ip:${clientAddress}`, AUTH_RATE_LIMIT)) &&
+    (await rateLimit(
+      `auth:send:ip:hour:${clientAddress}`,
+      OTP_CLIENT_HOURLY_LIMIT,
+      OTP_HOUR_SECONDS,
+    ))
+  if (!allowedClient) {
     return false
   }
-  const recipient = await recipientDigest(email)
-  if (!(await rateLimit(`auth:send:cooldown:${recipient}`, 1, OTP_RESEND_SECONDS))) {
-    return false
-  }
-  return rateLimit(`auth:send:hour:${recipient}`, OTP_RECIPIENT_HOURLY_LIMIT, OTP_HOUR_SECONDS)
+  const recipient = await recipientDigest(deliveryMailbox(email))
+  return (
+    (await rateLimit(`auth:send:cooldown:${recipient}`, 1, OTP_RESEND_SECONDS)) &&
+    (await rateLimit(
+      `auth:send:hour:${recipient}`,
+      OTP_RECIPIENT_HOURLY_LIMIT,
+      OTP_HOUR_SECONDS,
+    )) &&
+    rateLimit('auth:send:global:hour', OTP_GLOBAL_HOURLY_LIMIT, OTP_HOUR_SECONDS)
+  )
 }
 
 const allowCodeVerification = async (

@@ -56,8 +56,10 @@ test('should request a sign-in code from the dedicated auth instance', async () 
 })
 
 test.each([
+  ['auth:send:ip:hour:127.0.0.1', 15, 3600],
   ['auth:send:cooldown:', 1, 60],
   ['auth:send:hour:', 5, 3600],
+  ['auth:send:global:hour', 150, 3600],
 ] as const)(
   'should reject OTP delivery when the %s limit is reached',
   async (prefix, cap, seconds) => {
@@ -72,13 +74,50 @@ test.each([
   },
 )
 
-test('should check a submitted OTP independently of the delivery limits', async () => {
+test.each([
+  ['fixture.mail+receipt@gmail.com', 'fixturemail+another@googlemail.com', 429],
+  ['fixture.mail+receipt@example.com', 'fixturemail+another@example.com', 204],
+] as const)(
+  'should apply the mailbox delivery policy to %s and %s',
+  async (email, other, status) => {
+    const {rateLimit, send, upstream} = setup()
+    const used = new Set<string>()
+    rateLimit.mockImplementation(async (key) => {
+      if (!key.startsWith('auth:send:cooldown:')) {
+        return true
+      }
+      const allowed = !used.has(key)
+      used.add(key)
+      return allowed
+    })
+    upstream.mockImplementation(async () => new Response(null))
+
+    const first = await send('/api/v1/auth/code', {email})
+    const second = await send('/api/v1/auth/code', {email: other})
+
+    expect(first.status).toBe(204)
+    expect(second.status).toBe(status)
+    expect(upstream).toHaveBeenCalledTimes(status === 204 ? 2 : 1)
+    expect(upstream).toHaveBeenNthCalledWith(
+      1,
+      `${authUrl}/email-otp/send-verification-otp`,
+      expect.objectContaining({body: JSON.stringify({email, type: 'sign-in'})}),
+    )
+  },
+)
+
+test('should check a submitted OTP independently using the submitted address', async () => {
   const {rateLimit, send, upstream} = setup()
   rateLimit.mockImplementation(async (key) => !key.startsWith('auth:send:'))
   upstream.mockResolvedValueOnce(new Response(null, {headers: {'Set-Cookie': cookie}}))
-  const response = await send('/api/v1/auth/sign-in', {email: 'user@example.com', otp: '123456'})
+  const input = {email: 'fixture.mail+receipt@gmail.com', otp: '123456'}
+  const response = await send('/api/v1/auth/sign-in', input)
 
   expect(response.status).toBe(204)
+  expect(upstream).toHaveBeenCalledExactlyOnceWith(
+    `${authUrl}/sign-in/email-otp`,
+    expect.objectContaining({body: JSON.stringify(input)}),
+  )
   expect(rateLimit).toHaveBeenCalledTimes(2)
   expect(rateLimit).toHaveBeenCalledWith('auth:ip:127.0.0.1', 5)
   expect(rateLimit).toHaveBeenCalledWith(expect.stringContaining('auth:email:'), 5)
