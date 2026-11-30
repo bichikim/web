@@ -1,0 +1,158 @@
+import {Buffer} from 'node:buffer'
+import {z} from 'zod'
+import {HTTP, json, readJson} from './http.js'
+import type {CompanionEnvironment, CompanionOptions} from './types.js'
+
+const AUTH_RATE_LIMIT = 5
+const AUTH_TIMEOUT = 12_000
+const AUTH_INPUT_BYTES = 4096
+const SESSION_BYTES = 16_384
+const MAXIMUM_EMAIL_LENGTH = 254
+const COOKIE_NAME = '__Secure-neon-auth.session_token'
+const emailSchema = z
+  .email()
+  .max(MAXIMUM_EMAIL_LENGTH)
+  .transform((address) => address.toLowerCase())
+const emailInput = z.object({email: emailSchema})
+const signInInput = emailInput.extend({otp: z.string().regex(/^\d{6}$/u)})
+const identity = z.object({
+  session: z.object({userId: z.string().min(1)}),
+  user: z.object({emailVerified: z.literal(true), id: z.string().min(1)}),
+})
+
+const findSessionCookie = (value: string): string | undefined =>
+  value
+    .split(';')
+    .map((part) => part.trim())
+    .find((part) => part.startsWith(`${COOKIE_NAME}=`) && part.length > COOKIE_NAME.length + 1)
+
+const forwardAuth = async (
+  request: Request,
+  env: CompanionEnvironment,
+  path: string,
+  payload?: Record<string, string>,
+): Promise<Response> => {
+  const {origin} = new URL(request.url)
+  const authUrl = new URL(env.NEON_AUTH_BASE_URL ?? '')
+  if (
+    authUrl.protocol !== 'https:' ||
+    authUrl.username ||
+    authUrl.password ||
+    authUrl.search ||
+    authUrl.hash
+  ) {
+    throw new Error('Invalid companion auth URL')
+  }
+  const headers = new Headers({Origin: origin, 'X-Neon-Auth-Middleware': 'true'})
+  const cookie = findSessionCookie(request.headers.get('Cookie') ?? '')
+  if (cookie !== undefined) {
+    headers.set('Cookie', cookie)
+  }
+  if (payload !== undefined) {
+    headers.set('Content-Type', 'application/json')
+  }
+  return fetch(authUrl.href.replace(/\/$/u, '') + path, {
+    body: payload === undefined ? undefined : JSON.stringify(payload),
+    headers,
+    method: payload === undefined ? 'GET' : 'POST',
+    redirect: 'manual',
+    signal: AbortSignal.any([request.signal, AbortSignal.timeout(AUTH_TIMEOUT)]),
+  })
+}
+
+export const requireAccount = async (
+  request: Request,
+  env: CompanionEnvironment,
+): Promise<string | Response> => {
+  if (findSessionCookie(request.headers.get('Cookie') ?? '') === undefined) {
+    return json({error: 'login'}, HTTP.UNAUTHORIZED)
+  }
+  const response = await forwardAuth(request, env, '/get-session?disableCookieCache=true')
+  if (!response.ok) {
+    await response.body?.cancel()
+    return response.status === HTTP.UNAUTHORIZED
+      ? json({error: 'login'}, HTTP.UNAUTHORIZED)
+      : json({error: 'unavailable'}, HTTP.SERVICE_UNAVAILABLE)
+  }
+  const session = identity.safeParse(await readJson(response, SESSION_BYTES))
+  if (!session.success || session.data.user.id !== session.data.session.userId) {
+    return json({error: 'login'}, HTTP.UNAUTHORIZED)
+  }
+  return session.data.user.id
+}
+
+const authRateLimit = async (options: CompanionOptions, email: string): Promise<boolean> => {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(email))
+  const [address, account] = await Promise.all([
+    options.rateLimit(`auth:ip:${options.clientAddress}`, AUTH_RATE_LIMIT),
+    options.rateLimit(`auth:email:${Buffer.from(digest).toString('hex')}`, AUTH_RATE_LIMIT),
+  ])
+  return address && account
+}
+
+const authError = (status: number, verifying: boolean): Response => {
+  if (status === HTTP.TOO_MANY_REQUESTS) {
+    return json({error: 'limit'}, HTTP.TOO_MANY_REQUESTS)
+  }
+  return verifying && status >= HTTP.BAD_REQUEST && status < HTTP.SERVER_ERROR
+    ? json({error: 'code'}, HTTP.UNAUTHORIZED)
+    : json({error: 'unavailable'}, HTTP.SERVICE_UNAVAILABLE)
+}
+
+export const requestCode = async (
+  request: Request,
+  options: CompanionOptions,
+): Promise<Response> => {
+  const input = emailInput.safeParse(await readJson(request, AUTH_INPUT_BYTES))
+  if (!input.success) {
+    return json({error: 'invalid_request'}, HTTP.BAD_REQUEST)
+  }
+  if (!(await authRateLimit(options, input.data.email))) {
+    return json({error: 'limit'}, HTTP.TOO_MANY_REQUESTS)
+  }
+  const response = await forwardAuth(request, options.env, '/email-otp/send-verification-otp', {
+    ...input.data,
+    type: 'sign-in',
+  })
+  await response.body?.cancel()
+  return response.ok ? json(null, HTTP.NO_CONTENT) : authError(response.status, false)
+}
+
+export const signIn = async (request: Request, options: CompanionOptions): Promise<Response> => {
+  const input = signInInput.safeParse(await readJson(request, AUTH_INPUT_BYTES))
+  if (!input.success) {
+    return json({error: 'invalid_request'}, HTTP.BAD_REQUEST)
+  }
+  if (!(await authRateLimit(options, input.data.email))) {
+    return json({error: 'limit'}, HTTP.TOO_MANY_REQUESTS)
+  }
+  const response = await forwardAuth(request, options.env, '/sign-in/email-otp', input.data)
+  await response.body?.cancel()
+  if (!response.ok) {
+    return authError(response.status, true)
+  }
+  const session = response.headers
+    .getSetCookie()
+    .map(findSessionCookie)
+    .find((value) => value !== undefined)
+  if (session === undefined) {
+    return json({error: 'unavailable'}, HTTP.SERVICE_UNAVAILABLE)
+  }
+  const result = json(null, HTTP.NO_CONTENT)
+  result.headers.set('Set-Cookie', `${session}; Path=/api/v1; Secure; HttpOnly; SameSite=Strict`)
+  return result
+}
+
+export const signOut = async (request: Request, env: CompanionEnvironment): Promise<Response> => {
+  const response = await forwardAuth(request, env, '/sign-out', {})
+  await response.body?.cancel()
+  if (!response.ok && response.status !== HTTP.UNAUTHORIZED) {
+    return authError(response.status, false)
+  }
+  const result = json(null, HTTP.NO_CONTENT)
+  result.headers.set(
+    'Set-Cookie',
+    `${COOKIE_NAME}=; Path=/api/v1; Max-Age=0; Secure; HttpOnly; SameSite=Strict`,
+  )
+  return result
+}

@@ -58,6 +58,8 @@ const isFrame = (value: unknown): value is LipSyncFrame =>
     value.shape === null ||
     LIP_SYNC_SHAPES.some((shape) => shape === value.shape))
 
+const usesNativeWindows = () => isTauri() && import.meta.env.VITE_POFFO_COMPANION !== 'true'
+
 const sendLocal = (frame: LipSyncFrame) =>
   globalThis.dispatchEvent(new CustomEvent(EVENT, {detail: frame}))
 
@@ -91,7 +93,7 @@ const createNativeDelivery = (label: string) => {
 /** Delivers local poses immediately; remote destinations independently coalesce pending frames. */
 export const createLipSyncPublisher = (widgetId: string) => {
   const targets = [`poffo-widget-${widgetId}`, 'manager']
-  const native = isTauri()
+  const native = usesNativeWindows()
   const local = native ? getCurrentWindow().label : undefined
   const deliver = native ? targets.filter((label) => label !== local).map(createNativeDelivery) : []
   return (
@@ -134,7 +136,7 @@ export const subscribeLipSync = async (
   const stopLocal = () => globalThis.removeEventListener(EVENT, handle)
   globalThis.addEventListener(EVENT, handle)
   try {
-    const stopNative = isTauri()
+    const stopNative = usesNativeWindows()
       ? await listen<unknown>(EVENT, ({payload}) => accept(payload))
       : undefined
     return () => {

@@ -5,6 +5,7 @@ import type {Wllama} from '@wllama/wllama/esm/index.js'
 import wasmUrl from '@wllama/wllama/esm/wasm/wllama.wasm?url'
 
 import type {ModelStorage, ModelStorageError} from '../model-storage'
+import {downloadGgufModel} from './download-gguf-model'
 import {GGUF_CONFIG} from './gguf-config'
 import type {GgufTextModelImplementation} from './model'
 
@@ -21,6 +22,7 @@ interface LoadGgufModelOptions extends GgufModelDependencies {
 }
 
 const PERCENT_SCALE = 100
+const DEFAULT_CONTEXT_TOKENS = 8192
 
 const loadWeights = async ({
   model,
@@ -40,6 +42,28 @@ const loadWeights = async ({
     onStorageError(cached.error)
   }
 
+  const report = (loaded: number, total: number) =>
+    onProgress({
+      files: {[model.weightFile]: {loaded, total}},
+      loaded,
+      name: model.repositoryId,
+      progress: total > 0 ? (loaded / total) * PERCENT_SCALE : 0,
+      status: 'progress_total',
+      total,
+    })
+  const size = model.weightBytes
+  if (size !== undefined) {
+    const file = await downloadGgufModel({
+      fetcher,
+      progress: (loaded) => report(loaded, size),
+      size,
+      url,
+    })
+    if (file !== null) {
+      return file
+    }
+  }
+
   const response = await fetcher(url)
   if (!response.ok || response.body === null) {
     throw new Error(`GGUF 모델을 내려받지 못했어요: HTTP ${response.status}`)
@@ -50,14 +74,7 @@ const loadWeights = async ({
     new TransformStream<Uint8Array, Uint8Array>({
       transform(chunk, controller) {
         loaded += chunk.byteLength
-        onProgress({
-          files: {[model.weightFile]: {loaded, total}},
-          loaded,
-          name: model.repositoryId,
-          progress: total > 0 ? (loaded / total) * PERCENT_SCALE : 0,
-          status: 'progress_total',
-          total,
-        })
+        report(loaded, total)
         controller.enqueue(chunk)
       },
     }),
@@ -81,7 +98,8 @@ export const loadGgufModel = async (options: LoadGgufModelOptions): Promise<Wlla
     await model.loadModel([weights], {
       jinja: true,
       n_batch: 256,
-      n_ctx: 8192,
+      n_ctx: options.model.contextTokens ?? DEFAULT_CONTEXT_TOKENS,
+      ...(options.model.gpuLayers === undefined ? {} : {n_gpu_layers: options.model.gpuLayers}),
       reasoning: true,
       reasoning_budget_tokens: GGUF_CONFIG.maximumReasoningTokens,
     })

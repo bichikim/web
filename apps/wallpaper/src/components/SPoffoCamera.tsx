@@ -7,6 +7,7 @@ import type {FacePosition} from '../features/tracking/types'
 interface SPoffoCameraProps {
   readonly pose?: Accessor<boolean>
   readonly enabled: Accessor<boolean>
+  readonly onPoint?: (value: FacePosition) => void
   readonly onError: (cause: unknown) => void
 }
 export const SPoffoCamera = (props: SPoffoCameraProps) => {
@@ -19,7 +20,9 @@ export const SPoffoCamera = (props: SPoffoCameraProps) => {
       return
     }
     const publish = (point: FacePosition) => {
-      if (isTauri()) {
+      if (props.onPoint !== undefined) {
+        untrack(() => props.onPoint?.(point))
+      } else if (isTauri()) {
         emit('poffo-face', point).catch((cause: unknown) => untrack(() => props.onError(cause)))
       }
     }

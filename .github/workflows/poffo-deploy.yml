@@ -8,6 +8,7 @@ on:
   pull_request:
     paths:
       - apps/poffo/**
+      - apps/wallpaper-web/public/wallpapers/ash-afternoon/window.webp
       - packages/**
       - package.json
       - pnpm-lock.yaml
@@ -92,7 +93,7 @@ jobs:
           DEPLOYMENT_URL: ${{ steps.deploy.outputs.url }}
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: |
-          for path in /editor /studio /viewer /converter /tracking/worker.js /tracking/vendor/vision_wasm_internal.wasm; do
+          for path in / /api/health /editor /studio /viewer /converter /tracking/worker.js /tracking/vendor/vision_wasm_internal.wasm; do
             pnpm dlx vercel@${VERCEL_CLI_VERSION} curl "$path" --deployment="$DEPLOYMENT_URL" \
               --token="$VERCEL_TOKEN" -- --fail --silent --show-error --max-time 30 --output /dev/null
           done
@@ -155,7 +156,7 @@ jobs:
           DEPLOYMENT_URL: ${{ steps.deploy.outputs.url }}
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: |
-          for path in /editor /studio /viewer /converter /tracking/worker.js /tracking/vendor/vision_wasm_internal.wasm; do
+          for path in / /api/health /editor /studio /viewer /converter /tracking/worker.js /tracking/vendor/vision_wasm_internal.wasm; do
             pnpm dlx vercel@${VERCEL_CLI_VERSION} curl "$path" --deployment="$DEPLOYMENT_URL" \
               --token="$VERCEL_TOKEN" -- --fail --silent --show-error --max-time 30 --output /dev/null
           done

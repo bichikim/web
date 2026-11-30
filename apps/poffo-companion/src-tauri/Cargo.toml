@@ -1,0 +1,24 @@
+[package]
+name = "poffo-companion"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "poffo_companion"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2.6", features = [] }
+
+[dependencies]
+futures-util = { version = "0.3", default-features = false, features = ["std"] }
+tauri = { version = "~2.12", features = [] }
+reqwest = { version = "0.13.4", default-features = false, features = ["cookies", "json", "rustls"] }
+rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "std", "tls12"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+uuid = "1"
+webpki-roots = "1"
+
+[profile.dev]
+strip = "debuginfo"

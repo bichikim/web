@@ -18,9 +18,12 @@ beforeEach(() => {
   vi.mocked(usePuppet).mockReturnValue({
     cancel: vi.fn(),
     canvasKey: () => document,
+    error: () => null,
     finish: vi.fn(),
+    loading: () => false,
     lostCapture: vi.fn(),
     move: vi.fn(),
+    parameters: () => [],
     ready: () => true,
     start: vi.fn(),
   })

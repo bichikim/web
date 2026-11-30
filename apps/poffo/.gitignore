@@ -1,3 +1,6 @@
 /test-results/
 /playwright-report/
 /.vercel/
+.neon
+node_modules/
+.env.local

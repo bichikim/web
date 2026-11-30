@@ -13,7 +13,8 @@ import type {CreateNativePlayerOptions} from '@winter-love/puppet/native'
 import {usePuppetDocument} from './use-puppet-document'
 import {useTracking} from '../tracking/use-tracking'
 import {modelParameters} from '../tracking/model-parameters'
-import type {CameraSurface, TrackingParameter} from '../tracking/types'
+import type {CameraSurface, FacePosition, TrackingParameter} from '../tracking/types'
+import type {ParameterSource} from '../tracking/use-parameters'
 import type {
   PoffoAgentControls,
   PoffoDisplayOptions,
@@ -39,6 +40,8 @@ interface UsePuppetProps
     PoffoTouchControls {
   /** Allows platform-specific presentation on the desktop character widget. */
   readonly nativeSurface?: boolean | undefined
+  /** Overrides GPU backend selection for a host with already known renderer constraints. */
+  readonly browserRenderer?: BrowserPresentation['renderer']
   readonly canvas: Accessor<HTMLCanvasElement | null>
   readonly assetId: Accessor<string | null>
   readonly load: (id: string) => Promise<string | Blob>
@@ -46,12 +49,14 @@ interface UsePuppetProps
   readonly onAfterRender?: () => void
   /** Optional receiver for a native widget's click-through alpha samples. */
   readonly alphaCapture?: PlayerAlphaCapture | undefined
+  /** Local device camera input and pointer events, without desktop window subscriptions. */
+  readonly localFace?: Accessor<FacePosition | null>
   readonly cameraSurface?: Accessor<CameraSurface | undefined>
   readonly tracking?: Accessor<PoffoTracking | undefined>
   readonly trackingBindings?: Accessor<PoffoTrackingBindings | undefined>
   readonly trackingOptions?: Accessor<PoffoTrackingOptions | undefined>
 }
-export interface PuppetControls extends TouchHandlers {
+export interface PuppetControls extends TouchHandlers, ParameterSource {
   /** Changes after asset preparation or renderer recovery so the player receives a fresh Canvas. */
   readonly canvasKey: Accessor<object>
   /** True only after the requested asset's configured first frame has been submitted. */
@@ -115,7 +120,7 @@ interface RendererRetry {
 }
 
 const usePuppetPresentation = (
-  props: Pick<UsePuppetProps, 'nativeSurface' | 'onAfterRender' | 'onError'>,
+  props: Pick<UsePuppetProps, 'browserRenderer' | 'nativeSurface' | 'onAfterRender' | 'onError'>,
   asset: Accessor<object>,
 ) => {
   const [failure, setFailure] = createSignal<RendererRetry | null>(null)
@@ -129,6 +134,9 @@ const usePuppetPresentation = (
       const previous = retry()
       if (previous?.next === 'pixi') {
         return {renderer: props.onAfterRender === undefined ? 'pixi' : 'pixi-webgl'}
+      }
+      if (props.browserRenderer !== undefined) {
+        return {renderer: props.browserRenderer}
       }
       if (!isTauri() || !('webkit' in globalThis)) {
         return {gpuPresentation: 'auto', renderer: 'wgpu'}
@@ -194,12 +202,10 @@ export const usePuppet = (props: UsePuppetProps): PuppetControls => {
   const presentation = usePuppetPresentation(props, () => document() ?? source)
   const [active, setActive] = createSignal<Player | null>(null)
   createEffect(() => active()?.setFit(props.fit?.() ?? 'contain'))
-  const capturesAlpha = createMemo(
-    () => props.alphaCapture !== undefined && active()?.getRenderingInfo().runtime === 'wgpu',
-  )
   const [rendered, setRendered] = createSignal<PreparedPuppetDocument | null>(null)
   const ready = createMemo(() => source.ready() && active() !== null && rendered() === document())
   const [parameters, setParameters] = createSignal<readonly TrackingParameter[]>([])
+  const documentParameters = createMemo(() => modelParameters(document() ?? {}))
   const touchParameters = createMemo(() =>
     document() === null ? [] : modelTouchParameters(document()!),
   )
@@ -214,6 +220,7 @@ export const usePuppet = (props: UsePuppetProps): PuppetControls => {
     bindings: () => props.trackingBindings?.(),
     cameraSurface: () => props.cameraSurface?.(),
     canvas: props.canvas,
+    ...(props.localFace === undefined ? {} : {localFace: props.localFace}),
     mode: () => props.tracking?.() ?? 'off',
     onError: props.onError,
     options: () => props.trackingOptions?.(),
@@ -289,7 +296,7 @@ export const usePuppet = (props: UsePuppetProps): PuppetControls => {
         return
       }
       player = created
-      setParameters(modelParameters(prepared))
+      setParameters(documentParameters())
       created.play({loop: true})
       setActive(created)
       props.onMotions?.(prepared.motions.map((motion) => motion.id))
@@ -324,5 +331,15 @@ export const usePuppet = (props: UsePuppetProps): PuppetControls => {
       player?.destroy()
     })
   })
-  return {...touch, canvasKey: presentation.canvasKey, capturesAlpha, ready}
+  return {
+    ...touch,
+    canvasKey: presentation.canvasKey,
+    capturesAlpha: () =>
+      props.alphaCapture !== undefined && active()?.getRenderingInfo().runtime === 'wgpu',
+    error: () => (source.failed() ? '파라미터를 불러올 수 없어요.' : null),
+    loading: source.loading,
+    parameters: () => (source.ready() ? documentParameters() : []),
+    ready,
+    touchParameters: () => (source.ready() ? touchParameters() : []),
+  }
 }

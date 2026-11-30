@@ -1,9 +1,10 @@
 import {localizeMessage, text as uiText} from '../features/localization'
 
 import {createMemo, createSignal, type JSX, Show} from 'solid-js'
-import type {useCharacterChat} from '../features/conversation'
+import type {useCharacterConversation} from '../features/conversation/use-character-conversation'
 import {type SpeechAnchor, type SpeechPoint, useSpeechMinimumHeight} from '../features/speech'
 import type {VoiceStatus} from '../features/voice/readout'
+import type {transcribeAudio} from '../features/dictation/transcribe-audio'
 import {SSpeechFrame} from './SSpeechFrame'
 import {SSpeechMarkdown} from './SSpeechMarkdown'
 import {SSpeechComposer} from './SSpeechComposer'
@@ -12,13 +13,14 @@ import {SSpeechVoiceActivity} from './SSpeechVoiceActivity'
 interface SCharacterSpeechProps {
   /** Additional header controls; omission leaves the standard actions. */
   readonly headerActions?: JSX.Element
-  readonly chat: ReturnType<typeof useCharacterChat>
+  readonly chat: ReturnType<typeof useCharacterConversation>
   readonly selected?: boolean
   readonly moving?: boolean
   readonly anchor?: SpeechAnchor
   readonly target?: SpeechPoint
   readonly layout?: number
   readonly wrap?: boolean
+  readonly transcribe?: typeof transcribeAudio
   readonly voiceState?: VoiceStatus
   readonly voiceNotice?: string
   readonly onSelect?: () => void
@@ -117,6 +119,7 @@ export const SCharacterSpeech = (props: SCharacterSpeechProps) => {
           </Show>
           <SSpeechComposer
             continuous
+            transcribe={props.transcribe}
             voiceBusy={voiceBusy()}
             value={props.chat.draft()}
             disabled={props.chat.busy()}

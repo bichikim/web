@@ -4,6 +4,7 @@ import {SSelect} from './SSelect'
 
 interface SPoffoTrackingSettingsProps {
   readonly value?: PoffoTracking
+  readonly pointerLabel?: string
   readonly label?: string
   readonly onChange?: (value: PoffoTracking) => void | Promise<void>
 }
@@ -38,7 +39,15 @@ export const SPoffoTrackingSettings = (props: SPoffoTrackingSettingsProps) => {
   return (
     <SSelect
       label={props.label ?? uiText('트래킹 입력')}
-      options={OPTIONS}
+      options={
+        props.pointerLabel === undefined
+          ? OPTIONS
+          : OPTIONS.map((option) =>
+              option.value === 'cursor'
+                ? {...option, label: props.pointerLabel ?? option.label}
+                : option,
+            )
+      }
       value={props.value ?? 'off'}
       disabled={props.onChange === undefined}
       onChange={handleChange}

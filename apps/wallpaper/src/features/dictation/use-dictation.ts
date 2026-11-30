@@ -8,6 +8,8 @@ import type {DictationState} from './types'
 interface UseDictationProps {
   /** Enables capture by default; disabling cancels capture and discards pending transcripts. */
   readonly enabled?: Accessor<boolean>
+  /** Platform recognizer; omission uses Wallpaper desktop transcription. */
+  readonly transcribe?: typeof transcribeAudio
   /** Receives each completed utterance in order without submitting it; listening continues. */
   readonly onText?: (text: string) => void
   /** Reports capture and pending recognition activity; never called after disposal. */
@@ -49,7 +51,7 @@ export const useDictation = (props: UseDictationProps) => {
         signal.throwIfAborted()
         const settings = await preferences.read()
         signal.throwIfAborted()
-        const text = await transcribeAudio({...settings, audio, signal})
+        const text = await (props.transcribe ?? transcribeAudio)({...settings, audio, signal})
         signal.throwIfAborted()
         if (text.trim() !== '') {
           props.onText?.(text)

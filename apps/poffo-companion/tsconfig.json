@@ -1,0 +1,12 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "types": ["vite/client"],
+    "paths": {
+      "@pomo/*": ["../pomo/src/*"],
+      "src/*": ["../pomo/src/*"],
+      "@paraglide/message": ["../pomo/.i18n/paraglide/messages.js"]
+    }
+  },
+  "include": ["src", "browser", "playwright.config.ts", "vite.config.ts", "uno.config.ts"]
+}

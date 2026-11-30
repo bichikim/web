@@ -29,6 +29,8 @@ import {createTrackingFollower} from './create-tracking-follower'
 
 interface UseTrackingProps {
   readonly mode: Accessor<PoffoTracking>
+  /** Optional camera observations from the same view as the canvas. */
+  readonly localFace?: Accessor<FacePosition | null>
   readonly bindings: Accessor<PoffoTrackingBindings | undefined>
   readonly cameraSurface?: Accessor<CameraSurface | undefined>
   readonly options?: Accessor<PoffoTrackingOptions | undefined>
@@ -38,9 +40,27 @@ interface UseTrackingProps {
   readonly onError: (cause: unknown) => void
 }
 
+const followLocalCamera = (
+  face: Accessor<FacePosition | null> | undefined,
+  mode: PoffoTracking,
+  camera: (point: FacePosition) => void,
+) => {
+  if (face !== undefined && mode !== 'cursor') {
+    createEffect(() => {
+      const point = face()
+      if (point !== null) {
+        camera(point)
+      }
+    })
+  }
+}
+
 export const useTracking = (props: UseTrackingProps) => {
   const viewport = useViewport(
-    () => props.mode() === 'camera' && props.cameraSurface?.() === undefined,
+    () =>
+      props.localFace === undefined &&
+      props.mode() === 'camera' &&
+      props.cameraSurface?.() === undefined,
     (cause) => props.onError(cause),
   )
   createEffect(() => {
@@ -130,9 +150,12 @@ export const useTracking = (props: UseTrackingProps) => {
       follower.follow(cameraTarget)
     }
 
+    const {localFace} = props
+    const desktop = localFace === undefined && isTauri()
+    followLocalCamera(localFace, mode, camera)
     const subscription = crypto.randomUUID()
     const connect = async () => {
-      if (!isTauri()) {
+      if (!desktop) {
         const move = (event: PointerEvent) =>
           cursor({height: innerHeight, width: innerWidth, x: event.clientX, y: event.clientY})
         if (mode === 'cursor') {
@@ -171,7 +194,7 @@ export const useTracking = (props: UseTrackingProps) => {
       stop?.()
       follower.dispose()
       release(parameterIds)
-      if (isTauri() && mode === 'cursor') {
+      if (desktop && mode === 'cursor') {
         invoke('subscribe_poffo_cursor', {enabled: false, subscription}).catch(props.onError)
       }
     })

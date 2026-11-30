@@ -114,6 +114,8 @@ test('should share model history and retain the canvas and editor panels across 
   page,
 }) => {
   await page.goto('/')
+  await expect(page.getByRole('heading', {name: '캐릭터를 만들고, 일상에서 만나요.'})).toBeVisible()
+  await page.getByRole('link', {name: '웹 편집기 열기'}).click()
   await expect(page).toHaveURL(/\/editor(?:\?|$)/u)
   await page.getByRole('button', {name: '메인 메뉴'}).click()
   await page.getByLabel('불러오기', {exact: true}).setInputFiles({

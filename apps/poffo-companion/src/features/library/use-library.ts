@@ -1,0 +1,78 @@
+import {createMemo, createSignal, onMount} from 'solid-js'
+import ash from '../../../../wallpaper-web/public/models/white-cat/model.poffo?url'
+import {type CharacterFile, listCharacters, removeCharacter, saveCharacter} from './store'
+
+const ASH = {id: 'ash', name: 'Ash'}
+const SELECTED_CHARACTER = 'poffo-companion:character'
+const modelName = (file: File) => file.name.replace(/\.(?:poffo|json)$/iu, '').trim() || 'Poffo'
+
+export const useLibrary = () => {
+  const [files, setFiles] = createSignal<readonly CharacterFile[]>([])
+  const [selection, setSelection] = createSignal(localStorage.getItem(SELECTED_CHARACTER) ?? ASH.id)
+  const [error, setError] = createSignal<string | null>(null)
+  const [importing, setImporting] = createSignal(false)
+  const characters = createMemo(() => [ASH, ...files()])
+  const selected = createMemo(() => characters().find(({id}) => id === selection()) ?? ASH)
+  const select = (id: string) => {
+    setSelection(id)
+    localStorage.setItem(SELECTED_CHARACTER, id)
+  }
+  onMount(() => {
+    listCharacters()
+      .then(setFiles)
+      .catch(() => setError('캐릭터 보관함을 읽을 수 없어요.'))
+  })
+  const load = async (id: string): Promise<string | Blob> => {
+    if (id === ASH.id) {
+      const response = await fetch(ash)
+      if (!response.ok) {
+        throw new Error('기본 캐릭터를 불러올 수 없어요.')
+      }
+      return response.blob()
+    }
+    const file = files().find((entry) => entry.id === id)
+    if (file === undefined) {
+      throw new Error('캐릭터 파일을 찾지 못했어요.')
+    }
+    return file.source
+  }
+  const importFile = async (file: File) => {
+    if (importing()) {
+      return
+    }
+    setImporting(true)
+    setError(null)
+    try {
+      const {preparePuppetDocument} = await import('@winter-love/puppet/player')
+      const result = await preparePuppetDocument({source: file})
+      if (!result.ok) {
+        setError('올바른 Poffo 파일을 선택해 주세요.')
+        return
+      }
+      const character = {id: crypto.randomUUID(), name: modelName(file), source: file}
+      await saveCharacter(character)
+      setFiles((current) => [...current, character])
+      select(character.id)
+    } catch {
+      setError('캐릭터를 등록할 수 없어요.')
+    } finally {
+      setImporting(false)
+    }
+  }
+  const remove = async (id: string) => {
+    if (id === ASH.id) {
+      return
+    }
+    try {
+      await removeCharacter(id)
+      setFiles((current) => current.filter((entry) => entry.id !== id))
+      if (selection() === id) {
+        select(ASH.id)
+      }
+      setError(null)
+    } catch {
+      setError('캐릭터를 삭제할 수 없어요.')
+    }
+  }
+  return {characters, error, importFile, importing, load, remove, select, selected}
+}

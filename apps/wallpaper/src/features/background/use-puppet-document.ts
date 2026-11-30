@@ -14,6 +14,8 @@ interface PreparedAsset {
 export interface PuppetDocumentSource {
   /** Latest prepared document, retained while a replacement loads. */
   readonly document: Accessor<PreparedPuppetDocument | null>
+  readonly failed: Accessor<boolean>
+  readonly loading: Accessor<boolean>
   /** Whether the requested asset has finished preparation; failed replacements stay false. */
   readonly ready: Accessor<boolean>
 }
@@ -23,7 +25,7 @@ const CACHE_SIZE = 2
 export const usePuppetDocument = (props: UsePuppetDocumentProps): PuppetDocumentSource => {
   const asset = createMemo(props.assetId)
   const [document, setDocument] = createSignal<PreparedPuppetDocument | null>(null)
-  const [ready, setReady] = createSignal(false)
+  const [status, setStatus] = createSignal<'idle' | 'loading' | 'ready' | 'failed'>('idle')
   const cache = new Map<string, PreparedAsset>()
   let current: PreparedAsset | null = null
   const commit = (id: string, value: PreparedAsset) => {
@@ -35,12 +37,12 @@ export const usePuppetDocument = (props: UsePuppetDocumentProps): PuppetDocument
     }
     current = value
     setDocument(value.document)
-    setReady(true)
+    setStatus('ready')
   }
   createEffect(() => {
     const id = asset()
-    setReady(false)
     if (id === null) {
+      setStatus('idle')
       setDocument(null)
       return
     }
@@ -49,6 +51,7 @@ export const usePuppetDocument = (props: UsePuppetDocumentProps): PuppetDocument
       commit(id, cached)
       return
     }
+    setStatus('loading')
     const cancellation = new AbortController()
     onCleanup(() => cancellation.abort())
     const prepare = async () => {
@@ -79,9 +82,15 @@ export const usePuppetDocument = (props: UsePuppetDocumentProps): PuppetDocument
     }
     prepare().catch((cause: unknown) => {
       if (!cancellation.signal.aborted) {
+        setStatus('failed')
         props.onError(cause)
       }
     })
   })
-  return {document, ready}
+  return {
+    document,
+    failed: () => status() === 'failed',
+    loading: () => status() === 'loading',
+    ready: () => status() === 'ready',
+  }
 }

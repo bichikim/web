@@ -8,6 +8,8 @@ import type {DictationState} from './types'
 interface UseVoiceConversationProps {
   /** Disabling ends the mode and discards pending input; omission enables it. */
   readonly enabled?: Accessor<boolean>
+  /** Platform recognizer; omission uses Wallpaper desktop transcription. */
+  readonly transcribe?: typeof transcribeAudio
   /** Pauses listening during reply generation or narration; omission never pauses. */
   readonly paused?: Accessor<boolean>
   /** Sends one recognized utterance; completion allows the next turn once unpaused. */
@@ -60,7 +62,11 @@ export const useVoiceConversation = (props: UseVoiceConversationProps) => {
       setLevel(0)
       if (audio.length > 0) {
         setState('transcribing')
-        const text = await transcribeAudio({...settings, audio, signal: request.signal})
+        const text = await (props.transcribe ?? transcribeAudio)({
+          ...settings,
+          audio,
+          signal: request.signal,
+        })
         request.signal.throwIfAborted()
         setState('waiting')
         if (text.trim() !== '') {

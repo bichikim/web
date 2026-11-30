@@ -1,0 +1,20 @@
+{
+  "name": "@apps/poffo-companion",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@apps/wallpaper": "workspace:*",
+    "@tauri-apps/api": "2.12.4",
+    "@winter-love/puppet": "workspace:*",
+    "@winter-love/wallpaper": "workspace:*",
+    "solid-js": "catalog:"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "2.12.4",
+    "typescript": "catalog:",
+    "unocss": "catalog:",
+    "vite": "catalog:",
+    "vite-plugin-solid": "catalog:"
+  }
+}

@@ -113,7 +113,7 @@ export const createSynthesis = (): SynthesisClient => {
               reject(cause)
             }
           }
-          if (!isTauri()) {
+          if (!isTauri() || import.meta.env.VITE_POFFO_COMPANION === 'true') {
             send()
             return
           }

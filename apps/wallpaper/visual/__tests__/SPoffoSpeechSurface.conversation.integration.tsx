@@ -82,6 +82,7 @@ test('should resume character listening after the selected response finishes nar
     return {
       available: () => true,
       error: () => null,
+      playback: () => null,
       readoutId: () => undefined,
       status: voiceState,
       toggle: vi.fn(),
@@ -179,6 +180,7 @@ test.each(['top', 'bottom'] as const)(
       return {
         available: () => true,
         error: () => null,
+        playback: () => null,
         readoutId: () => undefined,
         status: () => 'idle',
         toggle: vi.fn(),

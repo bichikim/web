@@ -1,0 +1,56 @@
+import {invoke, isTauri} from '@tauri-apps/api/core'
+import type {CharacterConversationProvider} from '@apps/wallpaper/features/conversation/use-character-conversation'
+
+export const cloudError = (cause: unknown): string => {
+  switch (cause) {
+    case 'login':
+      return '설정에서 컴페니언 계정에 로그인해 주세요.'
+    case 'code':
+      return '이메일에서 받은 인증 코드를 확인해 주세요.'
+    case 'invalid-request':
+      return '입력 내용을 확인하고 다시 시도해 주세요.'
+    case 'limit':
+      return '요청이 많아요. 잠시 후에 다시 시도해 주세요.'
+    case 'not-configured':
+      return '클라우드 대화 서버가 아직 연결되지 않았어요.'
+    case 'connection':
+      return '인터넷 연결을 확인해 주세요.'
+    default:
+      return '컴페니언 서버에 연결하지 못했어요.'
+  }
+}
+
+export const cloudAccount = {
+  requestCode: (email: string) => invoke<void>('companion_request_code', {email}),
+  signedIn: () => (isTauri() ? invoke<boolean>('companion_signed_in') : Promise.resolve(false)),
+  signIn: (email: string, otp: string) => invoke<void>('companion_sign_in', {email, otp}),
+  signOut: () => invoke<void>('companion_sign_out'),
+}
+
+export const cloudProvider: CharacterConversationProvider = {
+  id: 'cloud',
+  notice: '클라우드에서 답변 생성 중',
+  async reply(messages, signal) {
+    if (!isTauri()) {
+      throw new Error('Android 앱에서 컴페니언 계정에 로그인해 주세요.')
+    }
+    signal.throwIfAborted()
+    const requestId = crypto.randomUUID()
+    const cancel = () => {
+      invoke('companion_cancel', {requestId}).catch((cause: unknown) => {
+        console.warn('Companion cancellation failed', cause)
+      })
+    }
+    signal.addEventListener('abort', cancel, {once: true})
+    try {
+      const result = await invoke<string>('companion_reply', {messages, requestId})
+      signal.throwIfAborted()
+      return result
+    } catch (cause) {
+      signal.throwIfAborted()
+      throw new Error(cloudError(cause))
+    } finally {
+      signal.removeEventListener('abort', cancel)
+    }
+  },
+}

@@ -7,8 +7,12 @@ export const loadModelAsset = async (url: string, modelPath?: string): Promise<A
     throw new Error('앱에 포함되지 않은 음성 파일이에요.')
   }
   const local = new URL('/voice-assets/', globalThis.location.href)
-  const path = new URL(file.path, file.path.endsWith('.onnx') ? (modelPath ?? local) : local).href
-  const response = await fetch(path, {cache: 'no-store'})
+  const weights = file.path.endsWith('.onnx')
+  const companion = weights && import.meta.env.VITE_POFFO_COMPANION === 'true'
+  const path = companion
+    ? file.url
+    : new URL(file.path, weights ? (modelPath ?? local) : local).href
+  const response = await fetch(path, {cache: companion ? 'force-cache' : 'no-store'})
   if (!response.ok) {
     throw new Error(`앱의 음성 파일을 읽지 못했어요. (${response.status})`)
   }
