@@ -14,12 +14,12 @@ const WATCH_KEY_BYTES = 24
 const MAX_ROOMS = 256
 const ROOM_LIFETIME_MS = 43_200_000
 const WAITING_ROOM_LIFETIME_MS = 300_000
-const CALLER_WINDOW_MS = 60_000
 const MAX_WAITING_PER_CALLER = 8
-const MAX_RECENT_PER_CALLER = 32
+const MAX_ROOMS_PER_CALLER = 24
 
 function expired(room: Room, now: number): boolean {
-  const lifetime = room.seats.claimed('opponent') ? ROOM_LIFETIME_MS : WAITING_ROOM_LIFETIME_MS
+  const lifetime =
+    room.connectedSeats.size === SIDES.length ? ROOM_LIFETIME_MS : WAITING_ROOM_LIFETIME_MS
   return (
     now - room.created > lifetime &&
     SIDES.every(
@@ -49,14 +49,14 @@ export class Rooms {
 
   atCallerLimit(caller: string, now: number): boolean {
     let waiting = 0
-    let recent = 0
+    let retained = 0
     for (const room of this.rooms.values()) {
-      if (room.creator === caller) {
-        waiting += Number(!room.seats.claimed('opponent') && !expired(room, now))
-        recent += Number(now - room.created < CALLER_WINDOW_MS)
+      if (room.creator === caller && !expired(room, now)) {
+        retained += 1
+        waiting += Number(!room.seats.claimed('opponent'))
       }
     }
-    return waiting >= MAX_WAITING_PER_CALLER || recent >= MAX_RECENT_PER_CALLER
+    return waiting >= MAX_WAITING_PER_CALLER || retained >= MAX_ROOMS_PER_CALLER
   }
 
   create(now: number, creator = ''): RoomTicket | null {
@@ -74,6 +74,7 @@ export class Rooms {
       agents: new Map(),
       changes: new RoomChanges(),
       code,
+      connectedSeats: new Set(),
       created: now,
       creator,
       duel: createDuel(),

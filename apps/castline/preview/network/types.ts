@@ -13,6 +13,7 @@ export interface Room {
   readonly agents: Map<string, number>
   readonly changes: RoomChanges
   readonly code: string
+  readonly connectedSeats: Set<Side>
   readonly created: number
   readonly creator: string
   readonly seats: RoomSeats

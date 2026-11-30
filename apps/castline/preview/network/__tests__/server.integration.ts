@@ -201,3 +201,61 @@ it('closes an evicted recovery session and keeps the controlling connection', as
   expect(controlling.status).toBe(200)
   await Promise.all([evicted.body?.cancel(), controlling.body?.cancel()])
 })
+
+it('rejects another stream for the same seat token before sending SSE headers', async () => {
+  const origin = await startServer()
+  const signal = AbortSignal.timeout(4_000)
+  const created = await fetch(`${origin}/api/rooms`, {method: 'POST', signal})
+  expect(created.status).toBe(201)
+  const host: RoomTicket = await created.json()
+  const connect = () =>
+    fetch(`${origin}/api/rooms/${host.code}/events`, {
+      headers: {authorization: `Bearer ${host.token}`},
+      signal,
+    })
+  const active = await Promise.all([connect(), connect()])
+  expect(active.map((response) => response.status)).toEqual([200, 200])
+
+  const refused = await connect()
+  expect(refused.status).toBe(429)
+  expect(refused.headers.get('content-type')).toContain('application/json')
+  await refused.body?.cancel()
+  await Promise.all(active.map((response) => response.body?.cancel()))
+})
+
+it('counts retained joined rooms against the caller limit and admits a room after expiry', async () => {
+  const origin = await startServer()
+  const signal = AbortSignal.timeout(4_000)
+  const create = () => fetch(`${origin}/api/rooms`, {method: 'POST', signal})
+  const now = Date.now()
+  const clock = vi.spyOn(Date, 'now').mockReturnValue(now)
+  try {
+    for (let group = 0; group < 6; group += 1) {
+      clock.mockReturnValue(now + group * 20_000)
+      // eslint-disable-next-line no-await-in-loop -- Guests join each batch before the next batch starts.
+      await Promise.all(
+        Array.from({length: 4}, async () => {
+          const created = await create()
+          expect(created.status).toBe(201)
+          const host: RoomTicket = await created.json()
+          const joined = await fetch(`${origin}/api/rooms/${host.code}/join`, {
+            method: 'POST',
+            signal,
+          })
+          expect(joined.status).toBe(201)
+          await joined.body?.cancel()
+        }),
+      )
+    }
+    const limited = await create()
+    expect(limited.status).toBe(429)
+    await limited.body?.cancel()
+
+    clock.mockReturnValue(now + 5 * 60 * 1000 + 1)
+    const admitted = await create()
+    expect(admitted.status).toBe(201)
+    await admitted.body?.cancel()
+  } finally {
+    clock.mockRestore()
+  }
+})

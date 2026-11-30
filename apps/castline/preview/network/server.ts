@@ -130,6 +130,7 @@ function attachAgent({room, seat}: {room: Room; seat: RoomTicket}): void {
   const now = Date.now()
   const active = hasActiveAgent(room, seat.token, now)
   room.agents.set(seat.token, now + AGENT_IDLE_MS)
+  room.connectedSeats.add(seat.side)
   if (!active) {
     broadcast(room)
   }
@@ -314,7 +315,9 @@ async function seatAction(
   const {request, response, url} = connection
   switch (route) {
     case 'GET events':
-      connect(response, room, seat)
+      if (!connect(response, room, seat)) {
+        json(response, 429, {message: '플레이어 연결 한도에 도달했습니다.'})
+      }
       return
     case 'GET seat':
       json(response, 200, {ok: true})
@@ -426,7 +429,9 @@ function serveWatch(
   if (!room) {
     json(response, 404, {message: '관전할 대결방을 찾을 수 없습니다.'})
   } else if (action === 'events') {
-    watch(response, room)
+    if (!watch(response, room)) {
+      json(response, 429, {message: '관전 연결 한도에 도달했습니다.'})
+    }
   } else {
     json(response, 200, {ok: true})
   }

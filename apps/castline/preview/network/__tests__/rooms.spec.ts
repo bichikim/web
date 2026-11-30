@@ -26,6 +26,8 @@ describe('Rooms', () => {
   it('should prune an idle room only after the lifetime boundary', () => {
     const {room, rooms} = createRoom()
     room.seats.join('opponent')
+    room.connectedSeats.add('wizard')
+    room.connectedSeats.add('opponent')
     expect(rooms.create(expires)).not.toBeNull()
     expect(rooms.get(room.code)).toBe(room)
 
@@ -67,16 +69,36 @@ describe('room admission', () => {
     expect(rooms.atCallerLimit('192.0.2.2', started)).toBe(false)
     expect(rooms.atCallerLimit(caller, idleExpiry)).toBe(false)
   })
-  it('should count recent allocations even after a guest joins each room', () => {
+  it('should count joined allocations across creation windows and release expired capacity', () => {
     const rooms = new Rooms()
     const caller = '192.0.2.1'
-    for (let count = 0; count < 32; count += 1) {
-      const host = rooms.create(started, caller)
+    const firstWindow = Array.from({length: 12}, () => rooms.create(started, caller))
+    for (const host of firstWindow) {
       if (host) {
         rooms.get(host.code)?.seats.join('opponent')
       }
     }
-    expect(rooms.atCallerLimit(caller, started)).toBe(true)
-    expect(rooms.atCallerLimit(caller, started + 60_000)).toBe(false)
+    const second = started + 60_000
+    expect(rooms.atCallerLimit(caller, second)).toBe(false)
+    const secondWindow = Array.from({length: 12}, () => rooms.create(second, caller))
+    for (const host of secondWindow) {
+      if (host) {
+        rooms.get(host.code)?.seats.join('opponent')
+      }
+    }
+    expect(rooms.atCallerLimit(caller, second + 60_000)).toBe(true)
+    expect(rooms.atCallerLimit('192.0.2.2', second + 60_000)).toBe(false)
+    expect(rooms.atCallerLimit(caller, started + 5 * 60 * 1000 + 1)).toBe(false)
   })
+})
+
+it('should expire an idle room on the short lifetime if the guest never connects', () => {
+  const {room, rooms} = createRoom()
+  expect(room.seats.join('opponent')).not.toBeNull()
+
+  const boundary = started + 5 * 60 * 1000
+  expect(rooms.create(boundary)).not.toBeNull()
+  expect(rooms.get(room.code)).toBe(room)
+  expect(rooms.create(boundary + 1)).not.toBeNull()
+  expect(rooms.get(room.code) === undefined).toBe(true)
 })

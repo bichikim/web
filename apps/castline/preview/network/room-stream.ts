@@ -3,10 +3,13 @@ import {type Side, SIDES} from '../duel/types'
 import {hasActiveAgent} from './agent-presence'
 import {type RoomLinks, type RoomSnapshot, type RoomTicket} from './protocol'
 import {recordedLog} from './replay'
-import {type Room, type RoomStream} from './types'
+import {openRoomStream} from './room-sse'
+import {type Room} from './types'
 import {publicDuel, publicPacket} from './visibility'
 
-const httpOk = 200
+const MAX_STREAMS_PER_TOKEN = 2
+const MAX_SEAT_STREAMS_PER_ROOM = 16
+const MAX_WATCH_STREAMS_PER_ROOM = 16
 
 export function watchPath(room: Room): string {
   return `/?watch=${room.watchKey}`
@@ -92,38 +95,41 @@ export function broadcast(room: Room): void {
   }
 }
 
-function openStream(response: ServerResponse): RoomStream {
-  response.writeHead(httpOk, {
-    'cache-control': 'no-store, no-transform',
-    'content-type': 'text/event-stream; charset=utf-8',
-    'x-accel-buffering': 'no',
-  })
-  response.flushHeaders()
-  return {
-    close: () => {
-      response.end()
-    },
-    send: (message) => {
-      response.write(message)
-    },
-  }
-}
-
-export function connect(response: ServerResponse, room: Room, seat: RoomTicket): void {
-  const stream = openStream(response)
+export function connect(response: ServerResponse, room: Room, seat: RoomTicket): boolean {
   const peers = room.peers[seat.side]
+  const seatStreams = room.peers.wizard.size + room.peers.opponent.size
+  const tokenStreams = [...peers.values()].filter((token) => token === seat.token).length
+  if (seatStreams >= MAX_SEAT_STREAMS_PER_ROOM || tokenStreams >= MAX_STREAMS_PER_TOKEN) {
+    return false
+  }
+
+  const wasConnected = connected(room, seat.side, Date.now())
+  const stream = openRoomStream(response)
   peers.set(stream, seat.token)
+  room.connectedSeats.add(seat.side)
   response.once('close', () => {
-    if (peers.delete(stream)) {
+    const now = Date.now()
+    const wasConnected = connected(room, seat.side, now)
+    if (peers.delete(stream) && wasConnected !== connected(room, seat.side, now)) {
       broadcast(room)
     }
   })
-  broadcast(room)
+
+  if (wasConnected === connected(room, seat.side, Date.now())) {
+    stream.send(streamPayload(room, seat))
+  } else {
+    broadcast(room)
+  }
+  return true
 }
 
-export function watch(response: ServerResponse, room: Room): void {
-  const stream = openStream(response)
+export function watch(response: ServerResponse, room: Room): boolean {
+  if (room.watchers.size >= MAX_WATCH_STREAMS_PER_ROOM) {
+    return false
+  }
+  const stream = openRoomStream(response)
   room.watchers.add(stream)
   response.once('close', () => room.watchers.delete(stream))
   stream.send(streamPayload(room))
+  return true
 }
