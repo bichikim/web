@@ -3,6 +3,7 @@ import {type IncomingMessage, type ServerResponse} from 'node:http'
 import {type Plugin, type PreviewServer, type ViteDevServer} from 'vite'
 import {createDuel} from '../duel/resolve-phase'
 import {serveGuide} from './agent-guide'
+import {AGENT_IDLE_MS, hasActiveAgent} from './agent-presence'
 import {agentLog, agentState} from './agent-state'
 import {claimHandoff, issueHandoff} from './handoff'
 import {type AgentAccess, type AgentReplayAccess, type AgentRooms, serveMcp} from './mcp'
@@ -11,6 +12,7 @@ import {recordedLog} from './replay'
 import {createOrderPlacement, type PlaceOrder, type SubmissionResult} from './room-orders'
 import {broadcast, connect, roomLinks, snapshot, watch, watchPath} from './room-stream'
 import {Rooms} from './rooms'
+import {allowsRoomTransport} from './transport'
 import {type Room} from './types'
 
 const maxBody = 12_000
@@ -115,12 +117,20 @@ async function resume(
   broadcast(room)
 }
 
-const readAgent = (room: Room, seat: RoomTicket) =>
-  agentState(snapshot(room, seat), room.changes.cursor)
+const seatRequired = '이 대결방의 자리 토큰이 필요합니다.'
+
+function readAgent(room: Room, seat: RoomTicket) {
+  if (!room.seats.authorize(seat.token)) {
+    throw new Error(seatRequired)
+  }
+  return agentState(snapshot(room, seat), room.changes.cursor)
+}
 
 function attachAgent({room, seat}: {room: Room; seat: RoomTicket}): void {
-  if (!room.agents.has(seat.token)) {
-    room.agents.add(seat.token)
+  const now = Date.now()
+  const active = hasActiveAgent(room, seat.token, now)
+  room.agents.set(seat.token, now + AGENT_IDLE_MS)
+  if (!active) {
     broadcast(room)
   }
 }
@@ -134,13 +144,17 @@ function agentRooms(rooms: Rooms, placeOrder: PlaceOrder): AgentRooms {
     return room
   }
 
-  function authorizeAgent({roomCode, seatToken}: AgentAccess) {
+  function authorizeAgent({roomCode, seatToken}: AgentAccess, refresh = true) {
     const room = findRoom(roomCode)
     const seat = room.seats.authorize(seatToken)
     if (!seat) {
-      throw new Error('이 대결방의 자리 토큰이 필요합니다.')
+      throw new Error(seatRequired)
     }
-    return {room, seat}
+    const client = {room, seat}
+    if (refresh) {
+      attachAgent(client)
+    }
+    return client
   }
 
   function authorizeReplay({roomCode, seatToken, replayToken}: AgentReplayAccess) {
@@ -188,7 +202,7 @@ function agentRooms(rooms: Rooms, placeOrder: PlaceOrder): AgentRooms {
       }
     },
     leave: (access) => {
-      const {room, seat} = authorizeAgent(access)
+      const {room, seat} = authorizeAgent(access, false)
       if (room.agents.delete(seat.token)) {
         broadcast(room)
       }
@@ -214,7 +228,6 @@ function agentRooms(rooms: Rooms, placeOrder: PlaceOrder): AgentRooms {
     },
     state: (access) => {
       const client = authorizeAgent(access)
-      attachAgent(client)
       return readAgent(client.room, client.seat)
     },
     submit: async (input) => {
@@ -228,7 +241,6 @@ function agentRooms(rooms: Rooms, placeOrder: PlaceOrder): AgentRooms {
     },
     takeControl: (access) => {
       const {room, seat} = authorizeAgent(access)
-      attachAgent({room, seat})
       transferControl(room, seat)
       return readAgent(room, seat)
     },
@@ -420,12 +432,23 @@ function serveWatch(
   }
 }
 
+function needsHttps(path: string, request: IncomingMessage): boolean {
+  return (
+    !allowsRoomTransport(request.socket) &&
+    (path === '/mcp' || path === '/agent.md' || roomRoute.test(path) || watchRoute.test(path))
+  )
+}
+
 export function createRoomHandler(workerEntry: URL) {
   const rooms = new Rooms()
   const placeOrder = createOrderPlacement(rooms, workerEntry)
   const agents = agentRooms(rooms, placeOrder)
   return async (request: IncomingMessage, response: ServerResponse): Promise<boolean> => {
     const url = new URL(request.url ?? '/', 'http://room.invalid')
+    if (needsHttps(url.pathname, request)) {
+      json(response, 403, {message: '외부 연결에는 HTTPS가 필요합니다.'})
+      return true
+    }
     if (url.pathname === '/mcp') {
       await serveMcp(request, response, agents, () => body(request)).catch((error: unknown) => {
         if (response.headersSent) {

@@ -341,6 +341,7 @@ export function landProjectile(combat: Combat, cast: Cast, quick: boolean): void
     events.push({cast, kind: 'counter', side, text: '연막으로 투사체가 빗나갔습니다.'})
     return
   }
+  const flight = flightDamage(combat, cast)
   if (
     position === 'center' &&
     cast.id !== 'meteor' &&
@@ -349,14 +350,14 @@ export function landProjectile(combat: Combat, cast: Cast, quick: boolean): void
   ) {
     for (const flank of ['left', 'right'] as const) {
       const location = {position: flank, side}
-      damageGround(combat, location, Math.floor(cast.damage / 2), cast)
+      damageGround(combat, location, Math.floor(flight / 2), cast)
       if (cast.id === 'water-ball' && occupants(duel, location).length > 0) {
         combat.fields.push({duration: 1, ...location, status: 'water'})
       }
     }
     return
   }
-  const result = guardProjectile(combat, cast, flightDamage(combat, cast), quick)
+  const result = guardProjectile(combat, cast, flight, quick)
   if (cast.id === 'meteor') {
     blast(combat, cast, result.damage, result.intercepted)
     return

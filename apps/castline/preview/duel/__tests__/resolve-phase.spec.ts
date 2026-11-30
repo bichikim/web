@@ -369,3 +369,37 @@ describe('reviewed duel rules', () => {
     expect(step(duel, bolt).flying[0]?.pierce).toBe(true)
   })
 })
+
+describe('projectile reviews', () => {
+  it('should split the boosted flight damage between both flanks', () => {
+    const initial = createDuel()
+    const left = cast('summon-boulder', 'self', 'left')
+    const right = cast('summon-boulder', 'self', 'right')
+    const prepared = step(initial, null, [left, right])
+    const duel = step(prepared)
+    duel.fighters.wizard.airborne = 1
+    duel.fighters.opponent.traps.push({from: duel.turn, id: 'bolt-split', through: duel.turn})
+    const flight = step(duel, cast('stone-bont', 'enemy'))
+    const result = step(flight)
+
+    expect(result.summons.map(({hp}) => hp)).toEqual(duel.summons.map(({hp}) => hp - 2))
+    expect(result.fighters.opponent.hp).toBe(duel.fighters.opponent.hp)
+  })
+
+  it.each([
+    ['ice-bolt', 'fire-bolt'],
+    ['fire-bolt', 'ice-bolt'],
+  ])('should reject a mixed-precision sequence %s then %s', (first, second) => {
+    const parts = [cast(first, 'enemy'), cast(second, 'enemy')]
+    expect(resolvePhase(createDuel(), {...cast('sequence'), parts}, null)).toMatchObject({
+      message: expect.stringContaining('시전 방식'),
+      ok: false,
+    })
+  })
+
+  it('should keep the submitted order within a same-precision sequence', () => {
+    const parts = [cast('stone-bont', 'enemy'), cast('fire-bolt', 'enemy')]
+    const main = step(createDuel(), {...cast('sequence'), parts})
+    expect(main.flying.map(({id}) => id)).toEqual(['stone-bont', 'fire-bolt'])
+  })
+})

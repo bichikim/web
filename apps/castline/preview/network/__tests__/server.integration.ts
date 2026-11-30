@@ -1,3 +1,5 @@
+import {Client} from '@modelcontextprotocol/sdk/client/index.js'
+import {StreamableHTTPClientTransport} from '@modelcontextprotocol/sdk/client/streamableHttp.js'
 import {once} from 'node:events'
 import {createServer} from 'node:http'
 import {expect, it, onTestFinished, vi} from 'vitest'
@@ -114,4 +116,88 @@ it('returns a tactic diagnostic from the worker and accepts a corrected order', 
   const accepted = await submit("magic.bolt('fire')")
   expect(accepted.status).toBe(200)
   expect(await accepted.json()).toEqual({ok: true})
+})
+
+it('keeps a waiting room for an active MCP controller and expires it after inactivity', async () => {
+  const origin = await startServer()
+  const created = await fetch(`${origin}/api/rooms`, {method: 'POST'})
+  expect(created.status).toBe(201)
+  const host: RoomTicket = await created.json()
+  const agent = new Client({name: 'castline-integration', version: '1.0.0'})
+  await agent.connect(new StreamableHTTPClientTransport(new URL('/mcp', origin)))
+  onTestFinished(() => agent.close())
+  const state = () =>
+    agent.callTool({
+      arguments: {roomCode: host.code, seatToken: host.token},
+      name: 'get_state',
+    })
+  const now = Date.now()
+  const clock = vi.spyOn(Date, 'now').mockReturnValue(now + 5 * 60 * 1000 + 1)
+  const create = () => fetch(`${origin}/api/rooms`, {method: 'POST'})
+  const seat = () =>
+    fetch(`${origin}/api/rooms/${host.code}/seat`, {
+      headers: {authorization: `Bearer ${host.token}`},
+    })
+  try {
+    expect((await state()).isError).toBeFalsy()
+    await (await create()).body?.cancel()
+    const active = await seat()
+    expect(active.status).toBe(200)
+    await active.body?.cancel()
+
+    clock.mockReturnValue(now + 5 * 60 * 1000 + 90_002)
+    await (await create()).body?.cancel()
+    const inactive = await seat()
+    expect(inactive.status).toBe(404)
+    await inactive.body?.cancel()
+  } finally {
+    clock.mockRestore()
+  }
+})
+
+it('closes an evicted recovery session and keeps the controlling connection', async () => {
+  const origin = await startServer()
+  const signal = AbortSignal.timeout(4_000)
+  const created = await fetch(`${origin}/api/rooms`, {method: 'POST', signal})
+  expect(created.status).toBe(201)
+  const host: RoomTicket = await created.json()
+  const room = `${origin}/api/rooms/${host.code}`
+  const links = await fetch(`${room}/links`, {
+    headers: {authorization: `Bearer ${host.token}`},
+    signal,
+  })
+  const own: RoomLinks = await links.json()
+  const key = new URLSearchParams(new URL(own.playerPath, origin).hash.slice(1)).get('player')
+  const claim = () =>
+    fetch(`${room}/claim`, {
+      body: JSON.stringify({key}),
+      method: 'POST',
+      signal,
+    })
+  const first = await claim()
+  expect(first.status).toBe(200)
+  const viewer: RoomTicket = await first.json()
+  const events = await fetch(`${room}/events`, {
+    headers: {authorization: `Bearer ${viewer.token}`},
+    signal,
+  })
+  expect(events.status).toBe(200)
+  const stream = events.body
+  if (stream === null) {
+    throw new Error('Expected a connected viewer')
+  }
+  const reader = stream.getReader()
+  expect((await reader.read()).done).toBe(false)
+  reader.releaseLock()
+
+  const more = await Promise.all(Array.from({length: 7}, claim))
+  expect(more.every((response) => response.status === 200)).toBe(true)
+  await Promise.all(more.map((response) => response.body?.cancel()))
+  await stream.pipeTo(new WritableStream())
+  const check = (ticket: RoomTicket) =>
+    fetch(`${room}/seat`, {headers: {authorization: `Bearer ${ticket.token}`}, signal})
+  const [evicted, controlling] = await Promise.all([check(viewer), check(host)])
+  expect(evicted.status).toBe(403)
+  expect(controlling.status).toBe(200)
+  await Promise.all([evicted.body?.cancel(), controlling.body?.cancel()])
 })

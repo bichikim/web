@@ -1,5 +1,6 @@
 import {type ServerResponse} from 'node:http'
 import {type Side, SIDES} from '../duel/types'
+import {hasActiveAgent} from './agent-presence'
 import {type RoomLinks, type RoomSnapshot, type RoomTicket} from './protocol'
 import {recordedLog} from './replay'
 import {type Room, type RoomStream} from './types'
@@ -24,15 +25,16 @@ export function roomLinks(room: Room, seat: RoomTicket): RoomLinks {
   }
 }
 
-function connected(room: Room, side: Side): boolean {
+function connected(room: Room, side: Side, now: number): boolean {
   const token = room.seats.controller(side)
   return (
     token !== undefined &&
-    (room.agents.has(token) || [...room.peers[side].values()].includes(token))
+    (hasActiveAgent(room, token, now) || [...room.peers[side].values()].includes(token))
   )
 }
 
 export function snapshot(room: Room, seat?: RoomTicket): RoomSnapshot {
+  const now = Date.now()
   const side = seat?.side
   const joined = room.seats.claimed('opponent')
   const latest = room.history.at(-1)
@@ -41,8 +43,8 @@ export function snapshot(room: Room, seat?: RoomTicket): RoomSnapshot {
     canControl: seat !== undefined && room.seats.canControl(seat),
     code: seat === undefined ? '' : room.code,
     connected: {
-      opponent: connected(room, 'opponent'),
-      wizard: connected(room, 'wizard'),
+      opponent: connected(room, 'opponent', now),
+      wizard: connected(room, 'wizard', now),
     },
     duel: publicDuel(room.duel, side),
     hasReplay: seat !== undefined && room.replays.available,
@@ -65,9 +67,21 @@ const streamPayload = (room: Room, seat?: RoomTicket): string =>
 
 export function broadcast(room: Room): void {
   room.changes.publish()
+  const now = Date.now()
+  for (const token of room.agents.keys()) {
+    if (!hasActiveAgent(room, token, now)) {
+      room.agents.delete(token)
+    }
+  }
   for (const side of SIDES) {
     for (const [peer, token] of room.peers[side]) {
-      peer.send(streamPayload(room, room.seats.authorize(token) ?? undefined))
+      const seat = room.seats.authorize(token)
+      if (seat) {
+        peer.send(streamPayload(room, seat))
+      } else {
+        room.peers[side].delete(peer)
+        peer.close()
+      }
     }
   }
   if (room.watchers.size > 0) {
@@ -100,8 +114,9 @@ export function connect(response: ServerResponse, room: Room, seat: RoomTicket):
   const peers = room.peers[seat.side]
   peers.set(stream, seat.token)
   response.once('close', () => {
-    peers.delete(stream)
-    broadcast(room)
+    if (peers.delete(stream)) {
+      broadcast(room)
+    }
   })
   broadcast(room)
 }

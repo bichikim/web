@@ -43,3 +43,30 @@ test('a new practice starts with an empty base tactic after leaving a room', asy
   await page.getByText('기본 전술 코드', {exact: true}).click()
   await expect(editor).toHaveValue('')
 })
+
+test('practice shows an opponent trap cue without disclosing its installation in the log', async ({
+  page,
+}) => {
+  await page.goto('/')
+  await page.getByRole('button', {name: '로컬 연습'}).click()
+  const log = page.getByLabel('전투 기록')
+  const pass = page.getByRole('button', {name: '넘기기'})
+  const phases = [
+    '1턴 · 메인 시전',
+    '1턴 · 찰나 시전',
+    '1턴 · 후속 시전',
+    '2턴 · 메인 시전',
+    '2턴 · 찰나 시전',
+    '2턴 · 후속 시전',
+    '3턴 · 메인 시전',
+    '3턴 · 후속 시전',
+  ]
+  for (const name of phases) {
+    // eslint-disable-next-line no-await-in-loop -- Each order advances the duel from the previous phase.
+    await pass.click()
+    // eslint-disable-next-line no-await-in-loop -- The log records each phase only after it resolves.
+    await expect(log.getByRole('heading', {name})).toBeVisible()
+  }
+  await expect(page.getByText('상대 함정', {exact: true})).toBeVisible()
+  await expect(log.getByText(/투사체 감지 설치/u)).toHaveCount(0)
+})

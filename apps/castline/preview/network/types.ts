@@ -10,7 +10,7 @@ export interface RoomStream {
 }
 
 export interface Room {
-  readonly agents: Set<string>
+  readonly agents: Map<string, number>
   readonly changes: RoomChanges
   readonly code: string
   readonly created: number

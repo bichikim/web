@@ -16,6 +16,7 @@ import {
 } from '../network/client'
 import {type LogRow, type RoomSnapshot, type RoomTicket} from '../network/protocol'
 import {forgetTabSeat, restoreSeat} from '../network/seat-storage'
+import {publicEvents} from '../network/visibility'
 import {type DuelStage} from '../presentation/types'
 import {type Issue} from '../tactics/execute'
 import {skippedTactic, type TacticSubmission} from '../tactics/source'
@@ -266,12 +267,13 @@ export function useDuel(options: UseDuelOptions) {
         setError(result.message)
         return
       }
-      await options.stage()?.play({after: result.duel, before, events: result.events})
+      const events = publicEvents(result.events, 'wizard')
+      await options.stage()?.play({after: result.duel, before, events})
       if (generation === token) {
         setHistory((rows) => [
           ...rows,
           {
-            events: result.events,
+            events,
             phase: active,
             source: source.trim() ? source : (base ?? ''),
             trace: command.trace,

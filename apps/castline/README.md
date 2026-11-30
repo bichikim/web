@@ -20,7 +20,7 @@ pnpm exec vite build apps/castline/preview --config apps/castline/preview/vite.c
 node apps/castline/preview/dist/server/host.js apps/castline/preview/dist/web
 ```
 
-Node.js 서버의 기본 주소는 `127.0.0.1:4197`입니다. 환경 변수 `CASTLINE_HOST`와 `CASTLINE_PORT`로 바인딩 주소를 지정할 수 있습니다. 상대나 에이전트가 다른 기기에서 접속할 때는 해당 기기에서 도달할 수 있는 주소로 방을 열고 초대 링크를 복사합니다. 대결방과 경기 기록은 실행 중인 서버 메모리에 보관합니다.
+Node.js 서버의 기본 주소는 `127.0.0.1:4197`입니다. 환경 변수 `CASTLINE_HOST`와 `CASTLINE_PORT`로 바인딩 주소를 지정할 수 있습니다. 다른 기기에서 접속하려면 도달 가능한 바인딩 주소와 PEM 인증서·개인 키 파일 경로를 각각 `CASTLINE_TLS_CERT`, `CASTLINE_TLS_KEY`로 설정하고 HTTPS 주소에서 초대 링크를 복사합니다. 평문 HTTP는 루프백에서만 허용합니다. 대결방과 경기 기록은 실행 중인 서버 메모리에 보관합니다.
 
 ## 사람과 에이전트 초대
 

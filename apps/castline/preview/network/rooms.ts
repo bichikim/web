@@ -1,5 +1,7 @@
 import {randomBytes} from 'node:crypto'
 import {createDuel} from '../duel/resolve-phase'
+import {SIDES} from '../duel/types'
+import {hasActiveAgent} from './agent-presence'
 import {type RoomTicket} from './protocol'
 import {ReplayArchive} from './replay'
 import {RoomChanges} from './room-changes'
@@ -18,7 +20,12 @@ const MAX_RECENT_PER_CALLER = 32
 
 function expired(room: Room, now: number): boolean {
   const lifetime = room.seats.claimed('opponent') ? ROOM_LIFETIME_MS : WAITING_ROOM_LIFETIME_MS
-  return now - room.created > lifetime && !room.peers.wizard.size && !room.peers.opponent.size
+  return (
+    now - room.created > lifetime &&
+    SIDES.every(
+      (side) => !room.peers[side].size && !hasActiveAgent(room, room.seats.controller(side), now),
+    )
+  )
 }
 
 const makeCode = (): string =>
@@ -64,7 +71,7 @@ export class Rooms {
     }
 
     const room: Room = {
-      agents: new Set(),
+      agents: new Map(),
       changes: new RoomChanges(),
       code,
       created: now,

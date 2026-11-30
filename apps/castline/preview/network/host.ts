@@ -1,10 +1,17 @@
 /* eslint-disable no-magic-numbers -- Standard HTTP statuses and the default Castline port. */
 import {createReadStream} from 'node:fs'
-import {stat} from 'node:fs/promises'
-import {createServer, type IncomingMessage, type ServerResponse} from 'node:http'
+import {readFile, stat} from 'node:fs/promises'
+import {
+  createServer,
+  type IncomingMessage,
+  type RequestListener,
+  type ServerResponse,
+} from 'node:http'
+import {createServer as createTlsServer} from 'node:https'
 import {extname, isAbsolute, relative, resolve} from 'node:path'
 import {isMainThread} from 'node:worker_threads'
 import {createRoomHandler} from './server'
+import {requireTlsForBind} from './transport'
 
 const CONTENT_TYPES: Readonly<Record<string, string>> = {
   '.css': 'text/css; charset=utf-8',
@@ -61,7 +68,15 @@ async function deliver(request: IncomingMessage, response: ServerResponse): Prom
 }
 
 if (isMainThread) {
-  createServer((request, response) => {
+  const certFile = process.env.CASTLINE_TLS_CERT
+  const keyFile = process.env.CASTLINE_TLS_KEY
+  if (Boolean(certFile) !== Boolean(keyFile)) {
+    throw new Error('CASTLINE_TLS_CERT와 CASTLINE_TLS_KEY를 함께 설정하세요.')
+  }
+  const secure = Boolean(certFile && keyFile)
+  requireTlsForBind(host, secure)
+
+  const listener: RequestListener = (request, response) => {
     deliver(request, response).catch((error: unknown) => {
       console.error(error)
       if (response.headersSent) {
@@ -70,7 +85,14 @@ if (isMainThread) {
         message(response, 500, 'Castline 서버에서 요청을 처리할 수 없습니다.')
       }
     })
-  }).listen(port, host, () => console.log(`Castline · http://${host}:${port}/`))
+  }
+  const server =
+    certFile && keyFile
+      ? createTlsServer({cert: await readFile(certFile), key: await readFile(keyFile)}, listener)
+      : createServer(listener)
+  const address = host.includes(':') ? `[${host}]` : host
+  const scheme = secure ? 'https' : 'http'
+  server.listen(port, host, () => console.log(`Castline · ${scheme}://${address}:${port}/`))
 } else {
   await import('../tactics/server-thread.ts')
 }

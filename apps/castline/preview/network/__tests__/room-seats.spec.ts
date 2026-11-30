@@ -49,4 +49,17 @@ describe('RoomSeats', () => {
     expect(seats.join('opponent')).not.toBeNull()
     expect(seats.invitationKey()).toBeUndefined()
   })
+  it('should keep the controller and most recent viewers within the per-seat limit', () => {
+    const seats = new RoomSeats('ABCDEF')
+    const controller = seats.handoff('wizard')
+    const opponent = seats.handoff('opponent')
+    const recovery = seats.recoveryKey(controller)
+    const viewers = Array.from({length: 8}, () => seats.recover(recovery))
+    const oldest = viewers[0]
+    expect(oldest).not.toBeNull()
+    expect(seats.authorize(oldest?.token)).toBeNull()
+    expect(viewers.slice(1).every((seat) => seats.authorize(seat?.token) !== null)).toBe(true)
+    expect(seats.canControl(controller)).toBe(true)
+    expect(seats.authorize(opponent.token)).toEqual(opponent)
+  })
 })

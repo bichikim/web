@@ -96,7 +96,7 @@ const rules = `## MCP 연결
   \`magic.cancelCast()\`, \`magic.iceCover()\`, \`magic.prepareBarrier()\`, \`magic.arm(trapId)\`
 - 조합 재료   \`magic.projectile('fire' / 'water' / 'ice' / 'earth')\`, \`magic.sequence(...parts)\`,
   \`magic.modify(part, 'pierce')\`, \`magic.barrier('earth')\`, \`magic.frostField()\`,
-  \`magic.summon('dragon')\`을 \`cast()\`에 넣습니다. 연속 주문은 투사체 2~7개이며, 묶음과 관통은 각각 추가 무속성 마나 1을 씁니다.
+  \`magic.summon('dragon')\`을 \`cast()\`에 넣습니다. 연속 주문은 시전 방식이 같은 투사체 2~7개이며, 묶음과 관통은 각각 추가 무속성 마나 1을 씁니다.
 
 칸은 \`center\`, \`front\`, \`back\`, \`left\`, \`right\`입니다. 변수, 함수, 조건문, 삼항 연산자, 배열 및 \`for … of\`를 사용할 수
 있습니다. 외부 모듈, 네트워크, DOM, 배열의 프로토타입 메서드는 게임 API에서 제공하지 않습니다.

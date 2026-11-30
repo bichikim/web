@@ -3,6 +3,7 @@ import {type Side, SIDES} from '../duel/types'
 import {type RoomTicket} from './protocol'
 
 const KEY_BYTES = 24
+const MAX_SESSIONS_PER_SIDE = 8
 const key = (): string => randomBytes(KEY_BYTES).toString('base64url')
 
 export class RoomSeats {
@@ -73,6 +74,13 @@ export class RoomSeats {
   }
 
   private issue(side: Side): RoomTicket {
+    const sessions = [...this.readers.values()].filter((seat) => seat.side === side)
+    if (sessions.length >= MAX_SESSIONS_PER_SIDE) {
+      const oldestViewer = sessions.find((seat) => !this.canControl(seat))
+      if (oldestViewer) {
+        this.readers.delete(oldestViewer.token)
+      }
+    }
     const ticket = {code: this.code, side, token: key()}
     this.readers.set(ticket.token, ticket)
     return ticket

@@ -326,6 +326,9 @@ function prepareOrder(
     if (order.parts && !result.cast.projectile) {
       return reject('연속 주문에는 상대를 겨냥하는 투사체만 넣을 수 있습니다.')
     }
+    if (order.parts && casts.length > start && casts[start].precision !== result.cast.precision) {
+      return reject('연속 주문에는 시전 방식이 같은 투사체만 넣을 수 있습니다.')
+    }
     casts.push(result.cast)
     for (const element of [...ELEMENTS, 'mana'] as const) {
       const paid = result.cast.paid[element]
