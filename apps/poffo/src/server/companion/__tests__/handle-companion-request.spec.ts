@@ -1,7 +1,7 @@
 /** @vitest-environment node */
 import {afterEach, expect, test, vi} from 'vitest'
 import {handleCompanionRequest} from '../handle-companion-request'
-import type {CompanionEnvironment} from '../types'
+import type {CompanionEnvironment, CompanionRateLimit} from '../types'
 
 const origin = 'https://companion.example'
 const authUrl = 'https://companion.neonauth.example/neondb/auth'
@@ -9,7 +9,7 @@ const cookie = '__Secure-neon-auth.session_token=companion-test-session'
 const messages = [{content: '안녕', role: 'user'}]
 
 const setup = () => {
-  const rateLimit = vi.fn(async () => true)
+  const rateLimit = vi.fn<CompanionRateLimit>(async () => true)
   const env: CompanionEnvironment = {
     COMPANION_OPENAI_KEY: 'test-openai-key',
     COMPANION_OPENAI_MODEL: 'test-openai-model',
@@ -53,6 +53,35 @@ test('should request a sign-in code from the dedicated auth instance', async () 
       redirect: 'manual',
     }),
   )
+})
+
+test.each([
+  ['auth:send:cooldown:', 1, 60],
+  ['auth:send:hour:', 5, 3600],
+] as const)(
+  'should reject OTP delivery when the %s limit is reached',
+  async (prefix, cap, seconds) => {
+    const {rateLimit, send, upstream} = setup()
+    rateLimit.mockImplementation(async (key) => !key.startsWith(prefix))
+    upstream.mockResolvedValueOnce(new Response(null))
+    const response = await send('/api/v1/auth/code', {email: 'user@example.com'})
+
+    expect(response.status).toBe(429)
+    expect(rateLimit).toHaveBeenCalledWith(expect.stringContaining(prefix), cap, seconds)
+    expect(upstream).not.toHaveBeenCalled()
+  },
+)
+
+test('should check a submitted OTP independently of the delivery limits', async () => {
+  const {rateLimit, send, upstream} = setup()
+  rateLimit.mockImplementation(async (key) => !key.startsWith('auth:send:'))
+  upstream.mockResolvedValueOnce(new Response(null, {headers: {'Set-Cookie': cookie}}))
+  const response = await send('/api/v1/auth/sign-in', {email: 'user@example.com', otp: '123456'})
+
+  expect(response.status).toBe(204)
+  expect(rateLimit).toHaveBeenCalledTimes(2)
+  expect(rateLimit).toHaveBeenCalledWith('auth:ip:127.0.0.1', 5)
+  expect(rateLimit).toHaveBeenCalledWith(expect.stringContaining('auth:email:'), 5)
 })
 
 test('should publish only the login cookie after successful code sign-in', async () => {

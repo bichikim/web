@@ -4,9 +4,9 @@ import type {CompanionRateLimit} from './types.js'
 
 let rateLimit: CompanionRateLimit | undefined
 
-const limitRequest: CompanionRateLimit = (key, limit) => {
+const limitRequest: CompanionRateLimit = (key, limit, windowSeconds) => {
   rateLimit ??= createPostgresRateLimit(process.env.DATABASE_URL)
-  return rateLimit(key, limit)
+  return rateLimit(key, limit, windowSeconds)
 }
 
 export default {

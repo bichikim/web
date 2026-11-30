@@ -4,12 +4,13 @@ import {z} from 'zod'
 import type {CompanionRateLimit} from './types.js'
 
 const QUERY_TIMEOUT = 4000
+const DEFAULT_WINDOW_SECONDS = 60
 const counter = z.object({count: z.number().int().positive()})
 
 export const createPostgresRateLimit = (url: string | undefined): CompanionRateLimit => {
   const sql = url ? neon(url) : undefined
 
-  return async (key, limit) => {
+  return async (key, limit, windowSeconds = DEFAULT_WINDOW_SECONDS) => {
     if (sql === undefined) {
       throw new Error('Companion rate limit is not configured')
     }
@@ -18,7 +19,7 @@ export const createPostgresRateLimit = (url: string | undefined): CompanionRateL
       [
         sql.query(
           `INSERT INTO companion_rate_limits (key_hash, count, expires_at)
-          VALUES ($1, 1, now() + interval '1 minute')
+          VALUES ($1, 1, now() + make_interval(secs => $3::integer))
           ON CONFLICT (key_hash) DO UPDATE
           SET count = CASE
             WHEN companion_rate_limits.expires_at <= now() THEN 1
@@ -29,7 +30,7 @@ export const createPostgresRateLimit = (url: string | undefined): CompanionRateL
             ELSE companion_rate_limits.expires_at
           END
           RETURNING count`,
-          [digest, limit],
+          [digest, limit, windowSeconds],
         ),
         sql.query(
           `DELETE FROM companion_rate_limits

@@ -4,6 +4,9 @@ import {HTTP, json, readJson} from './http.js'
 import type {CompanionEnvironment, CompanionOptions} from './types.js'
 
 const AUTH_RATE_LIMIT = 5
+const OTP_RESEND_SECONDS = 60
+const OTP_HOUR_SECONDS = 3600
+const OTP_RECIPIENT_HOURLY_LIMIT = 5
 const AUTH_TIMEOUT = 12_000
 const AUTH_INPUT_BYTES = 4096
 const SESSION_BYTES = 16_384
@@ -81,11 +84,31 @@ export const requireAccount = async (
   return session.data.user.id
 }
 
-const authRateLimit = async (options: CompanionOptions, email: string): Promise<boolean> => {
+const recipientDigest = async (email: string): Promise<string> => {
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(email))
+  return Buffer.from(digest).toString('hex')
+}
+
+const allowCodeDelivery = async (options: CompanionOptions, email: string): Promise<boolean> => {
+  const {clientAddress, rateLimit} = options
+  if (!(await rateLimit(`auth:send:ip:${clientAddress}`, AUTH_RATE_LIMIT))) {
+    return false
+  }
+  const recipient = await recipientDigest(email)
+  if (!(await rateLimit(`auth:send:cooldown:${recipient}`, 1, OTP_RESEND_SECONDS))) {
+    return false
+  }
+  return rateLimit(`auth:send:hour:${recipient}`, OTP_RECIPIENT_HOURLY_LIMIT, OTP_HOUR_SECONDS)
+}
+
+const allowCodeVerification = async (
+  options: CompanionOptions,
+  email: string,
+): Promise<boolean> => {
+  const recipient = await recipientDigest(email)
   const [address, account] = await Promise.all([
     options.rateLimit(`auth:ip:${options.clientAddress}`, AUTH_RATE_LIMIT),
-    options.rateLimit(`auth:email:${Buffer.from(digest).toString('hex')}`, AUTH_RATE_LIMIT),
+    options.rateLimit(`auth:email:${recipient}`, AUTH_RATE_LIMIT),
   ])
   return address && account
 }
@@ -107,7 +130,7 @@ export const requestCode = async (
   if (!input.success) {
     return json({error: 'invalid_request'}, HTTP.BAD_REQUEST)
   }
-  if (!(await authRateLimit(options, input.data.email))) {
+  if (!(await allowCodeDelivery(options, input.data.email))) {
     return json({error: 'limit'}, HTTP.TOO_MANY_REQUESTS)
   }
   const response = await forwardAuth(request, options.env, '/email-otp/send-verification-otp', {
@@ -123,7 +146,7 @@ export const signIn = async (request: Request, options: CompanionOptions): Promi
   if (!input.success) {
     return json({error: 'invalid_request'}, HTTP.BAD_REQUEST)
   }
-  if (!(await authRateLimit(options, input.data.email))) {
+  if (!(await allowCodeVerification(options, input.data.email))) {
     return json({error: 'limit'}, HTTP.TOO_MANY_REQUESTS)
   }
   const response = await forwardAuth(request, options.env, '/sign-in/email-otp', input.data)

@@ -7,7 +7,11 @@ export interface CompanionEnvironment {
   NEON_AUTH_BASE_URL?: string | undefined
 }
 
-export type CompanionRateLimit = (key: string, limit: number) => Promise<boolean>
+export type CompanionRateLimit = (
+  key: string,
+  limit: number,
+  windowSeconds?: number,
+) => Promise<boolean>
 
 export interface CompanionOptions {
   readonly clientAddress: string
