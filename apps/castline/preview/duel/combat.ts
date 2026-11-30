@@ -18,6 +18,7 @@ export interface Combat {
   duel: Duel
   events: BattleEvent[]
   fields: GroundChange[]
+  preparedBarriers: Map<Side, number>
 }
 
 const PROTECTED_ELEMENTS = ['earth', 'fire', 'water', 'wind'] as const

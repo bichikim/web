@@ -101,6 +101,7 @@ export interface Cast {
   reachable: boolean
   pierce: boolean
   reference?: string
+  sequence?: string
   trapCopy?: boolean
   trap?: string
 }

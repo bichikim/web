@@ -371,6 +371,38 @@ describe('reviewed duel rules', () => {
 })
 
 describe('projectile reviews', () => {
+  it.each([
+    ['sequence', 5],
+    ['independent orders', 6],
+  ])('should resolve projectile terrain at the correct boundary for %s', (kind, damage) => {
+    const meteor = cast('meteor', 'enemy', 'front', 'overhead', 'small')
+    const secondTurn = step(step(step(createDuel(), null, meteor)))
+    const waterBall = cast('water-ball', 'enemy')
+    const fireBolt = cast('fire-bolt', 'enemy')
+    const parts = [waterBall, fireBolt]
+    const orders = kind === 'sequence' ? {...cast('sequence'), parts} : parts
+
+    expect(secondTurn.terrain.wizard.front?.status).toBe('burning')
+    const flight = step(secondTurn, null, orders)
+    const result = step(flight)
+    expect(result.terrain.wizard.front?.status).toBe('steam')
+    expect(result.fighters.wizard.hp).toBe(secondTurn.fighters.wizard.hp - damage)
+  })
+
+  it('should activate a prepared barrier after the current turn ends', () => {
+    const meteor = cast('meteor', 'enemy', 'center', 'overhead', 'small')
+    const followUp = step(step(createDuel(), meteor))
+    const secondTurn = step(followUp, null, cast('prepare-barrier'))
+
+    expect(followUp.fighters.opponent.hp).toBe(17)
+    expect(secondTurn.fighters.opponent).toMatchObject({barrier: 4, hp: 13})
+    const flight = step(secondTurn, cast('fire-bolt', 'enemy'))
+    const hit = step(flight)
+    expect(hit.fighters.opponent.hp).toBe(secondTurn.fighters.opponent.hp)
+    expect(hit.fighters.opponent.barrier).toBeLessThan(4)
+    expect(step(hit).fighters.opponent.barrier).toBe(0)
+  })
+
   it('should split the boosted flight damage between both flanks', () => {
     const initial = createDuel()
     const left = cast('summon-boulder', 'self', 'left')

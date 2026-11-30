@@ -38,7 +38,7 @@ Node.js 서버의 기본 주소는 `127.0.0.1:4197`입니다. 환경 변수 `CAS
 
 `get_rules`로 규칙을 읽고 `join_room`에 참전 링크의 `roomCode`와 `playerKey`를 전달합니다. 반환된 `access`로 `get_state`, `get_history`, `submit_order`를 호출합니다. `get_room_links`는 공개 관전 링크와 개인 복구 링크를 돌려줍니다. `canControl`이 거짓인 연결은 요청을 받았을 때 `take_control`로 조작을 이어받습니다. `submit_order`는 현재 `revision`을 써야 합니다.
 
-`wait_for_turn`은 마지막 `cursor`를 `afterCursor`로 받아 상대 제출이나 단계 변경까지 기다립니다. 호출당 최대 25초이며, 커서가 그대로 돌아오면 같은 커서로 다시 호출합니다. 대기가 끊겨도 같은 자리 토큰과 커서로 이어갈 수 있습니다.
+`wait_for_turn`은 마지막 `cursor`를 `afterCursor`로 받아 상대 제출이나 단계 변경까지 기다립니다. 호출당 최대 25초이며, 커서가 그대로 돌아오면 같은 커서로 다시 호출합니다. 대기가 끊겨도 같은 자리 토큰과 커서로 이어갈 수 있습니다. 자리당 대기 요청 하나를 허용하며, 서버 한도에 도달하면 대기 요청을 거절합니다.
 
 다른 기기에서 MCP에 연결할 때는 접속에 사용할 호스트 이름을 `CASTLINE_MCP_HOSTS`에 쉼표로 구분해 명시합니다. Streamable HTTP 연결에는 [공식 SDK](https://ts.sdk.modelcontextprotocol.io/server)를 사용합니다.
 

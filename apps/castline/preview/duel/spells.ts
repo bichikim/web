@@ -39,8 +39,7 @@ export function support(combat: Combat, cast: Cast): void {
       self.coverUntil = duel.turn + 1
       break
     case 'prepare-barrier':
-      self.barrier = 4
-      self.barrierUntil = duel.turn + 1
+      combat.preparedBarriers.set(source, 4)
       break
     case 'frost-field':
       for (const slot of POSITIONS) {

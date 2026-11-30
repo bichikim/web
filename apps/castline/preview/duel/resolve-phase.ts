@@ -134,10 +134,14 @@ function tickStateTraps(combat: Combat): void {
   }
 }
 
-function settle(combat: Combat): boolean {
+function settleGround(combat: Combat): void {
   applyGround(combat.duel, combat.fields, combat.events, (location, amount) =>
     damageGround(combat, location, amount),
   )
+}
+
+function settle(combat: Combat): boolean {
+  settleGround(combat)
   killSummons(combat)
   if (updateOutcome(combat)) {
     return true
@@ -325,12 +329,12 @@ function augmentFlights(combat: Combat, casts: Cast[]): Cast[] {
       }
     }
   }
-  return [...casts, ...additions]
+  return additions
 }
 
-function impacts(combat: Combat, flights: Cast[], quick: boolean): void {
+function impactBatch(combat: Combat, flights: Cast[], quick: boolean): void {
   const {duel} = combat
-  for (const cast of augmentFlights(combat, flights)) {
+  for (const cast of flights) {
     if (
       cast.reachable &&
       cast.target.position === 'center' &&
@@ -347,6 +351,24 @@ function impacts(combat: Combat, flights: Cast[], quick: boolean): void {
       text: `${SPELL_NAMES[cast.id]} 도착 · ${sideName(cast.target.side)} ${POS_NAMES[cast.target.position]}`,
     })
     landProjectile(combat, cast, quick)
+  }
+}
+
+function impacts(combat: Combat, flights: Cast[], quick: boolean): void {
+  const batches: Cast[][] = [[]]
+  const sequences = Map.groupBy(flights, (cast) => cast.sequence ?? cast.uid)
+  for (const sequence of sequences.values()) {
+    for (const [index, cast] of sequence.entries()) {
+      const batch = (batches[index] ??= [])
+      batch.push(cast)
+    }
+  }
+  batches.at(-1)?.push(...augmentFlights(combat, flights))
+  for (const [index, batch] of batches.entries()) {
+    if (index > 0) {
+      settleGround(combat)
+    }
+    impactBatch(combat, batch, quick)
   }
 }
 
@@ -493,6 +515,10 @@ function finishTurn(combat: Combat): void {
   }
   expire(duel)
   duel.turn += 1
+  for (const [side, amount] of combat.preparedBarriers) {
+    duel.fighters[side].barrier = amount
+    duel.fighters[side].barrierUntil = duel.turn
+  }
   duel.phase = 'main'
   settle(combat)
 }
@@ -524,7 +550,7 @@ export function resolvePhase(duelState: Duel, player: Orders, opponent: Orders):
   }
   const enemy = prepare(duelState, 'opponent', opponent)
   const duel = structuredClone(duelState)
-  const combat: Combat = {duel, events: [], fields: []}
+  const combat: Combat = {duel, events: [], fields: [], preparedBarriers: new Map()}
   spendMana(combat, 'wizard', wizard.costs)
   if (enemy.ok) {
     spendMana(combat, 'opponent', enemy.costs)

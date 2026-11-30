@@ -4,6 +4,7 @@ import {once} from 'node:events'
 import {createServer} from 'node:http'
 import {expect, it, onTestFinished, vi} from 'vitest'
 import {type RoomLinks, type RoomTicket} from '../protocol'
+import {RoomChanges} from '../room-changes'
 import {createRoomHandler} from '../server'
 
 async function startServer(): Promise<string> {
@@ -116,6 +117,72 @@ it('returns a tactic diagnostic from the worker and accepts a corrected order', 
   const accepted = await submit("magic.bolt('fire')")
   expect(accepted.status).toBe(200)
   expect(await accepted.json()).toEqual({ok: true})
+})
+
+it('returns an MCP tool error for an extra wait on the same seat and admits a later wait', async () => {
+  const origin = await startServer()
+  const created = await fetch(`${origin}/api/rooms`, {method: 'POST'})
+  expect(created.status).toBe(201)
+  const host: RoomTicket = await created.json()
+  const agent = new Client({name: 'castline-integration', version: '1.0.0'})
+  await agent.connect(new StreamableHTTPClientTransport(new URL('/mcp', origin)))
+  onTestFinished(() => agent.close())
+
+  const access = {roomCode: host.code, seatToken: host.token}
+  const state = await agent.callTool({arguments: access, name: 'get_state'})
+  const data = state.structuredContent
+  if (
+    typeof data !== 'object' ||
+    data === null ||
+    !('cursor' in data) ||
+    typeof data.cursor !== 'number'
+  ) {
+    throw new Error('MCP state did not include a cursor.')
+  }
+  const {cursor} = data
+  const registered = Promise.withResolvers<RoomChanges>()
+  const waitAfter = RoomChanges.prototype.waitAfter
+  const listener = vi
+    .spyOn(RoomChanges.prototype, 'waitAfter')
+    .mockImplementationOnce(function observeWait(this: RoomChanges, version, signal) {
+      const waiting = waitAfter.call(this, version, signal)
+      registered.resolve(this)
+      return waiting
+    })
+  onTestFinished(() => {
+    listener.mockRestore()
+  })
+
+  const wait = (afterCursor: number, waitMs: number) =>
+    agent.callTool({
+      arguments: {...access, afterCursor, waitMs},
+      name: 'wait_for_turn',
+    })
+  const first = wait(cursor, 3_000)
+  const changes = await Promise.race([
+    registered.promise,
+    first.then(() => {
+      throw new Error('The first wait completed without registering.')
+    }),
+  ])
+
+  const extra = await wait(cursor, 100)
+  expect(extra.isError).toBe(true)
+  expect(extra.content).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({
+        text: expect.stringContaining('동시에 기다리는 요청이 너무 많습니다'),
+      }),
+    ]),
+  )
+  changes.publish()
+  const completed = await first
+  expect(completed.isError).toBeFalsy()
+  expect(completed.structuredContent).toMatchObject({cursor: cursor + 1})
+
+  const next = await wait(cursor + 1, 1)
+  expect(next.isError).toBeFalsy()
+  expect(next.structuredContent).toMatchObject({cursor: cursor + 1})
 })
 
 it('keeps a waiting room for an active MCP controller and expires it after inactivity', async () => {

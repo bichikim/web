@@ -11,6 +11,7 @@ import {type RoomTicket} from './protocol'
 import {recordedLog} from './replay'
 import {createOrderPlacement, type PlaceOrder, type SubmissionResult} from './room-orders'
 import {broadcast, connect, roomLinks, snapshot, watch, watchPath} from './room-stream'
+import {RoomWaits} from './room-waits'
 import {Rooms} from './rooms'
 import {allowsRoomTransport} from './transport'
 import {type Room} from './types'
@@ -137,6 +138,7 @@ function attachAgent({room, seat}: {room: Room; seat: RoomTicket}): void {
 }
 
 function agentRooms(rooms: Rooms, placeOrder: PlaceOrder): AgentRooms {
+  const waits = new RoomWaits()
   function findRoom(code: string): Room {
     const room = rooms.get(code)
     if (!room) {
@@ -248,7 +250,7 @@ function agentRooms(rooms: Rooms, placeOrder: PlaceOrder): AgentRooms {
     wait: async (access, cursor, signal) => {
       const {room, seat} = authorizeAgent(access)
       if (room.duel.phase !== 'ended') {
-        await room.changes.waitAfter(cursor, signal)
+        await waits.wait(room.changes, seat.side, cursor, signal)
       }
       return readAgent(room, seat)
     },
