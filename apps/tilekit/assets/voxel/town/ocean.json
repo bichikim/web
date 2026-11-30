@@ -1,0 +1,10 @@
+{
+  "resolution": 8,
+  "size": [80, 0.125, 68],
+  "materials": {
+    "water": {"color": "#5199A8"}
+  },
+  "operations": [
+    {"shape": "box", "center": [0, 0.0625, 0], "size": [80, 0.125, 68], "material": "water"}
+  ]
+}

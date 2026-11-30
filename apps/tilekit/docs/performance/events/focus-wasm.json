@@ -1,0 +1,5718 @@
+{
+  "state": "complete",
+  "metadata": {
+    "source": {
+      "../src/allocator.rs": "e631230d81155069e11cfe5f798d2145a363f8f97a13bc7ce100793e7a3354fe",
+      "../src/lib.rs": "93ce9e6da5ac90ffbbecf097cb3527d81b2707ec0cc52d248bfc05d51474698a",
+      "Cargo.lock": "a9f4b2709768adab4788f4dde441e119eabf16bd4beea15272f0c95c1d4bcbfb",
+      "Cargo.toml": "446b985dd075fb1a166bece9d925541fb8cba95cfbfb894e1d183a1d73727df4",
+      "build.rs": "3197797509593268d4c8e33dc3e33245d173ec4be367a171bb2d55212a9c19b9",
+      "candidates/array/compact.luau": "5ef54efbf4bc36a352315250e1f8c5051d3b1dc87e2ce9ea97bf30a54a52c67f",
+      "candidates/array/dispatch.luau": "c1d73604f4c28d09c1d5e737fa702d7d0e959a3c3a6e5ee41eb3c45a343ac066",
+      "candidates/array/events.rs": "d42c754754c232a2663bad8a31db49afd8713d06ea755547deb1dd95068cef2a",
+      "candidates/array/script.rs": "03f3b5c9b9e1aa38bb6d99956bd4c00884c1b94a2c9a7b1133f33902ccb5d2ed",
+      "candidates/flat/compact.luau": "5ef54efbf4bc36a352315250e1f8c5051d3b1dc87e2ce9ea97bf30a54a52c67f",
+      "candidates/flat/dispatch.luau": "d59ccab74ebb7753ce6457f033617ab9d83336b64976ae74b9f8dfbbc2ef018d",
+      "candidates/flat/events.rs": "d42c754754c232a2663bad8a31db49afd8713d06ea755547deb1dd95068cef2a",
+      "candidates/flat/script.rs": "5ecfee34aec8053a48234852a178f55fc312a60432a003e0abbb3d641b77fba4",
+      "candidates/indexed/compact.luau": "5ef54efbf4bc36a352315250e1f8c5051d3b1dc87e2ce9ea97bf30a54a52c67f",
+      "candidates/indexed/dispatch.luau": "c1d73604f4c28d09c1d5e737fa702d7d0e959a3c3a6e5ee41eb3c45a343ac066",
+      "candidates/indexed/events.rs": "d42c754754c232a2663bad8a31db49afd8713d06ea755547deb1dd95068cef2a",
+      "candidates/indexed/script.rs": "c142eb09b452de11eefedac869c9838d81242e8f76d3f68124c1c9cff079a1eb",
+      "candidates/linked/compact.luau": "5ef54efbf4bc36a352315250e1f8c5051d3b1dc87e2ce9ea97bf30a54a52c67f",
+      "candidates/linked/dispatch.luau": "e49e13d7657583954aa49010d1e120a2b840c9ceb254e0de9fedf36ef37aec00",
+      "candidates/linked/events.rs": "d42c754754c232a2663bad8a31db49afd8713d06ea755547deb1dd95068cef2a",
+      "candidates/linked/script.rs": "fbfad9448bb41fece7e18ee18636fdc361142a6b7c6145ec9cd6bd2b09d72356",
+      "candidates/routed/compact.luau": "5ef54efbf4bc36a352315250e1f8c5051d3b1dc87e2ce9ea97bf30a54a52c67f",
+      "candidates/routed/dispatch.luau": "c1d73604f4c28d09c1d5e737fa702d7d0e959a3c3a6e5ee41eb3c45a343ac066",
+      "candidates/routed/events.rs": "d42c754754c232a2663bad8a31db49afd8713d06ea755547deb1dd95068cef2a",
+      "candidates/routed/script.rs": "eeb0310d2905222d050c107d1f6b51392bdea94467cf4dc3b5bbdeb5824135f5",
+      "candidates/snapshot/compact.luau": "5ef54efbf4bc36a352315250e1f8c5051d3b1dc87e2ce9ea97bf30a54a52c67f",
+      "candidates/snapshot/dispatch.luau": "c1d73604f4c28d09c1d5e737fa702d7d0e959a3c3a6e5ee41eb3c45a343ac066",
+      "candidates/snapshot/events.rs": "d42c754754c232a2663bad8a31db49afd8713d06ea755547deb1dd95068cef2a",
+      "candidates/snapshot/script.rs": "d84c76da25f40ec635cfb4f6b523b5b0c828772232744394ddd1c18cff3e6a63",
+      "compare-candidates.py": "eb6db34632e7360dc832d6cbff7d7034182e2af6938e2b9bb2a12693f1f0ea4d",
+      "compare-focus.py": "2433d2f85f4b6b3e40e22a89f247263ef2055ebdceb1fb6415218ffeb89f70c0",
+      "contracts.rs": "27c29f70b33bdef8e0c40d959567cf4010bc8e3f058d37fdef9a20b2b8c671c1",
+      "dist/array-stress/benchmark_bg.wasm": "e177a53c8edd5b51c7f7683824540c9da5906bc7e4947e8568aa30330ffd7e87",
+      "dist/array-supported/benchmark_bg.wasm": "642270a62773208514ab6d1d27a4402a56467efc886be63506ee96594adea092",
+      "dist/before-stress/benchmark_bg.wasm": "7be8262f02f0af817b37af11972d6e3cfe44bc58033d7e9492b2649db0a4ddba",
+      "dist/before-supported/benchmark_bg.wasm": "1d1dbdc1b9e0e76b0a8fd148c0f8542c765c3593f017fd78646b8289ca10496c",
+      "dist/events-array-stress": "c93e62bc76b1b2f8458c6d93eb73e6882891b91d45745d411e92b6db8c1bc1e3",
+      "dist/events-array-supported": "af1ffee1e4f1abea042c085b920dba2bd3cc7afcdfb40dbab471253b301e2016",
+      "dist/events-flat-stress": "c01ec8f377439be337416c1e764986bb36ad454638061fe09eca6eb6267dbfa5",
+      "dist/events-flat-supported": "2e07444bbf57f1c89594a1a7adb04c2442feac73bd837210f5aa9bd22fcea8fd",
+      "dist/events-indexed-stress": "1513ae7d8362685c41167ccbc2521e781ea5190df1159df1e51f7da01f910e3f",
+      "dist/events-indexed-supported": "5913a79f18eb35cb611df4899ee3d9d822e65877bb78c844f2b40d28f5a8ca7f",
+      "dist/events-linked-stress": "9aa2b13f449afcd2eab92ed2023be07a0f8e02eabefcc2ee95f464105ac88dfb",
+      "dist/events-linked-supported": "c16795eb1371ddfca2318c99239bbc09e63fa2dd3c26e8dccf12111ec75ea42e",
+      "dist/events-routed-stress": "0d79e213d4820d697c16339debdeb0f48c90d22d353d886b2716a363329bc12c",
+      "dist/events-routed-supported": "a550b66bf68d52c5458971ca81e586d98e86a33627acefd7fd89d348ad6dd94e",
+      "dist/events-snapshot-stress": "e15995cf3d2e2a27ecf7d3756089b849b423d9dccea198d7685644d0560c2f49",
+      "dist/events-snapshot-supported": "a550b724f0bf587be900d6b2299ba5a9ec47cf541c3cffc1732a27fa9299039d",
+      "dist/flat-stress/benchmark_bg.wasm": "012931d45af982ae49e3229d8acba37ec84e56a8fea02dcab5582184806b9acb",
+      "dist/flat-supported/benchmark_bg.wasm": "0452c22d59c0ca92d486873c04b5f71c5bb66085db2063228b7b8b077bd663d1",
+      "dist/indexed-stress/benchmark_bg.wasm": "2f2dcfbc5c19432652145fccd727e0af975fac9abffcd8e6a0c7ffb005949b2b",
+      "dist/indexed-supported/benchmark_bg.wasm": "e0156cd377a261e2240dec4c2fdb1ba85e66a77f581f2af53fa10ad336395101",
+      "dist/linked-stress/benchmark_bg.wasm": "9166434c755e228a68e0de6dbad24fdddbf6106e9e223870041cf633a2278157",
+      "dist/linked-supported/benchmark_bg.wasm": "ddd238dea2df61e8caa90c46f83f7cacc681d96b5fa91fab08261ed8a7b0c641",
+      "dist/routed-stress/benchmark_bg.wasm": "58d58677b8fa9452e84474e46012d6c0fbc09038c76d4da6af049cf8a765fae5",
+      "dist/routed-supported/benchmark_bg.wasm": "b07feccb0839e8f48ffab29f6704e4fadda3827e7c837e156aaef815878b7c34",
+      "dist/snapshot-stress/benchmark_bg.wasm": "faeae95fa7cbb46d1c1f7580945cd22f23fe506918f335a2423d74562c3ddda3",
+      "dist/snapshot-supported/benchmark_bg.wasm": "2c6dbd6ef17a9a9e88e8bdbf2dcdc42ff821f0e8c00febdf68800475ed0f81af",
+      "src/lib.rs": "f79a5fb3cd4726357e0d0232bd154c46c2e310ad23c7b19e50e1e4204e7d6348",
+      "src/main.rs": "251f2f82bd9164289f4a66a59727d5b463bc04843b429628a3550bd06bec8f17",
+      "web/candidate-jobs.js": "08921d9e1ea8a74b5e11eb319cb436041fd79ec465c9eee5b89ca6719766164e",
+      "web/candidate-worker.js": "b686e929e8c1b49d5e264621baf9fb85bf4614ff72bfc233c10341d954b657f1",
+      "web/candidates.js": "9699bbdf442f1eddbbc22e889e7bff483eaa9bdc1983cf9d6a2cf8f63875e2e3",
+      "web/worker.js": "317ca328efe57ed0d93dae4a336406abeee6c86aada95c2f12426942ac326c29"
+    },
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36"
+  },
+  "results": [
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 1,
+      "per_node": 16,
+      "rounds": 11,
+      "seed": 20261114,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 16,
+          "iterations": 1200,
+          "warmup": 7200,
+          "samples_us": [
+            10.333333333333334, 8.333333333333334, 8.166666666666666, 7.25, 10.583333333333334,
+            10.666666666666666, 11.5, 11.75, 7.416666666666667, 17.916666666666668, 18.5
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 16,
+          "iterations": 1371,
+          "warmup": 8226,
+          "samples_us": [
+            13.566739606126914, 12.837345003646973, 13.931436907366885, 12.035010940919037,
+            12.61852662290299, 11.670313639679067, 12.472647702407002, 13.12910284463895,
+            11.159737417943107, 11.37855579868709, 13.420860685630926
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 16,
+          "iterations": 1067,
+          "warmup": 6402,
+          "samples_us": [
+            10.684161199625118, 11.996251171508904, 11.808809746954077, 12.839737582005624,
+            15.276476101218368, 11.996251171508904, 11.246485473289598, 13.02717900656045,
+            11.059044048734771, 14.15182755388941, 11.62136832239925
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "array",
+      "index": 0,
+      "run": 0,
+      "workload": "stable"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 1,
+      "per_node": 16,
+      "rounds": 11,
+      "seed": 20261114,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 16,
+          "iterations": 1200,
+          "warmup": 7200,
+          "samples_us": [
+            9.583333333333334, 10.916666666666666, 10.833333333333334, 7.5, 11.666666666666666,
+            12.833333333333334, 8.416666666666666, 10.333333333333334, 10.416666666666666,
+            8.666666666666666, 8.25
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 16,
+          "iterations": 1067,
+          "warmup": 6402,
+          "samples_us": [
+            13.214620431115277, 11.808809746954077, 11.527647610121837, 10.684161199625118,
+            16.68228678537957, 14.526710402999063, 10.871602624179944, 12.652296157450797,
+            11.152764761012184, 12.371134020618557, 10.965323336457358
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 16,
+          "iterations": 873,
+          "warmup": 5238,
+          "samples_us": [
+            15.693012600229094, 16.83848797250859, 12.943871706758305, 10.194730813287514,
+            14.3184421534937, 11.34020618556701, 13.402061855670103, 11.11111111111111,
+            12.485681557846506, 13.402061855670103, 12.829324169530356
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "routed",
+      "index": 0,
+      "run": 0,
+      "workload": "stable"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 1,
+      "per_node": 16,
+      "rounds": 11,
+      "seed": 20261114,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 16,
+          "iterations": 1371,
+          "warmup": 8226,
+          "samples_us": [
+            12.691466083150985, 7.804522246535376, 9.992706053975201, 8.825674690007293,
+            7.731582786287381, 8.023340627279358, 9.263311451495259, 8.460977388767324,
+            8.242159008023341, 9.62800875273523, 8.023340627279358
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 16,
+          "iterations": 873,
+          "warmup": 5238,
+          "samples_us": [
+            9.965635738831615, 20.962199312714777, 14.43298969072165, 12.943871706758305,
+            10.538373424971363, 10.309278350515465, 10.882016036655212, 11.79839633447881,
+            9.621993127147766, 9.965635738831615, 11.45475372279496
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 16,
+          "iterations": 1600,
+          "warmup": 9600,
+          "samples_us": [
+            10.8125, 11, 14.6875, 11.375, 12.0625, 12, 10.75, 10.8125, 11.4375, 11.5, 11.4375
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "indexed",
+      "index": 0,
+      "run": 0,
+      "workload": "stable"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 16,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261114,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 16,
+          "iterations": 533,
+          "warmup": 3198,
+          "samples_us": [
+            18.574108818011258, 15.947467166979362, 18.386491557223266, 16.51031894934334,
+            18.19887429643527, 15.0093808630394, 16.885553470919323, 16.322701688555348,
+            17.073170731707318, 16.135084427767353, 17.073170731707318
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 1,
+          "iterations": 1371,
+          "warmup": 8226,
+          "samples_us": [
+            8.971553610503282, 8.898614150255288, 13.566739606126914, 9.190371991247265,
+            9.409190371991247, 8.60685630926331, 10.795040116703136, 9.044493070751276,
+            8.752735229759299, 8.533916849015318, 8.533916849015318
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 16,
+          "iterations": 600,
+          "warmup": 3600,
+          "samples_us": [
+            19.833333333333332, 18, 21.5, 18.5, 23.166666666666668, 19.833333333333332, 20.5,
+            20.166666666666668, 21.333333333333332, 23.5, 35.833333333333336
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "routed",
+      "index": 1,
+      "run": 0,
+      "workload": "stable"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 16,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261114,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 16,
+          "iterations": 533,
+          "warmup": 3198,
+          "samples_us": [
+            20.075046904315197, 24.953095684803003, 24.953095684803003, 43.90243902439025,
+            20.637898686679176, 20.45028142589118, 28.330206378986865, 21.388367729831145,
+            17.073170731707318, 20.45028142589118, 15.947467166979362
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 1,
+          "iterations": 1371,
+          "warmup": 8226,
+          "samples_us": [
+            11.013858497447119, 11.670313639679067, 14.733770970094822, 13.858497447118891,
+            11.451495258935083, 10.86797957695113, 10.795040116703136, 11.37855579868709,
+            10.722100656455142, 10.649161196207148, 9.700948212983224
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 16,
+          "iterations": 533,
+          "warmup": 3198,
+          "samples_us": [
+            23.076923076923077, 24.390243902439025, 25.140712945590995, 42.4015009380863,
+            21.575984990619137, 22.701688555347094, 18.76172607879925, 23.452157598499063,
+            20.075046904315197, 19.51219512195122, 18.94934333958724
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "indexed",
+      "index": 1,
+      "run": 0,
+      "workload": "stable"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 16,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261114,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 16,
+          "iterations": 533,
+          "warmup": 3198,
+          "samples_us": [
+            17.073170731707318, 44.652908067542214, 24.202626641651033, 50.093808630393994,
+            41.46341463414634, 18.574108818011258, 16.885553470919323, 19.887429643527206,
+            20.26266416510319, 16.69793621013133, 21.01313320825516
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 1,
+          "iterations": 1067,
+          "warmup": 6402,
+          "samples_us": [
+            11.152764761012184, 15.932521087160262, 44.798500468603564, 20.33739456419869,
+            11.808809746954077, 9.934395501405811, 9.090909090909092, 11.34020618556701,
+            11.34020618556701, 9.934395501405811, 12.277413308341144
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 16,
+          "iterations": 565,
+          "warmup": 3390,
+          "samples_us": [
+            54.336283185840706, 33.6283185840708, 77.69911504424779, 34.15929203539823,
+            22.123893805309734, 23.1858407079646, 22.300884955752213, 23.1858407079646,
+            21.5929203539823, 23.539823008849556, 21.946902654867255
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "array",
+      "index": 1,
+      "run": 0,
+      "workload": "stable"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 1,
+      "per_node": 16,
+      "rounds": 11,
+      "seed": 20261114,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 16,
+          "iterations": 11,
+          "warmup": 66,
+          "samples_us": [
+            18.181818181818183, 0, 18.181818181818183, 36.36363636363637, 9.090909090909092,
+            9.090909090909092, 18.181818181818183, 36.36363636363637, 18.181818181818183,
+            45.45454545454545, 9.090909090909092
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 16,
+          "iterations": 738,
+          "warmup": 4428,
+          "samples_us": [
+            18.56368563685637, 15.582655826558266, 23.983739837398375, 23.306233062330623,
+            17.073170731707318, 19.10569105691057, 17.615176151761517, 21.409214092140925,
+            18.428184281842817, 17.208672086720867, 25.609756097560975
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 16,
+          "iterations": 800,
+          "warmup": 4800,
+          "samples_us": [
+            18.375, 39.87499999999999, 14.875, 18.375, 18.75, 21.625, 16.5, 17.5, 25.25, 16.75, 19.5
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "indexed",
+      "index": 3,
+      "run": 0,
+      "workload": "rebind"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 1,
+      "per_node": 16,
+      "rounds": 11,
+      "seed": 20261114,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 16,
+          "iterations": 343,
+          "warmup": 2058,
+          "samples_us": [
+            16.034985422740526, 11.661807580174926, 14.577259475218659, 21.865889212827987,
+            29.737609329446062, 13.70262390670554, 15.451895043731778, 13.70262390670554,
+            14.868804664723031, 20.99125364431487, 16.034985422740526
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 16,
+          "iterations": 960,
+          "warmup": 5760,
+          "samples_us": [
+            16.145833333333332, 21.041666666666668, 25, 24.479166666666668, 21.458333333333332,
+            19.6875, 16.25, 18.020833333333332, 17.5, 21.354166666666668, 21.458333333333332
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 16,
+          "iterations": 960,
+          "warmup": 5760,
+          "samples_us": [
+            19.166666666666668, 15.833333333333334, 23.645833333333332, 23.229166666666668, 18.125,
+            31.041666666666668, 21.5625, 19.0625, 19.166666666666668, 16.770833333333332,
+            17.291666666666668
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "array",
+      "index": 3,
+      "run": 0,
+      "workload": "rebind"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 1,
+      "per_node": 16,
+      "rounds": 11,
+      "seed": 20261114,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 16,
+          "iterations": 533,
+          "warmup": 3198,
+          "samples_us": [
+            11.632270168855534, 13.883677298311445, 15.384615384615385, 15.196998123827392,
+            16.322701688555348, 15.196998123827392, 12.757973733583489, 11.632270168855534,
+            11.819887429643527, 12.007504690431519, 11.819887429643527
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 16,
+          "iterations": 800,
+          "warmup": 4800,
+          "samples_us": [
+            16.875, 19.25, 20.125, 20.125, 21.125, 21.375, 14.125, 13.625, 16.625, 16.25, 20.875
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 16,
+          "iterations": 533,
+          "warmup": 3198,
+          "samples_us": [
+            19.136960600375236, 18.94934333958724, 18.76172607879925, 17.636022514071296,
+            17.4484052532833, 25.515947467166978, 14.25891181988743, 16.322701688555348,
+            17.26078799249531, 15.75984990619137, 15.196998123827392
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "routed",
+      "index": 3,
+      "run": 0,
+      "workload": "rebind"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 16,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261114,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 16,
+          "iterations": 417,
+          "warmup": 2502,
+          "samples_us": [
+            22.302158273381295, 29.016786570743406, 29.976019184652277, 27.817745803357315,
+            19.664268585131893, 32.61390887290168, 22.062350119904078, 23.980815347721823,
+            31.17505995203837, 40.52757793764988, 23.501199040767386
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 1,
+          "iterations": 1200,
+          "warmup": 7200,
+          "samples_us": [
+            15.666666666666666, 17.333333333333332, 15.416666666666666, 19.833333333333332, 12,
+            19.583333333333332, 18.083333333333332, 12.833333333333334, 13.416666666666666,
+            13.250000000000002, 14.666666666666666
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 16,
+          "iterations": 565,
+          "warmup": 3390,
+          "samples_us": [
+            31.858407079646017, 22.47787610619469, 28.672566371681416, 24.95575221238938,
+            26.548672566371682, 30.442477876106196, 41.94690265486726, 29.911504424778762,
+            30.79646017699115, 32.92035398230089, 42.30088495575221
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "array",
+      "index": 4,
+      "run": 0,
+      "workload": "rebind"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 16,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261114,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 16,
+          "iterations": 686,
+          "warmup": 4116,
+          "samples_us": [
+            32.798833819241985, 26.676384839650147, 16.61807580174927, 29.88338192419825,
+            27.113702623906704, 19.825072886297377, 31.341107871720116, 24.489795918367346,
+            22.157434402332363, 22.303206997084548, 17.20116618075802
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 1,
+          "iterations": 1371,
+          "warmup": 8226,
+          "samples_us": [
+            22.39241429613421, 14.587892049598834, 22.902990517870165, 19.547775346462437,
+            11.086797957695113, 20.641867250182347, 19.839533187454414, 16.703136396790665,
+            19.328956965718454, 15.681983953318746, 11.670313639679067
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 16,
+          "iterations": 457,
+          "warmup": 2742,
+          "samples_us": [
+            37.199124726477024, 29.321663019693656, 30.196936542669583, 27.789934354485776,
+            26.695842450765863, 35.667396061269145, 35.667396061269145, 21.88183807439825,
+            45.733041575492344, 23.41356673960613, 23.41356673960613
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "routed",
+      "index": 4,
+      "run": 0,
+      "workload": "rebind"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 16,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261114,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 16,
+          "iterations": 800,
+          "warmup": 4800,
+          "samples_us": [22, 23, 25.375, 30.75, 29.625, 22.375, 31.75, 17.25, 28.75, 25.5, 27.125],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 1,
+          "iterations": 1600,
+          "warmup": 9600,
+          "samples_us": [
+            15.875, 18.1875, 11.125, 12.875, 16.6875, 17.5, 18.5, 13, 17.6875, 18.3125, 13.75
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 16,
+          "iterations": 640,
+          "warmup": 3840,
+          "samples_us": [
+            30.15625, 27.34375, 19.0625, 34.6875, 23.28125, 36.71875, 29.375, 18.125, 34.375,
+            29.53125, 33.125
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "indexed",
+      "index": 4,
+      "run": 0,
+      "workload": "rebind"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 16,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261114,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 1,
+          "iterations": 960,
+          "warmup": 5760,
+          "samples_us": [
+            4.166666666666667, 6.041666666666667, 9.6875, 4.166666666666667, 8.229166666666668,
+            9.791666666666666, 6.770833333333333, 9.375, 11.354166666666666, 7.083333333333333,
+            6.5625
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 1,
+          "iterations": 800,
+          "warmup": 4800,
+          "samples_us": [
+            6.5, 12.875, 13.5, 10.25, 12.625, 6.875, 8.125, 8.375, 11.25, 13.875, 6.125
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 1,
+          "iterations": 1200,
+          "warmup": 7200,
+          "samples_us": [
+            6.666666666666667, 8.833333333333334, 12, 13.75, 16.5, 7.666666666666667,
+            6.333333333333333, 11, 12.083333333333334, 9.666666666666666, 9.916666666666666
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "routed",
+      "index": 5,
+      "run": 0,
+      "workload": "sparse"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 16,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261114,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 1,
+          "iterations": 2400,
+          "warmup": 14400,
+          "samples_us": [
+            8.25, 8.708333333333334, 4.75, 8.708333333333334, 5.833333333333333, 7.333333333333333,
+            4.541666666666667, 6.541666666666666, 7.625, 5.791666666666667, 7.875
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 1,
+          "iterations": 1920,
+          "warmup": 11520,
+          "samples_us": [
+            9.0625, 7.96875, 13.958333333333334, 11.40625, 8.75, 12.1875, 10.260416666666666,
+            9.21875, 7.8125, 12.1875, 9.166666666666666
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 1,
+          "iterations": 2400,
+          "warmup": 14400,
+          "samples_us": [
+            9.916666666666666, 9.208333333333334, 8.541666666666666, 11.75, 9.791666666666666,
+            11.208333333333334, 10.833333333333334, 6.75, 10.333333333333334, 7.708333333333333,
+            10.25
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "indexed",
+      "index": 5,
+      "run": 0,
+      "workload": "sparse"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 16,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261114,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 1,
+          "iterations": 1600,
+          "warmup": 9600,
+          "samples_us": [8.75, 10.25, 8.25, 9.5, 8.75, 5.625, 8, 8.25, 5.625, 8.875, 8.875],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 1,
+          "iterations": 1371,
+          "warmup": 8226,
+          "samples_us": [
+            9.482129832239242, 9.044493070751276, 15.75492341356674, 12.983223924142962,
+            12.399708242159008, 10.284463894967177, 13.931436907366885, 13.347921225382931,
+            9.62800875273523, 10.649161196207148, 14.00437636761488
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 1,
+          "iterations": 1200,
+          "warmup": 7200,
+          "samples_us": [
+            16.666666666666668, 15.416666666666666, 10.916666666666666, 13.916666666666666,
+            11.333333333333334, 12.666666666666666, 11.833333333333334, 12.083333333333334,
+            11.666666666666666, 10, 11.083333333333334
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "array",
+      "index": 5,
+      "run": 0,
+      "workload": "sparse"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 16,
+      "per_node": 2,
+      "rounds": 11,
+      "seed": 20261114,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 2,
+          "iterations": 2400,
+          "warmup": 14400,
+          "samples_us": [
+            8.958333333333334, 10.041666666666666, 9.958333333333334, 10.625, 8.541666666666666,
+            8.5, 8.875, 9.291666666666666, 8.958333333333334, 8.833333333333334, 9.916666666666666
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 1,
+          "iterations": 960,
+          "warmup": 5760,
+          "samples_us": [
+            12.1875, 12.083333333333334, 13.541666666666666, 12.604166666666666, 10.625,
+            11.666666666666666, 10.833333333333334, 12.916666666666666, 15.208333333333334,
+            11.666666666666666, 11.770833333333334
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 2,
+          "iterations": 960,
+          "warmup": 5760,
+          "samples_us": [
+            11.770833333333334, 13.333333333333334, 14.166666666666666, 14.583333333333334, 11.25,
+            13.75, 14.895833333333334, 15.833333333333334, 13.020833333333334, 13.333333333333334,
+            14.583333333333334
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "indexed",
+      "index": 6,
+      "run": 0,
+      "workload": "sparse"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 16,
+      "per_node": 2,
+      "rounds": 11,
+      "seed": 20261114,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 2,
+          "iterations": 1371,
+          "warmup": 8226,
+          "samples_us": [
+            11.451495258935083, 9.700948212983224, 9.409190371991247, 8.679795769511305,
+            8.898614150255288, 10.13858497447119, 9.992706053975201, 11.74325309992706,
+            11.232676878191102, 10.649161196207148, 10.86797957695113
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 1,
+          "iterations": 1600,
+          "warmup": 9600,
+          "samples_us": [
+            12.5625, 11.25, 9.875000000000002, 9.375, 10.3125, 11.5, 11.1875, 11.6875, 10.5625,
+            12.625, 9.5
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 2,
+          "iterations": 873,
+          "warmup": 5238,
+          "samples_us": [
+            12.485681557846506, 11.22565864833906, 13.745704467353951, 12.600229095074456,
+            12.485681557846506, 13.402061855670103, 10.882016036655212, 13.860252004581902,
+            10.194730813287514, 15.120274914089347, 12.943871706758305
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "array",
+      "index": 6,
+      "run": 0,
+      "workload": "sparse"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 16,
+      "per_node": 2,
+      "rounds": 11,
+      "seed": 20261114,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 2,
+          "iterations": 1600,
+          "warmup": 9600,
+          "samples_us": [
+            9.5, 10.4375, 8.75, 9.25, 10.125, 9.4375, 9.625, 9.125, 9.5625, 11.375, 10.9375
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 1,
+          "iterations": 1067,
+          "warmup": 6402,
+          "samples_us": [
+            11.152764761012184, 10.871602624179944, 13.683223992502343, 12.558575445173384,
+            9.934395501405811, 9.559512652296158, 6.935332708528585, 12.652296157450797,
+            14.15182755388941, 11.62136832239925, 10.121836925960638
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 2,
+          "iterations": 1200,
+          "warmup": 7200,
+          "samples_us": [
+            13.083333333333332, 13, 15.833333333333334, 15.416666666666666, 11.833333333333334,
+            7.583333333333333, 10.333333333333334, 14.666666666666666, 14.333333333333334,
+            13.666666666666666, 13.833333333333334
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "routed",
+      "index": 6,
+      "run": 0,
+      "workload": "sparse"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 16,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261114,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 1,
+          "iterations": 400,
+          "warmup": 2400,
+          "samples_us": [18.5, 20.5, 20.75, 21.25, 14.25, 25.5, 15.75, 12.75, 18.25, 12.75, 15.25],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 1,
+          "iterations": 457,
+          "warmup": 2742,
+          "samples_us": [
+            14.660831509846828, 16.849015317286653, 19.037199124726477, 19.037199124726477,
+            15.536105032822757, 22.75711159737418, 14.00437636761488, 16.849015317286653,
+            17.943107221006564, 19.474835886214443, 17.067833698030636
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 1,
+          "iterations": 800,
+          "warmup": 4800,
+          "samples_us": [24, 15, 16.875, 19, 17.125, 20, 21, 13.875, 12.625, 18.125, 15.5],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "array",
+      "index": 8,
+      "run": 0,
+      "workload": "sparse_rebind"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 16,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261114,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 1,
+          "iterations": 738,
+          "warmup": 4428,
+          "samples_us": [
+            15.447154471544716, 15.853658536585366, 13.008130081300813, 14.227642276422765,
+            11.788617886178862, 13.143631436314363, 6.9105691056910565, 8.265582655826558,
+            12.872628726287262, 13.956639566395664, 15.311653116531165
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 1,
+          "iterations": 800,
+          "warmup": 4800,
+          "samples_us": [
+            17.25, 16.375, 19, 17.625, 21.5, 16.875, 15.75, 18.625, 14.875, 16.75,
+            19.875000000000004
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 1,
+          "iterations": 960,
+          "warmup": 5760,
+          "samples_us": [
+            15.520833333333334, 17.083333333333332, 14.791666666666666, 15.3125, 14.0625,
+            16.458333333333336, 17.083333333333332, 14.583333333333334, 16.25, 21.25, 18.75
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "routed",
+      "index": 8,
+      "run": 0,
+      "workload": "sparse_rebind"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 16,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261114,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 1,
+          "iterations": 1200,
+          "warmup": 7200,
+          "samples_us": [
+            12.916666666666666, 11.333333333333334, 13.833333333333334, 9.916666666666666, 9,
+            11.916666666666666, 12.833333333333334, 11.583333333333334, 14, 11.583333333333334,
+            13.75
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 1,
+          "iterations": 873,
+          "warmup": 5238,
+          "samples_us": [
+            16.265750286368842, 15.807560137457045, 18.900343642611684, 13.516609392898053,
+            17.52577319587629, 13.974799541809851, 11.45475372279496, 15.005727376861397,
+            15.578465063001145, 16.723940435280642, 16.38029782359679
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 1,
+          "iterations": 600,
+          "warmup": 3600,
+          "samples_us": [
+            15.666666666666666, 16, 20.5, 13.666666666666666, 13.333333333333334, 9.333333333333334,
+            11.833333333333334, 14.833333333333334, 13.666666666666666, 15.166666666666666,
+            17.166666666666668
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "indexed",
+      "index": 8,
+      "run": 0,
+      "workload": "sparse_rebind"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 15,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261114,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 0,
+          "iterations": 9600,
+          "warmup": 57600,
+          "samples_us": [
+            0.78125, 0.9166666666666666, 0.6770833333333334, 0.6770833333333334, 0.90625, 0.71875,
+            0.84375, 0.7604166666666666, 0.78125, 0.7395833333333334, 0.8958333333333334
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 0,
+          "iterations": 100000,
+          "warmup": 600000,
+          "samples_us": [
+            0.736, 0.727, 0.811, 0.683, 0.707, 0.707, 0.805, 0.749, 0.815, 0.722, 0.786
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 0,
+          "iterations": 100000,
+          "warmup": 600000,
+          "samples_us": [
+            0.77, 0.738, 0.782, 0.751, 0.789, 0.745, 0.666, 0.773, 0.752, 0.808, 0.776
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "routed",
+      "index": 9,
+      "run": 0,
+      "workload": "negative"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 15,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261114,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 0,
+          "iterations": 100000,
+          "warmup": 600000,
+          "samples_us": [
+            0.012, 0.008, 0.011, 0.012, 0.013, 0.013, 0.011, 0.007, 0.011, 0.015, 0.014
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 0,
+          "iterations": 100000,
+          "warmup": 600000,
+          "samples_us": [
+            0.007, 0.006, 0.013, 0.007, 0.018, 0.011, 0.011, 0.008, 0.007, 0.01, 0.013
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 0,
+          "iterations": 100000,
+          "warmup": 600000,
+          "samples_us": [
+            0.018, 0.007, 0.016, 0.016, 0.013, 0.012, 0.01, 0.014, 0.007, 0.011, 0.012
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "indexed",
+      "index": 9,
+      "run": 0,
+      "workload": "negative"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 15,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261114,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 0,
+          "iterations": 100000,
+          "warmup": 600000,
+          "samples_us": [
+            0.701, 0.695, 0.711, 0.684, 0.71, 0.788, 0.723, 0.684, 0.716, 0.665, 0.576
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 0,
+          "iterations": 9600,
+          "warmup": 57600,
+          "samples_us": [
+            0.6458333333333334, 0.46875, 0.6458333333333334, 0.65625, 0.8229166666666667,
+            0.6458333333333334, 0.6458333333333334, 0.78125, 0.7083333333333334, 0.5104166666666666,
+            0.5833333333333334
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 0,
+          "iterations": 100000,
+          "warmup": 600000,
+          "samples_us": [
+            0.674, 0.686, 0.706, 0.729, 0.657, 0.706, 0.673, 0.665, 0.798, 0.745, 0.55
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "array",
+      "index": 9,
+      "run": 0,
+      "workload": "negative"
+    },
+    {
+      "variant": "stress",
+      "capacity": 1024,
+      "depth": 256,
+      "per_node": 4,
+      "rounds": 11,
+      "seed": 20261114,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 1024,
+          "iterations": 38,
+          "warmup": 228,
+          "samples_us": [
+            302.63157894736844, 328.94736842105266, 281.57894736842104, 326.3157894736842,
+            352.63157894736844, 352.63157894736844, 344.7368421052632, 371.05263157894734,
+            423.6842105263158, 389.4736842105263, 360.5263157894737
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 4,
+          "iterations": 369,
+          "warmup": 2214,
+          "samples_us": [
+            14.092140921409214, 12.195121951219512, 14.363143631436314, 8.401084010840108,
+            13.279132791327914, 13.821138211382113, 15.989159891598916, 15.447154471544716,
+            15.447154471544716, 17.88617886178862, 11.382113821138212
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 1024,
+          "iterations": 36,
+          "warmup": 216,
+          "samples_us": [
+            366.6666666666667, 336.1111111111111, 325, 313.8888888888889, 413.8888888888889,
+            383.3333333333333, 375, 302.77777777777777, 2005.5555555555557, 363.8888888888889,
+            377.77777777777777
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "array",
+      "index": 0,
+      "run": 0,
+      "workload": "stable"
+    },
+    {
+      "variant": "stress",
+      "capacity": 1024,
+      "depth": 256,
+      "per_node": 4,
+      "rounds": 11,
+      "seed": 20261114,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 1024,
+          "iterations": 40,
+          "warmup": 240,
+          "samples_us": [350, 372.5, 380, 410, 362.5, 305, 972.5, 387.5, 285, 320, 325],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 4,
+          "iterations": 505,
+          "warmup": 3030,
+          "samples_us": [
+            12.277227722772277, 15.445544554455445, 14.257425742574258, 12.673267326732674,
+            13.663366336633663, 9.108910891089108, 15.445544554455445, 13.861386138613861,
+            13.861386138613861, 11.881188118811881, 12.07920792079208
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 1024,
+          "iterations": 27,
+          "warmup": 162,
+          "samples_us": [
+            525.925925925926, 414.81481481481484, 351.85185185185185, 377.77777777777777,
+            329.6296296296296, 403.7037037037037, 329.6296296296296, 3829.6296296296296,
+            303.7037037037037, 314.81481481481484, 374.0740740740741
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "routed",
+      "index": 0,
+      "run": 0,
+      "workload": "stable"
+    },
+    {
+      "variant": "stress",
+      "capacity": 1024,
+      "depth": 256,
+      "per_node": 4,
+      "rounds": 11,
+      "seed": 20261114,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 1024,
+          "iterations": 45,
+          "warmup": 270,
+          "samples_us": [
+            313.3333333333333, 266.6666666666667, 264.44444444444446, 208.88888888888889,
+            228.88888888888889, 311.1111111111111, 248.88888888888889, 262.22222222222223,
+            326.6666666666667, 237.77777777777777, 284.44444444444446
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 4,
+          "iterations": 457,
+          "warmup": 2742,
+          "samples_us": [
+            12.691466083150985, 9.846827133479213, 11.816192560175054, 7.658643326039387,
+            10.284463894967177, 8.315098468271335, 10.940919037199125, 8.533916849015318,
+            9.409190371991247, 11.159737417943107, 9.846827133479213
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 1024,
+          "iterations": 37,
+          "warmup": 222,
+          "samples_us": [
+            251.35135135135135, 305.4054054054054, 278.3783783783784, 305.4054054054054,
+            229.72972972972974, 251.35135135135135, 224.32432432432432, 383.7837837837838,
+            318.9189189189189, 354.05405405405406, 227.02702702702703
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "indexed",
+      "index": 0,
+      "run": 0,
+      "workload": "stable"
+    },
+    {
+      "variant": "stress",
+      "capacity": 1024,
+      "depth": 256,
+      "per_node": 4,
+      "rounds": 11,
+      "seed": 20261114,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 1024,
+          "iterations": 48,
+          "warmup": 288,
+          "samples_us": [
+            302.0833333333333, 318.75, 287.5, 262.5, 277.0833333333333, 268.75, 375, 381.25,
+            495.8333333333333, 347.9166666666667, 408.3333333333333
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 4,
+          "iterations": 267,
+          "warmup": 1602,
+          "samples_us": [
+            19.475655430711612, 21.348314606741575, 14.9812734082397, 14.9812734082397,
+            22.09737827715356, 12.734082397003744, 23.970037453183522, 26.96629213483146,
+            16.10486891385768, 25.46816479400749, 25.093632958801496
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 1024,
+          "iterations": 43,
+          "warmup": 258,
+          "samples_us": [
+            251.1627906976744, 288.3720930232558, 311.6279069767442, 334.8837209302326,
+            353.48837209302326, 323.25581395348837, 360.4651162790698, 341.86046511627904,
+            288.3720930232558, 453.48837209302326, 358.13953488372096
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "routed",
+      "index": 3,
+      "run": 0,
+      "workload": "rebind"
+    },
+    {
+      "variant": "stress",
+      "capacity": 1024,
+      "depth": 256,
+      "per_node": 4,
+      "rounds": 11,
+      "seed": 20261114,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 1024,
+          "iterations": 39,
+          "warmup": 234,
+          "samples_us": [
+            384.61538461538464, 451.28205128205127, 423.0769230769231, 369.2307692307692,
+            482.05128205128204, 315.38461538461536, 338.46153846153845, 379.4871794871795,
+            282.05128205128204, 310.2564102564103, 369.2307692307692
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 4,
+          "iterations": 282,
+          "warmup": 1692,
+          "samples_us": [
+            14.184397163120567, 25.177304964539008, 17.73049645390071, 19.148936170212767,
+            19.50354609929078, 12.76595744680851, 18.43971631205674, 21.98581560283688,
+            29.43262411347518, 20.21276595744681, 23.04964539007092
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 1024,
+          "iterations": 45,
+          "warmup": 270,
+          "samples_us": [
+            368.8888888888889, 391.1111111111111, 384.44444444444446, 426.6666666666667, 320,
+            322.22222222222223, 317.77777777777777, 366.6666666666667, 351.11111111111114,
+            357.77777777777777, 351.11111111111114
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "indexed",
+      "index": 3,
+      "run": 0,
+      "workload": "rebind"
+    },
+    {
+      "variant": "stress",
+      "capacity": 1024,
+      "depth": 256,
+      "per_node": 4,
+      "rounds": 11,
+      "seed": 20261114,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 1024,
+          "iterations": 42,
+          "warmup": 252,
+          "samples_us": [
+            404.76190476190476, 390.4761904761905, 409.5238095238095, 354.76190476190476,
+            285.7142857142857, 333.3333333333333, 347.6190476190476, 257.14285714285717,
+            302.3809523809524, 338.0952380952381, 373.80952380952374
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 4,
+          "iterations": 369,
+          "warmup": 2214,
+          "samples_us": [
+            21.680216802168022, 23.577235772357724, 17.344173441734416, 21.680216802168022,
+            14.905149051490515, 14.634146341463415, 17.88617886178862, 15.718157181571815,
+            18.69918699186992, 20.867208672086722, 24.932249322493224
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 1024,
+          "iterations": 36,
+          "warmup": 216,
+          "samples_us": [
+            358.3333333333333, 386.1111111111111, 327.77777777777777, 319.44444444444446,
+            269.44444444444446, 394.44444444444446, 402.77777777777777, 347.22222222222223,
+            302.77777777777777, 375, 366.6666666666667
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "array",
+      "index": 3,
+      "run": 0,
+      "workload": "rebind"
+    },
+    {
+      "variant": "stress",
+      "capacity": 1024,
+      "depth": 256,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261114,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 1,
+          "iterations": 960,
+          "warmup": 5760,
+          "samples_us": [
+            7.5, 7.916666666666667, 7.916666666666667, 7.395833333333333, 11.666666666666666,
+            9.166666666666666, 7.916666666666667, 8.125, 7.8125, 9.166666666666666,
+            9.583333333333334
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 1,
+          "iterations": 1067,
+          "warmup": 6402,
+          "samples_us": [
+            10.590440487347704, 11.34020618556701, 11.433926897844424, 11.808809746954077,
+            12.46485473289597, 9.653233364573572, 10.121836925960638, 13.214620431115277,
+            14.526710402999063, 14.714151827553888, 11.996251171508904
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 1,
+          "iterations": 1200,
+          "warmup": 7200,
+          "samples_us": [
+            11.25, 11, 10.583333333333334, 11.833333333333334, 11.25, 11.083333333333334, 8.5,
+            12.166666666666666, 11.583333333333334, 12.416666666666666, 13
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "indexed",
+      "index": 4,
+      "run": 0,
+      "workload": "sparse"
+    },
+    {
+      "variant": "stress",
+      "capacity": 1024,
+      "depth": 256,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261114,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 1,
+          "iterations": 229,
+          "warmup": 1374,
+          "samples_us": [
+            71.61572052401746, 61.1353711790393, 59.38864628820961, 62.00873362445415,
+            85.58951965065502, 61.572052401746724, 64.19213973799127, 55.45851528384279,
+            62.44541484716157, 62.44541484716157, 55.89519650655022
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 1,
+          "iterations": 213,
+          "warmup": 1278,
+          "samples_us": [
+            68.54460093896714, 61.502347417840376, 72.7699530516432, 69.9530516431925,
+            77.46478873239437, 79.34272300469483, 46.009389671361504, 68.54460093896714,
+            61.032863849765256, 65.25821596244131, 48.82629107981221
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 1,
+          "iterations": 240,
+          "warmup": 1440,
+          "samples_us": [
+            72.5, 71.25, 75, 74.58333333333333, 65.83333333333334, 66.25000000000001, 72.5,
+            54.583333333333336, 75.41666666666667, 79.58333333333333, 70.41666666666667
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "array",
+      "index": 4,
+      "run": 0,
+      "workload": "sparse"
+    },
+    {
+      "variant": "stress",
+      "capacity": 1024,
+      "depth": 256,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261114,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 1,
+          "iterations": 1600,
+          "warmup": 9600,
+          "samples_us": [
+            8.1875, 12.3125, 10, 8, 7.75, 7.0625, 9.3125, 8.9375, 10.875, 10.375, 8.25
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 1,
+          "iterations": 1067,
+          "warmup": 6402,
+          "samples_us": [
+            13.87066541705717, 8.997188378631678, 12.46485473289597, 11.246485473289598,
+            13.776944704779757, 12.371134020618557, 14.245548266166823, 13.30834114339269,
+            12.46485473289597, 12.74601686972821, 12.839737582005624
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 1,
+          "iterations": 1200,
+          "warmup": 7200,
+          "samples_us": [
+            11.333333333333334, 8.5, 12.5, 12.583333333333334, 11.75, 12.083333333333334,
+            12.083333333333334, 13.5, 13.916666666666666, 14.916666666666666, 13.833333333333334
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "routed",
+      "index": 4,
+      "run": 0,
+      "workload": "sparse"
+    },
+    {
+      "variant": "stress",
+      "capacity": 1024,
+      "depth": 256,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261114,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 1,
+          "iterations": 223,
+          "warmup": 1338,
+          "samples_us": [
+            71.74887892376681, 73.54260089686099, 74.88789237668162, 59.64125560538117,
+            54.7085201793722, 65.91928251121077, 50.672645739910315, 59.64125560538117,
+            60.08968609865471, 65.47085201793722, 70.85201793721974
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 1,
+          "iterations": 163,
+          "warmup": 978,
+          "samples_us": [
+            70.5521472392638, 54.60122699386503, 79.14110429447852, 71.16564417177914,
+            71.77914110429448, 73.00613496932516, 65.03067484662577, 74.23312883435582,
+            63.190184049079754, 65.6441717791411, 74.84662576687117
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 1,
+          "iterations": 103,
+          "warmup": 618,
+          "samples_us": [
+            74.75728155339806, 75.72815533980582, 80.58252427184466, 76.6990291262136,
+            71.84466019417475, 66.01941747572816, 92.23300970873787, 61.16504854368932,
+            65.04854368932038, 66.01941747572816, 70.87378640776699
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "array",
+      "index": 7,
+      "run": 0,
+      "workload": "sparse_rebind"
+    },
+    {
+      "variant": "stress",
+      "capacity": 1024,
+      "depth": 256,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261114,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 1,
+          "iterations": 960,
+          "warmup": 5760,
+          "samples_us": [
+            14.375, 18.020833333333332, 12.604166666666666, 10.208333333333334, 12.604166666666666,
+            8.958333333333334, 13.4375, 10.833333333333334, 13.125, 11.875, 9.583333333333334
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 1,
+          "iterations": 1200,
+          "warmup": 7200,
+          "samples_us": [
+            18.333333333333332, 14.583333333333334, 12.5, 18.5, 12.833333333333334,
+            12.416666666666666, 17.916666666666668, 15.25, 16, 15.083333333333334,
+            14.333333333333334
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 1,
+          "iterations": 738,
+          "warmup": 4428,
+          "samples_us": [
+            19.78319783197832, 17.073170731707318, 18.15718157181572, 13.550135501355014,
+            13.685636856368564, 18.021680216802167, 14.769647696476964, 17.344173441734416,
+            15.582655826558266, 13.008130081300813, 15.853658536585366
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "routed",
+      "index": 7,
+      "run": 0,
+      "workload": "sparse_rebind"
+    },
+    {
+      "variant": "stress",
+      "capacity": 1024,
+      "depth": 256,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261114,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 1,
+          "iterations": 505,
+          "warmup": 3030,
+          "samples_us": [
+            13.465346534653465, 12.475247524752476, 11.683168316831683, 9.108910891089108,
+            13.663366336633663, 12.07920792079208, 11.485148514851485, 13.861386138613861,
+            13.663366336633663, 15.247524752475247, 14.05940594059406
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 1,
+          "iterations": 457,
+          "warmup": 2742,
+          "samples_us": [
+            16.63019693654267, 9.62800875273523, 18.818380743982495, 18.161925601750546,
+            18.161925601750546, 14.660831509846828, 17.067833698030636, 18.599562363238512,
+            15.317286652078774, 18.599562363238512, 14.660831509846828
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 1,
+          "iterations": 640,
+          "warmup": 3840,
+          "samples_us": [
+            19.0625, 15.3125, 15.9375, 16.71875, 14.21875, 16.71875, 20.9375, 14.6875, 17.5,
+            18.90625, 18.75
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "indexed",
+      "index": 7,
+      "run": 0,
+      "workload": "sparse_rebind"
+    },
+    {
+      "variant": "stress",
+      "capacity": 1024,
+      "depth": 255,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261114,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 0,
+          "iterations": 200,
+          "warmup": 1200,
+          "samples_us": [25, 27.5, 27.5, 22, 25.5, 29.5, 22.5, 29, 28, 25, 22.5],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 0,
+          "iterations": 384,
+          "warmup": 2304,
+          "samples_us": [
+            21.875, 26.822916666666668, 25.78125, 26.041666666666668, 32.552083333333336,
+            22.135416666666668, 28.385416666666668, 25.78125, 29.427083333333332,
+            22.395833333333332, 20.3125
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 0,
+          "iterations": 400,
+          "warmup": 2400,
+          "samples_us": [28.25, 25.5, 26.5, 24.25, 26.5, 23.25, 27.5, 26.5, 27.75, 25.5, 25.25],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "routed",
+      "index": 8,
+      "run": 0,
+      "workload": "negative"
+    },
+    {
+      "variant": "stress",
+      "capacity": 1024,
+      "depth": 255,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261114,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 0,
+          "iterations": 100000,
+          "warmup": 600000,
+          "samples_us": [
+            0.012, 0.013, 0.011, 0.015, 0.014, 0.011, 0.014, 0.012, 0.013, 0.014, 0.011
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 0,
+          "iterations": 9600,
+          "warmup": 57600,
+          "samples_us": [
+            0.010416666666666666, 0.010416666666666666, 0.010416666666666666, 0.010416666666666666,
+            0.010416666666666666, 0.010416666666666666, 0.010416666666666666, 0.010416666666666666,
+            0.020833333333333332, 0.010416666666666666, 0.010416666666666666
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 0,
+          "iterations": 100000,
+          "warmup": 600000,
+          "samples_us": [
+            0.012, 0.011, 0.014, 0.011, 0.011, 0.014, 0.017, 0.014, 0.013, 0.014, 0.013
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "indexed",
+      "index": 8,
+      "run": 0,
+      "workload": "negative"
+    },
+    {
+      "variant": "stress",
+      "capacity": 1024,
+      "depth": 255,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261114,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 0,
+          "iterations": 640,
+          "warmup": 3840,
+          "samples_us": [
+            24.375, 16.09375, 23.28125, 18.4375, 23.59375, 25.3125, 26.09375, 21.09375, 22.65625,
+            22.34375, 23.59375
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 0,
+          "iterations": 738,
+          "warmup": 4428,
+          "samples_us": [
+            23.035230352303522, 21.00271002710027, 24.119241192411923, 20.460704607046072,
+            23.035230352303522, 21.00271002710027, 27.913279132791327, 23.441734417344172,
+            19.51219512195122, 23.170731707317074, 23.848238482384822
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 0,
+          "iterations": 600,
+          "warmup": 3600,
+          "samples_us": [
+            15.666666666666666, 17.833333333333332, 19.833333333333332, 22.333333333333332,
+            23.333333333333332, 23, 22.166666666666668, 25.333333333333332, 24.5,
+            20.333333333333332, 23
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "array",
+      "index": 8,
+      "run": 0,
+      "workload": "negative"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 15,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261115,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 0,
+          "iterations": 100000,
+          "warmup": 600000,
+          "samples_us": [
+            0.009, 0.016, 0.012, 0.014, 0.013, 0.013, 0.013, 0.013, 0.012, 0.01, 0.015
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 0,
+          "iterations": 100000,
+          "warmup": 600000,
+          "samples_us": [
+            0.011, 0.011, 0.012, 0.012, 0.011, 0.013, 0.013, 0.012, 0.015, 0.012, 0.012
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 0,
+          "iterations": 100000,
+          "warmup": 600000,
+          "samples_us": [
+            0.011, 0.01, 0.012, 0.012, 0.012, 0.013, 0.013, 0.013, 0.015, 0.011, 0.008
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "indexed",
+      "index": 9,
+      "run": 1,
+      "workload": "negative"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 15,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261115,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 0,
+          "iterations": 9600,
+          "warmup": 57600,
+          "samples_us": [
+            0.625, 0.6145833333333334, 0.625, 0.78125, 0.7083333333333334, 0.6666666666666666,
+            0.6145833333333334, 0.65625, 0.6145833333333334, 0.65625, 0.40625
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 0,
+          "iterations": 100000,
+          "warmup": 600000,
+          "samples_us": [
+            0.625, 0.581, 0.663, 0.6379999999999999, 0.613, 0.603, 0.688, 0.603, 0.58, 0.634, 0.671
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 0,
+          "iterations": 9600,
+          "warmup": 57600,
+          "samples_us": [
+            0.6979166666666666, 0.46875, 0.5625, 0.8020833333333334, 0.6979166666666666,
+            0.7708333333333334, 0.5416666666666666, 0.5833333333333334, 0.4583333333333333,
+            0.6458333333333334, 0.6458333333333334
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "array",
+      "index": 9,
+      "run": 1,
+      "workload": "negative"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 15,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261115,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 0,
+          "iterations": 100000,
+          "warmup": 600000,
+          "samples_us": [
+            0.794, 0.734, 0.804, 0.769, 0.722, 0.806, 0.657, 0.545, 0.757, 0.692, 0.532
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 0,
+          "iterations": 100000,
+          "warmup": 600000,
+          "samples_us": [
+            0.73, 0.684, 0.755, 0.824, 0.797, 0.764, 0.764, 0.777, 0.674, 0.564, 0.614
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 0,
+          "iterations": 9600,
+          "warmup": 57600,
+          "samples_us": [
+            0.78125, 0.7708333333333334, 0.8854166666666666, 0.5729166666666666, 0.7395833333333334,
+            0.8854166666666666, 0.8333333333333334, 0.6354166666666666, 0.6979166666666666,
+            0.5833333333333334, 0.4895833333333333
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "routed",
+      "index": 9,
+      "run": 1,
+      "workload": "negative"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 16,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261115,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 1,
+          "iterations": 800,
+          "warmup": 4800,
+          "samples_us": [
+            8.125, 6.75, 11.625, 8.75, 8.125, 15.375, 14.75, 12.375, 9.375, 7.625, 11.375
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 1,
+          "iterations": 686,
+          "warmup": 4116,
+          "samples_us": [
+            9.620991253644315, 12.39067055393586, 12.099125364431487, 15.306122448979592,
+            11.078717201166182, 23.177842565597672, 19.533527696793, 18.950437317784257,
+            10.787172011661808, 13.556851311953352, 10.932944606413994
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 1,
+          "iterations": 1067,
+          "warmup": 6402,
+          "samples_us": [
+            12.652296157450797, 13.214620431115277, 12.46485473289597, 16.96344892221181,
+            11.808809746954077, 11.715089034676664, 21.555763823805062, 20.243673851921276,
+            12.933458294283037, 11.059044048734771, 10.028116213683225
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "routed",
+      "index": 8,
+      "run": 1,
+      "workload": "sparse_rebind"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 16,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261115,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 1,
+          "iterations": 960,
+          "warmup": 5760,
+          "samples_us": [
+            10.625, 9.6875, 9.0625, 11.666666666666666, 7.291666666666667, 14.270833333333334,
+            12.916666666666666, 9.270833333333334, 14.895833333333334, 15, 8.125
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 1,
+          "iterations": 800,
+          "warmup": 4800,
+          "samples_us": [13.25, 12.625, 12.125, 13.75, 14, 19.5, 17.625, 16.375, 18.125, 10.75, 11],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 1,
+          "iterations": 1371,
+          "warmup": 8226,
+          "samples_us": [
+            13.420860685630926, 12.983223924142962, 15.317286652078774, 19.547775346462437,
+            10.13858497447119, 22.24653537563822, 19.40189642596645, 18.307804522246535,
+            13.858497447118891, 14.150255288110868, 12.25382932166302
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "indexed",
+      "index": 8,
+      "run": 1,
+      "workload": "sparse_rebind"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 16,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261115,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 1,
+          "iterations": 1200,
+          "warmup": 7200,
+          "samples_us": [
+            17.333333333333332, 17.916666666666668, 12.75, 10.75, 13.75, 15.583333333333334,
+            9.333333333333334, 11, 14.25, 17.333333333333332, 10.833333333333334
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 1,
+          "iterations": 417,
+          "warmup": 2502,
+          "samples_us": [
+            12.470023980815348, 27.098321342925658, 17.985611510791365, 12.470023980815348,
+            23.02158273381295, 20.623501199040767, 11.750599520383693, 16.30695443645084,
+            19.904076738609113, 15.827338129496402, 13.908872901678658
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 1,
+          "iterations": 1371,
+          "warmup": 8226,
+          "samples_us": [
+            16.557257476294676, 19.547775346462437, 23.85120350109409, 12.035010940919037,
+            18.672501823486506, 22.830051057622175, 16.11962071480671, 15.025528811086797,
+            18.964259664478483, 18.89132020423049, 11.524434719183079
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "array",
+      "index": 8,
+      "run": 1,
+      "workload": "sparse_rebind"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 16,
+      "per_node": 2,
+      "rounds": 11,
+      "seed": 20261115,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 2,
+          "iterations": 738,
+          "warmup": 4428,
+          "samples_us": [
+            12.466124661246612, 9.620596205962059, 10.433604336043361, 12.195121951219512,
+            16.531165311653115, 7.452574525745257, 7.994579945799458, 6.368563685636857,
+            8.807588075880759, 11.653116531165312, 8.401084010840108
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 1,
+          "iterations": 1600,
+          "warmup": 9600,
+          "samples_us": [
+            10.75, 8.3125, 10.3125, 11.5625, 9.3125, 8.0625, 7.6875, 6.625, 10.3125, 10.5625, 7.0625
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 2,
+          "iterations": 640,
+          "warmup": 3840,
+          "samples_us": [
+            18.4375, 10.9375, 10.3125, 13.125, 21.5625, 8.59375, 9.6875, 12.03125, 11.71875,
+            18.28125, 11.40625
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "array",
+      "index": 6,
+      "run": 1,
+      "workload": "sparse"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 16,
+      "per_node": 2,
+      "rounds": 11,
+      "seed": 20261115,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 2,
+          "iterations": 2400,
+          "warmup": 14400,
+          "samples_us": [
+            9.5, 7.541666666666667, 8.166666666666666, 8.583333333333334, 7.833333333333333,
+            6.791666666666666, 9.791666666666666, 8.666666666666666, 6.583333333333334,
+            8.708333333333334, 9.625
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 1,
+          "iterations": 1371,
+          "warmup": 8226,
+          "samples_us": [
+            10.722100656455142, 10.649161196207148, 9.773887673231219, 9.482129832239242,
+            8.096280087527353, 8.679795769511305, 12.035010940919037, 15.463165572574763,
+            7.148067104303428, 14.587892049598834, 11.816192560175054
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 2,
+          "iterations": 800,
+          "warmup": 4800,
+          "samples_us": [
+            15.125, 7.375, 7.625, 10.5, 13.75, 8.625, 12.625, 13.75, 14.25, 13.875, 12.75
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "routed",
+      "index": 6,
+      "run": 1,
+      "workload": "sparse"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 16,
+      "per_node": 2,
+      "rounds": 11,
+      "seed": 20261115,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 2,
+          "iterations": 873,
+          "warmup": 5238,
+          "samples_us": [
+            9.507445589919817, 4.925544100801833, 9.621993127147766, 8.47651775486827,
+            9.621993127147766, 9.507445589919817, 8.59106529209622, 7.674684994272623,
+            5.61282932416953, 5.2691867124856815, 4.810996563573883
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 1,
+          "iterations": 1920,
+          "warmup": 11520,
+          "samples_us": [
+            12.604166666666666, 12.239583333333334, 12.083333333333334, 13.333333333333334,
+            8.385416666666666, 14.791666666666666, 12.395833333333334, 14.84375, 11.25, 6.875,
+            6.197916666666667
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 2,
+          "iterations": 1067,
+          "warmup": 6402,
+          "samples_us": [
+            12.371134020618557, 15.089034676663543, 10.496719775070291, 13.58950328022493,
+            14.339268978444236, 13.58950328022493, 13.402061855670103, 12.46485473289597,
+            9.653233364573572, 7.685098406747891, 7.966260543580131
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "indexed",
+      "index": 6,
+      "run": 1,
+      "workload": "sparse"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 16,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261115,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 1,
+          "iterations": 1920,
+          "warmup": 11520,
+          "samples_us": [
+            6.822916666666667, 8.75, 6.822916666666667, 10.260416666666666, 5.78125,
+            6.979166666666667, 5.9375, 9.635416666666666, 7.083333333333333, 7.552083333333333, 7.5
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 1,
+          "iterations": 800,
+          "warmup": 4800,
+          "samples_us": [11.625, 11.5, 12.75, 11, 12.625, 9.625, 11.125, 9, 11.5, 11.25, 13.125],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 1,
+          "iterations": 1067,
+          "warmup": 6402,
+          "samples_us": [
+            9.184629803186505, 10.121836925960638, 12.558575445173384, 11.246485473289598,
+            8.341143392689785, 12.839737582005624, 17.24461105904405, 14.807872539831305,
+            9.465791940018745, 10.215557638238051, 11.34020618556701
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "indexed",
+      "index": 5,
+      "run": 1,
+      "workload": "sparse"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 16,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261115,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 1,
+          "iterations": 738,
+          "warmup": 4428,
+          "samples_us": [
+            10.29810298102981, 12.059620596205962, 8.807588075880759, 5.284552845528455,
+            8.807588075880759, 8.94308943089431, 12.059620596205962, 9.75609756097561,
+            15.989159891598916, 9.214092140921409, 7.181571815718157
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 1,
+          "iterations": 1067,
+          "warmup": 6402,
+          "samples_us": [
+            12.371134020618557, 15.182755388940956, 16.869728209934397, 9.090909090909092,
+            13.02717900656045, 11.433926897844424, 13.402061855670103, 8.528584817244612,
+            15.745079662605436, 17.713214620431117, 8.622305529522025
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 1,
+          "iterations": 1600,
+          "warmup": 9600,
+          "samples_us": [
+            11.3125, 10.3125, 11.25, 12.125, 15.375, 9.0625, 13.625, 11.6875, 8.875, 14.1875,
+            12.4375
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "array",
+      "index": 5,
+      "run": 1,
+      "workload": "sparse"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 16,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261115,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 1,
+          "iterations": 3200,
+          "warmup": 19200,
+          "samples_us": [
+            8.21875, 7.28125, 5.78125, 8.125, 7.84375, 6.21875, 7.0625, 7.375, 6.28125, 6.15625,
+            7.75
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 1,
+          "iterations": 960,
+          "warmup": 5760,
+          "samples_us": [
+            14.166666666666666, 11.25, 10.104166666666666, 10.625, 9.166666666666666, 11.875,
+            9.166666666666666, 11.5625, 8.229166666666668, 11.5625, 11.145833333333334
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 1,
+          "iterations": 1371,
+          "warmup": 8226,
+          "samples_us": [
+            11.232676878191102, 13.347921225382931, 10.430342815463165, 11.159737417943107,
+            12.837345003646973, 9.919766593727207, 10.430342815463165, 10.13858497447119,
+            13.202042304886945, 13.202042304886945, 12.983223924142962
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "routed",
+      "index": 5,
+      "run": 1,
+      "workload": "sparse"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 16,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261115,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 16,
+          "iterations": 400,
+          "warmup": 2400,
+          "samples_us": [28, 24.75, 25.25, 20.25, 26.5, 26, 29, 26.75, 26.5, 24.5, 28.75],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 1,
+          "iterations": 738,
+          "warmup": 4428,
+          "samples_us": [
+            18.428184281842817, 17.88617886178862, 15.176151761517616, 9.214092140921409,
+            18.29268292682927, 15.176151761517616, 17.208672086720867, 12.059620596205962,
+            17.344173441734416, 18.021680216802167, 23.035230352303522
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 16,
+          "iterations": 417,
+          "warmup": 2502,
+          "samples_us": [
+            28.53717026378897, 21.822541966426858, 20.863309352517987, 22.54196642685851,
+            30.455635491606714, 30.695443645083934, 34.05275779376499, 22.302158273381295,
+            27.577937649880095, 30.93525179856115, 32.61390887290168
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "routed",
+      "index": 4,
+      "run": 1,
+      "workload": "rebind"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 16,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261115,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 16,
+          "iterations": 457,
+          "warmup": 2742,
+          "samples_us": [
+            22.538293216630198, 24.945295404814004, 21.00656455142232, 23.85120350109409,
+            27.571115973741794, 25.820568927789935, 25.601750547045953, 28.00875273522976,
+            29.321663019693656, 54.048140043763674, 28.446389496717725
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 1,
+          "iterations": 800,
+          "warmup": 4800,
+          "samples_us": [
+            15.25, 15.875, 13.125, 14.75, 21.875, 15.5, 16.75, 17.125, 15.75, 17.625, 17.25
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 16,
+          "iterations": 505,
+          "warmup": 3030,
+          "samples_us": [
+            27.722772277227723, 27.722772277227723, 25.14851485148515, 27.524752475247524,
+            28.514851485148515, 27.92079207920792, 27.92079207920792, 27.722772277227723,
+            28.91089108910891, 30.495049504950494, 35.445544554455445
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "indexed",
+      "index": 4,
+      "run": 1,
+      "workload": "rebind"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 16,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261115,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 16,
+          "iterations": 686,
+          "warmup": 4116,
+          "samples_us": [
+            30.174927113702623, 25.801749271137027, 26.676384839650147, 25.94752186588921,
+            24.34402332361516, 29.591836734693878, 27.842565597667637, 25.072886297376094,
+            27.259475218658892, 31.486880466472304, 21.574344023323615
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 1,
+          "iterations": 1067,
+          "warmup": 6402,
+          "samples_us": [
+            17.24461105904405, 18.65042174320525, 15.83880037488285, 18.36925960637301,
+            17.52577319587629, 17.150890346766637, 14.807872539831305, 16.401124648547327,
+            16.869728209934397, 14.526710402999063, 22.774133083411435
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 16,
+          "iterations": 505,
+          "warmup": 3030,
+          "samples_us": [
+            26.336633663366335, 31.089108910891085, 30.099009900990097, 16.633663366336634,
+            30.297029702970296, 24.554455445544555, 32.87128712871287, 27.92079207920792,
+            31.88118811881188, 31.089108910891085, 37.42574257425743
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "array",
+      "index": 4,
+      "run": 1,
+      "workload": "rebind"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 1,
+      "per_node": 16,
+      "rounds": 11,
+      "seed": 20261115,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 16,
+          "iterations": 738,
+          "warmup": 4428,
+          "samples_us": [
+            16.124661246612465, 16.666666666666668, 15.718157181571815, 18.428184281842817,
+            15.582655826558266, 12.466124661246612, 12.601626016260163, 12.601626016260163,
+            11.924119241192411, 13.550135501355014, 15.582655826558266
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 16,
+          "iterations": 480,
+          "warmup": 2880,
+          "samples_us": [
+            18.541666666666668, 22.083333333333332, 20.625, 18.75, 20.416666666666668,
+            12.708333333333334, 11.041666666666666, 19.166666666666668, 22.5, 18.75,
+            12.916666666666666
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 16,
+          "iterations": 1200,
+          "warmup": 7200,
+          "samples_us": [
+            19.75, 21.25, 15.416666666666666, 20.583333333333332, 20.916666666666668,
+            15.583333333333334, 12.25, 19, 121.66666666666667, 18.083333333333332,
+            12.916666666666666
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "array",
+      "index": 3,
+      "run": 1,
+      "workload": "rebind"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 1,
+      "per_node": 16,
+      "rounds": 11,
+      "seed": 20261115,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 16,
+          "iterations": 800,
+          "warmup": 4800,
+          "samples_us": [
+            17.75, 14.375, 15.5, 17.125, 16.875, 15.625, 14.5, 16.375, 16.125, 19.375, 12.25
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 16,
+          "iterations": 686,
+          "warmup": 4116,
+          "samples_us": [
+            20.845481049562682, 21.865889212827987, 17.20116618075802, 18.221574344023324,
+            18.950437317784257, 17.784256559766764, 17.784256559766764, 21.428571428571427,
+            20.99125364431487, 18.950437317784257, 17.638483965014576
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 16,
+          "iterations": 457,
+          "warmup": 2742,
+          "samples_us": [
+            21.444201312910284, 11.37855579868709, 17.72428884026258, 19.693654266958426,
+            24.50765864332604, 16.63019693654267, 20.35010940919037, 18.38074398249453,
+            19.693654266958426, 21.88183807439825, 19.037199124726477
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "routed",
+      "index": 3,
+      "run": 1,
+      "workload": "rebind"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 1,
+      "per_node": 16,
+      "rounds": 11,
+      "seed": 20261115,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 16,
+          "iterations": 1600,
+          "warmup": 9600,
+          "samples_us": [
+            12.125, 13.25, 15.3125, 17.4375, 15.5, 11, 11.6875, 11.375, 10.125, 10.5, 8.9375
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 16,
+          "iterations": 565,
+          "warmup": 3390,
+          "samples_us": [
+            17.168141592920353, 18.938053097345133, 15.398230088495575, 20.530973451327434,
+            14.513274336283185, 13.451327433628318, 13.982300884955754, 14.690265486725664,
+            19.292035398230087, 11.858407079646017, 13.982300884955754
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 16,
+          "iterations": 457,
+          "warmup": 2742,
+          "samples_us": [
+            12.472647702407002, 16.63019693654267, 18.161925601750546, 22.538293216630198,
+            16.192560175054705, 15.317286652078774, 13.785557986870897, 14.00437636761488,
+            15.098468271334792, 14.00437636761488, 11.159737417943107
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "indexed",
+      "index": 3,
+      "run": 1,
+      "workload": "rebind"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 16,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261115,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 16,
+          "iterations": 686,
+          "warmup": 4116,
+          "samples_us": [
+            21.865889212827987, 22.740524781341108, 17.49271137026239, 22.59475218658892,
+            19.387755102040817, 17.638483965014576, 11.516034985422742, 22.157434402332363,
+            21.137026239067055, 24.78134110787172, 21.282798833819243
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 1,
+          "iterations": 686,
+          "warmup": 4116,
+          "samples_us": [
+            18.80466472303207, 15.01457725947522, 9.620991253644315, 13.119533527696793,
+            10.932944606413994, 7.288629737609329, 10.349854227405247, 11.078717201166182,
+            15.306122448979592, 9.620991253644315, 18.075801749271136
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 16,
+          "iterations": 960,
+          "warmup": 5760,
+          "samples_us": [
+            33.75, 22.604166666666668, 17.083333333333332, 23.854166666666668, 17.8125,
+            19.791666666666668, 16.458333333333336, 28.020833333333332, 21.770833333333332,
+            19.479166666666668, 22.083333333333332
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "indexed",
+      "index": 1,
+      "run": 1,
+      "workload": "stable"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 16,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261115,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 16,
+          "iterations": 417,
+          "warmup": 2502,
+          "samples_us": [
+            28.057553956834532, 22.54196642685851, 23.26139088729017, 24.700239808153476,
+            12.949640287769784, 25.899280575539567, 20.863309352517987, 20.38369304556355,
+            23.501199040767386, 20.623501199040767, 21.58273381294964
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 1,
+          "iterations": 1371,
+          "warmup": 8226,
+          "samples_us": [
+            8.60685630926331, 13.347921225382931, 13.202042304886945, 11.305616338439096,
+            9.190371991247265, 12.837345003646973, 11.232676878191102, 12.107950401167031,
+            9.555069292487236, 11.962071480671042, 12.107950401167031
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 16,
+          "iterations": 480,
+          "warmup": 2880,
+          "samples_us": [
+            26.458333333333332, 24.791666666666668, 29.375, 23.333333333333332, 20.833333333333332,
+            18.75, 23.75, 23.333333333333332, 19.583333333333332, 26.041666666666668, 23.75
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "array",
+      "index": 1,
+      "run": 1,
+      "workload": "stable"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 16,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261115,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 16,
+          "iterations": 310,
+          "warmup": 1860,
+          "samples_us": [
+            20.322580645161292, 16.774193548387096, 21.29032258064516, 22.258064516129032,
+            25.48387096774194, 19.032258064516128, 21.612903225806452, 20, 25.161290322580644,
+            14.838709677419354, 19.032258064516128
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 1,
+          "iterations": 738,
+          "warmup": 4428,
+          "samples_us": [
+            8.94308943089431, 12.466124661246612, 11.246612466124661, 11.246612466124661,
+            10.975609756097562, 11.382113821138212, 13.279132791327914, 13.414634146341463,
+            7.452574525745257, 11.788617886178862, 11.788617886178862
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 16,
+          "iterations": 1371,
+          "warmup": 8226,
+          "samples_us": [
+            23.340627279358134, 18.016046681254558, 18.161925601750546, 25.74762946754194,
+            24.215900802334062, 27.571115973741794, 23.99708242159008, 23.048869438366157,
+            16.484318016046682, 25.601750547045953, 24.799416484318016
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "routed",
+      "index": 1,
+      "run": 1,
+      "workload": "stable"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 1,
+      "per_node": 16,
+      "rounds": 11,
+      "seed": 20261115,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 16,
+          "iterations": 1200,
+          "warmup": 7200,
+          "samples_us": [
+            10.166666666666666, 8.666666666666666, 8.916666666666666, 9.5, 11.666666666666666,
+            10.416666666666666, 9.583333333333334, 11.25, 10.416666666666666, 10.416666666666666,
+            10.25
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 16,
+          "iterations": 873,
+          "warmup": 5238,
+          "samples_us": [
+            14.662084765177548, 9.851088201603666, 12.485681557846506, 14.0893470790378,
+            13.745704467353951, 13.974799541809851, 14.547537227949599, 14.20389461626575,
+            14.3184421534937, 15.005727376861397, 13.058419243986254
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 16,
+          "iterations": 1200,
+          "warmup": 7200,
+          "samples_us": [
+            14.083333333333334, 12.5, 13.5, 15.083333333333334, 13.250000000000002,
+            11.333333333333334, 17.25, 13.916666666666666, 14.583333333333334, 16.583333333333332,
+            9.166666666666666
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "routed",
+      "index": 0,
+      "run": 1,
+      "workload": "stable"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 1,
+      "per_node": 16,
+      "rounds": 11,
+      "seed": 20261115,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 16,
+          "iterations": 1600,
+          "warmup": 9600,
+          "samples_us": [
+            7.8125, 10.3125, 11.5, 9.1875, 13.375, 12.0625, 11.3125, 10.5625, 9.937500000000002,
+            10.625, 7.9375
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 16,
+          "iterations": 960,
+          "warmup": 5760,
+          "samples_us": [
+            11.875, 12.708333333333334, 14.479166666666666, 15.9375, 15, 17.083333333333332,
+            16.354166666666664, 15.520833333333334, 14.375, 12.604166666666666, 8.75
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 16,
+          "iterations": 686,
+          "warmup": 4116,
+          "samples_us": [
+            13.848396501457726, 13.556851311953352, 16.76384839650146, 15.160349854227405,
+            15.743440233236152, 17.93002915451895, 13.994169096209912, 14.285714285714286,
+            13.848396501457726, 11.661807580174926, 11.516034985422742
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "indexed",
+      "index": 0,
+      "run": 1,
+      "workload": "stable"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 1,
+      "per_node": 16,
+      "rounds": 11,
+      "seed": 20261115,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 16,
+          "iterations": 1200,
+          "warmup": 7200,
+          "samples_us": [
+            8.166666666666666, 14.333333333333334, 9.833333333333334, 10.416666666666666, 13,
+            9.583333333333334, 10.416666666666666, 12.416666666666666, 12.083333333333334,
+            9.583333333333334, 10.166666666666666
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 16,
+          "iterations": 960,
+          "warmup": 5760,
+          "samples_us": [
+            8.541666666666666, 9.270833333333334, 19.375, 18.125, 17.916666666666668,
+            14.583333333333334, 14.583333333333334, 13.958333333333334, 17.708333333333332, 15,
+            12.291666666666666
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 16,
+          "iterations": 1920,
+          "warmup": 11520,
+          "samples_us": [
+            8.802083333333334, 13.645833333333334, 13.697916666666666, 13.697916666666666,
+            13.489583333333334, 14.635416666666666, 12.552083333333334, 15.572916666666666,
+            16.666666666666668, 12.864583333333334, 14.84375
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "array",
+      "index": 0,
+      "run": 1,
+      "workload": "stable"
+    },
+    {
+      "variant": "stress",
+      "capacity": 1024,
+      "depth": 255,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261115,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 0,
+          "iterations": 100000,
+          "warmup": 600000,
+          "samples_us": [
+            0.007, 0.007, 0.011, 0.017, 0.018, 0.011, 0.011, 0.017, 0.015, 0.016, 0.025
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 0,
+          "iterations": 100000,
+          "warmup": 600000,
+          "samples_us": [
+            0.018, 0.007, 0.011, 0.013, 0.011, 0.014, 0.011, 0.011, 0.016, 0.015, 0.012
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 0,
+          "iterations": 100000,
+          "warmup": 600000,
+          "samples_us": [
+            0.014, 0.007, 0.011, 0.016, 0.012, 0.012, 0.013, 0.007, 0.013, 0.016, 0.013
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "indexed",
+      "index": 8,
+      "run": 1,
+      "workload": "negative"
+    },
+    {
+      "variant": "stress",
+      "capacity": 1024,
+      "depth": 255,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261115,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 0,
+          "iterations": 565,
+          "warmup": 3390,
+          "samples_us": [
+            33.45132743362832, 25.663716814159294, 22.300884955752213, 23.893805309734514,
+            25.309734513274336, 26.72566371681416, 26.194690265486727, 23.36283185840708,
+            27.079646017699115, 21.76991150442478, 26.01769911504425
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 0,
+          "iterations": 640,
+          "warmup": 3840,
+          "samples_us": [
+            25.468749999999996, 25.625, 21.71875, 19.21875, 23.28125, 25.3125, 21.09375, 26.09375,
+            25.9375, 26.25, 24.843750000000004
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 0,
+          "iterations": 384,
+          "warmup": 2304,
+          "samples_us": [
+            22.395833333333332, 25.78125, 30.208333333333332, 29.427083333333332, 23.4375,
+            26.822916666666668, 25, 29.6875, 30.989583333333332, 25.260416666666668,
+            28.385416666666668
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "array",
+      "index": 8,
+      "run": 1,
+      "workload": "negative"
+    },
+    {
+      "variant": "stress",
+      "capacity": 1024,
+      "depth": 255,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261115,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 0,
+          "iterations": 480,
+          "warmup": 2880,
+          "samples_us": [
+            29.791666666666668, 29.791666666666668, 26.666666666666668, 28.75, 26.458333333333332,
+            28.75, 28.75, 27.291666666666668, 31.041666666666668, 31.458333333333332,
+            33.541666666666664
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 0,
+          "iterations": 505,
+          "warmup": 3030,
+          "samples_us": [
+            28.11881188118812, 25.346534653465348, 28.712871287128714, 30.099009900990097,
+            28.712871287128714, 26.336633663366335, 28.316831683168317, 20, 29.900990099009903,
+            32.87128712871287, 32.67326732673267
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 0,
+          "iterations": 480,
+          "warmup": 2880,
+          "samples_us": [
+            22.083333333333332, 30.416666666666668, 26.041666666666668, 25.625, 27.916666666666668,
+            27.291666666666668, 28.541666666666668, 24.791666666666668, 30.833333333333332, 30,
+            32.083333333333336
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "routed",
+      "index": 8,
+      "run": 1,
+      "workload": "negative"
+    },
+    {
+      "variant": "stress",
+      "capacity": 1024,
+      "depth": 256,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261115,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 1,
+          "iterations": 1600,
+          "warmup": 9600,
+          "samples_us": [
+            14.4375, 13.25, 15.25, 14.4375, 12.0625, 10, 12.0625, 16.625, 14.9375, 14.5, 11.875
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 1,
+          "iterations": 1067,
+          "warmup": 6402,
+          "samples_us": [
+            17.150890346766637, 19.400187441424556, 15.089034676663543, 17.713214620431117,
+            17.24461105904405, 16.026241799437674, 16.307403936269914, 18.65042174320525,
+            14.901593252108718, 15.370196813495783, 14.245548266166823
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 1,
+          "iterations": 600,
+          "warmup": 3600,
+          "samples_us": [
+            17.166666666666668, 18.666666666666668, 16.166666666666668, 14.5, 17.833333333333332,
+            18.5, 16.666666666666668, 15, 17.166666666666668, 19.333333333333332, 15.333333333333334
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "routed",
+      "index": 7,
+      "run": 1,
+      "workload": "sparse_rebind"
+    },
+    {
+      "variant": "stress",
+      "capacity": 1024,
+      "depth": 256,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261115,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 1,
+          "iterations": 960,
+          "warmup": 5760,
+          "samples_us": [
+            11.354166666666666, 10.729166666666666, 15.729166666666666, 14.6875, 8.020833333333334,
+            16.25, 10.520833333333334, 12.291666666666666, 18.020833333333332, 11.5625,
+            14.583333333333334
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 1,
+          "iterations": 873,
+          "warmup": 5238,
+          "samples_us": [
+            16.83848797250859, 10.652920962199312, 17.64032073310424, 17.64032073310424,
+            13.516609392898053, 16.265750286368842, 19.702176403207332, 15.120274914089347,
+            14.3184421534937, 17.06758304696449, 14.3184421534937
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 1,
+          "iterations": 960,
+          "warmup": 5760,
+          "samples_us": [
+            14.583333333333334, 15.104166666666666, 17.395833333333332, 15.416666666666666, 17.8125,
+            17.708333333333332, 14.895833333333334, 14.166666666666666, 16.562500000000004,
+            11.979166666666666, 21.666666666666668
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "indexed",
+      "index": 7,
+      "run": 1,
+      "workload": "sparse_rebind"
+    },
+    {
+      "variant": "stress",
+      "capacity": 1024,
+      "depth": 256,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261115,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 1,
+          "iterations": 274,
+          "warmup": 1644,
+          "samples_us": [
+            52.55474452554745, 58.02919708029198, 68.24817518248175, 59.85401459854015, 50,
+            65.32846715328468, 61.31386861313869, 59.489051094890506, 62.043795620437955,
+            69.34306569343066, 74.08759124087591
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 1,
+          "iterations": 196,
+          "warmup": 1176,
+          "samples_us": [
+            48.46938775510204, 45.40816326530612, 59.69387755102041, 71.42857142857143,
+            68.36734693877551, 62.244897959183675, 64.28571428571429, 68.87755102040816,
+            69.38775510204081, 75.51020408163265, 81.63265306122449
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 1,
+          "iterations": 209,
+          "warmup": 1254,
+          "samples_us": [
+            48.32535885167464, 71.29186602870813, 61.24401913875598, 51.67464114832536,
+            56.9377990430622, 82.77511961722487, 89.95215311004785, 65.07177033492823,
+            73.20574162679426, 77.99043062200955, 65.55023923444976
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "array",
+      "index": 7,
+      "run": 1,
+      "workload": "sparse_rebind"
+    },
+    {
+      "variant": "stress",
+      "capacity": 1024,
+      "depth": 256,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261115,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 1,
+          "iterations": 209,
+          "warmup": 1254,
+          "samples_us": [
+            45.45454545454545, 44.97607655502392, 66.02870813397129, 66.98564593301435,
+            56.9377990430622, 79.90430622009569, 44.01913875598086, 42.10526315789474,
+            67.46411483253588, 64.5933014354067, 41.14832535885167
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 1,
+          "iterations": 139,
+          "warmup": 834,
+          "samples_us": [
+            61.8705035971223, 48.92086330935252, 71.22302158273381, 59.71223021582734,
+            64.02877697841727, 61.8705035971223, 58.273381294964025, 49.64028776978417,
+            52.51798561151079, 46.76258992805755, 46.0431654676259
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 1,
+          "iterations": 213,
+          "warmup": 1278,
+          "samples_us": [
+            52.11267605633803, 71.36150234741784, 69.48356807511738, 73.2394366197183,
+            69.9530516431925, 71.36150234741784, 47.88732394366197, 51.64319248826291,
+            59.15492957746479, 47.88732394366197, 54.929577464788736
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "array",
+      "index": 4,
+      "run": 1,
+      "workload": "sparse"
+    },
+    {
+      "variant": "stress",
+      "capacity": 1024,
+      "depth": 256,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261115,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 1,
+          "iterations": 1067,
+          "warmup": 6402,
+          "samples_us": [
+            6.373008434864105, 4.873477038425492, 10.215557638238051, 8.809746954076852,
+            6.4667291471415185, 10.402999062792878, 8.809746954076852, 8.903467666354265,
+            5.435801312089972, 10.121836925960638, 4.311152764761013
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 1,
+          "iterations": 1067,
+          "warmup": 6402,
+          "samples_us": [
+            13.120899718837864, 6.935332708528585, 6.654170571696345, 15.651358950328023,
+            10.028116213683225, 8.24742268041237, 8.434864104967199, 12.652296157450797,
+            12.933458294283037, 7.778819119025305, 7.029053420805998
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 1,
+          "iterations": 1371,
+          "warmup": 8226,
+          "samples_us": [
+            13.49380014587892, 7.950401167031364, 8.169219547775347, 10.211524434719182,
+            10.576221735959153, 21.37126185266229, 9.700948212983224, 13.202042304886945,
+            15.025528811086797, 9.336250911743253, 8.096280087527353
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "routed",
+      "index": 4,
+      "run": 1,
+      "workload": "sparse"
+    },
+    {
+      "variant": "stress",
+      "capacity": 1024,
+      "depth": 256,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261115,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 1,
+          "iterations": 3200,
+          "warmup": 19200,
+          "samples_us": [
+            12.71875, 12.6875, 14.6875, 13.375, 18.8125, 141.1875, 9.78125, 10.46875, 93.90625,
+            22.3125, 17.375
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 1,
+          "iterations": 960,
+          "warmup": 5760,
+          "samples_us": [
+            20, 21.041666666666668, 26.458333333333332, 17.916666666666668, 38.125,
+            63.541666666666664, 16.25, 13.541666666666666, 273.5416666666667, 28.229166666666668,
+            16.354166666666664
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 1,
+          "iterations": 1067,
+          "warmup": 6402,
+          "samples_us": [
+            17.80693533270853, 19.49390815370197, 25.866916588566074, 30.459231490159326,
+            22.30552952202437, 28.678537956888473, 20.243673851921276, 14.901593252108718,
+            1420.0562324273665, 23.992502343017808, 23.52389878163074
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "indexed",
+      "index": 4,
+      "run": 1,
+      "workload": "sparse"
+    },
+    {
+      "variant": "stress",
+      "capacity": 1024,
+      "depth": 256,
+      "per_node": 4,
+      "rounds": 11,
+      "seed": 20261115,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 1024,
+          "iterations": 17,
+          "warmup": 102,
+          "samples_us": [
+            664.7058823529412, 500, 694.1176470588235, 717.6470588235294, 617.6470588235294,
+            729.4117647058823, 582.3529411764706, 605.8823529411765, 647.0588235294117,
+            688.2352941176471, 805.8823529411765
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 4,
+          "iterations": 253,
+          "warmup": 1518,
+          "samples_us": [
+            32.80632411067194, 37.15415019762846, 24.90118577075099, 29.64426877470356,
+            42.29249011857708, 30.434782608695652, 30.8300395256917, 84.9802371541502,
+            35.573122529644266, 37.54940711462451, 33.99209486166008
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 1024,
+          "iterations": 20,
+          "warmup": 120,
+          "samples_us": [680, 560, 570, 660, 695, 640, 795.0000000000001, 1080, 660, 570, 645],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "indexed",
+      "index": 3,
+      "run": 1,
+      "workload": "rebind"
+    },
+    {
+      "variant": "stress",
+      "capacity": 1024,
+      "depth": 256,
+      "per_node": 4,
+      "rounds": 11,
+      "seed": 20261115,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 1024,
+          "iterations": 19,
+          "warmup": 114,
+          "samples_us": [
+            505.2631578947368, 478.94736842105266, 515.7894736842105, 526.3157894736842, 500,
+            478.94736842105266, 500, 605.2631578947369, 442.10526315789474, 521.0526315789474,
+            568.421052631579
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 4,
+          "iterations": 181,
+          "warmup": 1086,
+          "samples_us": [
+            22.65193370165746, 26.519337016574585, 32.04419889502763, 41.988950276243095,
+            23.756906077348066, 35.91160220994475, 23.756906077348066, 29.834254143646408,
+            30.939226519337016, 30.386740331491712, 22.65193370165746
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 1024,
+          "iterations": 22,
+          "warmup": 132,
+          "samples_us": [
+            522.7272727272727, 518.1818181818181, 450, 550, 472.72727272727275, 490.90909090909093,
+            454.54545454545456, 559.0909090909091, 754.5454545454545, 440.90909090909093, 600
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "array",
+      "index": 3,
+      "run": 1,
+      "workload": "rebind"
+    },
+    {
+      "variant": "stress",
+      "capacity": 1024,
+      "depth": 256,
+      "per_node": 4,
+      "rounds": 11,
+      "seed": 20261115,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 1024,
+          "iterations": 26,
+          "warmup": 156,
+          "samples_us": [
+            488.46153846153845, 542.3076923076923, 384.61538461538464, 434.61538461538464,
+            315.38461538461536, 376.9230769230769, 273.0769230769231, 323.0769230769231,
+            361.53846153846155, 326.9230769230769, 361.53846153846155
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 4,
+          "iterations": 253,
+          "warmup": 1518,
+          "samples_us": [
+            21.73913043478261, 20.948616600790515, 31.620553359683793, 35.96837944664031,
+            16.99604743083004, 23.715415019762847, 16.205533596837945, 19.367588932806324,
+            18.181818181818183, 20.553359683794465, 28.85375494071146
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 1024,
+          "iterations": 21,
+          "warmup": 126,
+          "samples_us": [
+            552.3809523809524, 347.6190476190476, 352.3809523809524, 419.04761904761904,
+            495.23809523809524, 333.3333333333333, 290.4761904761905, 314.2857142857143,
+            371.42857142857144, 300, 504.76190476190476
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "routed",
+      "index": 3,
+      "run": 1,
+      "workload": "rebind"
+    },
+    {
+      "variant": "stress",
+      "capacity": 1024,
+      "depth": 256,
+      "per_node": 4,
+      "rounds": 11,
+      "seed": 20261115,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 1024,
+          "iterations": 43,
+          "warmup": 258,
+          "samples_us": [
+            420.93023255813955, 455.8139534883721, 462.7906976744186, 469.7674418604651,
+            565.1162790697674, 430.2325581395349, 420.93023255813955, 390.69767441860466, 400,
+            374.4186046511628, 472.09302325581393
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 4,
+          "iterations": 240,
+          "warmup": 1440,
+          "samples_us": [
+            22.083333333333332, 13.75, 22.916666666666668, 23.333333333333332, 10.416666666666666,
+            21.666666666666668, 14.166666666666666, 13.333333333333334, 14.583333333333334, 16.25,
+            18.75
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 1024,
+          "iterations": 33,
+          "warmup": 198,
+          "samples_us": [
+            445.45454545454544, 339.3939393939394, 433.3333333333333, 406.06060606060606,
+            375.75757575757575, 372.72727272727275, 463.6363636363636, 345.45454545454544,
+            484.8484848484849, 306.06060606060606, 351.5151515151515
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "routed",
+      "index": 0,
+      "run": 1,
+      "workload": "stable"
+    },
+    {
+      "variant": "stress",
+      "capacity": 1024,
+      "depth": 256,
+      "per_node": 4,
+      "rounds": 11,
+      "seed": 20261115,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 1024,
+          "iterations": 46,
+          "warmup": 276,
+          "samples_us": [
+            306.5217391304348, 313.04347826086956, 339.1304347826087, 347.82608695652175,
+            326.0869565217391, 323.9130434782609, 297.82608695652175, 363.04347826086956,
+            334.7826086956522, 354.3478260869565, 326.0869565217391
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 4,
+          "iterations": 600,
+          "warmup": 3600,
+          "samples_us": [
+            13, 14, 11.333333333333334, 9.833333333333334, 10.5, 13, 13.333333333333334,
+            10.333333333333334, 11.666666666666666, 12.333333333333334, 10.666666666666666
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 1024,
+          "iterations": 47,
+          "warmup": 282,
+          "samples_us": [
+            344.6808510638298, 291.48936170212767, 357.4468085106383, 334.04255319148933,
+            378.72340425531917, 308.51063829787233, 342.5531914893617, 344.6808510638298,
+            261.70212765957444, 338.29787234042556, 317.02127659574467
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "indexed",
+      "index": 0,
+      "run": 1,
+      "workload": "stable"
+    },
+    {
+      "variant": "stress",
+      "capacity": 1024,
+      "depth": 256,
+      "per_node": 4,
+      "rounds": 11,
+      "seed": 20261115,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 1024,
+          "iterations": 44,
+          "warmup": 264,
+          "samples_us": [
+            356.81818181818176, 411.3636363636364, 297.72727272727275, 320.45454545454544,
+            272.72727272727275, 340.90909090909093, 372.72727272727275, 306.8181818181818,
+            363.6363636363636, 313.6363636363636, 318.1818181818182
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 4,
+          "iterations": 400,
+          "warmup": 2400,
+          "samples_us": [14, 11.25, 16.25, 13.75, 12.25, 10.75, 14.75, 12.75, 10.75, 11.75, 13.25],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 1024,
+          "iterations": 39,
+          "warmup": 234,
+          "samples_us": [
+            433.3333333333333, 323.0769230769231, 282.05128205128204, 333.3333333333333,
+            379.4871794871795, 315.38461538461536, 371.79487179487177, 276.9230769230769,
+            279.4871794871795, 346.15384615384613, 376.9230769230769
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "array",
+      "index": 0,
+      "run": 1,
+      "workload": "stable"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 1,
+      "per_node": 16,
+      "rounds": 11,
+      "seed": 20261116,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 16,
+          "iterations": 1600,
+          "warmup": 9600,
+          "samples_us": [
+            10.125, 9, 11, 9.6875, 8.9375, 10.625, 10.187499999999998, 9.0625, 10.0625, 7.6875,
+            10.187499999999998
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 16,
+          "iterations": 600,
+          "warmup": 3600,
+          "samples_us": [
+            12.666666666666666, 12.833333333333334, 11, 13.5, 20.166666666666668, 16,
+            13.666666666666666, 12.833333333333334, 13, 16, 15.833333333333334
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 16,
+          "iterations": 1067,
+          "warmup": 6402,
+          "samples_us": [
+            11.152764761012184, 11.527647610121837, 11.62136832239925, 13.776944704779757,
+            12.46485473289597, 12.371134020618557, 14.43298969072165, 13.02717900656045,
+            13.120899718837864, 14.245548266166823, 13.402061855670103
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "indexed",
+      "index": 0,
+      "run": 2,
+      "workload": "stable"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 1,
+      "per_node": 16,
+      "rounds": 11,
+      "seed": 20261116,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 16,
+          "iterations": 1920,
+          "warmup": 11520,
+          "samples_us": [
+            9.322916666666666, 9.6875, 9.84375, 10.9375, 9.947916666666666, 10.15625,
+            9.166666666666666, 9.583333333333334, 9.479166666666666, 9.6875, 9.895833333333334
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 16,
+          "iterations": 738,
+          "warmup": 4428,
+          "samples_us": [
+            12.195121951219512, 12.737127371273713, 11.382113821138212, 11.924119241192411,
+            12.059620596205962, 12.872628726287262, 11.246612466124661, 10.29810298102981,
+            11.517615176151761, 14.905149051490515, 15.853658536585366
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 16,
+          "iterations": 1600,
+          "warmup": 9600,
+          "samples_us": [
+            13.625, 13.3125, 11.875, 11.6875, 13.25, 13.75, 13, 12.25, 14.375, 13.5, 11.25
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "array",
+      "index": 0,
+      "run": 2,
+      "workload": "stable"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 1,
+      "per_node": 16,
+      "rounds": 11,
+      "seed": 20261116,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 16,
+          "iterations": 1600,
+          "warmup": 9600,
+          "samples_us": [
+            10.5625, 10.8125, 9.937500000000002, 9.937500000000002, 9.937500000000002, 8.6875,
+            9.0625, 8.25, 9.375, 10.9375, 8.3125
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 16,
+          "iterations": 1067,
+          "warmup": 6402,
+          "samples_us": [
+            13.495782567947517, 11.527647610121837, 13.683223992502343, 12.46485473289597,
+            12.558575445173384, 11.527647610121837, 14.99531396438613, 14.245548266166823,
+            12.652296157450797, 12.933458294283037, 13.02717900656045
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 16,
+          "iterations": 738,
+          "warmup": 4428,
+          "samples_us": [
+            14.227642276422765, 13.414634146341463, 14.905149051490515, 11.788617886178862,
+            14.634146341463415, 13.685636856368564, 16.937669376693766, 14.769647696476964,
+            15.989159891598916, 18.56368563685637, 13.685636856368564
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "routed",
+      "index": 0,
+      "run": 2,
+      "workload": "stable"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 16,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261116,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 16,
+          "iterations": 480,
+          "warmup": 2880,
+          "samples_us": [
+            21.666666666666668, 12.916666666666666, 16.666666666666668, 19.375, 15.625, 22.5,
+            19.166666666666668, 178.95833333333334, 13.541666666666666, 18.333333333333332, 22.5
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 1,
+          "iterations": 1920,
+          "warmup": 11520,
+          "samples_us": [
+            12.135416666666666, 7.864583333333333, 12.1875, 9.375, 9.635416666666666,
+            11.302083333333334, 10.104166666666666, 9.6875, 10.104166666666666, 12.760416666666666,
+            10.625
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 16,
+          "iterations": 1200,
+          "warmup": 7200,
+          "samples_us": [
+            19.916666666666668, 38.833333333333336, 17.75, 18, 18.583333333333332, 19.25, 23.5,
+            43.5, 23, 22.916666666666668, 19.166666666666668
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "array",
+      "index": 1,
+      "run": 2,
+      "workload": "stable"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 16,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261116,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 16,
+          "iterations": 873,
+          "warmup": 5238,
+          "samples_us": [
+            14.20389461626575, 16.38029782359679, 18.785796105383735, 11.34020618556701,
+            13.631156930126002, 13.860252004581902, 18.21305841924399, 27.491408934707902,
+            18.09851088201604, 16.151202749140893, 20.274914089347078
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 1,
+          "iterations": 1920,
+          "warmup": 11520,
+          "samples_us": [
+            8.020833333333334, 6.979166666666667, 7.65625, 7.96875, 7.1875, 8.072916666666666,
+            13.177083333333334, 10.572916666666666, 10.625, 12.291666666666666, 10.15625
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 16,
+          "iterations": 686,
+          "warmup": 4116,
+          "samples_us": [
+            15.743440233236152, 15.889212827988338, 18.075801749271136, 15.160349854227405,
+            14.431486880466473, 13.556851311953352, 20.55393586005831, 23.9067055393586,
+            24.05247813411079, 21.720116618075803, 24.78134110787172
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "routed",
+      "index": 1,
+      "run": 2,
+      "workload": "stable"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 16,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261116,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 16,
+          "iterations": 686,
+          "warmup": 4116,
+          "samples_us": [
+            19.97084548104956, 21.137026239067055, 18.075801749271136, 19.97084548104956,
+            19.67930029154519, 20.55393586005831, 17.93002915451895, 17.638483965014576,
+            19.096209912536445, 14.868804664723031, 15.160349854227405
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 1,
+          "iterations": 1200,
+          "warmup": 7200,
+          "samples_us": [
+            10, 11.5, 10.166666666666666, 9.666666666666666, 11.333333333333334, 13.5,
+            8.833333333333334, 9.583333333333334, 7.083333333333333, 8.333333333333334,
+            8.583333333333334
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 16,
+          "iterations": 640,
+          "warmup": 3840,
+          "samples_us": [
+            18.75, 18.59375, 25.3125, 20, 25.9375, 21.09375, 19.53125, 16.875, 20.78125, 18.75,
+            18.125
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "indexed",
+      "index": 1,
+      "run": 2,
+      "workload": "stable"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 1,
+      "per_node": 16,
+      "rounds": 11,
+      "seed": 20261116,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 16,
+          "iterations": 1600,
+          "warmup": 9600,
+          "samples_us": [
+            16.1875, 15.8125, 17.4375, 16.5625, 16.8125, 16.6875, 18.1875, 17.3125, 17.875, 16.6875,
+            18.375
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 16,
+          "iterations": 873,
+          "warmup": 5238,
+          "samples_us": [
+            19.129438717067583, 18.442153493699884, 24.513172966781216, 23.13860252004582,
+            18.900343642611684, 20.16036655211913, 18.900343642611684, 20.04581901489118,
+            20.389461626575027, 21.993127147766323, 20.962199312714777
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 16,
+          "iterations": 1200,
+          "warmup": 7200,
+          "samples_us": [
+            21.166666666666668, 18, 20.583333333333332, 20.416666666666668, 19.5,
+            24.583333333333332, 19.75, 22.25, 19.75, 21.833333333333332, 20.083333333333332
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "routed",
+      "index": 3,
+      "run": 2,
+      "workload": "rebind"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 1,
+      "per_node": 16,
+      "rounds": 11,
+      "seed": 20261116,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 16,
+          "iterations": 960,
+          "warmup": 5760,
+          "samples_us": [
+            15.729166666666666, 17.916666666666668, 17.708333333333332, 17.604166666666668, 18.4375,
+            17.916666666666668, 17.291666666666668, 16.25, 16.979166666666664, 16.666666666666668,
+            16.875
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 16,
+          "iterations": 800,
+          "warmup": 4800,
+          "samples_us": [
+            20.875, 20.25, 20.125, 20.75, 19.624999999999996, 20.875, 22, 20.625,
+            19.875000000000004, 21.875, 18.625
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 16,
+          "iterations": 417,
+          "warmup": 2502,
+          "samples_us": [
+            22.062350119904078, 23.02158273381295, 23.501199040767386, 24.46043165467626,
+            18.944844124700243, 26.378896882494004, 22.302158273381295, 20.14388489208633,
+            24.46043165467626, 20.14388489208633, 21.103117505995204
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "indexed",
+      "index": 3,
+      "run": 2,
+      "workload": "rebind"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 1,
+      "per_node": 16,
+      "rounds": 11,
+      "seed": 20261116,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 16,
+          "iterations": 738,
+          "warmup": 4428,
+          "samples_us": [
+            14.363143631436314, 17.88617886178862, 15.582655826558266, 17.75067750677507,
+            15.989159891598916, 16.666666666666668, 16.124661246612465, 16.124661246612465,
+            17.344173441734416, 15.040650406504065, 19.241192411924118
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 16,
+          "iterations": 873,
+          "warmup": 5238,
+          "samples_us": [
+            19.587628865979383, 22.33676975945017, 21.764032073310425, 21.764032073310425,
+            19.014891179839633, 20.274914089347078, 19.702176403207332, 20.962199312714777,
+            20.16036655211913, 18.671248568155782, 21.993127147766323
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 16,
+          "iterations": 686,
+          "warmup": 4116,
+          "samples_us": [
+            19.096209912536445, 26.53061224489796, 20.408163265306122, 24.34402332361516,
+            20.845481049562682, 16.18075801749271, 20.11661807580175, 21.428571428571427,
+            18.221574344023324, 18.075801749271136, 37.02623906705539
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "array",
+      "index": 3,
+      "run": 2,
+      "workload": "rebind"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 16,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261116,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 16,
+          "iterations": 166,
+          "warmup": 996,
+          "samples_us": [
+            37.34939759036145, 36.144578313253014, 30.120481927710845, 25.903614457831324,
+            26.50602409638554, 21.686746987951807, 23.49397590361446, 24.698795180722893,
+            39.1566265060241, 29.518072289156628, 31.927710843373493
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 1,
+          "iterations": 565,
+          "warmup": 3390,
+          "samples_us": [
+            22.47787610619469, 26.902654867256636, 20.884955752212388, 20.17699115044248,
+            21.238938053097346, 21.5929203539823, 26.72566371681416, 23.008849557522122,
+            21.061946902654867, 25.309734513274336, 28.31858407079646
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 16,
+          "iterations": 343,
+          "warmup": 2058,
+          "samples_us": [
+            41.10787172011662, 48.97959183673469, 41.98250728862974, 41.690962099125365,
+            30.32069970845481, 42.27405247813411, 39.650145772594755, 39.067055393586,
+            37.90087463556851, 29.154518950437318, 41.10787172011662
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "indexed",
+      "index": 4,
+      "run": 2,
+      "workload": "rebind"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 16,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261116,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 16,
+          "iterations": 480,
+          "warmup": 2880,
+          "samples_us": [
+            31.25, 27.5, 25.208333333333332, 28.958333333333332, 28.333333333333332,
+            34.166666666666664, 29.166666666666668, 34.375, 25.625, 26.875, 24.375
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 1,
+          "iterations": 1200,
+          "warmup": 7200,
+          "samples_us": [
+            21.666666666666668, 18.75, 19.333333333333332, 19.5, 18.166666666666668,
+            18.166666666666668, 17.5, 19.916666666666668, 18.166666666666668, 17.75,
+            16.583333333333332
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 16,
+          "iterations": 505,
+          "warmup": 3030,
+          "samples_us": [
+            34.65346534653465, 31.48514851485149, 32.67326732673267, 28.514851485148515,
+            32.67326732673267, 32.277227722772274, 37.227722772277225, 34.257425742574256,
+            30.89108910891089, 32.277227722772274, 33.663366336633665
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "array",
+      "index": 4,
+      "run": 2,
+      "workload": "rebind"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 16,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261116,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 16,
+          "iterations": 686,
+          "warmup": 4116,
+          "samples_us": [
+            27.988338192419825, 27.259475218658892, 25.65597667638484, 28.425655976676385,
+            26.96793002915452, 25.072886297376094, 26.0932944606414, 22.59475218658892,
+            25.364431486880466, 24.78134110787172, 24.05247813411079
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 1,
+          "iterations": 800,
+          "warmup": 4800,
+          "samples_us": [
+            19.375, 16.875, 18.375, 18.75, 15.875, 16.5, 14.375, 13.625, 15.75, 15.5, 16.875
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 16,
+          "iterations": 565,
+          "warmup": 3390,
+          "samples_us": [
+            32.92035398230089, 31.68141592920354, 33.80530973451327, 30.79646017699115,
+            27.787610619469024, 29.557522123893804, 27.43362831858407, 29.02654867256637,
+            29.734513274336283, 30.265486725663717, 31.68141592920354
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "routed",
+      "index": 4,
+      "run": 2,
+      "workload": "rebind"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 16,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261116,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 1,
+          "iterations": 1200,
+          "warmup": 7200,
+          "samples_us": [
+            7.75, 8.75, 8.916666666666666, 10.5, 9.416666666666666, 10.666666666666666, 11, 10.5,
+            9.666666666666666, 9.75, 9.916666666666666
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 1,
+          "iterations": 1200,
+          "warmup": 7200,
+          "samples_us": [
+            16.916666666666668, 12.083333333333334, 14.166666666666666, 12.166666666666666, 15,
+            14.916666666666666, 14.25, 13.583333333333332, 13.5, 12, 12.416666666666666
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 1,
+          "iterations": 1200,
+          "warmup": 7200,
+          "samples_us": [
+            14.916666666666666, 12.583333333333334, 10.833333333333334, 11.083333333333334, 12.5,
+            15, 11.833333333333334, 13.083333333333332, 14.333333333333334, 13.583333333333332,
+            13.666666666666666
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "array",
+      "index": 5,
+      "run": 2,
+      "workload": "sparse"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 16,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261116,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 1,
+          "iterations": 1067,
+          "warmup": 6402,
+          "samples_us": [
+            7.310215557638238, 8.434864104967199, 7.966260543580131, 7.216494845360825,
+            7.122774133083412, 7.122774133083412, 7.497656982193065, 7.966260543580131,
+            7.591377694470478, 7.310215557638238, 8.809746954076852
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 1,
+          "iterations": 1067,
+          "warmup": 6402,
+          "samples_us": [
+            11.715089034676664, 11.246485473289598, 10.028116213683225, 11.808809746954077,
+            11.152764761012184, 10.965323336457358, 11.433926897844424, 10.309278350515465,
+            11.246485473289598, 11.059044048734771, 13.495782567947517
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 1,
+          "iterations": 1200,
+          "warmup": 7200,
+          "samples_us": [
+            11, 10.25, 11.75, 9.916666666666666, 11, 9.916666666666666, 10.75, 10.916666666666666,
+            11.75, 10.916666666666666, 12.583333333333334
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "routed",
+      "index": 5,
+      "run": 2,
+      "workload": "sparse"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 16,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261116,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 1,
+          "iterations": 1067,
+          "warmup": 6402,
+          "samples_us": [
+            8.24742268041237, 7.685098406747891, 9.746954076850985, 7.872539831302718,
+            8.622305529522025, 8.341143392689785, 7.403936269915652, 8.059981255857544,
+            8.528584817244612, 7.966260543580131, 7.966260543580131
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 1,
+          "iterations": 960,
+          "warmup": 5760,
+          "samples_us": [
+            11.354166666666666, 11.979166666666666, 11.875, 10.520833333333334, 14.270833333333334,
+            10.208333333333334, 12.395833333333334, 11.875, 10.625, 11.979166666666666,
+            10.208333333333334
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 1,
+          "iterations": 800,
+          "warmup": 4800,
+          "samples_us": [
+            11.875, 13, 11.125, 12, 10.625, 11.375, 11.625, 11.75, 9.875000000000002, 10.375, 9
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "indexed",
+      "index": 5,
+      "run": 2,
+      "workload": "sparse"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 16,
+      "per_node": 2,
+      "rounds": 11,
+      "seed": 20261116,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 2,
+          "iterations": 1371,
+          "warmup": 8226,
+          "samples_us": [
+            11.159737417943107, 11.889132020423048, 9.190371991247265, 8.898614150255288,
+            8.898614150255288, 8.679795769511305, 8.898614150255288, 9.555069292487236,
+            8.825674690007293, 7.293946024799417, 7.950401167031364
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 1,
+          "iterations": 960,
+          "warmup": 5760,
+          "samples_us": [
+            9.895833333333334, 10.625, 10.520833333333334, 11.041666666666666, 9.6875,
+            12.604166666666666, 11.145833333333334, 10.625, 10.520833333333334, 10.729166666666666,
+            10.729166666666666
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 2,
+          "iterations": 960,
+          "warmup": 5760,
+          "samples_us": [
+            12.1875, 11.875, 11.145833333333334, 12.5, 12.395833333333334, 13.125,
+            11.666666666666666, 13.125, 11.979166666666666, 11.25, 10.416666666666666
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "routed",
+      "index": 6,
+      "run": 2,
+      "workload": "sparse"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 16,
+      "per_node": 2,
+      "rounds": 11,
+      "seed": 20261116,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 2,
+          "iterations": 1371,
+          "warmup": 8226,
+          "samples_us": [
+            9.700948212983224, 10.13858497447119, 9.846827133479213, 8.752735229759299,
+            10.940919037199125, 9.263311451495259, 10.649161196207148, 9.846827133479213,
+            8.242159008023341, 10.35740335521517, 10.211524434719182
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 1,
+          "iterations": 1067,
+          "warmup": 6402,
+          "samples_us": [
+            10.871602624179944, 11.715089034676664, 13.120899718837864, 13.495782567947517,
+            13.683223992502343, 13.87066541705717, 13.30834114339269, 13.02717900656045,
+            13.02717900656045, 14.714151827553888, 9.934395501405811
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 2,
+          "iterations": 1371,
+          "warmup": 8226,
+          "samples_us": [
+            12.837345003646973, 11.670313639679067, 12.545587162654996, 14.587892049598834,
+            13.566739606126914, 15.098468271334792, 13.347921225382931, 13.639679066374908,
+            10.86797957695113, 11.889132020423048, 12.035010940919037
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "indexed",
+      "index": 6,
+      "run": 2,
+      "workload": "sparse"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 16,
+      "per_node": 2,
+      "rounds": 11,
+      "seed": 20261116,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 2,
+          "iterations": 369,
+          "warmup": 2214,
+          "samples_us": [
+            10.840108401084011, 13.279132791327914, 9.75609756097561, 11.382113821138212,
+            12.737127371273713, 13.008130081300813, 10.02710027100271, 8.94308943089431,
+            10.29810298102981, 9.48509485094851, 12.466124661246612
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 1,
+          "iterations": 1200,
+          "warmup": 7200,
+          "samples_us": [
+            10.416666666666666, 12.583333333333334, 13.416666666666666, 11.833333333333334, 11.5,
+            10.333333333333334, 11.666666666666666, 11.083333333333334, 11.416666666666666, 13.5, 12
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 2,
+          "iterations": 1200,
+          "warmup": 7200,
+          "samples_us": [
+            14.333333333333334, 14.666666666666666, 15.5, 13.916666666666666, 15.25,
+            14.583333333333334, 12.666666666666666, 16.333333333333332, 14.833333333333334,
+            13.916666666666666, 16.583333333333332
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "array",
+      "index": 6,
+      "run": 2,
+      "workload": "sparse"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 16,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261116,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 1,
+          "iterations": 1067,
+          "warmup": 6402,
+          "samples_us": [
+            14.526710402999063, 14.43298969072165, 12.652296157450797, 14.901593252108718,
+            13.683223992502343, 16.869728209934397, 15.276476101218368, 12.46485473289597,
+            13.683223992502343, 13.30834114339269, 12.089971883786317
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 1,
+          "iterations": 873,
+          "warmup": 5238,
+          "samples_us": [
+            19.47308132875143, 15.463917525773196, 17.18213058419244, 18.21305841924399,
+            16.036655211912944, 18.785796105383735, 17.411225658648338, 16.83848797250859,
+            18.327605956471935, 19.014891179839633, 19.014891179839633
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 1,
+          "iterations": 800,
+          "warmup": 4800,
+          "samples_us": [
+            17, 15.75, 17.125, 17.125, 17.75, 20.374999999999996, 17.125, 18, 15.75, 17.25, 20
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "indexed",
+      "index": 8,
+      "run": 2,
+      "workload": "sparse_rebind"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 16,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261116,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 1,
+          "iterations": 640,
+          "warmup": 3840,
+          "samples_us": [
+            13.59375, 17.03125, 14.6875, 15.78125, 11.875, 16.40625, 13.59375, 27.1875, 16.25,
+            11.09375, 12.65625
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 1,
+          "iterations": 565,
+          "warmup": 3390,
+          "samples_us": [
+            18.23008849557522, 21.238938053097346, 23.1858407079646, 20.353982300884955,
+            16.283185840707965, 17.345132743362832, 20, 16.8141592920354, 13.982300884955754,
+            12.389380530973451, 15.221238938053098
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 1,
+          "iterations": 600,
+          "warmup": 3600,
+          "samples_us": [
+            20.5, 19.5, 20.666666666666668, 20.666666666666668, 19, 19.166666666666668, 48.5,
+            21.166666666666668, 42.666666666666664, 13.166666666666668, 14.333333333333334
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "array",
+      "index": 8,
+      "run": 2,
+      "workload": "sparse_rebind"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 16,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261116,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 1,
+          "iterations": 960,
+          "warmup": 5760,
+          "samples_us": [
+            12.604166666666666, 12.395833333333334, 12.708333333333334, 14.6875, 12.8125,
+            13.958333333333334, 13.333333333333334, 14.270833333333334, 13.229166666666666, 14.375,
+            16.25
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 1,
+          "iterations": 505,
+          "warmup": 3030,
+          "samples_us": [
+            11.881188118811881, 14.257425742574258, 21.18811881188119, 15.247524752475247,
+            13.069306930693068, 16.237623762376238, 19.00990099009901, 16.435643564356436,
+            16.237623762376238, 14.455445544554456, 20.99009900990099
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 1,
+          "iterations": 960,
+          "warmup": 5760,
+          "samples_us": [
+            13.020833333333334, 15.9375, 16.354166666666664, 16.458333333333336, 14.166666666666666,
+            17.916666666666668, 17.1875, 17.604166666666668, 17.604166666666668, 19.166666666666668,
+            19.166666666666668
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "routed",
+      "index": 8,
+      "run": 2,
+      "workload": "sparse_rebind"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 15,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261116,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 0,
+          "iterations": 100000,
+          "warmup": 600000,
+          "samples_us": [
+            0.666, 0.535, 0.545, 0.697, 0.622, 0.6370000000000001, 0.728, 0.749, 0.732, 0.693, 0.677
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 0,
+          "iterations": 100000,
+          "warmup": 600000,
+          "samples_us": [
+            0.666, 0.701, 0.516, 0.664, 0.6419999999999999, 0.661, 0.65, 0.679, 0.699, 0.728, 0.573
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 0,
+          "iterations": 9600,
+          "warmup": 57600,
+          "samples_us": [
+            0.6875, 0.7083333333333334, 0.53125, 0.6041666666666666, 0.6145833333333334,
+            0.4270833333333333, 0.6458333333333334, 0.7083333333333334, 0.84375, 0.84375, 0.59375
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "array",
+      "index": 9,
+      "run": 2,
+      "workload": "negative"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 15,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261116,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 0,
+          "iterations": 100000,
+          "warmup": 600000,
+          "samples_us": [
+            0.818, 0.553, 0.548, 0.573, 0.566, 0.946, 0.585, 0.602, 0.665, 0.588, 0.63
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 0,
+          "iterations": 4800,
+          "warmup": 28800,
+          "samples_us": [
+            2.375, 0.5625, 0.4375, 0.5208333333333334, 0.3958333333333333, 0.5625,
+            0.8541666666666666, 0.5625, 0.4375, 0.5416666666666666, 0.6041666666666666
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 0,
+          "iterations": 9600,
+          "warmup": 57600,
+          "samples_us": [
+            0.8645833333333334, 0.75, 0.8645833333333334, 0.3958333333333333, 0.5833333333333334,
+            0.65625, 0.53125, 0.75, 0.6666666666666666, 0.65625, 0.6666666666666666
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "routed",
+      "index": 9,
+      "run": 2,
+      "workload": "negative"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 15,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261116,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 0,
+          "iterations": 100000,
+          "warmup": 600000,
+          "samples_us": [
+            0.009, 0.007, 0.011, 0.006, 0.01, 0.008, 0.011, 0.015, 0.017, 0.006, 0.021
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 0,
+          "iterations": 100000,
+          "warmup": 600000,
+          "samples_us": [
+            0.006, 0.007, 0.007, 0.007, 0.006, 0.008, 0.007, 0.006, 0.007, 0.016, 0.015
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 0,
+          "iterations": 100000,
+          "warmup": 600000,
+          "samples_us": [
+            0.007, 0.007, 0.008, 0.006, 0.007, 0.006, 0.009, 0.014, 0.011, 0.007, 0.011
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "indexed",
+      "index": 9,
+      "run": 2,
+      "workload": "negative"
+    },
+    {
+      "variant": "stress",
+      "capacity": 1024,
+      "depth": 256,
+      "per_node": 4,
+      "rounds": 11,
+      "seed": 20261116,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 1024,
+          "iterations": 44,
+          "warmup": 264,
+          "samples_us": [
+            200, 204.54545454545453, 195.45454545454547, 193.1818181818182, 413.6363636363636, 1375,
+            290.90909090909093, 204.54545454545453, 218.1818181818182, 243.1818181818182,
+            229.54545454545453
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 4,
+          "iterations": 873,
+          "warmup": 5238,
+          "samples_us": [
+            6.758304696449026, 6.987399770904926, 8.018327605956472, 9.965635738831615,
+            7.560137457044673, 24.856815578465064, 7.331042382588774, 8.018327605956472,
+            10.423825887743414, 9.507445589919817, 12.256586483390608
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 1024,
+          "iterations": 23,
+          "warmup": 138,
+          "samples_us": [
+            200, 230.43478260869566, 195.65217391304347, 243.47826086956522, 234.7826086956522,
+            486.95652173913044, 317.39130434782606, 195.65217391304347, 256.5217391304348,
+            204.34782608695653, 269.5652173913044
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "indexed",
+      "index": 0,
+      "run": 2,
+      "workload": "stable"
+    },
+    {
+      "variant": "stress",
+      "capacity": 1024,
+      "depth": 256,
+      "per_node": 4,
+      "rounds": 11,
+      "seed": 20261116,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 1024,
+          "iterations": 58,
+          "warmup": 348,
+          "samples_us": [
+            256.8965517241379, 250, 262.0689655172414, 262.0689655172414, 277.58620689655174,
+            286.2068965517241, 224.13793103448276, 324.13793103448273, 355.17241379310343,
+            336.2068965517241, 265.51724137931035
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 4,
+          "iterations": 873,
+          "warmup": 5238,
+          "samples_us": [
+            9.163802978235967, 8.47651775486827, 8.934707903780069, 8.24742268041237,
+            8.934707903780069, 9.163802978235967, 9.278350515463918, 8.361970217640321,
+            40.893470790378004, 10.080183276059564, 15.807560137457045
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 1024,
+          "iterations": 64,
+          "warmup": 384,
+          "samples_us": [
+            240.625, 240.625, 221.875, 234.375, 234.375, 209.375, 239.0625, 265.625, 375, 515.625,
+            414.0625
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "array",
+      "index": 0,
+      "run": 2,
+      "workload": "stable"
+    },
+    {
+      "variant": "stress",
+      "capacity": 1024,
+      "depth": 256,
+      "per_node": 4,
+      "rounds": 11,
+      "seed": 20261116,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 1024,
+          "iterations": 43,
+          "warmup": 258,
+          "samples_us": [
+            241.86046511627907, 209.30232558139534, 223.25581395348837, 244.1860465116279,
+            251.1627906976744, 239.53488372093022, 209.30232558139534, 213.95348837209303,
+            269.7674418604651, 272.09302325581393, 246.51162790697674
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 4,
+          "iterations": 873,
+          "warmup": 5238,
+          "samples_us": [
+            8.934707903780069, 7.789232531500573, 7.560137457044673, 21.305841924398624,
+            9.736540664375715, 10.652920962199312, 9.851088201603666, 8.132875143184421,
+            7.331042382588774, 8.018327605956472, 8.59106529209622
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 1024,
+          "iterations": 56,
+          "warmup": 336,
+          "samples_us": [
+            271.42857142857144, 228.57142857142858, 283.92857142857144, 219.64285714285714,
+            246.42857142857142, 223.21428571428572, 269.64285714285717, 301.7857142857143,
+            242.85714285714286, 232.14285714285714, 269.64285714285717
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "routed",
+      "index": 0,
+      "run": 2,
+      "workload": "stable"
+    },
+    {
+      "variant": "stress",
+      "capacity": 1024,
+      "depth": 256,
+      "per_node": 4,
+      "rounds": 11,
+      "seed": 20261116,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 1024,
+          "iterations": 51,
+          "warmup": 306,
+          "samples_us": [
+            225.49019607843138, 215.68627450980392, 217.64705882352942, 223.52941176470588,
+            211.76470588235293, 211.76470588235293, 243.13725490196077, 245.09803921568627,
+            231.37254901960785, 254.90196078431373, 252.94117647058823
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 4,
+          "iterations": 800,
+          "warmup": 4800,
+          "samples_us": [
+            11.875, 13.75, 12.375, 12.125, 15.5, 13.875, 22.75, 13.75, 12.875, 14, 15.5
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 1024,
+          "iterations": 62,
+          "warmup": 372,
+          "samples_us": [
+            229.03225806451613, 243.5483870967742, 254.8387096774194, 241.93548387096774,
+            253.22580645161287, 256.45161290322585, 232.25806451612902, 235.48387096774192,
+            233.8709677419355, 229.03225806451613, 335.48387096774195
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "array",
+      "index": 3,
+      "run": 2,
+      "workload": "rebind"
+    },
+    {
+      "variant": "stress",
+      "capacity": 1024,
+      "depth": 256,
+      "per_node": 4,
+      "rounds": 11,
+      "seed": 20261116,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 1024,
+          "iterations": 54,
+          "warmup": 324,
+          "samples_us": [
+            233.33333333333334, 233.33333333333334, 214.8148148148148, 225.92592592592592,
+            275.9259259259259, 224.07407407407408, 225.92592592592592, 209.25925925925927,
+            211.11111111111111, 248.14814814814815, 233.33333333333334
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 4,
+          "iterations": 800,
+          "warmup": 4800,
+          "samples_us": [
+            13.375, 12.625, 12.625, 11.125, 11.5, 14.875, 13.75, 12.875, 10.75, 13.625, 12.5
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 1024,
+          "iterations": 50,
+          "warmup": 300,
+          "samples_us": [226, 262, 214, 330, 232, 220, 212, 224, 214, 212, 238],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "routed",
+      "index": 3,
+      "run": 2,
+      "workload": "rebind"
+    },
+    {
+      "variant": "stress",
+      "capacity": 1024,
+      "depth": 256,
+      "per_node": 4,
+      "rounds": 11,
+      "seed": 20261116,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 1024,
+          "iterations": 60,
+          "warmup": 360,
+          "samples_us": [
+            196.66666666666666, 330, 241.66666666666666, 186.66666666666666, 226.66666666666666,
+            238.33333333333334, 215, 210, 193.33333333333334, 216.66666666666666, 195
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 4,
+          "iterations": 505,
+          "warmup": 3030,
+          "samples_us": [
+            10.891089108910892, 12.871287128712872, 13.465346534653465, 10.891089108910892,
+            15.247524752475247, 12.277227722772277, 11.683168316831683, 11.287128712871286,
+            11.881188118811881, 11.287128712871286, 10.495049504950495
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 1024,
+          "iterations": 67,
+          "warmup": 402,
+          "samples_us": [
+            229.8507462686567, 222.38805970149255, 234.3283582089552, 255.22388059701493,
+            195.52238805970148, 210.44776119402985, 210.44776119402985, 205.97014925373134,
+            222.38805970149255, 216.4179104477612, 213.43283582089552
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "indexed",
+      "index": 3,
+      "run": 2,
+      "workload": "rebind"
+    },
+    {
+      "variant": "stress",
+      "capacity": 1024,
+      "depth": 256,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261116,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 1,
+          "iterations": 3200,
+          "warmup": 19200,
+          "samples_us": [
+            4.906249999999999, 4.75, 5.53125, 4.71875, 4.6875, 5.15625, 6.0625, 5.5625, 4.6875,
+            8.09375, 6.09375
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 1,
+          "iterations": 1920,
+          "warmup": 11520,
+          "samples_us": [
+            7.604166666666667, 6.822916666666667, 8.020833333333334, 9.322916666666666,
+            8.385416666666666, 8.125, 7.864583333333333, 8.385416666666666, 7.604166666666667,
+            9.791666666666666, 8.75
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 1,
+          "iterations": 1920,
+          "warmup": 11520,
+          "samples_us": [
+            7.8125, 9.427083333333334, 7.5, 6.458333333333333, 6.510416666666667, 7.5,
+            7.760416666666667, 7.03125, 6.875, 73.07291666666667, 8.802083333333334
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "routed",
+      "index": 4,
+      "run": 2,
+      "workload": "sparse"
+    },
+    {
+      "variant": "stress",
+      "capacity": 1024,
+      "depth": 256,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261116,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 1,
+          "iterations": 1371,
+          "warmup": 8226,
+          "samples_us": [
+            7.731582786287381, 6.856309263311451, 7.293946024799417, 7.512764405543399,
+            8.60685630926331, 7.148067104303428, 7.366885485047411, 8.096280087527353,
+            7.2210065645514225, 10.065645514223196, 8.169219547775347
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 1,
+          "iterations": 1371,
+          "warmup": 8226,
+          "samples_us": [
+            10.86797957695113, 10.35740335521517, 9.700948212983224, 9.919766593727207,
+            10.284463894967177, 13.202042304886945, 10.211524434719182, 6.637490882567469,
+            10.649161196207148, 14.077315827862874, 11.597374179431073
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 1,
+          "iterations": 1067,
+          "warmup": 6402,
+          "samples_us": [
+            11.152764761012184, 9.372071227741332, 8.341143392689785, 9.934395501405811,
+            9.840674789128398, 10.684161199625118, 11.996251171508904, 8.809746954076852,
+            11.808809746954077, 11.246485473289598, 13.02717900656045
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "indexed",
+      "index": 4,
+      "run": 2,
+      "workload": "sparse"
+    },
+    {
+      "variant": "stress",
+      "capacity": 1024,
+      "depth": 256,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261116,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 1,
+          "iterations": 218,
+          "warmup": 1308,
+          "samples_us": [
+            61.00917431192661, 67.43119266055047, 99.54128440366972, 173.39449541284404,
+            72.93577981651377, 59.63302752293578, 61.46788990825688, 57.79816513761468,
+            56.88073394495413, 79.81651376146789, 57.3394495412844
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 1,
+          "iterations": 259,
+          "warmup": 1554,
+          "samples_us": [
+            65.25096525096525, 69.88416988416988, 265.63706563706563, 78.76447876447877,
+            81.85328185328186, 70.27027027027027, 83.78378378378379, 58.68725868725869,
+            45.945945945945944, 85.71428571428571, 65.63706563706563
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 1,
+          "iterations": 188,
+          "warmup": 1128,
+          "samples_us": [
+            67.02127659574468, 71.80851063829788, 130.31914893617022, 64.8936170212766,
+            64.8936170212766, 101.06382978723404, 227.12765957446808, 70.2127659574468,
+            44.680851063829785, 63.297872340425535, 67.02127659574468
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "array",
+      "index": 4,
+      "run": 2,
+      "workload": "sparse"
+    },
+    {
+      "variant": "stress",
+      "capacity": 1024,
+      "depth": 256,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261116,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 1,
+          "iterations": 1200,
+          "warmup": 7200,
+          "samples_us": [
+            16.416666666666668, 30.25, 11.5, 13.250000000000002, 24.75, 13.416666666666666,
+            14.916666666666666, 19.25, 40, 12.666666666666666, 15.333333333333334
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 1,
+          "iterations": 152,
+          "warmup": 912,
+          "samples_us": [
+            16.44736842105263, 14.473684210526315, 15.789473684210526, 15.789473684210526,
+            15.131578947368421, 13.157894736842104, 16.44736842105263, 9.868421052631579,
+            22.36842105263158, 16.44736842105263, 15.789473684210526
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 1,
+          "iterations": 686,
+          "warmup": 4116,
+          "samples_us": [
+            14.868804664723031, 15.743440233236152, 15.889212827988338, 16.18075801749271,
+            15.743440233236152, 15.597667638483966, 15.889212827988338, 18.658892128279884,
+            17.49271137026239, 13.119533527696793, 15.01457725947522
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "indexed",
+      "index": 7,
+      "run": 2,
+      "workload": "sparse_rebind"
+    },
+    {
+      "variant": "stress",
+      "capacity": 1024,
+      "depth": 256,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261116,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 1,
+          "iterations": 168,
+          "warmup": 1008,
+          "samples_us": [
+            69.64285714285714, 85.71428571428571, 55.357142857142854, 65.47619047619048,
+            77.38095238095238, 64.88095238095238, 59.523809523809526, 63.69047619047619,
+            79.76190476190476, 73.21428571428571, 63.69047619047619
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 1,
+          "iterations": 246,
+          "warmup": 1476,
+          "samples_us": [
+            76.42276422764228, 70.32520325203252, 90.65040650406505, 72.35772357723577,
+            64.22764227642277, 77.23577235772358, 87.8048780487805, 79.26829268292683,
+            60.97560975609756, 76.01626016260163, 69.10569105691057
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 1,
+          "iterations": 320,
+          "warmup": 1920,
+          "samples_us": [
+            70.625, 76.875, 77.1875, 55, 70.625, 87.8125, 75.3125, 65, 79.6875, 76.5625, 70.9375
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "array",
+      "index": 7,
+      "run": 2,
+      "workload": "sparse_rebind"
+    },
+    {
+      "variant": "stress",
+      "capacity": 1024,
+      "depth": 256,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261116,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 1,
+          "iterations": 873,
+          "warmup": 5238,
+          "samples_us": [
+            11.79839633447881, 13.287514318442154, 13.172966781214203, 10.194730813287514,
+            12.485681557846506, 15.120274914089347, 13.402061855670103, 14.776632302405499,
+            17.411225658648338, 12.371134020618557, 11.912943871706759
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 1,
+          "iterations": 738,
+          "warmup": 4428,
+          "samples_us": [
+            16.124661246612465, 14.769647696476964, 16.124661246612465, 13.685636856368564,
+            15.853658536585366, 16.260162601626018, 15.176151761517616, 15.040650406504065,
+            15.176151761517616, 13.143631436314363, 12.872628726287262
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 1,
+          "iterations": 960,
+          "warmup": 5760,
+          "samples_us": [
+            17.916666666666668, 15.625, 16.041666666666668, 16.041666666666668, 16.666666666666668,
+            17.8125, 16.25, 22.395833333333332, 13.020833333333334, 14.270833333333334,
+            11.145833333333334
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "routed",
+      "index": 7,
+      "run": 2,
+      "workload": "sparse_rebind"
+    },
+    {
+      "variant": "stress",
+      "capacity": 1024,
+      "depth": 255,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261116,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 0,
+          "iterations": 356,
+          "warmup": 2136,
+          "samples_us": [
+            19.9438202247191, 23.59550561797753, 23.314606741573034, 19.662921348314608,
+            23.59550561797753, 23.314606741573034, 22.752808988764045, 24.719101123595507,
+            37.359550561797754, 21.910112359550563, 25.56179775280899
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 0,
+          "iterations": 873,
+          "warmup": 5238,
+          "samples_us": [
+            25.65864833906071, 20.61855670103093, 24.284077892325314, 20.50400916380298,
+            23.59679266895762, 23.711340206185568, 19.47308132875143, 23.482245131729666,
+            24.054982817869416, 24.169530355097365, 28.1786941580756
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 0,
+          "iterations": 960,
+          "warmup": 5760,
+          "samples_us": [
+            25.9375, 24.375, 23.958333333333332, 19.6875, 22.8125, 20.3125, 26.145833333333332,
+            23.229166666666668, 23.75, 22.708333333333332, 23.333333333333332
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "array",
+      "index": 8,
+      "run": 2,
+      "workload": "negative"
+    },
+    {
+      "variant": "stress",
+      "capacity": 1024,
+      "depth": 255,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261116,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 0,
+          "iterations": 480,
+          "warmup": 2880,
+          "samples_us": [
+            26.041666666666668, 26.25, 20.625, 20.833333333333332, 21.875, 25.416666666666668, 25,
+            28.958333333333332, 26.875, 22.916666666666668, 20.625
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 0,
+          "iterations": 533,
+          "warmup": 3198,
+          "samples_us": [
+            25.140712945590995, 26.26641651031895, 23.452157598499063, 26.26641651031895,
+            26.078799249530956, 26.26641651031895, 24.202626641651033, 27.392120075046904,
+            26.829268292682926, 26.829268292682926, 23.452157598499063
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 0,
+          "iterations": 873,
+          "warmup": 5238,
+          "samples_us": [
+            22.565864833906073, 20.16036655211913, 25.20045819014891, 26.231386025200457,
+            23.13860252004582, 18.671248568155782, 26.689576174112258, 23.940435280641466,
+            24.284077892325314, 23.711340206185568, 22.79495990836197
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "routed",
+      "index": 8,
+      "run": 2,
+      "workload": "negative"
+    },
+    {
+      "variant": "stress",
+      "capacity": 1024,
+      "depth": 255,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261116,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 0,
+          "iterations": 9600,
+          "warmup": 57600,
+          "samples_us": [
+            0.020833333333333332, 0.03125, 0.020833333333333332, 0.010416666666666666,
+            0.010416666666666666, 0.010416666666666666, 0.010416666666666666, 0.010416666666666666,
+            0.020833333333333332, 0.010416666666666666, 0.010416666666666666
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 0,
+          "iterations": 9600,
+          "warmup": 57600,
+          "samples_us": [
+            0.010416666666666666, 0.010416666666666666, 0, 0.010416666666666666,
+            0.010416666666666666, 0.020833333333333332, 0.020833333333333332, 0.09375,
+            0.010416666666666666, 0.020833333333333332, 0.010416666666666666
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 0,
+          "iterations": 9600,
+          "warmup": 57600,
+          "samples_us": [
+            0.020833333333333332, 0.010416666666666666, 0.010416666666666666, 0.010416666666666666,
+            0, 0.010416666666666666, 0, 0.020833333333333332, 0.020833333333333332,
+            0.010416666666666666, 0.010416666666666666
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "indexed",
+      "index": 8,
+      "run": 2,
+      "workload": "negative"
+    }
+  ]
+}

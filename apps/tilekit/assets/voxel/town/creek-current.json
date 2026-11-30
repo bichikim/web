@@ -1,0 +1,26 @@
+{
+  "resolution": 16,
+  "size": [0.5, 0.0625, 0.375],
+  "materials": {
+    "glint": {
+      "color": "#9bc6bb"
+    },
+    "foam": {
+      "color": "#badacc"
+    }
+  },
+  "operations": [
+    {
+      "shape": "box",
+      "center": [-0.03, 0.03125, -0.06],
+      "size": [0.375, 0.0625, 0.0625],
+      "material": "glint"
+    },
+    {
+      "shape": "box",
+      "center": [-0.06, 0.03125, 0.065],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "foam"
+    }
+  ]
+}

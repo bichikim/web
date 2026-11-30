@@ -1,0 +1,4155 @@
+{
+  "state": "complete",
+  "metadata": {
+    "crossOriginIsolated": true,
+    "source": {
+      "../src/allocator.rs": "e631230d81155069e11cfe5f798d2145a363f8f97a13bc7ce100793e7a3354fe",
+      "../src/lib.rs": "93ce9e6da5ac90ffbbecf097cb3527d81b2707ec0cc52d248bfc05d51474698a",
+      "Cargo.lock": "a9f4b2709768adab4788f4dde441e119eabf16bd4beea15272f0c95c1d4bcbfb",
+      "Cargo.toml": "446b985dd075fb1a166bece9d925541fb8cba95cfbfb894e1d183a1d73727df4",
+      "build.rs": "785960cbece3b5cc69c9d661ebcea2267e075ecb9ade3caa6f882b3b720a73c4",
+      "candidates/array/compact.luau": "5ef54efbf4bc36a352315250e1f8c5051d3b1dc87e2ce9ea97bf30a54a52c67f",
+      "candidates/array/dispatch.luau": "c1d73604f4c28d09c1d5e737fa702d7d0e959a3c3a6e5ee41eb3c45a343ac066",
+      "candidates/array/events.rs": "d42c754754c232a2663bad8a31db49afd8713d06ea755547deb1dd95068cef2a",
+      "candidates/array/script.rs": "03f3b5c9b9e1aa38bb6d99956bd4c00884c1b94a2c9a7b1133f33902ccb5d2ed",
+      "candidates/bound/compact.luau": "5ef54efbf4bc36a352315250e1f8c5051d3b1dc87e2ce9ea97bf30a54a52c67f",
+      "candidates/bound/dispatch.luau": "c1d73604f4c28d09c1d5e737fa702d7d0e959a3c3a6e5ee41eb3c45a343ac066",
+      "candidates/bound/events.rs": "d42c754754c232a2663bad8a31db49afd8713d06ea755547deb1dd95068cef2a",
+      "candidates/bound/script.rs": "f8aaf1980c0c6f14f9b6ce31f93fbcfd2c02ea8f72e56d137694bcff6540e751",
+      "candidates/buffers/compact.luau": "5ef54efbf4bc36a352315250e1f8c5051d3b1dc87e2ce9ea97bf30a54a52c67f",
+      "candidates/buffers/dispatch.luau": "c1d73604f4c28d09c1d5e737fa702d7d0e959a3c3a6e5ee41eb3c45a343ac066",
+      "candidates/buffers/events.rs": "d42c754754c232a2663bad8a31db49afd8713d06ea755547deb1dd95068cef2a",
+      "candidates/buffers/script.rs": "7ae6ba994e1b599ace4bc766e094510b09a716a325d5c2df0886402b505f409a",
+      "candidates/capacity/compact.luau": "5ef54efbf4bc36a352315250e1f8c5051d3b1dc87e2ce9ea97bf30a54a52c67f",
+      "candidates/capacity/dispatch.luau": "c1d73604f4c28d09c1d5e737fa702d7d0e959a3c3a6e5ee41eb3c45a343ac066",
+      "candidates/capacity/events.rs": "78909a6ad0e9753638c7cb31200678bcf791cd6d6eb3ea63b35dd96d25199ad9",
+      "candidates/capacity/script.rs": "1c885de05f5a417e3829adfefefabea0a2d75c5479de0f3f8ffe5efae5cd089f",
+      "candidates/compact/compact.luau": "5ef54efbf4bc36a352315250e1f8c5051d3b1dc87e2ce9ea97bf30a54a52c67f",
+      "candidates/compact/dispatch.luau": "c1d73604f4c28d09c1d5e737fa702d7d0e959a3c3a6e5ee41eb3c45a343ac066",
+      "candidates/compact/events.rs": "78909a6ad0e9753638c7cb31200678bcf791cd6d6eb3ea63b35dd96d25199ad9",
+      "candidates/compact/script.rs": "9576d4a55e1ffde3d181097959f8e51b77f146b2824bc889e98540560a9bd59e",
+      "candidates/eager/compact.luau": "5ef54efbf4bc36a352315250e1f8c5051d3b1dc87e2ce9ea97bf30a54a52c67f",
+      "candidates/eager/dispatch.luau": "c1d73604f4c28d09c1d5e737fa702d7d0e959a3c3a6e5ee41eb3c45a343ac066",
+      "candidates/eager/events.rs": "d42c754754c232a2663bad8a31db49afd8713d06ea755547deb1dd95068cef2a",
+      "candidates/eager/script.rs": "057c76cceb1043d2f730009fd08e062428d0ad32360b8d126f526772e34c61f2",
+      "candidates/flat/compact.luau": "5ef54efbf4bc36a352315250e1f8c5051d3b1dc87e2ce9ea97bf30a54a52c67f",
+      "candidates/flat/dispatch.luau": "d59ccab74ebb7753ce6457f033617ab9d83336b64976ae74b9f8dfbbc2ef018d",
+      "candidates/flat/events.rs": "d42c754754c232a2663bad8a31db49afd8713d06ea755547deb1dd95068cef2a",
+      "candidates/flat/script.rs": "5ecfee34aec8053a48234852a178f55fc312a60432a003e0abbb3d641b77fba4",
+      "candidates/gc2/compact.luau": "5ef54efbf4bc36a352315250e1f8c5051d3b1dc87e2ce9ea97bf30a54a52c67f",
+      "candidates/gc2/dispatch.luau": "c1d73604f4c28d09c1d5e737fa702d7d0e959a3c3a6e5ee41eb3c45a343ac066",
+      "candidates/gc2/events.rs": "d42c754754c232a2663bad8a31db49afd8713d06ea755547deb1dd95068cef2a",
+      "candidates/gc2/script.rs": "d57eb13b8d1ef25de51caa6d96bac7968eae263accaf4c0972e0fa33d4729735",
+      "candidates/gc4/compact.luau": "5ef54efbf4bc36a352315250e1f8c5051d3b1dc87e2ce9ea97bf30a54a52c67f",
+      "candidates/gc4/dispatch.luau": "c1d73604f4c28d09c1d5e737fa702d7d0e959a3c3a6e5ee41eb3c45a343ac066",
+      "candidates/gc4/events.rs": "d42c754754c232a2663bad8a31db49afd8713d06ea755547deb1dd95068cef2a",
+      "candidates/gc4/script.rs": "40e6bd95a7a56daedefd951e721fed6756a70cc474c5c20bb7582527fd1708e2",
+      "candidates/gc8/compact.luau": "5ef54efbf4bc36a352315250e1f8c5051d3b1dc87e2ce9ea97bf30a54a52c67f",
+      "candidates/gc8/dispatch.luau": "c1d73604f4c28d09c1d5e737fa702d7d0e959a3c3a6e5ee41eb3c45a343ac066",
+      "candidates/gc8/events.rs": "d42c754754c232a2663bad8a31db49afd8713d06ea755547deb1dd95068cef2a",
+      "candidates/gc8/script.rs": "7d2d5ad455f1e4af7e2db1dbe4e43388e7ce9129bce8dc742aa8b334a85abd7f",
+      "candidates/granular/compact.luau": "5ef54efbf4bc36a352315250e1f8c5051d3b1dc87e2ce9ea97bf30a54a52c67f",
+      "candidates/granular/dispatch.luau": "c1d73604f4c28d09c1d5e737fa702d7d0e959a3c3a6e5ee41eb3c45a343ac066",
+      "candidates/granular/events.rs": "d42c754754c232a2663bad8a31db49afd8713d06ea755547deb1dd95068cef2a",
+      "candidates/granular/script.rs": "dec6ba9ae661ea9e2fd9a4a765b2e137336691c55e6856f353ca81017ff147d7",
+      "candidates/indexed/compact.luau": "5ef54efbf4bc36a352315250e1f8c5051d3b1dc87e2ce9ea97bf30a54a52c67f",
+      "candidates/indexed/dispatch.luau": "c1d73604f4c28d09c1d5e737fa702d7d0e959a3c3a6e5ee41eb3c45a343ac066",
+      "candidates/indexed/events.rs": "d42c754754c232a2663bad8a31db49afd8713d06ea755547deb1dd95068cef2a",
+      "candidates/indexed/script.rs": "c142eb09b452de11eefedac869c9838d81242e8f76d3f68124c1c9cff079a1eb",
+      "candidates/lean/compact.luau": "5ef54efbf4bc36a352315250e1f8c5051d3b1dc87e2ce9ea97bf30a54a52c67f",
+      "candidates/lean/dispatch.luau": "c1d73604f4c28d09c1d5e737fa702d7d0e959a3c3a6e5ee41eb3c45a343ac066",
+      "candidates/lean/events.rs": "d42c754754c232a2663bad8a31db49afd8713d06ea755547deb1dd95068cef2a",
+      "candidates/lean/script.rs": "9576d4a55e1ffde3d181097959f8e51b77f146b2824bc889e98540560a9bd59e",
+      "candidates/linked/compact.luau": "5ef54efbf4bc36a352315250e1f8c5051d3b1dc87e2ce9ea97bf30a54a52c67f",
+      "candidates/linked/dispatch.luau": "e49e13d7657583954aa49010d1e120a2b840c9ceb254e0de9fedf36ef37aec00",
+      "candidates/linked/events.rs": "d42c754754c232a2663bad8a31db49afd8713d06ea755547deb1dd95068cef2a",
+      "candidates/linked/script.rs": "fbfad9448bb41fece7e18ee18636fdc361142a6b7c6145ec9cd6bd2b09d72356",
+      "candidates/prepared/compact.luau": "5ef54efbf4bc36a352315250e1f8c5051d3b1dc87e2ce9ea97bf30a54a52c67f",
+      "candidates/prepared/dispatch.luau": "c1d73604f4c28d09c1d5e737fa702d7d0e959a3c3a6e5ee41eb3c45a343ac066",
+      "candidates/prepared/events.rs": "d42c754754c232a2663bad8a31db49afd8713d06ea755547deb1dd95068cef2a",
+      "candidates/prepared/script.rs": "e0ef3d2b67ab94f312fe764f96f7a7a510dbaed788b2046370cc04980fad63a6",
+      "candidates/probe/compact.luau": "5ef54efbf4bc36a352315250e1f8c5051d3b1dc87e2ce9ea97bf30a54a52c67f",
+      "candidates/probe/dispatch.luau": "c1d73604f4c28d09c1d5e737fa702d7d0e959a3c3a6e5ee41eb3c45a343ac066",
+      "candidates/probe/events.rs": "d42c754754c232a2663bad8a31db49afd8713d06ea755547deb1dd95068cef2a",
+      "candidates/probe/script.rs": "f526ed1f1409020d5c52fc3a56ebc2b984f40d874e2639d92fc95ee6ad7247d3",
+      "candidates/publication/compact.luau": "5ef54efbf4bc36a352315250e1f8c5051d3b1dc87e2ce9ea97bf30a54a52c67f",
+      "candidates/publication/dispatch.luau": "c1d73604f4c28d09c1d5e737fa702d7d0e959a3c3a6e5ee41eb3c45a343ac066",
+      "candidates/publication/events.rs": "d42c754754c232a2663bad8a31db49afd8713d06ea755547deb1dd95068cef2a",
+      "candidates/publication/script.rs": "1c885de05f5a417e3829adfefefabea0a2d75c5479de0f3f8ffe5efae5cd089f",
+      "candidates/ready/compact.luau": "5ef54efbf4bc36a352315250e1f8c5051d3b1dc87e2ce9ea97bf30a54a52c67f",
+      "candidates/ready/dispatch.luau": "c1d73604f4c28d09c1d5e737fa702d7d0e959a3c3a6e5ee41eb3c45a343ac066",
+      "candidates/ready/events.rs": "d42c754754c232a2663bad8a31db49afd8713d06ea755547deb1dd95068cef2a",
+      "candidates/ready/script.rs": "c12000351637722bd1ce61753edcfde124d24b52140c961e276286e8ee26fcba",
+      "candidates/routed/compact.luau": "5ef54efbf4bc36a352315250e1f8c5051d3b1dc87e2ce9ea97bf30a54a52c67f",
+      "candidates/routed/dispatch.luau": "c1d73604f4c28d09c1d5e737fa702d7d0e959a3c3a6e5ee41eb3c45a343ac066",
+      "candidates/routed/events.rs": "d42c754754c232a2663bad8a31db49afd8713d06ea755547deb1dd95068cef2a",
+      "candidates/routed/script.rs": "eeb0310d2905222d050c107d1f6b51392bdea94467cf4dc3b5bbdeb5824135f5",
+      "candidates/settled/compact.luau": "5ef54efbf4bc36a352315250e1f8c5051d3b1dc87e2ce9ea97bf30a54a52c67f",
+      "candidates/settled/dispatch.luau": "c1d73604f4c28d09c1d5e737fa702d7d0e959a3c3a6e5ee41eb3c45a343ac066",
+      "candidates/settled/events.rs": "d42c754754c232a2663bad8a31db49afd8713d06ea755547deb1dd95068cef2a",
+      "candidates/settled/script.rs": "cfed87f231d5d0ce04bafffd527a33f62e7314dd4144f68526c172a6ea6ae5eb",
+      "candidates/snapshot/compact.luau": "5ef54efbf4bc36a352315250e1f8c5051d3b1dc87e2ce9ea97bf30a54a52c67f",
+      "candidates/snapshot/dispatch.luau": "c1d73604f4c28d09c1d5e737fa702d7d0e959a3c3a6e5ee41eb3c45a343ac066",
+      "candidates/snapshot/events.rs": "d42c754754c232a2663bad8a31db49afd8713d06ea755547deb1dd95068cef2a",
+      "candidates/snapshot/script.rs": "d84c76da25f40ec635cfb4f6b523b5b0c828772232744394ddd1c18cff3e6a63",
+      "compare-candidates.py": "eb6db34632e7360dc832d6cbff7d7034182e2af6938e2b9bb2a12693f1f0ea4d",
+      "compare-focus.py": "2433d2f85f4b6b3e40e22a89f247263ef2055ebdceb1fb6415218ffeb89f70c0",
+      "compare-publication.py": "396c0548ddf153e4c2a975ef610f31c5df9ae1b564ccd7f784174360229d9911",
+      "compare-second.py": "35074f28e17b728b54c1ddbdc9933bdca8db0cb8ed3114b2a7e97b989a63fe5b",
+      "contracts.rs": "27c29f70b33bdef8e0c40d959567cf4010bc8e3f058d37fdef9a20b2b8c671c1",
+      "dist/array-stress/benchmark_bg.wasm": "e177a53c8edd5b51c7f7683824540c9da5906bc7e4947e8568aa30330ffd7e87",
+      "dist/array-supported/benchmark_bg.wasm": "642270a62773208514ab6d1d27a4402a56467efc886be63506ee96594adea092",
+      "dist/before-stress/benchmark_bg.wasm": "7be8262f02f0af817b37af11972d6e3cfe44bc58033d7e9492b2649db0a4ddba",
+      "dist/before-supported/benchmark_bg.wasm": "1d1dbdc1b9e0e76b0a8fd148c0f8542c765c3593f017fd78646b8289ca10496c",
+      "dist/buffers-stress/benchmark_bg.wasm": "539d8551f91d57d6cb61a556e6903ac5b23edd91dc44e713994f2ac6bb47f89f",
+      "dist/buffers-supported/benchmark_bg.wasm": "8de3c3db509fb10d8db905a85aae6429b78edfbe0b12cf17fa2f536d42223e0f",
+      "dist/events-array-stress": "c93e62bc76b1b2f8458c6d93eb73e6882891b91d45745d411e92b6db8c1bc1e3",
+      "dist/events-array-supported": "af1ffee1e4f1abea042c085b920dba2bd3cc7afcdfb40dbab471253b301e2016",
+      "dist/events-buffers-stress": "a54f393d13a40bb19c5baafbbb59762c333a080b9245921c0c634a34dc8e6222",
+      "dist/events-buffers-supported": "d3aab06c0c2ef5bc721bd2fcedee84a15baccbd237f51779f0ded4ed86a47ef1",
+      "dist/events-flat-stress": "c01ec8f377439be337416c1e764986bb36ad454638061fe09eca6eb6267dbfa5",
+      "dist/events-flat-supported": "2e07444bbf57f1c89594a1a7adb04c2442feac73bd837210f5aa9bd22fcea8fd",
+      "dist/events-granular-stress": "8a15367a9ce2cf2c0e6d497b1210f51117006fdbcc79c699290a9c41bd955ba5",
+      "dist/events-granular-supported": "701b3faa83c81a01608820fc3b2bbeae3bccbfe39de26db4b495fb7e1e2eff6b",
+      "dist/events-indexed-stress": "b682906e416089b4a5bb6608345f0b0b19e5d4637a95fc02f9531d5137add179",
+      "dist/events-indexed-supported": "c94f47eb21eb80f5c553933a9d5ba7286d49cb0d285dda73a9c89857a556214d",
+      "dist/events-linked-stress": "9aa2b13f449afcd2eab92ed2023be07a0f8e02eabefcc2ee95f464105ac88dfb",
+      "dist/events-linked-supported": "c16795eb1371ddfca2318c99239bbc09e63fa2dd3c26e8dccf12111ec75ea42e",
+      "dist/events-prepared-stress": "c5a74dcf62741c800c24367e28dcbf33cd634b097a54a762eb64dd5330b0ee74",
+      "dist/events-prepared-supported": "22be08294353d8f9276ac81b6ee6b6047b8684f16b7ec39556352144ec256471",
+      "dist/events-publication-stress": "429a3acd524d5d4103874ee18c26d07cb2868014f0690f0103bd88956248e3ff",
+      "dist/events-publication-supported": "945eb84b4dcf12918a78c5b0b5ebd7145c3566213e83fab03cf3f4187b42533b",
+      "dist/events-routed-stress": "0d79e213d4820d697c16339debdeb0f48c90d22d353d886b2716a363329bc12c",
+      "dist/events-routed-supported": "a550b66bf68d52c5458971ca81e586d98e86a33627acefd7fd89d348ad6dd94e",
+      "dist/events-snapshot-stress": "e15995cf3d2e2a27ecf7d3756089b849b423d9dccea198d7685644d0560c2f49",
+      "dist/events-snapshot-supported": "a550b724f0bf587be900d6b2299ba5a9ec47cf541c3cffc1732a27fa9299039d",
+      "dist/flat-stress/benchmark_bg.wasm": "012931d45af982ae49e3229d8acba37ec84e56a8fea02dcab5582184806b9acb",
+      "dist/flat-supported/benchmark_bg.wasm": "0452c22d59c0ca92d486873c04b5f71c5bb66085db2063228b7b8b077bd663d1",
+      "dist/granular-stress/benchmark_bg.wasm": "6ce5e61654d60428471faca437bd6c9118b9e70b0b2a84f6c47d8638f93d7db9",
+      "dist/granular-supported/benchmark_bg.wasm": "f5158b13b4f960a6e91fa5d10ec0de09add8ac62fc5049e7f4c0586031d9cb48",
+      "dist/indexed-stress/benchmark_bg.wasm": "c1744494fe1a2cffc281f50b67eb5ae7fe1028eefa05df7e7aff8d47b26ad475",
+      "dist/indexed-supported/benchmark_bg.wasm": "6c4f75e0bc54158677a48a8f9659f4e78f8d19d90195b4ce756263ebf8866e28",
+      "dist/linked-stress/benchmark_bg.wasm": "9166434c755e228a68e0de6dbad24fdddbf6106e9e223870041cf633a2278157",
+      "dist/linked-supported/benchmark_bg.wasm": "ddd238dea2df61e8caa90c46f83f7cacc681d96b5fa91fab08261ed8a7b0c641",
+      "dist/prepared-stress/benchmark_bg.wasm": "acefada686367d00022e21a098ca8219275ec47209cd3d4acf8f1b5a76a3cbad",
+      "dist/prepared-supported/benchmark_bg.wasm": "9e10c12cb250e9eea56b25a690710e8de8414f9d10834fb5ed9e70eecef54e5d",
+      "dist/publication-stress/benchmark_bg.wasm": "093d044479b5499458b15686d20f8ad979095a5c6f2ea7c714769d897f9e7941",
+      "dist/publication-supported/benchmark_bg.wasm": "75c7e5248b9fe11d7265323fa8e738e7d56e662865448d295ba5f74d14ea90da",
+      "dist/routed-stress/benchmark_bg.wasm": "58d58677b8fa9452e84474e46012d6c0fbc09038c76d4da6af049cf8a765fae5",
+      "dist/routed-supported/benchmark_bg.wasm": "b07feccb0839e8f48ffab29f6704e4fadda3827e7c837e156aaef815878b7c34",
+      "dist/snapshot-stress/benchmark_bg.wasm": "faeae95fa7cbb46d1c1f7580945cd22f23fe506918f335a2423d74562c3ddda3",
+      "dist/snapshot-supported/benchmark_bg.wasm": "2c6dbd6ef17a9a9e88e8bdbf2dcdc42ff821f0e8c00febdf68800475ed0f81af",
+      "publication-contracts.rs": "0dad2337bf906712bd92fc376d6ea86d1619797e19f6cba0d92819c63c204672",
+      "src/lib.rs": "5d49142f12fedbf156e54c2d1b29a1e30692d78084b168413fd80c873d46c8bb",
+      "src/main.rs": "89ba7d7948f422e6ad17af828489679d8dc075c3c29701489a0781f5b66f93de",
+      "web/candidate-jobs.js": "08921d9e1ea8a74b5e11eb319cb436041fd79ec465c9eee5b89ca6719766164e",
+      "web/candidate-worker.js": "1e5e565d293745133f80f59fe56afe00aaa2fd598e40baae859bb60cb294b593",
+      "web/candidates.js": "9699bbdf442f1eddbbc22e889e7bff483eaa9bdc1983cf9d6a2cf8f63875e2e3",
+      "web/publication.js": "99f0585960ac6d1d1a3d2f6ec07c9c2ee863f8d90ebd07bd0335f575a33741ac",
+      "web/second-click.js": "80ab9da21626ec861cacdbaa021dc70a5aa40f694c35c31598f02c2d80032def",
+      "web/worker.js": "317ca328efe57ed0d93dae4a336406abeee6c86aada95c2f12426942ac326c29",
+      "web-server.py": "168b36950d2e79fadec6d41953fec378db341f37cb00e2fe832262a4424d4a8d"
+    },
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36",
+    "clockQuantumUs": 5
+  },
+  "results": [
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 1,
+      "per_node": 16,
+      "rounds": 11,
+      "seed": 20261114,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 16,
+          "iterations": 1524,
+          "warmup": 9144,
+          "samples_us": [
+            9.061679790026247, 6.633858267716535, 6.194225721784777, 5.721784776902887,
+            6.4993438320209975, 6.761811023622047, 7.854330708661418, 7.293307086614173,
+            6.492782152230971, 7.043963254593176, 5.997375328083989
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 16,
+          "iterations": 1778,
+          "warmup": 10668,
+          "samples_us": [
+            9.38132733408324, 11.751968503937007, 10.033745781777277, 8.13273340832396,
+            9.133858267716537, 10.854893138357705, 8.7429696287964, 9.932508436445444,
+            9.763779527559056, 8.87514060742407, 9.499437570303712
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 16,
+          "iterations": 1745,
+          "warmup": 10470,
+          "samples_us": [
+            8.601719197707736, 9.12893982808023, 9.315186246418337, 9.489971346704872,
+            8.39541547277937, 8.501432664756447, 10.659025787965616, 10.95702005730659,
+            9.515759312320917, 9.10888252148997, 9.679083094555875
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "publication",
+      "index": 0,
+      "run": 0,
+      "workload": "stable"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 1,
+      "per_node": 16,
+      "rounds": 11,
+      "seed": 20261114,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 16,
+          "iterations": 2667,
+          "warmup": 16002,
+          "samples_us": [
+            6.567304086989126, 6.34795650543682, 6.647919010123735, 8.910761154855644,
+            6.385451818522685, 6.229846269216348, 7.334083239595051, 7.227221597300337,
+            8.674540682414698, 7.463442069741283, 7.425946756655418
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 16,
+          "iterations": 1864,
+          "warmup": 11184,
+          "samples_us": [
+            7.99892703862661, 8.991416309012875, 9.731759656652361, 11.067596566523605,
+            8.787553648068668, 8.503218884120171, 9.560085836909872, 11.389484978540773,
+            9.908798283261802, 10.206545064377682, 9.93293991416309
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 16,
+          "iterations": 995,
+          "warmup": 5970,
+          "samples_us": [
+            9.085427135678392, 7.5879396984924625, 9.090452261306533, 7.78391959798995,
+            8.909547738693467, 9.14572864321608, 8.708542713567839, 10.035175879396984,
+            10.964824120603016, 7.71859296482412, 8.14572864321608
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "prepared",
+      "index": 0,
+      "run": 0,
+      "workload": "stable"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 16,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261114,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 16,
+          "iterations": 606,
+          "warmup": 3636,
+          "samples_us": [
+            15.23927392739274, 14.117161716171617, 12.194719471947195, 16.773927392739274,
+            11.353135313531354, 14.207920792079207, 13.300330033003299, 16.221122112211223,
+            12.714521452145215, 13.168316831683168, 12.483498349834983
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 1,
+          "iterations": 1466,
+          "warmup": 8796,
+          "samples_us": [
+            6.712141882673943, 6.527967257844475, 8.117326057298772, 7.987721691678035,
+            7.725102319236016, 7.15893587994543, 6.418826739427012, 7.2169167803547065,
+            9.379263301500682, 6.5654843110504775, 6.521145975443384
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 16,
+          "iterations": 549,
+          "warmup": 3294,
+          "samples_us": [
+            18.460837887067395, 16.174863387978142, 15.555555555555555, 16.948998178506375,
+            18.524590163934427, 15.418943533697632, 19.271402550091075, 15.564663023679417,
+            13.615664845173042, 12.750455373406194, 17.131147540983605
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "prepared",
+      "index": 1,
+      "run": 0,
+      "workload": "stable"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 16,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261114,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 16,
+          "iterations": 1280,
+          "warmup": 7680,
+          "samples_us": [
+            14.75390625, 11.41796875, 11, 13.82421875, 14.73046875, 12.3125, 22.109375, 18.09765625,
+            12.281250000000002, 12.12109375, 12.9453125
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 1,
+          "iterations": 1920,
+          "warmup": 11520,
+          "samples_us": [
+            8.135416666666666, 7.9296875, 6.2109375, 8.6640625, 7.044270833333333,
+            8.565104166666666, 17.885416666666668, 9.213541666666666, 10.783854166666666,
+            8.395833333333332, 7.026041666666667
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 16,
+          "iterations": 1116,
+          "warmup": 6696,
+          "samples_us": [
+            16.03494623655914, 16.913082437275985, 16.99820788530466, 18.18100358422939,
+            19.050179211469533, 16.54121863799283, 23.991935483870968, 25.60483870967742,
+            19.89695340501792, 37.03405017921147, 15.78405017921147
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "publication",
+      "index": 1,
+      "run": 0,
+      "workload": "stable"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 1,
+      "per_node": 16,
+      "rounds": 11,
+      "seed": 20261114,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 16,
+          "iterations": 1091,
+          "warmup": 6546,
+          "samples_us": [
+            11.759853345554538, 9.853345554537121, 11.333638863428048, 10.934922089825848,
+            11.13198900091659, 7.910174152153987, 8.322639780018331, 9.234647112740605,
+            15.41704857928506, 8.959670027497708, 9.550870760769936
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 16,
+          "iterations": 835,
+          "warmup": 5010,
+          "samples_us": [
+            15.239520958083832, 13.311377245508982, 14.179640718562874, 12.353293413173652,
+            13.071856287425149, 12.988023952095809, 11.508982035928144, 13.203592814371257,
+            14.688622754491018, 14.802395209580839, 11.431137724550899
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 16,
+          "iterations": 1401,
+          "warmup": 8406,
+          "samples_us": [
+            16.57030692362598, 12.287651677373304, 14.892933618843683, 13.89007851534618,
+            13.354746609564597, 12.65524625267666, 11.491791577444681, 12.933618843683083,
+            13.133476088508209, 10.663811563169165, 12.241256245538901
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "publication",
+      "index": 3,
+      "run": 0,
+      "workload": "rebind"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 1,
+      "per_node": 16,
+      "rounds": 11,
+      "seed": 20261114,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 16,
+          "iterations": 281,
+          "warmup": 1686,
+          "samples_us": [
+            8.291814946619217, 12.241992882562277, 13.362989323843417, 7.615658362989324,
+            11.405693950177936, 8.238434163701067, 8.505338078291816, 8.167259786476869,
+            8.078291814946619, 12.241992882562277, 10.338078291814947
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 16,
+          "iterations": 990,
+          "warmup": 5940,
+          "samples_us": [
+            11.873737373737374, 11.282828282828282, 11.61111111111111, 12.585858585858587,
+            11.853535353535353, 12.621212121212121, 10.409090909090908, 10.616161616161616,
+            11.83838383838384, 12.237373737373737, 12.176767676767676
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 16,
+          "iterations": 1444,
+          "warmup": 8664,
+          "samples_us": [
+            11.443905817174516, 13.036703601108034, 11.710526315789474, 11.31578947368421,
+            10.32202216066482, 11.613573407202216, 12.229916897506925, 11.15650969529086,
+            10.827562326869806, 13.057479224376731, 14.85803324099723
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "prepared",
+      "index": 3,
+      "run": 0,
+      "workload": "rebind"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 16,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261114,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 16,
+          "iterations": 960,
+          "warmup": 5760,
+          "samples_us": [
+            17.875, 15.708333333333334, 15.453125, 16.270833333333332, 15.8125, 15.5625, 19.484375,
+            17.088541666666668, 18.171875, 14.546875, 17.046875000000004
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 1,
+          "iterations": 452,
+          "warmup": 2712,
+          "samples_us": [
+            9.502212389380531, 14.889380530973451, 11.5929203539823, 11.803097345132743,
+            9.11504424778761, 9.745575221238939, 8.506637168141593, 8.761061946902656,
+            10.84070796460177, 8.108407079646017, 9.269911504424778
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 16,
+          "iterations": 946,
+          "warmup": 5676,
+          "samples_us": [
+            20.877378435517972, 19.503171247357294, 17.441860465116278, 22.325581395348838,
+            18.72093023255814, 20.036997885835095, 18.054968287526428, 16.252642706131077,
+            15.83509513742072, 17.06659619450317, 20.560253699788582
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "prepared",
+      "index": 4,
+      "run": 0,
+      "workload": "rebind"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 16,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261114,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 16,
+          "iterations": 831,
+          "warmup": 4986,
+          "samples_us": [
+            17.749699157641395, 14.440433212996389, 16.04693140794224, 13.790613718411553,
+            13.646209386281589, 14.825511432009627, 14.90373044524669, 18.249097472924188,
+            17.123947051744885, 15.583634175691937, 14.217809867629363
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 1,
+          "iterations": 1110,
+          "warmup": 6660,
+          "samples_us": [
+            9.635135135135135, 8.702702702702704, 9.531531531531531, 12.468468468468469,
+            11.04954954954955, 9.54954954954955, 10.22072072072072, 10.0990990990991,
+            10.72972972972973, 10.387387387387387, 9.896396396396396
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 16,
+          "iterations": 865,
+          "warmup": 5190,
+          "samples_us": [
+            16.68208092485549, 19.84971098265896, 17.265895953757227, 18.034682080924856,
+            17.15606936416185, 17.68208092485549, 18.76878612716763, 16.884393063583815,
+            15.323699421965317, 16.00578034682081, 17.190751445086704
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "publication",
+      "index": 4,
+      "run": 0,
+      "workload": "rebind"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 16,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261114,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 1,
+          "iterations": 3048,
+          "warmup": 18288,
+          "samples_us": [
+            5.752952755905512, 5.3248031496063, 4.437335958005249, 5.021325459317585,
+            4.962270341207349, 5.055774278215223, 5.493766404199475, 5.748031496062992,
+            4.547244094488189, 5.037729658792651, 4.8441601049868765
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 1,
+          "iterations": 1959,
+          "warmup": 11754,
+          "samples_us": [
+            7.1465033180193975, 7.401735579377234, 8.718734047983665, 8.450740173557937,
+            7.105666156202144, 7.534456355283308, 7.501276161306789, 6.079632465543645,
+            9.37723328228688, 7.8841245533435425, 7.212863705972435
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 1,
+          "iterations": 1901,
+          "warmup": 11406,
+          "samples_us": [
+            7.28563913729616, 7.085744345081536, 6.801683324566018, 6.1862177801157285,
+            6.814834297738033, 7.0541820094687, 7.532877432930037, 8.429773803261442,
+            7.1146764860599685, 7.461862177801157, 8.1246712256707
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "publication",
+      "index": 5,
+      "run": 0,
+      "workload": "sparse"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 16,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261114,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 1,
+          "iterations": 3000,
+          "warmup": 18000,
+          "samples_us": [
+            5.701666666666667, 5.846666666666667, 4.3, 5.906666666666666, 6.053333333333334,
+            4.713333333333333, 5.421666666666667, 8.021666666666667, 5.414999999999999, 4.96,
+            6.041666666666667
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 1,
+          "iterations": 2207,
+          "warmup": 13242,
+          "samples_us": [
+            8.991844132306298, 8.74263706388763, 7.698232895333032, 8.167195287720888,
+            6.499773448119619, 7.356139555958315, 7.79111916628908, 10.523334843679203,
+            8.457181694608066, 9.739465337562303, 9.26823742637064
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 1,
+          "iterations": 2370,
+          "warmup": 14220,
+          "samples_us": [
+            6.59704641350211, 7.917721518987341, 8.888185654008439, 7.20042194092827,
+            7.985232067510548, 7.974683544303797, 9.318565400843882, 14.679324894514767,
+            8.459915611814345, 6.696202531645569, 8.30168776371308
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "prepared",
+      "index": 5,
+      "run": 0,
+      "workload": "sparse"
+    },
+    {
+      "variant": "stress",
+      "capacity": 1024,
+      "depth": 256,
+      "per_node": 4,
+      "rounds": 11,
+      "seed": 20261114,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 1024,
+          "iterations": 68,
+          "warmup": 408,
+          "samples_us": [
+            234.04411764705878, 218.01470588235293, 207.27941176470588, 246.3235294117647,
+            197.13235294117646, 187.72058823529412, 216.5441176470588, 370.95588235294116,
+            342.4264705882353, 221.47058823529412, 224.77941176470588
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 4,
+          "iterations": 850,
+          "warmup": 5100,
+          "samples_us": [
+            7.458823529411765, 7.247058823529412, 7.182352941176471, 7.4941176470588236,
+            8.476470588235294, 6.805882352941176, 6.852941176470588, 17.03529411764706,
+            14.141176470588235, 14.223529411764705, 6.970588235294118
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 1024,
+          "iterations": 58,
+          "warmup": 348,
+          "samples_us": [
+            238.8793103448276, 286.4655172413793, 266.8103448275862, 258.7931034482759,
+            210.08620689655172, 238.70689655172413, 230.08620689655172, 213.10344827586206,
+            323.36206896551727, 351.12068965517244, 231.55172413793105
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "publication",
+      "index": 0,
+      "run": 0,
+      "workload": "stable"
+    },
+    {
+      "variant": "stress",
+      "capacity": 1024,
+      "depth": 256,
+      "per_node": 4,
+      "rounds": 11,
+      "seed": 20261114,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 1024,
+          "iterations": 67,
+          "warmup": 402,
+          "samples_us": [
+            228.28358208955223, 256.1940298507463, 239.47761194029852, 241.5671641791045,
+            252.08955223880596, 301.86567164179104, 208.50746268656715, 212.3134328358209,
+            219.32835820895522, 315.2985074626866, 257.3880597014925
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 4,
+          "iterations": 1000,
+          "warmup": 6000,
+          "samples_us": [8.005, 8.79, 11.575, 12.815, 7.66, 8.37, 8.82, 9.985, 7.665, 10.365, 7.91],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 1024,
+          "iterations": 55,
+          "warmup": 330,
+          "samples_us": [
+            240.27272727272728, 247.63636363636363, 216, 205.9090909090909, 223, 189.63636363636363,
+            211.63636363636363, 240.45454545454547, 223.27272727272728, 234.0909090909091,
+            205.8181818181818
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "prepared",
+      "index": 0,
+      "run": 0,
+      "workload": "stable"
+    },
+    {
+      "variant": "stress",
+      "capacity": 1024,
+      "depth": 256,
+      "per_node": 4,
+      "rounds": 11,
+      "seed": 20261114,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 1024,
+          "iterations": 59,
+          "warmup": 354,
+          "samples_us": [
+            219.15254237288136, 246.94915254237287, 184.74576271186442, 218.5593220338983,
+            211.77966101694915, 221.77966101694915, 245.16949152542372, 198.98305084745763,
+            259.23728813559325, 202.6271186440678, 221.35593220338984
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 4,
+          "iterations": 604,
+          "warmup": 3624,
+          "samples_us": [
+            12.243377483443709, 11.200331125827814, 14.031456953642385, 12.897350993377483,
+            10.54635761589404, 14.221854304635762, 10.198675496688741, 10.844370860927153,
+            10.422185430463577, 10.993377483443709, 13.004966887417217
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 1024,
+          "iterations": 61,
+          "warmup": 366,
+          "samples_us": [
+            266.2295081967213, 231.2295081967213, 236.63934426229508, 207.13114754098362,
+            264.99999999999994, 262.1311475409836, 271.0655737704918, 236.47540983606558,
+            296.4754098360656, 239.34426229508196, 267.1311475409836
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "prepared",
+      "index": 3,
+      "run": 0,
+      "workload": "rebind"
+    },
+    {
+      "variant": "stress",
+      "capacity": 1024,
+      "depth": 256,
+      "per_node": 4,
+      "rounds": 11,
+      "seed": 20261114,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 1024,
+          "iterations": 53,
+          "warmup": 318,
+          "samples_us": [
+            217.83018867924528, 245.37735849056602, 211.88679245283018, 257.1698113207547,
+            216.9811320754717, 264.1509433962264, 385.37735849056605, 482.2641509433962,
+            199.33962264150944, 286.6981132075472, 247.35849056603774
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 4,
+          "iterations": 727,
+          "warmup": 4362,
+          "samples_us": [
+            12.730398899587346, 13.514442916093534, 10.852819807427784, 14.635488308115542,
+            12.716643741403026, 10.825309491059148, 17.723521320495184, 18.321870701513067,
+            10.385144429160935, 14.442916093535075, 12.070151306740028
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 1024,
+          "iterations": 60,
+          "warmup": 360,
+          "samples_us": [
+            320.1666666666667, 243, 250.75, 316.9166666666667, 256.4166666666667,
+            252.58333333333334, 212.91666666666666, 331.5833333333333, 302.6666666666667,
+            313.4166666666667, 308.25
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "publication",
+      "index": 3,
+      "run": 0,
+      "workload": "rebind"
+    },
+    {
+      "variant": "stress",
+      "capacity": 1024,
+      "depth": 256,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261114,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 1,
+          "iterations": 1587,
+          "warmup": 9522,
+          "samples_us": [
+            4.883427851291746, 4.782608695652174, 5.52930056710775, 4.952741020793951,
+            5.522999369880277, 4.388783868935097, 5.072463768115942, 5.0315059861373665,
+            5.236294896030246, 4.738500315059861, 4.974795211090107
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 1,
+          "iterations": 1600,
+          "warmup": 9600,
+          "samples_us": [
+            6.653125, 6.5625, 8.246875, 6.828125, 6.953125, 7.840625, 8.00625, 6.8125, 7.134375,
+            6.946875, 6.8375
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 1,
+          "iterations": 1882,
+          "warmup": 11292,
+          "samples_us": [
+            7.258235919234856, 7.3034006376195535, 7.122741764080765, 7.404357066950054,
+            6.955366631243358, 7.242295430393199, 7.080233793836344, 6.5807651434644,
+            6.718916046758768, 6.971307120085016, 8.815090329436769
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "publication",
+      "index": 4,
+      "run": 0,
+      "workload": "sparse"
+    },
+    {
+      "variant": "stress",
+      "capacity": 1024,
+      "depth": 256,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261114,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 1,
+          "iterations": 1699,
+          "warmup": 10194,
+          "samples_us": [
+            9.690994702766334, 5.567981165391407, 5.9799882283696295, 6.059446733372572,
+            5.020600353148911, 5.044143613890524, 5.188346085932902, 5.173631547969394,
+            5.206003531489111, 6.615656268393172, 4.743967039434962
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 1,
+          "iterations": 1959,
+          "warmup": 11754,
+          "samples_us": [
+            8.1368044920878, 6.562021439509954, 6.944869831546708, 6.539050535987749,
+            7.138846350178663, 7.674834099030117, 7.695252679938744, 9.772843287391526,
+            9.89280245022971, 6.766207248596222, 7.498723838693211
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 1,
+          "iterations": 1073,
+          "warmup": 6438,
+          "samples_us": [
+            8.42031686859273, 10, 10.591798695246972, 7.031686859273067, 6.808014911463188,
+            9.319664492078285, 7.325256290773533, 6.346691519105312, 6.910531220876049,
+            6.677539608574091, 7.637465051258155
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "prepared",
+      "index": 4,
+      "run": 0,
+      "workload": "sparse"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 16,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261115,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 1,
+          "iterations": 2430,
+          "warmup": 14580,
+          "samples_us": [
+            4.44238683127572, 5.137860082304527, 6.635802469135802, 4.576131687242798,
+            5.275720164609053, 5.495884773662551, 4.290123456790123, 6.646090534979424,
+            5.448559670781893, 5.183127572016461, 4.901234567901234
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 1,
+          "iterations": 2087,
+          "warmup": 12522,
+          "samples_us": [
+            8.79731672256828, 8.763775754671778, 8.643986583612842, 6.645903210349784,
+            6.530905606133206, 6.990896022999521, 8.5697172975563, 7.477240057498802,
+            6.471011020603737, 7.31193100143747, 7.40536655486344
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 1,
+          "iterations": 2021,
+          "warmup": 12126,
+          "samples_us": [
+            8.327560613557644, 7.164769915883226, 9.767441860465116, 8.154379020286987,
+            8.505690252350322, 7.461652647204354, 6.848095002474023, 7.14745175655616,
+            6.887679366650173, 6.575952498762988, 7.298367144977734
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "prepared",
+      "index": 5,
+      "run": 1,
+      "workload": "sparse"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 16,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261115,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 1,
+          "iterations": 1116,
+          "warmup": 6696,
+          "samples_us": [
+            5.367383512544803, 4.780465949820789, 5, 5.237455197132617, 5.806451612903226,
+            4.973118279569892, 4.690860215053763, 4.099462365591398, 4.332437275985663,
+            6.017025089605735, 4.377240143369176
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 1,
+          "iterations": 1670,
+          "warmup": 10020,
+          "samples_us": [
+            7.287425149700598, 10.404191616766466, 7.473053892215569, 7.703592814371257,
+            7.6017964071856285, 7.12874251497006, 6.592814371257485, 7.251497005988024,
+            9.976047904191617, 8.155688622754491, 7.568862275449102
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 1,
+          "iterations": 2286,
+          "warmup": 13716,
+          "samples_us": [
+            7.296587926509186, 7.368766404199475, 7.121609798775153, 8.173665791776028,
+            6.172353455818023, 6.856955380577428, 6.830708661417323, 6.332020997375328,
+            6.708223972003499, 6.611986001749782, 7.2637795275590555
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "publication",
+      "index": 5,
+      "run": 1,
+      "workload": "sparse"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 16,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261115,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 16,
+          "iterations": 941,
+          "warmup": 5646,
+          "samples_us": [
+            13.809776833156217, 15.626992561105208, 14.973432518597237, 15.127523910733263,
+            14.69181721572795, 15.924548352816153, 19.957492029755578, 16.253985122210416,
+            17.008501594048884, 14.171094580233794, 16.280552603613177
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 1,
+          "iterations": 932,
+          "warmup": 5592,
+          "samples_us": [
+            9.093347639484978, 9.522532188841202, 9.543991416309012, 8.51931330472103,
+            10.07510729613734, 9.50107296137339, 10.472103004291846, 10.938841201716738,
+            9.812231759656653, 9.098712446351932, 10.445278969957082
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 16,
+          "iterations": 937,
+          "warmup": 5622,
+          "samples_us": [
+            18.12700106723586, 16.419423692636073, 17.02241195304162, 17.83351120597652,
+            16.29135538954109, 16.691568836712914, 18.073639274279614, 15.907150480256137,
+            19.44503735325507, 22.678762006403414, 16.64887940234792
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "publication",
+      "index": 4,
+      "run": 1,
+      "workload": "rebind"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 16,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261115,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 16,
+          "iterations": 373,
+          "warmup": 2238,
+          "samples_us": [
+            13.324396782841823, 14.03485254691689, 14.879356568364612, 14.088471849865952,
+            21.233243967828418, 18.06970509383378, 14.691689008042895, 15.576407506702413,
+            16.447721179624665, 17.989276139410187, 13.458445040214476
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 1,
+          "iterations": 1150,
+          "warmup": 6900,
+          "samples_us": [
+            12.139130434782608, 12.495652173913044, 9.195652173913043, 11.130434782608695,
+            10.882608695652173, 8.995652173913044, 10.952173913043477, 11.9, 12.408695652173913,
+            9.052173913043479, 9.543478260869565
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 16,
+          "iterations": 850,
+          "warmup": 5100,
+          "samples_us": [
+            16.71764705882353, 18.08235294117647, 20.852941176470587, 16.958823529411763,
+            19.258823529411764, 20.24705882352941, 18.323529411764707, 18.941176470588236,
+            20.38235294117647, 21.08823529411765, 20.4
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "prepared",
+      "index": 4,
+      "run": 1,
+      "workload": "rebind"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 1,
+      "per_node": 16,
+      "rounds": 11,
+      "seed": 20261115,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 16,
+          "iterations": 1548,
+          "warmup": 9288,
+          "samples_us": [
+            11.763565891472869, 8.517441860465116, 8.47545219638243, 9.593023255813954,
+            8.992248062015504, 10.694444444444445, 10.342377260981912, 11.140180878552972,
+            10.878552971576227, 9.670542635658915, 13.569121447028424
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 16,
+          "iterations": 619,
+          "warmup": 3714,
+          "samples_us": [
+            19.60420032310178, 15.05654281098546, 11.954765751211632, 12.794830371567043,
+            12.851373182552503, 11.647819063004846, 17.544426494345718, 16.397415185783522,
+            12.568659127625201, 11.558966074313409, 10.573505654281098
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 16,
+          "iterations": 268,
+          "warmup": 1608,
+          "samples_us": [
+            21.77238805970149, 15.466417910447761, 12.555970149253731, 16.809701492537314,
+            13.190298507462687, 12.10820895522388, 10.223880597014926, 11.417910447761194,
+            9.235074626865671, 10.354477611940299, 20.279850746268657
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "prepared",
+      "index": 3,
+      "run": 1,
+      "workload": "rebind"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 1,
+      "per_node": 16,
+      "rounds": 11,
+      "seed": 20261115,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 16,
+          "iterations": 1466,
+          "warmup": 8796,
+          "samples_us": [
+            8.12755798090041, 8.615279672578446, 9.461118690313779, 11.13574351978172,
+            9.948840381991815, 8.533424283765347, 9.386084583901773, 9.590723055934516,
+            9.53274215552524, 8.942701227830833, 9.42019099590723
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 16,
+          "iterations": 1315,
+          "warmup": 7890,
+          "samples_us": [
+            12.612167300380229, 12.520912547528518, 10.520912547528518, 10.003802281368822,
+            11.661596958174904, 12.642585551330798, 11.087452471482889, 11.570342205323193,
+            10.623574144486692, 10.7680608365019, 11.281368821292777
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 16,
+          "iterations": 774,
+          "warmup": 4644,
+          "samples_us": [
+            10.348837209302326, 9.864341085271318, 11.705426356589147, 12.661498708010337,
+            11.143410852713178, 10.891472868217054, 12.55813953488372, 13.804909560723514,
+            9.896640826873385, 11.866925064599483, 12.177002583979329
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "publication",
+      "index": 3,
+      "run": 1,
+      "workload": "rebind"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 16,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261115,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 16,
+          "iterations": 725,
+          "warmup": 4350,
+          "samples_us": [
+            11.717241379310344, 16.951724137931034, 13.83448275862069, 13.337931034482759,
+            13.682758620689656, 12.068965517241379, 12.434482758620689, 15.937931034482759,
+            12.855172413793104, 14.36551724137931, 13.489655172413793
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 1,
+          "iterations": 2157,
+          "warmup": 12942,
+          "samples_us": [
+            6.3699582753824755, 7.82336578581363, 8.273064441353732, 7.749188687992582,
+            7.82336578581363, 8.022716736207697, 7.39221140472879, 7.301808066759388,
+            6.4603616133518775, 7.076958738989337, 6.98191933240612
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 16,
+          "iterations": 821,
+          "warmup": 4926,
+          "samples_us": [
+            15.401948842874543, 14.823386114494518, 15.085261875761267, 16.187576126674788,
+            14.84774665042631, 14.086479902557857, 18.53227771010962, 16.120584652862362,
+            16.912302070645556, 18.550548112058465, 16.735688185140074
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "publication",
+      "index": 1,
+      "run": 1,
+      "workload": "stable"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 16,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261115,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 16,
+          "iterations": 1280,
+          "warmup": 7680,
+          "samples_us": [
+            22.62890625, 17.59375, 14.234375, 13.60546875, 12.554687500000002, 14.05859375,
+            15.7421875, 13.33203125, 13.390625, 13.66015625, 12.421875000000002
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 1,
+          "iterations": 1761,
+          "warmup": 10566,
+          "samples_us": [
+            8.228279386712096, 11.663827370812038, 8.730834752981261, 7.404883588869961,
+            6.240772288472459, 6.218057921635435, 7.30266893810335, 6.044860874503123,
+            7.257240204429301, 8.086314593980692, 8.412833617262919
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 16,
+          "iterations": 1129,
+          "warmup": 6774,
+          "samples_us": [
+            26.895482728077944, 17.431355181576617, 15.11957484499557, 15.230292294065544,
+            14.016829052258634, 15.549158547387067, 15.615589016829052, 17.054915854738706,
+            16.740478299379983, 16.589902568644817, 13.680248007085916
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "prepared",
+      "index": 1,
+      "run": 1,
+      "workload": "stable"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 1,
+      "per_node": 16,
+      "rounds": 11,
+      "seed": 20261115,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 16,
+          "iterations": 2182,
+          "warmup": 13092,
+          "samples_us": [
+            5.838680109990834, 6.4527956003666365, 5.992208982584785, 6.326764436296975,
+            5.515582034830431, 6.3244729605866175, 7.70852428964253, 7.135655362053162,
+            6.16865261228231, 6.732355637030247, 7.426672777268561
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 16,
+          "iterations": 1123,
+          "warmup": 6738,
+          "samples_us": [
+            13.121104185218165, 9.336598397150489, 9.795191451469279, 8.040961709706144,
+            8.708815672306322, 10.360641139804097, 9.768477292965272, 8.143365983971504,
+            10.85040071237756, 7.63579697239537, 7.991985752448798
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 16,
+          "iterations": 1032,
+          "warmup": 6192,
+          "samples_us": [
+            10.0484496124031, 7.771317829457363, 7.848837209302325, 9.249031007751938,
+            10.02422480620155, 7.761627906976744, 8.69186046511628, 7.533914728682171,
+            9.830426356589147, 10.784883720930232, 7.718023255813954
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "prepared",
+      "index": 0,
+      "run": 1,
+      "workload": "stable"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 1,
+      "per_node": 16,
+      "rounds": 11,
+      "seed": 20261115,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 16,
+          "iterations": 1247,
+          "warmup": 7482,
+          "samples_us": [
+            8.440256615878107, 7.085004009623096, 6.8163592622293505, 8.003207698476343,
+            5.633520449077786, 6.263031275060144, 7.020850040096231, 5.641539695268645,
+            5.7858861267040895, 6.038492381716119, 6.2910986367281465
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 16,
+          "iterations": 1778,
+          "warmup": 10668,
+          "samples_us": [
+            8.208661417322835, 8.298650168728908, 11.043307086614174, 9.54443194600675,
+            8.107424071991002, 7.398762654668166, 8.025871766029246, 8.894825646794152,
+            9.558492688413947, 7.730596175478065, 7.865579302587177
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 16,
+          "iterations": 1524,
+          "warmup": 9144,
+          "samples_us": [
+            10.63976377952756, 10.6496062992126, 8.195538057742782, 9.1502624671916,
+            11.105643044619423, 9.17979002624672, 10.751312335958005, 7.808398950131234,
+            9.691601049868767, 9.412729658792651, 7.926509186351706
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "publication",
+      "index": 0,
+      "run": 1,
+      "workload": "stable"
+    },
+    {
+      "variant": "stress",
+      "capacity": 1024,
+      "depth": 256,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261115,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 1,
+          "iterations": 2526,
+          "warmup": 15156,
+          "samples_us": [
+            4.522961203483769, 5.229612034837688, 5.706650831353919, 4.568487727632621,
+            5.591844813935075, 7.7335708630245446, 5.758115597783056, 5.217735550277118,
+            6.6389548693586695, 4.794140934283452, 4.633808392715756
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 1,
+          "iterations": 1085,
+          "warmup": 6510,
+          "samples_us": [
+            8.027649769585253, 6.926267281105991, 6.087557603686636, 6.414746543778802,
+            11.179723502304148, 11.599078341013826, 6.516129032258065, 7.917050691244239,
+            7.502304147465438, 6.474654377880184, 7.935483870967742
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 1,
+          "iterations": 1684,
+          "warmup": 10104,
+          "samples_us": [
+            8.942992874109263, 7.333729216152019, 6.585510688836105, 6.080760095011876,
+            10.240498812351545, 13.663895486935868, 8.613420427553445, 7.004156769596199,
+            6.855700712589074, 7.915676959619953, 9.584323040380049
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "prepared",
+      "index": 4,
+      "run": 1,
+      "workload": "sparse"
+    },
+    {
+      "variant": "stress",
+      "capacity": 1024,
+      "depth": 256,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261115,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 1,
+          "iterations": 2110,
+          "warmup": 12660,
+          "samples_us": [
+            4.701421800947867, 5.296208530805687, 6.5663507109004735, 4.936018957345971,
+            4.767772511848341, 4.969194312796208, 4.3530805687203795, 5.874407582938389,
+            5.7559241706161135, 4.751184834123222, 5.201421800947867
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 1,
+          "iterations": 1401,
+          "warmup": 8406,
+          "samples_us": [
+            8.754461099214847, 8.618843683083512, 7.198429693076374, 7.694503925767309,
+            8.304782298358315, 6.677373304782298, 8.140613847251963, 8.044254104211278,
+            7.030692362598145, 6.463240542469665, 7.865810135617416
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 1,
+          "iterations": 1200,
+          "warmup": 7200,
+          "samples_us": [
+            7.55, 6.591666666666667, 6.404166666666667, 9.679166666666667, 6.654166666666668,
+            9.966666666666667, 8.508333333333333, 7.108333333333333, 6.929166666666666, 8.0875, 6.4
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "publication",
+      "index": 4,
+      "run": 1,
+      "workload": "sparse"
+    },
+    {
+      "variant": "stress",
+      "capacity": 1024,
+      "depth": 256,
+      "per_node": 4,
+      "rounds": 11,
+      "seed": 20261115,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 1024,
+          "iterations": 70,
+          "warmup": 420,
+          "samples_us": [
+            253.28571428571428, 224.21428571428572, 244.07142857142858, 275.07142857142856,
+            221.92857142857142, 260.92857142857144, 192.14285714285714, 233.28571428571428,
+            251.42857142857142, 204.92857142857142, 211.92857142857142
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 4,
+          "iterations": 565,
+          "warmup": 3390,
+          "samples_us": [
+            15.017699115044248, 10.946902654867257, 10.43362831858407, 12.31858407079646,
+            15.168141592920353, 14.008849557522124, 10.761061946902656, 10.778761061946902,
+            12.168141592920353, 14.106194690265486, 15.353982300884956
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 1024,
+          "iterations": 66,
+          "warmup": 396,
+          "samples_us": [
+            286.2121212121212, 259.469696969697, 228.4848484848485, 206.43939393939394,
+            238.4848484848485, 245.83333333333334, 244.84848484848484, 278.3333333333333,
+            228.1818181818182, 203.86363636363637, 266.2121212121212
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "publication",
+      "index": 3,
+      "run": 1,
+      "workload": "rebind"
+    },
+    {
+      "variant": "stress",
+      "capacity": 1024,
+      "depth": 256,
+      "per_node": 4,
+      "rounds": 11,
+      "seed": 20261115,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 1024,
+          "iterations": 74,
+          "warmup": 444,
+          "samples_us": [
+            223.5810810810811, 235.33783783783784, 218.78378378378378, 338.85135135135135,
+            372.56756756756755, 252.56756756756758, 415.27027027027026, 603.7837837837837,
+            227.43243243243242, 208.3108108108108, 300.27027027027026
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 4,
+          "iterations": 522,
+          "warmup": 3132,
+          "samples_us": [
+            10.153256704980842, 17.203065134099617, 15.239463601532567, 11.03448275862069,
+            16.81992337164751, 10.28735632183908, 10.727969348659004, 19.34865900383142,
+            12.672413793103448, 12.116858237547893, 10.756704980842912
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 1024,
+          "iterations": 64,
+          "warmup": 384,
+          "samples_us": [
+            270.78125, 223.984375, 237.1875, 313.671875, 518.28125, 232.109375, 276.796875,
+            275.703125, 268.984375, 217.1875, 205.703125
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "prepared",
+      "index": 3,
+      "run": 1,
+      "workload": "rebind"
+    },
+    {
+      "variant": "stress",
+      "capacity": 1024,
+      "depth": 256,
+      "per_node": 4,
+      "rounds": 11,
+      "seed": 20261115,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 1024,
+          "iterations": 72,
+          "warmup": 432,
+          "samples_us": [
+            209.93055555555554, 195, 211.875, 215.55555555555554, 219.16666666666663,
+            202.01388888888889, 206.25, 217.77777777777777, 296.6666666666667, 283.3333333333333,
+            243.54166666666666
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 4,
+          "iterations": 1011,
+          "warmup": 6066,
+          "samples_us": [
+            8.94164193867458, 8.526211671612264, 7.517309594460929, 7.077151335311573,
+            9.302670623145401, 10.890207715133531, 9.658753709198812, 7.433234421364985,
+            7.141444114737883, 8.422354104846686, 6.839762611275964
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 1024,
+          "iterations": 61,
+          "warmup": 366,
+          "samples_us": [
+            250.98360655737704, 243.85245901639345, 226.72131147540983, 242.95081967213116,
+            220.81967213114754, 235.327868852459, 239.8360655737705, 240.81967213114754,
+            224.91803278688525, 225.9016393442623, 230.24590163934425
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "prepared",
+      "index": 0,
+      "run": 1,
+      "workload": "stable"
+    },
+    {
+      "variant": "stress",
+      "capacity": 1024,
+      "depth": 256,
+      "per_node": 4,
+      "rounds": 11,
+      "seed": 20261115,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 1024,
+          "iterations": 55,
+          "warmup": 330,
+          "samples_us": [
+            201.1818181818182, 251.45454545454547, 273.45454545454544, 212.36363636363637,
+            250.0909090909091, 199.8181818181818, 232.54545454545453, 249.54545454545453, 243,
+            241.63636363636363, 218.54545454545453
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 4,
+          "iterations": 1164,
+          "warmup": 6984,
+          "samples_us": [
+            9.286941580756015, 10.347938144329897, 8.054123711340207, 10.24914089347079,
+            11.078178694158076, 7.152061855670103, 9.22680412371134, 7.139175257731959,
+            6.950171821305842, 7.684707903780069, 6.975945017182132
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 1024,
+          "iterations": 63,
+          "warmup": 378,
+          "samples_us": [
+            263.25396825396825, 247.22222222222223, 283.8095238095238, 224.84126984126985,
+            224.84126984126985, 225.3968253968254, 261.1111111111111, 245.31746031746033,
+            243.73015873015873, 213.8095238095238, 302.06349206349205
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "publication",
+      "index": 0,
+      "run": 1,
+      "workload": "stable"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 1,
+      "per_node": 16,
+      "rounds": 11,
+      "seed": 20261116,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 16,
+          "iterations": 2110,
+          "warmup": 12660,
+          "samples_us": [
+            8.556872037914692, 6.921800947867299, 6.739336492890995, 6.528436018957346,
+            7.265402843601896, 7.43601895734597, 9.841232227488153, 6.722748815165877,
+            7.0947867298578196, 6.319905213270142, 5.298578199052133
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 16,
+          "iterations": 1038,
+          "warmup": 6228,
+          "samples_us": [
+            10.67437379576108, 10.833333333333334, 9.378612716763005, 10.19267822736031,
+            7.577071290944124, 13.188824662813103, 13.078034682080926, 13.709055876685934,
+            9.359344894026975, 10.88150289017341, 8.280346820809248
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 16,
+          "iterations": 1882,
+          "warmup": 11292,
+          "samples_us": [
+            8.092454835281615, 9.729011689691816, 8.289054197662061, 10.5605738575983,
+            9.774176408076514, 8.39001062699256, 11.74548352816153, 9.415515409139214,
+            8.637088204038257, 9.39691817215728, 9.3384697130712
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "publication",
+      "index": 0,
+      "run": 2,
+      "workload": "stable"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 1,
+      "per_node": 16,
+      "rounds": 11,
+      "seed": 20261116,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 16,
+          "iterations": 2233,
+          "warmup": 13398,
+          "samples_us": [
+            5.689655172413793, 6.889834303627407, 6.110613524406628, 7.044334975369459,
+            6.786833855799373, 5.532915360501567, 6.316614420062696, 6.87192118226601,
+            7.006269592476489, 7.077922077922078, 6.197939991043439
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 16,
+          "iterations": 1005,
+          "warmup": 6030,
+          "samples_us": [
+            8.771144278606965, 7.8955223880597005, 7.845771144278607, 7.398009950248756,
+            7.756218905472637, 8.945273631840797, 8.114427860696518, 8.248756218905474,
+            7.154228855721393, 7.845771144278607, 8.776119402985074
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 16,
+          "iterations": 1561,
+          "warmup": 9366,
+          "samples_us": [
+            10.1665598975016, 7.918001281229981, 8.850096092248558, 12.4375400384369,
+            8.094170403587444, 9.279308135810378, 8.507367072389494, 9.189622037155669,
+            8.558616271620757, 7.607303010890455, 8.126201153106983
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "prepared",
+      "index": 0,
+      "run": 2,
+      "workload": "stable"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 16,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261116,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 16,
+          "iterations": 1129,
+          "warmup": 6774,
+          "samples_us": [
+            17.302922940655446, 14.548272807794508, 16.62976085031001, 12.639503985828167,
+            13.830823737821081, 15.806023029229406, 12.130203720106289, 13.073516386182462,
+            11.421612046058458, 12.728077945084145, 14.70770593445527
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 1,
+          "iterations": 2259,
+          "warmup": 13554,
+          "samples_us": [
+            7.084993359893757, 7.295263390880921, 6.697653829127932, 8.06772908366534,
+            7.67817618415228, 7.399291722000886, 6.8348826914563965, 7.4524125719344845,
+            9.46215139442231, 7.945993802567508, 8.145196989818503
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 16,
+          "iterations": 937,
+          "warmup": 5622,
+          "samples_us": [
+            17.630736392742797, 14.88794023479189, 16.28068303094984, 13.729989327641409,
+            14.845250800426895, 20.250800426894344, 16.408751334044823, 14.4076840981857,
+            16.08324439701174, 14.11419423692636, 13.303094983991462
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "prepared",
+      "index": 1,
+      "run": 2,
+      "workload": "stable"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 16,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261116,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 16,
+          "iterations": 1200,
+          "warmup": 7200,
+          "samples_us": [
+            12.191666666666666, 18.6, 12.8625, 11.375, 20.095833333333335, 22.1625,
+            13.479166666666664, 14.804166666666667, 13.187499999999998, 13.7625, 13.054166666666665
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 1,
+          "iterations": 1939,
+          "warmup": 11634,
+          "samples_us": [
+            7.441980402269211, 8.74935533780299, 8.269726663228468, 10.647240845796803,
+            10.832903558535328, 9.002062919030427, 8.70293965961836, 8.491490458999484,
+            7.509025270758123, 6.160391954615782, 6.676121712222796
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 16,
+          "iterations": 714,
+          "warmup": 4284,
+          "samples_us": [
+            15.406162464985995, 17.373949579831933, 16.5406162464986, 20.96638655462185,
+            21.96778711484594, 23.235294117647058, 13.4593837535014, 16.162464985994397,
+            18.340336134453782, 15.014005602240896, 15.665266106442576
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "publication",
+      "index": 1,
+      "run": 2,
+      "workload": "stable"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 1,
+      "per_node": 16,
+      "rounds": 11,
+      "seed": 20261116,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 16,
+          "iterations": 523,
+          "warmup": 3138,
+          "samples_us": [
+            9.79923518164436, 8.632887189292543, 10.564053537284895, 9.311663479923519,
+            12.026768642447419, 9.063097514340344, 8.422562141491396, 13.460803059273422,
+            11.892925430210324, 8.107074569789676, 15.707456978967496
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 16,
+          "iterations": 1116,
+          "warmup": 6696,
+          "samples_us": [
+            15.013440860215054, 11.626344086021506, 10.721326164874553, 13.682795698924732,
+            13.077956989247312, 16.308243727598565, 16.25448028673835, 15.546594982078853,
+            14.74910394265233, 14.887992831541219, 15.577956989247312
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 16,
+          "iterations": 481,
+          "warmup": 2886,
+          "samples_us": [
+            22.598752598752597, 12.453222453222454, 14.44906444906445, 12.193347193347194,
+            10.062370062370062, 13.461538461538462, 13.336798336798337, 15.426195426195425,
+            15.145530145530145, 15.343035343035343, 16.81912681912682
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "publication",
+      "index": 3,
+      "run": 2,
+      "workload": "rebind"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 1,
+      "per_node": 16,
+      "rounds": 11,
+      "seed": 20261116,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 16,
+          "iterations": 897,
+          "warmup": 5382,
+          "samples_us": [
+            11.192865105908584, 13.963210702341136, 11.276477146042364, 13.366778149386844,
+            10.40133779264214, 11.103678929765886, 13.405797101449275, 13.138238573021182,
+            8.851727982162764, 15.267558528428093, 10.535117056856187
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 16,
+          "iterations": 1289,
+          "warmup": 7734,
+          "samples_us": [
+            14.48021722265322, 16.074476338246704, 16.249030256012414, 13.370830100853375,
+            16.287820015515905, 14.356089992242048, 15.411171450737005, 12.207137315748641,
+            11.82699767261443, 19.456943366951126, 18.351435221101628
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 16,
+          "iterations": 793,
+          "warmup": 4758,
+          "samples_us": [
+            11.683480453972257, 14.741488020176545, 15.372005044136191, 13.978562421185371,
+            12.326607818411096, 17.812105926860024, 11.223203026481714, 16.778058007566205,
+            14.634300126103405, 18.720050441361916, 12.282471626733923
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "prepared",
+      "index": 3,
+      "run": 2,
+      "workload": "rebind"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 16,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261116,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 16,
+          "iterations": 950,
+          "warmup": 5700,
+          "samples_us": [
+            18.510526315789473, 17.721052631578946, 15.784210526315789, 16.826315789473686,
+            14.694736842105263, 17.705263157894738, 14.657894736842104, 17.49473684210526,
+            18.110526315789475, 16.057894736842105, 14.989473684210527
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 1,
+          "iterations": 644,
+          "warmup": 3864,
+          "samples_us": [
+            8.967391304347826, 8.408385093167702, 14.619565217391305, 12.787267080745341,
+            12.02639751552795, 11.203416149068323, 9.875776397515528, 10.652173913043478,
+            11.459627329192546, 8.788819875776397, 10.341614906832298
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 16,
+          "iterations": 965,
+          "warmup": 5790,
+          "samples_us": [
+            19.186528497409327, 20.326424870466322, 21.476683937823836, 20.621761658031087,
+            19.95336787564767, 16.979274611398964, 21.642487046632123, 18.580310880829014,
+            21.528497409326423, 20.44559585492228, 20.05699481865285
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "prepared",
+      "index": 4,
+      "run": 2,
+      "workload": "rebind"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 16,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261116,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 16,
+          "iterations": 730,
+          "warmup": 4380,
+          "samples_us": [
+            14.73972602739726, 14.842465753424657, 19.445205479452056, 16.958904109589042,
+            16.171232876712327, 15.595890410958905, 16.116438356164384, 14.972602739726028,
+            13.335616438356164, 18.527397260273972, 17.410958904109588
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 1,
+          "iterations": 1641,
+          "warmup": 9846,
+          "samples_us": [
+            11.124314442413162, 10.75258988421694, 9.597806215722121, 12.76965265082267,
+            11.703229737964655, 9.363193174893357, 10.371724558196222, 10.539305301645339,
+            10.91102985984156, 9.673979280926265, 10.347349177330896
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 16,
+          "iterations": 803,
+          "warmup": 4818,
+          "samples_us": [
+            19.02241594022416, 20.56662515566625, 21.650062266500623, 18.561643835616437,
+            16.058530510585307, 18.231631382316312, 19.589041095890412, 25.610211706102117,
+            19.863013698630134, 16.357409713574096, 29.533001245330013
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "publication",
+      "index": 4,
+      "run": 2,
+      "workload": "rebind"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 16,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261116,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 1,
+          "iterations": 1684,
+          "warmup": 10104,
+          "samples_us": [
+            6.665676959619953, 4.703087885985748, 5.83729216152019, 18.729216152019003,
+            5.531472684085511, 5.950118764845605, 4.352731591448931, 5.065320665083135,
+            6.134204275534442, 4.98812351543943, 6.241092636579572
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 1,
+          "iterations": 2087,
+          "warmup": 12522,
+          "samples_us": [
+            11.427886919022521, 8.033061811212267, 6.91662673694298, 8.275035936751317,
+            8.124101581217058, 7.822232870148539, 7.069956875898419, 6.662673694298036,
+            7.326305701964542, 7.640153330138955, 7.031624341159559
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 1,
+          "iterations": 1185,
+          "warmup": 7110,
+          "samples_us": [
+            7.924050632911392, 8.586497890295359, 6.244725738396625, 7.0168776371308015,
+            7.4978902953586495, 8.472573839662447, 6.059071729957806, 8.261603375527427,
+            7.780590717299578, 10.274261603375528, 7.552742616033755
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "publication",
+      "index": 5,
+      "run": 2,
+      "workload": "sparse"
+    },
+    {
+      "variant": "supported",
+      "capacity": 16,
+      "depth": 16,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261116,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 1,
+          "iterations": 2824,
+          "warmup": 16944,
+          "samples_us": [
+            5.053116147308782, 6.230524079320113, 4.656515580736544, 4.321883852691218,
+            5.536473087818697, 6.1844900849858355, 10.189447592067989, 5.083215297450425,
+            5.697592067988668, 5.964943342776204, 6.430594900849858
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 1,
+          "iterations": 1920,
+          "warmup": 11520,
+          "samples_us": [
+            7.0546875, 7.7265625, 8.325520833333334, 6.661458333333333, 6.950520833333333,
+            9.505208333333334, 9.815104166666666, 12.872395833333334, 7.002604166666667, 6.53125,
+            7.447916666666667
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 1,
+          "iterations": 1193,
+          "warmup": 7158,
+          "samples_us": [
+            8.059513830678961, 6.936295054484493, 8.663034367141659, 9.040234702430846,
+            6.584241408214584, 7.015926236378877, 10.582564962279967, 7.3093042749371335,
+            6.357921207041073, 9.455155071248953, 7.112321877619447
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "prepared",
+      "index": 5,
+      "run": 2,
+      "workload": "sparse"
+    },
+    {
+      "variant": "stress",
+      "capacity": 1024,
+      "depth": 256,
+      "per_node": 4,
+      "rounds": 11,
+      "seed": 20261116,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 1024,
+          "iterations": 63,
+          "warmup": 378,
+          "samples_us": [
+            224.76190476190476, 213.8095238095238, 193.8095238095238, 206.11111111111111,
+            238.0952380952381, 217.3015873015873, 274.5238095238095, 194.76190476190476,
+            270.3968253968254, 253.17460317460313, 194.76190476190476
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 4,
+          "iterations": 655,
+          "warmup": 3930,
+          "samples_us": [
+            8.129770992366412, 11.603053435114504, 7.4961832061068705, 7.961832061068702,
+            6.66412213740458, 10.541984732824428, 10.030534351145038, 8.297709923664122,
+            9.648854961832061, 7.702290076335878, 8.793893129770993
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 1024,
+          "iterations": 63,
+          "warmup": 378,
+          "samples_us": [
+            279.2857142857143, 280.7142857142857, 240, 216.5873015873016, 279.44444444444446,
+            243.0952380952381, 205.63492063492063, 241.5873015873016, 216.66666666666666,
+            232.38095238095238, 203.4126984126984
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "publication",
+      "index": 0,
+      "run": 2,
+      "workload": "stable"
+    },
+    {
+      "variant": "stress",
+      "capacity": 1024,
+      "depth": 256,
+      "per_node": 4,
+      "rounds": 11,
+      "seed": 20261116,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 1024,
+          "iterations": 71,
+          "warmup": 426,
+          "samples_us": [
+            224.08450704225353, 220.77464788732397, 228.80281690140842, 347.1830985915493,
+            184.57746478873239, 201.69014084507043, 257.11267605633805, 242.53521126760563,
+            267.9577464788732, 244.43661971830986, 265.5633802816901
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 4,
+          "iterations": 950,
+          "warmup": 5700,
+          "samples_us": [
+            7.184210526315789, 8.284210526315789, 13.131578947368421, 7.5, 8.726315789473684,
+            7.984210526315789, 8.078947368421053, 7.61578947368421, 8.547368421052633,
+            7.242105263157895, 10.347368421052632
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 1024,
+          "iterations": 63,
+          "warmup": 378,
+          "samples_us": [
+            245, 208.4920634920635, 255.3968253968254, 292.6984126984127, 254.68253968253967,
+            241.03174603174602, 207.22222222222223, 228.73015873015873, 215.95238095238096,
+            248.015873015873, 206.03174603174602
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "prepared",
+      "index": 0,
+      "run": 2,
+      "workload": "stable"
+    },
+    {
+      "variant": "stress",
+      "capacity": 1024,
+      "depth": 256,
+      "per_node": 4,
+      "rounds": 11,
+      "seed": 20261116,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 1024,
+          "iterations": 65,
+          "warmup": 390,
+          "samples_us": [
+            246.9230769230769, 209.6153846153846, 231.6153846153846, 208.3846153846154,
+            240.92307692307693, 276.7692307692308, 234.53846153846155, 231.6153846153846,
+            213.92307692307693, 312, 215.92307692307693
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 4,
+          "iterations": 736,
+          "warmup": 4416,
+          "samples_us": [
+            10.142663043478262, 14.028532608695652, 14.23913043478261, 10.611413043478262,
+            15.380434782608695, 10.529891304347826, 11.22961956521739, 11.24320652173913,
+            12.296195652173912, 13.960597826086957, 12.547554347826088
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 1024,
+          "iterations": 58,
+          "warmup": 348,
+          "samples_us": [
+            222.5, 257.0689655172414, 283.01724137931035, 305.86206896551727, 275.94827586206895,
+            239.39655172413794, 245.3448275862069, 244.31034482758622, 267.0689655172414,
+            231.0344827586207, 216.0344827586207
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "prepared",
+      "index": 3,
+      "run": 2,
+      "workload": "rebind"
+    },
+    {
+      "variant": "stress",
+      "capacity": 1024,
+      "depth": 256,
+      "per_node": 4,
+      "rounds": 11,
+      "seed": 20261116,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 1024,
+          "iterations": 58,
+          "warmup": 348,
+          "samples_us": [
+            200.68965517241378, 237.75862068965517, 231.0344827586207, 231.63793103448276,
+            249.6551724137931, 246.4655172413793, 210.3448275862069, 251.72413793103448,
+            245.08620689655172, 397.41379310344826, 373.1896551724138
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 4,
+          "iterations": 774,
+          "warmup": 4644,
+          "samples_us": [
+            9.909560723514211, 11.059431524547804, 12.622739018087856, 11.705426356589147,
+            12.448320413436692, 12.448320413436692, 12.9328165374677, 10.981912144702843,
+            11.511627906976743, 15.090439276485789, 16.621447028423773
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 1024,
+          "iterations": 62,
+          "warmup": 372,
+          "samples_us": [
+            233.30645161290323, 245.96774193548387, 239.59677419354838, 212.25806451612902,
+            266.69354838709677, 206.29032258064515, 250.96774193548387, 230.16129032258064,
+            244.67741935483872, 266.7741935483871, 317.0967741935484
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "publication",
+      "index": 3,
+      "run": 2,
+      "workload": "rebind"
+    },
+    {
+      "variant": "stress",
+      "capacity": 1024,
+      "depth": 256,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261116,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 1,
+          "iterations": 2182,
+          "warmup": 13092,
+          "samples_us": [
+            4.908340971585702, 6.223648029330889, 5.414757103574702, 6.044912923923007,
+            4.754812098991751, 4.541704857928506, 5.95096241979835, 6.434463794683777,
+            4.486709440879927, 4.839596700274977, 4.674610449129239
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 1,
+          "iterations": 1979,
+          "warmup": 11874,
+          "samples_us": [
+            7.41788782213239, 7.726124305204649, 6.485598787266296, 7.238504295098535,
+            7.056594239514906, 7.299140980293077, 7.718544719555331, 6.546235472460839,
+            7.1980798383021725, 9.272359777665487, 8.82011116725619
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 1,
+          "iterations": 1920,
+          "warmup": 11520,
+          "samples_us": [
+            6.989583333333333, 7.817708333333333, 7.106770833333333, 6.682291666666667,
+            7.447916666666667, 8.515625, 7.098958333333333, 6.463541666666667, 7.96875,
+            6.630208333333333, 6.997395833333333
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "publication",
+      "index": 4,
+      "run": 2,
+      "workload": "sparse"
+    },
+    {
+      "variant": "stress",
+      "capacity": 1024,
+      "depth": 256,
+      "per_node": 1,
+      "rounds": 11,
+      "seed": 20261116,
+      "modes": [
+        {
+          "mode": "full",
+          "callbacks_per_click": 1,
+          "iterations": 2462,
+          "warmup": 14772,
+          "samples_us": [
+            4.417140536149472, 4.272948822095857, 5.115759545085297, 6.525182778229082,
+            4.878147847278635, 4.963444354183591, 7.690901705930138, 8.0178716490658,
+            5.018277822908205, 5.546303818034119, 4.648659626320065
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_leaf",
+          "callbacks_per_click": 1,
+          "iterations": 2087,
+          "warmup": 12522,
+          "samples_us": [
+            7.64973646382367, 7.247244849065645, 8.004312410158121, 7.019645424053666,
+            6.995687589841879, 7.196933397220891, 18.049832295160517, 10.955917585050312,
+            7.048394825107811, 7.783900335409678, 8.25107810253953
+          ],
+          "callback_count_verified": true
+        },
+        {
+          "mode": "stop_root",
+          "callbacks_per_click": 1,
+          "iterations": 2065,
+          "warmup": 12390,
+          "samples_us": [
+            7.079903147699758, 7.527845036319612, 7.2227602905569, 6.191283292978208,
+            7.150121065375303, 8.123486682808716, 8.394673123486683, 10.88135593220339,
+            8.35593220338983, 7.520581113801453, 9.39951573849879
+          ],
+          "callback_count_verified": true
+        }
+      ],
+      "candidate": "prepared",
+      "index": 4,
+      "run": 2,
+      "workload": "sparse"
+    }
+  ],
+  "sequence": [
+    {
+      "depth": 1,
+      "per_node": 16,
+      "gc": "normal",
+      "width": 32,
+      "rounds": 11,
+      "setup_us": [
+        757.65625, 615.15625, 475, 504.37500000000006, 448.90625, 481.71875, 539.53125, 432.1875,
+        550.78125, 422.96875, 378.28125
+      ],
+      "times_us": [
+        [
+          25, 15.78125, 13.90625, 13.90625, 13.125, 16.25, 23.90625, 13.4375, 21.09375, 14.53125,
+          16.09375
+        ],
+        [7.65625, 8.125, 10.3125, 6.875, 5.3125, 6.25, 7.34375, 5.15625, 5.15625, 6.25, 5.15625],
+        [5, 5.3125, 6.875, 5, 5.15625, 5, 5, 5.15625, 4.84375, 5.15625, 4.84375],
+        [4.6875, 5, 5.15625, 5.78125, 5, 4.84375, 5, 4.6875, 6.71875, 6.25, 4.6875],
+        [15.15625, 10.3125, 36.71875, 9.6875, 8.4375, 8.90625, 10, 9.84375, 15.46875, 9.0625, 8.125]
+      ],
+      "memory": [
+        [589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304],
+        [589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304],
+        [589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304],
+        [589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304],
+        [589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304],
+        [605664, 605664, 605664, 605664, 605664, 605664, 605664, 605664, 605664, 605664, 605664]
+      ],
+      "callback_count_verified": true,
+      "candidate": "publication",
+      "run": 0,
+      "variant": "supported"
+    },
+    {
+      "depth": 1,
+      "per_node": 16,
+      "gc": "normal",
+      "width": 32,
+      "rounds": 11,
+      "setup_us": [
+        755.625, 598.4375, 511.5625, 520.15625, 412.96875, 573.75, 439.53125, 410.46875, 449.0625,
+        474.375, 507.34375
+      ],
+      "times_us": [
+        [
+          21.40625, 18.125, 16.25, 19.0625, 16.25, 22.34375, 16.875, 23.125, 18.125, 14.84375,
+          14.21875
+        ],
+        [22.65625, 20.625, 6.875, 9.375, 9.84375, 9.21875, 5, 9.53125, 5.78125, 10.78125, 6.40625],
+        [7.5, 11.25, 5.3125, 9.0625, 9.0625, 5.78125, 4.84375, 9.0625, 6.09375, 13.59375, 6.25],
+        [5, 6.09375, 5.78125, 9.375, 10.3125, 5, 5.3125, 8.90625, 5.46875, 13.4375, 5],
+        [5, 5, 5.9375, 10.9375, 9.84375, 7.5, 4.6875, 9.53125, 5.46875, 14.84375, 5.3125]
+      ],
+      "memory": [
+        [571448, 571448, 571448, 571448, 571448, 571448, 571448, 571448, 571448, 571448, 571448],
+        [571448, 571448, 571448, 571448, 571448, 571448, 571448, 571448, 571448, 571448, 571448],
+        [571448, 571448, 571448, 571448, 571448, 571448, 571448, 571448, 571448, 571448, 571448],
+        [571448, 571448, 571448, 571448, 571448, 571448, 571448, 571448, 571448, 571448, 571448],
+        [571448, 571448, 571448, 571448, 571448, 571448, 571448, 571448, 571448, 571448, 571448],
+        [571448, 571448, 571448, 571448, 571448, 571448, 571448, 571448, 571448, 571448, 571448]
+      ],
+      "callback_count_verified": true,
+      "candidate": "prepared",
+      "run": 0,
+      "variant": "supported"
+    },
+    {
+      "depth": 16,
+      "per_node": 1,
+      "gc": "normal",
+      "width": 32,
+      "rounds": 11,
+      "setup_us": [
+        585.15625, 446.09375, 723.28125, 662.34375, 1280.46875, 1025.46875, 841.09375, 667.96875,
+        611.875, 687.65625, 599.21875
+      ],
+      "times_us": [
+        [
+          47.5, 34.84375, 55.9375, 47.8125, 105, 36.5625, 36.09375, 43.125, 37.03125, 64.53125, 32.5
+        ],
+        [
+          10.78125, 11.25, 18.4375, 12.96875, 33.125, 21.71875, 12.65625, 25.9375, 10.78125,
+          30.15625, 16.40625
+        ],
+        [
+          22.34375, 18.28125, 41.71875, 13.90625, 44.375, 75.3125, 20.9375, 51.25, 13.28125,
+          32.34375, 23.59375
+        ],
+        [
+          23.125, 16.25, 21.09375, 12.5, 38.125, 33.59375, 93.75, 22.34375, 25.78125, 37.96875,
+          18.4375
+        ],
+        [
+          21.71875, 21.5625, 13.75, 12.5, 63.28125, 49.6875, 47.03125, 16.09375, 24.375, 26.40625,
+          16.5625
+        ]
+      ],
+      "memory": [
+        [556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584],
+        [556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584],
+        [556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584],
+        [556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584],
+        [556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584],
+        [556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584]
+      ],
+      "callback_count_verified": true,
+      "candidate": "prepared",
+      "run": 0,
+      "variant": "supported"
+    },
+    {
+      "depth": 16,
+      "per_node": 1,
+      "gc": "normal",
+      "width": 32,
+      "rounds": 11,
+      "setup_us": [
+        615.9375, 498.28125, 528.75, 604.53125, 528.125, 468.28125, 509.84375, 513.90625, 438.28125,
+        392.8125, 356.40625
+      ],
+      "times_us": [
+        [
+          57.03125, 46.25, 45.78125, 59.84375, 56.5625, 52.96875, 76.875, 38.59375, 43.75, 45.9375,
+          63.125
+        ],
+        [
+          55.15625, 69.6875, 59.84375, 40.78125, 30, 30.15625, 34.84375, 24.84375, 33.90625,
+          31.09375, 29.53125
+        ],
+        [
+          23.28125, 16.5625, 20.15625, 27.1875, 22.8125, 15.78125, 16.875, 19.375,
+          15.937500000000002, 33.125, 14.53125
+        ],
+        [
+          22.03125, 21.71875, 17.5, 15.46875, 20, 28.28125, 13.90625, 24.375, 30.15625, 14.84375,
+          11.71875
+        ],
+        [
+          20.46875, 26.875, 33.75, 23.59375, 28.125, 15.78125, 24.6875, 31.25, 17.65625, 17.96875,
+          15.625
+        ]
+      ],
+      "memory": [
+        [574440, 574440, 574440, 574440, 574440, 574440, 574440, 574440, 574440, 574440, 574440],
+        [574440, 574440, 574440, 574440, 574440, 574440, 574440, 574440, 574440, 574440, 574440],
+        [525360, 525360, 525360, 525360, 525360, 525360, 525360, 525360, 525360, 525360, 525360],
+        [556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584],
+        [556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584],
+        [556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584]
+      ],
+      "callback_count_verified": true,
+      "candidate": "publication",
+      "run": 0,
+      "variant": "supported"
+    },
+    {
+      "depth": 256,
+      "per_node": 4,
+      "gc": "normal",
+      "width": 32,
+      "rounds": 11,
+      "setup_us": [
+        4323.4375, 3726.40625, 3925.3125, 3751.875, 3813.125, 4010.9374999999995, 3964.21875,
+        3622.65625, 4694.0625, 3778.28125, 4560.625
+      ],
+      "times_us": [
+        [
+          998.4375, 672.34375, 749.21875, 726.5625, 677.96875, 654.53125, 628.90625, 778.125,
+          837.8125, 786.25, 809.84375
+        ],
+        [
+          403.125, 380.78125, 310.78125, 321.71875, 262.8125, 263.90625, 290, 292.1875, 304.84375,
+          386.875, 350.78125
+        ],
+        [
+          331.5625, 356.5625, 356.40625, 385.625, 328.59375, 437.5, 337.1875, 347.03125, 351.40625,
+          457.1875, 416.25
+        ],
+        [
+          415.46875, 289.6875, 360.78125, 292.03125, 335, 320.46875, 354.21875, 312.96875, 411.25,
+          460.15625, 350.46875
+        ],
+        [
+          377.65625, 338.125, 329.53125, 298.59375, 348.75, 294.21875, 315, 306.09375, 318.28125,
+          361.5625, 351.09375
+        ]
+      ],
+      "memory": [
+        [879680, 879680, 881213, 880702, 882236, 877642, 879168, 879175, 880655, 881213, 880191],
+        [
+          1009163, 1027986, 1020364, 1020922, 1009721, 1022920, 1024965, 1028040, 1003493, 1028033,
+          1002981
+        ],
+        [
+          1054664, 1076555, 1067399, 1068468, 1055222, 1070931, 1072511, 1077066, 1047460, 1076601,
+          1047460
+        ],
+        [
+          1049041, 1061728, 1057174, 1056709, 1049599, 1060706, 1060753, 1063773, 1047460, 1061775,
+          1044904
+        ],
+        [
+          1068468, 1078600, 1075579, 1074603, 1069537, 1077577, 1078646, 1080645, 1068421, 1078646,
+          1065865
+        ],
+        [
+          1098121, 1111320, 1104720, 1105789, 1100166, 1109275, 1112342, 1112342, 1097563, 1111366,
+          1090405
+        ]
+      ],
+      "callback_count_verified": true,
+      "candidate": "publication",
+      "run": 0,
+      "variant": "stress"
+    },
+    {
+      "depth": 256,
+      "per_node": 4,
+      "gc": "normal",
+      "width": 32,
+      "rounds": 11,
+      "setup_us": [
+        5784.375, 4663.28125, 4527.8125, 4990.625, 4470.3125, 4511.09375, 4475.3125, 3759.6875,
+        3984.8437499999995, 4079.0625, 4061.8750000000005
+      ],
+      "times_us": [
+        [
+          895.46875, 1157.34375, 871.25, 808.59375, 857.8125, 798.90625, 686.25, 677.1875,
+          687.34375, 710.78125, 630
+        ],
+        [
+          345.78125, 338.125, 292.96875, 297.5, 577.96875, 308.75, 352.96875, 279.84375, 258.75,
+          247.03125000000003, 280.3125
+        ],
+        [
+          394.21875, 445.9375, 451.40625, 356.25, 328.75, 372.96875, 317.96875, 348.4375, 350.46875,
+          324.53125, 337.03125
+        ],
+        [
+          426.40625, 393.90625, 385, 384.84375, 444.375, 301.875, 275.3125, 314.84375, 299.53125,
+          344.84375, 233.90625
+        ],
+        [
+          387.8125, 304.84375, 370.46875, 317.96875, 254.68749999999997, 340.9375, 297.03125,
+          251.09375000000003, 280.46875, 254.53124999999997, 259.53125
+        ]
+      ],
+      "memory": [
+        [880229, 878695, 878184, 879206, 880740, 877672, 878184, 878184, 880740, 878184, 878184],
+        [933405, 931871, 931360, 932382, 933916, 930848, 931360, 931360, 933916, 931360, 931360],
+        [966125, 964591, 964080, 965102, 966636, 963568, 964080, 964080, 966636, 964080, 964080],
+        [966636, 964591, 964080, 965613, 967658, 963568, 964080, 964080, 967147, 964080, 964080],
+        [998845, 997311, 996800, 997822, 999356, 996288, 996800, 996800, 999356, 996800, 996800],
+        [
+          1047925, 1046391, 1045880, 1046902, 1048436, 1045368, 1045880, 1045880, 1048436, 1045880,
+          1045880
+        ]
+      ],
+      "callback_count_verified": true,
+      "candidate": "prepared",
+      "run": 0,
+      "variant": "stress"
+    },
+    {
+      "depth": 16,
+      "per_node": 1,
+      "gc": "normal",
+      "width": 32,
+      "rounds": 11,
+      "setup_us": [
+        552.65625, 515, 655.625, 400.78125, 612.96875, 598.90625, 531.875, 528.90625, 512.65625,
+        555.78125, 425
+      ],
+      "times_us": [
+        [
+          62.03124999999999, 58.4375, 61.875, 60, 68.90625, 67.03125, 45.78125, 57.5, 47.8125,
+          41.40625, 64.375
+        ],
+        [
+          94.53125, 47.96875, 36.09375, 28.28125, 27.96875, 41.5625, 32.1875, 39.375, 34.84375,
+          27.96875, 64.6875
+        ],
+        [
+          25.78125, 25.78125, 23.59375, 14.0625, 22.34375, 23.90625, 14.53125, 20.78125, 32.03125,
+          26.25, 17.96875
+        ],
+        [
+          16.40625, 28.59375, 26.5625, 12.03125, 22.5, 21.875, 12.5, 21.25, 27.96875, 22.65625,
+          11.25
+        ],
+        [
+          18.28125, 24.53125, 20.46875, 15.15625, 25.9375, 34.53125, 15.15625, 24.6875, 28.4375,
+          25.3125, 13.90625
+        ]
+      ],
+      "memory": [
+        [574440, 574440, 574440, 574440, 574440, 574440, 574440, 574440, 574440, 574440, 574440],
+        [574440, 574440, 574440, 574440, 574440, 574440, 574440, 574440, 574440, 574440, 574440],
+        [525360, 525360, 525360, 525360, 525360, 525360, 525360, 525360, 525360, 525360, 525360],
+        [556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584],
+        [556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584],
+        [556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584]
+      ],
+      "callback_count_verified": true,
+      "candidate": "publication",
+      "run": 1,
+      "variant": "supported"
+    },
+    {
+      "depth": 16,
+      "per_node": 1,
+      "gc": "normal",
+      "width": 32,
+      "rounds": 11,
+      "setup_us": [
+        519.21875, 580.78125, 545, 561.09375, 534.84375, 454.21875, 596.40625, 475, 508.125,
+        496.24999999999994, 548.28125
+      ],
+      "times_us": [
+        [
+          33.4375, 32.5, 30.625, 36.5625, 50.46875, 30.625, 66.875, 72.8125, 36.25, 54.0625,
+          44.53125
+        ],
+        [
+          18.90625, 13.125, 9.375, 20.3125, 17.65625, 31.40625, 20.15625, 27.65625, 12.03125,
+          18.28125, 13.28125
+        ],
+        [
+          18.90625, 22.1875, 16.5625, 21.40625, 17.96875, 15.625, 18.125, 31.5625, 18.90625, 25,
+          15.625
+        ],
+        [
+          22.8125, 22.5, 21.40625, 17.03125, 16.25, 13.59375, 19.6875, 30.9375, 20, 18.59375,
+          17.34375
+        ],
+        [17.5, 19.21875, 21.5625, 17.96875, 11.5625, 15, 24.21875, 30.625, 15, 13.90625, 22.1875]
+      ],
+      "memory": [
+        [556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584],
+        [556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584],
+        [556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584],
+        [556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584],
+        [556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584],
+        [556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584]
+      ],
+      "callback_count_verified": true,
+      "candidate": "prepared",
+      "run": 1,
+      "variant": "supported"
+    },
+    {
+      "depth": 1,
+      "per_node": 16,
+      "gc": "normal",
+      "width": 32,
+      "rounds": 11,
+      "setup_us": [
+        461.875, 417.1875, 518.59375, 359.84375, 363.90625, 429.375, 417.03125, 425.46875, 437.5,
+        414.53125, 435.9375
+      ],
+      "times_us": [
+        [
+          18.75, 23.28125, 15.46875, 15.15625, 14.84375, 19.84375, 23.4375, 15.625, 33.90625,
+          21.40625, 14.6875
+        ],
+        [6.09375, 10, 4.84375, 7.03125, 5.9375, 10.46875, 9.84375, 5.3125, 8.125, 9.53125, 5.9375],
+        [5.46875, 9.21875, 5.15625, 5, 5.15625, 9.21875, 9.375, 5, 5.15625, 9.0625, 5.15625],
+        [5, 6.25, 5, 4.6875, 5.15625, 14.21875, 9.6875, 5, 9.375, 9.53125, 5],
+        [5.3125, 5.78125, 4.6875, 4.6875, 5.46875, 10.3125, 11.09375, 5.15625, 9.53125, 9.21875, 5]
+      ],
+      "memory": [
+        [571448, 571448, 571448, 571448, 571448, 571448, 571448, 571448, 571448, 571448, 571448],
+        [571448, 571448, 571448, 571448, 571448, 571448, 571448, 571448, 571448, 571448, 571448],
+        [571448, 571448, 571448, 571448, 571448, 571448, 571448, 571448, 571448, 571448, 571448],
+        [571448, 571448, 571448, 571448, 571448, 571448, 571448, 571448, 571448, 571448, 571448],
+        [571448, 571448, 571448, 571448, 571448, 571448, 571448, 571448, 571448, 571448, 571448],
+        [571448, 571448, 571448, 571448, 571448, 571448, 571448, 571448, 571448, 571448, 571448]
+      ],
+      "callback_count_verified": true,
+      "candidate": "prepared",
+      "run": 1,
+      "variant": "supported"
+    },
+    {
+      "depth": 1,
+      "per_node": 16,
+      "gc": "normal",
+      "width": 32,
+      "rounds": 11,
+      "setup_us": [
+        446.40625, 311.875, 334.21875, 347.03125, 311.25, 404.84375, 372.96875, 351.71875, 368.4375,
+        330.625, 387.1875
+      ],
+      "times_us": [
+        [15, 13.90625, 15, 13.4375, 17.96875, 14.0625, 28.90625, 15, 18.28125, 17.5, 13.90625],
+        [
+          10.9375, 4.6875, 5.15625, 5, 7.03125, 9.21875, 15.625, 5, 9.21875, 5.3125,
+          7.968750000000001
+        ],
+        [5.46875, 5.46875, 4.6875, 5, 5.78125, 7.8125, 11.09375, 4.6875, 5.625, 5.15625, 8.90625],
+        [
+          4.6875, 5.15625, 5.46875, 5, 12.03125, 5.3125, 7.968750000000001, 5.15625, 5.3125, 5.3125,
+          8.90625
+        ],
+        [
+          8.90625, 15.46875, 9.0625, 10.46875, 25.78125, 10.3125, 12.5, 9.21875, 10.3125, 10.3125,
+          19.53125
+        ]
+      ],
+      "memory": [
+        [589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304],
+        [589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304],
+        [589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304],
+        [589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304],
+        [589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304],
+        [605664, 605664, 605664, 605664, 605664, 605664, 605664, 605664, 605664, 605664, 605664]
+      ],
+      "callback_count_verified": true,
+      "candidate": "publication",
+      "run": 1,
+      "variant": "supported"
+    },
+    {
+      "depth": 256,
+      "per_node": 4,
+      "gc": "normal",
+      "width": 32,
+      "rounds": 11,
+      "setup_us": [
+        3683.75, 4190.78125, 3581.71875, 3757.03125, 3956.2499999999995, 3793.90625, 4640.78125,
+        3840.3125, 4427.34375, 4757.03125, 4105.625
+      ],
+      "times_us": [
+        [
+          645.625, 687.03125, 664.84375, 627.65625, 618.90625, 675.625, 1185.78125, 609.0625,
+          1217.1875, 754.53125, 771.25
+        ],
+        [
+          237.5, 240.46875, 240.625, 270.625, 238.90625, 245.62500000000003, 359.21875, 227.8125,
+          453.75, 282.96875, 249.0625
+        ],
+        [
+          683.75, 322.5, 293.4375, 331.5625, 281.09375, 307.96875, 623.75, 337.65625, 365.46875,
+          393.125, 296.5625
+        ],
+        [
+          518.125, 292.8125, 291.71875, 322.5, 278.4375, 285.46875, 304.375, 312.34375, 275, 650,
+          262.8125
+        ],
+        [
+          399.21875, 313.59375, 321.5625, 292.8125, 281.71875, 252.03124999999997, 295.3125,
+          257.96875, 372.65625, 379.21875, 382.34375
+        ]
+      ],
+      "memory": [
+        [878184, 878184, 878184, 878184, 879717, 880229, 878695, 878184, 879206, 878184, 877672],
+        [931360, 931360, 931360, 931360, 932893, 933405, 931871, 931360, 932382, 931360, 930848],
+        [964080, 964080, 964080, 964080, 965613, 966125, 964591, 964080, 965102, 964080, 963568],
+        [964080, 964080, 964080, 964080, 966125, 966636, 964591, 964080, 965613, 964080, 963568],
+        [996800, 996800, 996800, 996800, 998333, 998845, 997311, 996800, 997822, 996800, 996288],
+        [
+          1045880, 1045880, 1045880, 1045880, 1047413, 1047925, 1046391, 1045880, 1046902, 1045880,
+          1045368
+        ]
+      ],
+      "callback_count_verified": true,
+      "candidate": "prepared",
+      "run": 1,
+      "variant": "stress"
+    },
+    {
+      "depth": 256,
+      "per_node": 4,
+      "gc": "normal",
+      "width": 32,
+      "rounds": 11,
+      "setup_us": [
+        5062.5, 3655.46875, 3660.9375, 3891.40625, 4238.4375, 4104.21875, 4319.0625, 4582.65625,
+        4492.03125, 4028.1249999999995, 3543.28125
+      ],
+      "times_us": [
+        [
+          751.40625, 695, 648.28125, 715.9375, 708.75, 811.40625, 932.8125, 916.40625,
+          1012.1875000000001, 625, 742.03125
+        ],
+        [
+          319.375, 372.65625, 274.6875, 292.8125, 381.5625, 350.15625, 344.375, 365.625, 307.96875,
+          314.0625, 307.8125
+        ],
+        [
+          348.90625, 355.9375, 377.5, 394.21875, 453.4375, 369.0625, 402.5, 338.125, 432.03125,
+          419.375, 352.1875
+        ],
+        [
+          343.4375, 313.125, 315.9375, 312.34375, 416.875, 400.78125, 370.3125, 392.96875,
+          341.09375, 366.09375, 340.9375
+        ],
+        [
+          342.65625, 317.5, 317.65625, 290.78125, 390.15625, 377.8125, 321.09375, 373.90625,
+          347.8125, 325.78125, 351.09375
+        ]
+      ],
+      "memory": [
+        [879168, 879680, 879680, 878146, 881213, 879168, 880191, 882236, 879680, 880191, 879680],
+        [
+          997962, 1027986, 1018830, 1010092, 1022920, 1017854, 1012695, 997404, 1001494, 1017296,
+          1022873
+        ],
+        [
+          1042859, 1076555, 1066330, 1055082, 1070466, 1065354, 1059683, 1039838, 1047925, 1064796,
+          1070420
+        ],
+        [
+          1044904, 1061728, 1057638, 1050992, 1058708, 1056663, 1052526, 1043417, 1045368, 1056105,
+          1058661
+        ],
+        [
+          1065354, 1078600, 1076043, 1071442, 1075579, 1075068, 1070931, 1066423, 1065307, 1074510,
+          1076555
+        ],
+        [
+          1091939, 1111320, 1104673, 1097005, 1108299, 1105743, 1097516, 1089941, 1089336, 1103651,
+          1108763
+        ]
+      ],
+      "callback_count_verified": true,
+      "candidate": "publication",
+      "run": 1,
+      "variant": "stress"
+    },
+    {
+      "depth": 1,
+      "per_node": 16,
+      "gc": "normal",
+      "width": 32,
+      "rounds": 11,
+      "setup_us": [
+        410.625, 389.53125, 371.71875, 451.71875, 386.09375, 394.53125, 387.03125, 380.46875,
+        294.375, 444.21875, 388.4375
+      ],
+      "times_us": [
+        [
+          19.53125, 17.34375, 17.96875, 16.875, 17.03125, 20.15625, 19.375, 22.5, 15, 19.0625,
+          15.78125
+        ],
+        [5.3125, 5, 5.46875, 14.375, 11.09375, 10.625, 11.40625, 9.53125, 4.84375, 5.3125, 8.75],
+        [4.6875, 5.46875, 5.15625, 6.40625, 9.84375, 11.5625, 7.03125, 6.09375, 4.6875, 5, 8.59375],
+        [
+          6.40625, 6.40625, 5.3125, 5.3125, 9.84375, 8.90625, 5.3125, 5.15625, 4.84375, 5.15625,
+          9.0625
+        ],
+        [
+          13.28125, 10.78125, 15.3125, 9.6875, 13.75, 13.28125, 22.8125, 8.4375, 8.59375, 8.75,
+          13.90625
+        ]
+      ],
+      "memory": [
+        [589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304],
+        [589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304],
+        [589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304],
+        [589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304],
+        [589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304],
+        [605664, 605664, 605664, 605664, 605664, 605664, 605664, 605664, 605664, 605664, 605664]
+      ],
+      "callback_count_verified": true,
+      "candidate": "publication",
+      "run": 2,
+      "variant": "supported"
+    },
+    {
+      "depth": 1,
+      "per_node": 16,
+      "gc": "normal",
+      "width": 32,
+      "rounds": 11,
+      "setup_us": [
+        421.25, 447.5, 499.37500000000006, 534.53125, 383.75, 314.84375, 362.1875, 405.3125,
+        384.6875, 399.375, 479.53125
+      ],
+      "times_us": [
+        [17.1875, 15, 14.21875, 20.9375, 15.625, 12.96875, 18.125, 15.46875, 13.75, 20, 14.375],
+        [5, 5, 5.3125, 9.375, 5.625, 4.6875, 9.21875, 5.3125, 5.15625, 7.1875, 5.3125],
+        [5.3125, 5, 5.15625, 9.375, 7.968750000000001, 9.375, 9.21875, 5, 4.84375, 5.46875, 5],
+        [4.84375, 4.6875, 5.3125, 8.90625, 8.125, 5, 8.90625, 5.15625, 5.3125, 5, 5.15625],
+        [5, 5.15625, 5.3125, 9.53125, 15, 4.6875, 8.75, 5.3125, 5.15625, 5, 6.25]
+      ],
+      "memory": [
+        [571448, 571448, 571448, 571448, 571448, 571448, 571448, 571448, 571448, 571448, 571448],
+        [571448, 571448, 571448, 571448, 571448, 571448, 571448, 571448, 571448, 571448, 571448],
+        [571448, 571448, 571448, 571448, 571448, 571448, 571448, 571448, 571448, 571448, 571448],
+        [571448, 571448, 571448, 571448, 571448, 571448, 571448, 571448, 571448, 571448, 571448],
+        [571448, 571448, 571448, 571448, 571448, 571448, 571448, 571448, 571448, 571448, 571448],
+        [571448, 571448, 571448, 571448, 571448, 571448, 571448, 571448, 571448, 571448, 571448]
+      ],
+      "callback_count_verified": true,
+      "candidate": "prepared",
+      "run": 2,
+      "variant": "supported"
+    },
+    {
+      "depth": 16,
+      "per_node": 1,
+      "gc": "normal",
+      "width": 32,
+      "rounds": 11,
+      "setup_us": [
+        487.34375, 400.78125, 466.40625, 430.46875, 434.0625, 489.21874999999994, 482.1875,
+        573.90625, 424.0625, 470.46875, 477.8125
+      ],
+      "times_us": [
+        [
+          29.53125, 37.1875, 48.90625, 47.1875, 49.84375, 34.375, 31.718750000000004, 38.75,
+          45.46875, 50.9375, 38.4375
+        ],
+        [
+          10.15625, 10.46875, 20.46875, 18.125, 20.78125, 34.84375, 12.1875, 17.5, 18.90625,
+          25.3125, 31.875000000000004
+        ],
+        [17.8125, 23.90625, 17.5, 22.8125, 32.34375, 23.125, 15.625, 26.25, 30.15625, 20.625, 40],
+        [
+          16.71875, 24.375, 15.15625, 24.6875, 28.125, 18.4375, 14.53125, 28.90625, 20.9375,
+          22.03125, 15.937500000000002
+        ],
+        [
+          21.5625, 19.6875, 12.65625, 21.71875, 15.15625, 12.96875, 12.65625, 22.8125, 14.84375, 20,
+          12.03125
+        ]
+      ],
+      "memory": [
+        [556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584],
+        [556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584],
+        [556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584],
+        [556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584],
+        [556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584],
+        [556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584]
+      ],
+      "callback_count_verified": true,
+      "candidate": "prepared",
+      "run": 2,
+      "variant": "supported"
+    },
+    {
+      "depth": 16,
+      "per_node": 1,
+      "gc": "normal",
+      "width": 32,
+      "rounds": 11,
+      "setup_us": [
+        451.71875, 502.34374999999994, 547.03125, 535.46875, 571.71875, 520.15625, 396.09375,
+        488.90625, 522.5, 450.625, 515.78125
+      ],
+      "times_us": [
+        [39.6875, 48.90625, 45, 70.3125, 62.1875, 44.375, 67.1875, 55, 52.34375, 59.84375, 51.25],
+        [
+          32.34375, 30.15625, 29.21875, 36.875, 34.21875, 32.5, 54.6875, 31.718750000000004,
+          31.09375, 46.40625, 59.53125
+        ],
+        [17.8125, 19.6875, 22.5, 26.875, 20.625, 15.625, 22.5, 25.9375, 22.5, 60.3125, 29.375],
+        [
+          14.6875, 12.03125, 20.78125, 14.0625, 17.34375, 15.937500000000002, 22.5, 23.59375,
+          14.84375, 29.375, 28.59375
+        ],
+        [
+          20, 18.75, 16.25, 24.0625, 30.78125, 19.53125, 39.6875, 25.15625, 17.1875, 22.03125,
+          24.0625
+        ]
+      ],
+      "memory": [
+        [574440, 574440, 574440, 574440, 574440, 574440, 574440, 574440, 574440, 574440, 574440],
+        [574440, 574440, 574440, 574440, 574440, 574440, 574440, 574440, 574440, 574440, 574440],
+        [525360, 525360, 525360, 525360, 525360, 525360, 525360, 525360, 525360, 525360, 525360],
+        [556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584],
+        [556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584],
+        [556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584, 556584]
+      ],
+      "callback_count_verified": true,
+      "candidate": "publication",
+      "run": 2,
+      "variant": "supported"
+    },
+    {
+      "depth": 256,
+      "per_node": 4,
+      "gc": "normal",
+      "width": 32,
+      "rounds": 11,
+      "setup_us": [
+        4830.46875, 3647.8125, 3558.90625, 3643.90625, 3632.34375, 3619.53125, 3618.28125,
+        3926.40625, 3739.0625, 3857.34375, 3748.4375
+      ],
+      "times_us": [
+        [
+          724.84375, 692.65625, 851.25, 797.1875, 773.59375, 745, 712.5, 812.8125, 723.75, 720.9375,
+          607.34375
+        ],
+        [
+          265.15625, 313.125, 448.4375, 308.125, 266.5625, 317.03125, 390.9375, 305.15625, 295,
+          277.34375, 407.1875
+        ],
+        [
+          326.5625, 292.34375, 470.9375, 387.03125, 329.375, 320.46875, 376.09375, 316.09375,
+          316.40625, 420, 678.59375
+        ],
+        [
+          342.8125, 396.40625, 494.53124999999994, 339.0625, 384.6875, 298.125, 276.09375,
+          285.46875, 307.8125, 350.78125, 483.90625
+        ],
+        [
+          285.15625, 315.9375, 486.25, 266.71875, 258.90625, 354.84375, 297.34375, 323.75,
+          385.78125, 330.9375, 653.75
+        ]
+      ],
+      "memory": [
+        [882250, 878657, 877635, 881174, 879680, 880191, 878657, 878664, 880198, 879680, 880702],
+        [
+          1011813, 1014182, 1019295, 1023385, 1018830, 1022920, 1025476, 1017815, 1016281, 1021433,
+          1015298
+        ],
+        [
+          1056245, 1059683, 1065307, 1071442, 1065865, 1069955, 1073534, 1064796, 1063773, 1070420,
+          1062798
+        ],
+        [
+          1059172, 1054060, 1058150, 1059172, 1055640, 1059730, 1060241, 1057638, 1055082, 1060195,
+          1054106
+        ],
+        [
+          1077577, 1073998, 1077066, 1077066, 1074045, 1078135, 1077624, 1076555, 1072465, 1077577,
+          1072000
+        ],
+        [
+          1102117, 1102117, 1108252, 1109275, 1105743, 1108810, 1110344, 1106207, 1101095, 1107741,
+          1103651
+        ]
+      ],
+      "callback_count_verified": true,
+      "candidate": "publication",
+      "run": 2,
+      "variant": "stress"
+    },
+    {
+      "depth": 256,
+      "per_node": 4,
+      "gc": "normal",
+      "width": 32,
+      "rounds": 11,
+      "setup_us": [
+        3999.3750000000005, 3941.71875, 3793.90625, 3870, 3655.625, 4022.34375, 3752.1875,
+        3924.2187499999995, 3743.90625, 3801.5625, 3629.21875
+      ],
+      "times_us": [
+        [
+          788.90625, 608.59375, 618.75, 620, 701.40625, 632.03125, 623.90625, 577.96875, 789.21875,
+          598.90625, 816.71875
+        ],
+        [
+          296.71875, 311.09375, 269.0625, 251.71875, 292.1875, 275.46875, 315.625,
+          245.46874999999997, 308.125, 244.53125, 226.25
+        ],
+        [
+          368.4375, 285.46875, 317.8125, 282.8125, 365.3125, 294.53125, 292.34375, 320.46875,
+          308.59375, 270.46875, 285.625
+        ],
+        [
+          287.03125, 260.3125, 260.15625, 298.125, 278.28125, 316.25, 253.90625, 262.5, 350.625,
+          257.03125, 510.00000000000006
+        ],
+        [
+          257.65625, 264.53125, 253.59375000000003, 246.87500000000003, 308.4375, 271.71875,
+          320.9375, 263.125, 363.75, 308.4375, 385.78125
+        ]
+      ],
+      "memory": [
+        [880740, 878184, 877672, 879206, 878184, 878184, 878184, 878184, 880229, 878184, 877672],
+        [933916, 931360, 930848, 932382, 931360, 931360, 931360, 931360, 933405, 931360, 930848],
+        [966636, 964080, 963568, 965102, 964080, 964080, 964080, 964080, 966125, 964080, 963568],
+        [967147, 964080, 963568, 965102, 964080, 964080, 964080, 964080, 966636, 964080, 963568],
+        [999356, 996800, 996288, 997822, 996800, 996800, 996800, 996800, 998845, 996800, 996288],
+        [
+          1048436, 1045880, 1045368, 1046902, 1045880, 1045880, 1045880, 1045880, 1047925, 1045880,
+          1045368
+        ]
+      ],
+      "callback_count_verified": true,
+      "candidate": "prepared",
+      "run": 2,
+      "variant": "stress"
+    }
+  ],
+  "retention": [
+    {
+      "rebind": false,
+      "clicks": 20000,
+      "sample_interval": 32,
+      "memory": [
+        574440, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 572944, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 556584, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 572944,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304
+      ],
+      "total_us": 279340,
+      "callback_count_verified": true,
+      "candidate": "publication",
+      "run": 0
+    },
+    {
+      "rebind": false,
+      "clicks": 20000,
+      "sample_interval": 32,
+      "memory": [
+        556584, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 572944, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304
+      ],
+      "total_us": 256510.00000000003,
+      "callback_count_verified": true,
+      "candidate": "prepared",
+      "run": 0
+    },
+    {
+      "rebind": true,
+      "clicks": 20000,
+      "sample_interval": 32,
+      "memory": [
+        556584, 541256, 541256, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 524896, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        524896, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 541256, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 524896, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 541256, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 541256, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616
+      ],
+      "total_us": 370970,
+      "callback_count_verified": true,
+      "candidate": "prepared",
+      "run": 0
+    },
+    {
+      "rebind": true,
+      "clicks": 20000,
+      "sample_interval": 32,
+      "memory": [
+        574664, 572944, 572944, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 572944, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 572944, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304
+      ],
+      "total_us": 329845,
+      "callback_count_verified": true,
+      "candidate": "publication",
+      "run": 0
+    },
+    {
+      "rebind": true,
+      "clicks": 20000,
+      "sample_interval": 32,
+      "memory": [
+        574664, 572944, 572944, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 572944, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 572944, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304
+      ],
+      "total_us": 322360,
+      "callback_count_verified": true,
+      "candidate": "publication",
+      "run": 1
+    },
+    {
+      "rebind": true,
+      "clicks": 20000,
+      "sample_interval": 32,
+      "memory": [
+        556584, 541256, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 541256, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616
+      ],
+      "total_us": 326920,
+      "callback_count_verified": true,
+      "candidate": "prepared",
+      "run": 1
+    },
+    {
+      "rebind": false,
+      "clicks": 20000,
+      "sample_interval": 32,
+      "memory": [
+        556584, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 572944, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 556584,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 572944, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304
+      ],
+      "total_us": 298755,
+      "callback_count_verified": true,
+      "candidate": "prepared",
+      "run": 1
+    },
+    {
+      "rebind": false,
+      "clicks": 20000,
+      "sample_interval": 32,
+      "memory": [
+        574440, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 572944, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304
+      ],
+      "total_us": 271505,
+      "callback_count_verified": true,
+      "candidate": "publication",
+      "run": 1
+    },
+    {
+      "rebind": false,
+      "clicks": 20000,
+      "sample_interval": 32,
+      "memory": [
+        574440, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 572944, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 572944,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        572944, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304
+      ],
+      "total_us": 272125,
+      "callback_count_verified": true,
+      "candidate": "publication",
+      "run": 2
+    },
+    {
+      "rebind": false,
+      "clicks": 20000,
+      "sample_interval": 32,
+      "memory": [
+        556584, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 572944, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 572944, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304
+      ],
+      "total_us": 270270,
+      "callback_count_verified": true,
+      "candidate": "prepared",
+      "run": 2
+    },
+    {
+      "rebind": true,
+      "clicks": 20000,
+      "sample_interval": 32,
+      "memory": [
+        556584, 541256, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        524896, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616,
+        557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616, 557616
+      ],
+      "total_us": 330970,
+      "callback_count_verified": true,
+      "candidate": "prepared",
+      "run": 2
+    },
+    {
+      "rebind": true,
+      "clicks": 20000,
+      "sample_interval": 32,
+      "memory": [
+        574664, 572944, 572944, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 572944, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 572944, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 556584, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 572944, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 556584, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304,
+        589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304, 589304
+      ],
+      "total_us": 333455,
+      "callback_count_verified": true,
+      "candidate": "publication",
+      "run": 2
+    }
+  ]
+}

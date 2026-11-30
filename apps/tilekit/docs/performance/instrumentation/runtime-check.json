@@ -1,0 +1,17 @@
+{
+  "rounds": 3,
+  "order": [
+    ["before", "after"],
+    ["after", "before"],
+    ["before", "after"]
+  ],
+  "rows": 120,
+  "verified": [
+    "JSON schema (JSON numbers treated uniformly)",
+    "workload dimensions and sample counts",
+    "callback_count_verified",
+    "non-GC phase call counts",
+    "GC traces and VM memory retained for all normal/stopped/collected diagnostic controls"
+  ],
+  "interpretation": "Timing values and GC progress are raw observations; byte-identical binaries establish no instrumentation change. No performance improvement is claimed."
+}
