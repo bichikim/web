@@ -142,26 +142,31 @@ describe('draw order editing', () => {
     expect(parseDocumentValue(plain).ok).toBe(true)
   })
 
-  test('should keep keyed draw orders when an offscreen group leaves the draw-order groups', () => {
-    const offscreen = setGroupRenderProperties(createDemoDocument(), 'shapes', {
-      drawOrder: 400,
-      offscreen: true,
-    })!
-    const keyed = setKeyformGroupProperties({
-      bindingId: 'angle-xy',
-      document: connectParameterGroup(offscreen, 'angle-xy', 'shapes')!,
-      groupId: 'shapes',
-      properties: {drawOrder: 700},
-      values: [30, 0],
-    })!
-    // Still offscreen, so still ordered as a unit: the keyed values remain valid.
-    const ungrouped = setDrawOrderGroup(keyed, 'shapes', false)!
-    const keyform = ungrouped.parameterBindings![0]!.keyforms.find(
-      (candidate) => candidate.values[0] === 30 && candidate.values[1] === 0,
-    )
-    expect(keyform?.groups?.[0]?.properties.drawOrder).toBe(700)
-    expect(parseDocumentValue(ungrouped).ok).toBe(true)
-  })
+  test.each(['offscreen', 'isolateOrder'] as const)(
+    'should retain keyed ordering through %s when numeric grouping is disabled',
+    (mode) => {
+      const offscreen = setGroupRenderProperties(createDemoDocument(), 'shapes', {
+        drawOrder: 400,
+        [mode]: true,
+      })!
+      const keyed = setKeyformGroupProperties({
+        bindingId: 'angle-xy',
+        document: connectParameterGroup(offscreen, 'angle-xy', 'shapes')!,
+        groupId: 'shapes',
+        properties: {drawOrder: 700},
+        values: [30, 0],
+      })!
+      const ungrouped = setDrawOrderGroup(keyed, 'shapes', false)!
+      const keyform = ungrouped.parameterBindings![0]!.keyforms.find(
+        (candidate) => candidate.values[0] === 30 && candidate.values[1] === 0,
+      )
+      expect(keyform?.groups?.[0]?.properties.drawOrder).toBe(700)
+      expect(parseDocumentValue(ungrouped).ok).toBe(true)
+      const edited = setGroupRenderProperties(ungrouped, 'shapes', {opacity: 0.5})!
+      expect(edited.parameterBindings).toEqual(ungrouped.parameterBindings)
+      expect(parseDocumentValue(edited).ok).toBe(true)
+    },
+  )
 })
 
 test('should preserve group order keys while isolation remains after explicit order removal', () => {

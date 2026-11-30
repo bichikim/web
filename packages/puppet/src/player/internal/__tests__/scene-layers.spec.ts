@@ -49,6 +49,17 @@ const group = (
 })
 
 describe('inheritGroupEffects', () => {
+  test('should keep order isolation in the direct render pass', () => {
+    const document = createDocument([
+      group('face', [part('a'), part('b')], {isolateOrder: true}),
+      part('c'),
+    ])
+    expect(getSceneLayerStructure(document).layers).toEqual([])
+    expect(getPartRenderFrame(document).plans.every((plan) => plan.layerIds.length === 0)).toBe(
+      true,
+    )
+  })
+
   test.each([false, true])(
     'should extend an inherited prefix with offscreen=%s without changing it',
     (offscreen) => {

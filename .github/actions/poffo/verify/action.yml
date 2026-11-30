@@ -36,6 +36,7 @@ runs:
           packages/puppet/src/editor/__tests__/use-model-history.spec.ts \
           packages/puppet/src/editor/internal/__tests__/use-temporary-form.spec.ts \
           packages/puppet/src/editor/internal/__tests__/use-editor-state.spec.ts
+        pnpm exec vitest run --config apps/poffo/vitest.backend.config.ts
         pnpm test:integration --project=integration-poffo apps/poffo/src \
           packages/puppet/src/editor/__tests__/PuppetEditor.lifecycle.integration.tsx
       shell: bash

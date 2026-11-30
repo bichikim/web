@@ -2,7 +2,7 @@ import {createSignal} from 'solid-js'
 import {createModelState, type CreateModelStateOptions} from './create-model-state'
 import {getModelView} from './get-model-view'
 import {reduceModel} from './reduce-model'
-import type {ModelAction, ModelApplied, ModelBinding, ModelCommandResult} from './types'
+import type {LocalModelBinding, ModelAction, ModelApplied, ModelCommandResult} from './types'
 
 export interface CreateModelBindingOptions extends CreateModelStateOptions {
   /** If supplied, receives each applied change after snapshot updates and before Solid publication. */
@@ -10,7 +10,7 @@ export interface CreateModelBindingOptions extends CreateModelStateOptions {
 }
 
 /** Creates a host-owned model with synchronous reads and batched Solid notifications. */
-export const createModelBinding = (options: CreateModelBindingOptions): ModelBinding => {
+export const createModelBinding = (options: CreateModelBindingOptions): LocalModelBinding => {
   let state = createModelState(options)
   let view = getModelView(state, null)
   const [trackedDocument, trackDocument] = createSignal(view.document)
