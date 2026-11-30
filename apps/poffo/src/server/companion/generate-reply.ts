@@ -38,9 +38,13 @@ const openRouterAnswer = z
   })
   .transform(({choices}) => choices[0]?.message.content)
 
-const selectProvider = (env: CompanionEnvironment, messages: ReadonlyArray<Message>) => {
+export const readCompanionModelProvider = (env: CompanionEnvironment) => {
   const provider = env.COMPANION_MODEL_PROVIDER?.trim() || 'openai'
-  switch (provider) {
+  return provider === 'openai' || provider === 'openrouter' ? provider : undefined
+}
+
+const selectProvider = (env: CompanionEnvironment, messages: ReadonlyArray<Message>) => {
+  switch (readCompanionModelProvider(env)) {
     case 'openai':
       return {
         answer: openAiAnswer,

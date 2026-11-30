@@ -110,7 +110,7 @@ test('should reject a signed-out chat without calling either provider', async ()
 })
 
 test('should generate a reply only after verifying a dedicated account session', async () => {
-  const {env, send, upstream} = setup()
+  const {env, rateLimit, send, upstream} = setup()
   env.COMPANION_MODEL_PROVIDER = 'openrouter'
   upstream.mockResolvedValueOnce(
     Response.json({
@@ -122,6 +122,7 @@ test('should generate a reply only after verifying a dedicated account session',
   const response = await send('/api/v1/chat', {messages}, true)
   expect(response.status).toBe(200)
   expect(await response.json()).toEqual({text: '안녕하세요!'})
+  expect(rateLimit).toHaveBeenCalledWith('chat:provider:day:openrouter', 1000, 86_400)
   expect(upstream).toHaveBeenNthCalledWith(
     1,
     `${authUrl}/get-session?disableCookieCache=true`,
@@ -150,6 +151,34 @@ test('should enforce an account rate limit before invoking the model', async () 
   expect(response.status).toBe(429)
   expect(upstream).toHaveBeenCalledTimes(1)
 })
+
+test.each([
+  ['chat:account:day:companion-user', 100],
+  ['chat:provider:day:openai', 1000],
+] as const)(
+  'should deny a chat before calling the model when %s is exhausted',
+  async (key, cap) => {
+    const {send, upstream, rateLimit} = setup()
+    rateLimit.mockImplementation(async (counter) => counter !== key)
+    upstream.mockResolvedValueOnce(
+      Response.json({
+        session: {userId: 'companion-user'},
+        user: {emailVerified: true, id: 'companion-user'},
+      }),
+    )
+    upstream.mockResolvedValueOnce(
+      Response.json({
+        output: [{content: [{text: '안녕', type: 'output_text'}], type: 'message'}],
+        status: 'completed',
+      }),
+    )
+
+    const response = await send('/api/v1/chat', {messages}, true)
+    expect(response.status).toBe(429)
+    expect(rateLimit).toHaveBeenCalledWith(key, cap, 86_400)
+    expect(upstream).toHaveBeenCalledTimes(1)
+  },
+)
 
 test('should reject an expired or foreign session before invoking the model', async () => {
   const {send, upstream} = setup()
