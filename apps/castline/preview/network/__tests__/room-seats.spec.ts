@@ -2,13 +2,21 @@ import {describe, expect, it} from 'vitest'
 import {RoomSeats} from '../room-seats'
 
 describe('RoomSeats', () => {
-  it('should open the same participant link in view mode before explicitly taking control', () => {
+  it('should consume the invitation and let the claimant recover in view mode', () => {
     const seats = new RoomSeats('ABCDEF')
-    const link = seats.playerKey('opponent')
-    const first = seats.recover(link)
-    const restored = seats.recover(link)
-    if (!first || !restored) {
-      throw new Error('Expected both clients to enter the assigned seat')
+    const invitation = seats.invitationKey()
+    const first = invitation === undefined ? null : seats.recover(invitation)
+    if (!first || invitation === undefined) {
+      throw new Error('Expected an invitation and a claimed seat')
+    }
+    const recovery = seats.recoveryKey(first)
+    expect(seats.invitationKey()).toBeUndefined()
+    expect(recovery).not.toBe(invitation)
+    expect(seats.recover(invitation)).toBeNull()
+
+    const restored = seats.recover(recovery)
+    if (!restored) {
+      throw new Error('Expected the claimant to recover their seat')
     }
     expect(first.side).toBe('opponent')
     expect(restored.side).toBe('opponent')
@@ -29,9 +37,16 @@ describe('RoomSeats', () => {
       throw new Error('Expected the host seat to be available')
     }
     expect(seats.claimed('opponent')).toBe(false)
-    expect(seats.authorize(seats.playerKey('opponent'))).toBeNull()
+    expect(seats.authorize(seats.invitationKey())).toBeNull()
     expect(seats.recover(host.token)).toBeNull()
+    expect(() => seats.recoveryKey({...host, side: 'opponent'})).toThrow()
     expect(seats.join('wizard')).toBeNull()
     expect(seats.claimed('opponent')).toBe(false)
+  })
+  it('should consume the invitation when a guest joins by room code', () => {
+    const seats = new RoomSeats('ABCDEF')
+    expect(seats.invitationKey()).toBeDefined()
+    expect(seats.join('opponent')).not.toBeNull()
+    expect(seats.invitationKey()).toBeUndefined()
   })
 })

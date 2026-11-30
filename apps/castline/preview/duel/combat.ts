@@ -11,6 +11,7 @@ import {
   type Location,
   type Side,
   type Summon,
+  type Trap,
 } from './types'
 
 export interface Combat {
@@ -21,10 +22,11 @@ export interface Combat {
 
 const PROTECTED_ELEMENTS = ['earth', 'fire', 'water', 'wind'] as const
 
-export function recordTrap(combat: Combat, side: Side, id: string): boolean {
-  if (!spendTrap(combat.duel.fighters[side], id, combat.duel.turn)) {
+export function recordTrap(combat: Combat, side: Side, trap: string | Trap): boolean {
+  if (!spendTrap(combat.duel.fighters[side], trap, combat.duel.turn)) {
     return false
   }
+  const id = typeof trap === 'string' ? trap : trap.id
   const definition = TRAPS[id as keyof typeof TRAPS]
   combat.events.push({kind: 'trap', side, text: `${sideName(side)} · ${definition.name} 발동`})
   return true

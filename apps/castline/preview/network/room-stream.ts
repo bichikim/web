@@ -11,16 +11,15 @@ export function watchPath(room: Room): string {
   return `/?watch=${room.watchKey}`
 }
 
-function playerPath(room: Room, side: Side): string {
-  return `/?room=${room.code}#player=${room.seats.playerKey(side)}`
+function playerPath(room: Room, key: string): string {
+  return `/?room=${room.code}#player=${key}`
 }
 
 export function roomLinks(room: Room, seat: RoomTicket): RoomLinks {
+  const invitation = seat.side === 'wizard' ? room.seats.invitationKey() : undefined
   return {
-    ...(seat.side === 'wizard' && !room.seats.claimed('opponent')
-      ? {invitationPath: playerPath(room, 'opponent')}
-      : {}),
-    playerPath: playerPath(room, seat.side),
+    ...(invitation === undefined ? {} : {invitationPath: playerPath(room, invitation)}),
+    playerPath: playerPath(room, room.seats.recoveryKey(seat)),
     watchPath: watchPath(room),
   }
 }

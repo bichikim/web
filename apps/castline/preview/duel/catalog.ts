@@ -81,6 +81,15 @@ const support: Spell[] = Object.entries(core).map(([id, config]) => ({
 }))
 
 export const SPELLS = [...(data.spells as Spell[]), ...support]
+export const BOLT_RECIPES: Readonly<Record<string, string>> = {
+  earth: 'stone-bont',
+  fire: 'fire-bolt',
+  ice: 'ice-bolt',
+  water: 'water-ball',
+}
+
+export const supportsPiercing = (id: string): boolean => Object.values(BOLT_RECIPES).includes(id)
+
 export const TRAP_LIMIT = data.trapRules.maxInstalledPerCaster
 export const TRAP_TURNS = data.trapRules.defaults.activeTurns
 

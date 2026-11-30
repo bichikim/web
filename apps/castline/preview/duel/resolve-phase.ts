@@ -103,19 +103,33 @@ function tickStateTraps(combat: Combat): void {
   for (const side of SIDES) {
     const self = duel.fighters[side]
     const enemy = duel.fighters[otherSide(side)]
-    const harmonized = (['fire', 'water', 'wind', 'earth'] as const).every(
-      (element) => self.mana[element] >= 1,
-    )
-    if (harmonized && recordTrap(combat, side, 'elemental-harmony')) {
-      self.harmony = true
-    }
-    if (enemy.mana.mana === 0 && enemy.hp < MAX_HP && recordTrap(combat, side, 'exploit-weak')) {
-      damageUnit(combat, enemy.id, 2)
-      heal(combat, side, 2)
-    }
-    const sixes = [enemy.hp, ...Object.values(enemy.mana)].filter((value) => value === 6).length
-    if (sixes >= 3 && recordTrap(combat, side, '666')) {
-      damageUnit(combat, enemy.id, 6)
+    for (const trap of self.traps.slice()) {
+      switch (trap.id) {
+        case 'elemental-harmony': {
+          const harmonized = (['fire', 'water', 'wind', 'earth'] as const).every(
+            (element) => self.mana[element] >= 1,
+          )
+          if (harmonized && recordTrap(combat, side, trap)) {
+            self.harmony = true
+          }
+          break
+        }
+        case 'exploit-weak':
+          if (enemy.mana.mana === 0 && enemy.hp < MAX_HP && recordTrap(combat, side, trap)) {
+            damageUnit(combat, enemy.id, 2)
+            heal(combat, side, 2)
+          }
+          break
+        case '666': {
+          const sixes = [enemy.hp, ...Object.values(enemy.mana)].filter(
+            (value) => value === 6,
+          ).length
+          if (sixes >= 3 && recordTrap(combat, side, trap)) {
+            damageUnit(combat, enemy.id, 6)
+          }
+          break
+        }
+      }
     }
   }
 }

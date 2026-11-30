@@ -41,6 +41,7 @@ export function serveGuide(
 const rules = `## MCP 연결
 
 - Castline 서버의 \`/mcp\`를 Streamable HTTP 서버로 등록합니다. \`join_room\`에 참전·복구 링크의 \`roomCode\`와 \`playerKey\`를 전달합니다.
+- 참전 링크는 첫 입장에 한 번 사용합니다. 이후 같은 자리로 들어갈 때는 입장 응답의 \`links.playerUrl\`을 사용합니다.
 - 반환된 \`access\`의 \`roomCode\`와 \`seatToken\`은 나머지 방 도구에 사용합니다. 자리 토큰은 다른 플레이어와 공유하지 마세요.
 - \`get_room_links\`의 \`watchUrl\`은 브라우저 공개 관전용입니다. \`playerUrl\`은 개인용이며 같은 자리로 복귀할 때 씁니다.
 - 두 자리가 채워지면 결투가 시작됩니다. 같은 자리에 다시 연결하면 보기 상태로 들어갑니다. 사용자 요청을 받고 조작을 옮길 때만 \`take_control\`을 씁니다.

@@ -6,14 +6,24 @@ const KEY_BYTES = 24
 const key = (): string => randomBytes(KEY_BYTES).toString('base64url')
 
 export class RoomSeats {
-  private readonly keys: Record<Side, string> = {opponent: key(), wizard: key()}
+  private invitation: string | undefined = key()
+  private readonly recoveryKeys: Partial<Record<Side, string>> = {}
   private readonly readers = new Map<string, RoomTicket>()
   private readonly controllers: Partial<Record<Side, string>> = {}
 
   constructor(private readonly code: string) {}
 
-  playerKey(side: Side): string {
-    return this.keys[side]
+  invitationKey(): string | undefined {
+    return this.invitation
+  }
+
+  recoveryKey(seat: RoomTicket): string {
+    const issued = this.readers.get(seat.token)
+    const recovery = this.recoveryKeys[seat.side]
+    if (issued?.side !== seat.side || recovery === undefined) {
+      throw new Error('이 대결방의 플레이어 연결이 필요합니다.')
+    }
+    return recovery
   }
 
   controller(side: Side): string | undefined {
@@ -45,14 +55,21 @@ export class RoomSeats {
   }
 
   handoff(side: Side): RoomTicket {
+    if (side === 'opponent') {
+      this.invitation = undefined
+    }
+    this.recoveryKeys[side] ??= key()
     const ticket = this.issue(side)
     this.takeControl(ticket)
     return ticket
   }
 
   recover(playerKey: string): RoomTicket | null {
-    const side = SIDES.find((candidate) => this.keys[candidate] === playerKey)
-    return side === undefined ? null : (this.join(side) ?? this.issue(side))
+    if (this.invitation === playerKey) {
+      return this.join('opponent')
+    }
+    const side = SIDES.find((candidate) => this.recoveryKeys[candidate] === playerKey)
+    return side === undefined ? null : this.issue(side)
   }
 
   private issue(side: Side): RoomTicket {

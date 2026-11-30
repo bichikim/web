@@ -317,3 +317,55 @@ describe('dragon orders', () => {
     },
   )
 })
+
+describe('reviewed duel rules', () => {
+  it('should apply the highest-priority terrain pair independently of order', () => {
+    const frost = cast('frost-field', 'enemy', 'front')
+    const lava = cast('volcanic-eruption', 'enemy', 'front')
+    const meteor = cast('meteor', 'self', 'front', 'overhead', 'medium')
+    const terrain = (orders: Orders) => {
+      const duel = createDuel()
+      duel.fighters.wizard.mana.water = 8
+      duel.fighters.wizard.mana.fire = 8
+      return step(step(duel, orders, meteor)).terrain.opponent.front
+    }
+    expect(terrain([frost, lava])).toEqual({duration: 2, status: 'lava'})
+    expect(terrain([lava, frost])).toEqual({duration: 2, status: 'lava'})
+  })
+
+  it('should reevaluate state traps in installation order', () => {
+    const duel = createDuel()
+    const installed = [
+      {from: 1, id: '666', through: 2},
+      {from: 1, id: 'exploit-weak', through: 2},
+    ]
+    duel.fighters.wizard.traps.push(...installed)
+    const opponent = duel.fighters.opponent
+    opponent.hp = 7
+    Object.assign(opponent.mana, {fire: 6, mana: 2, water: 6})
+    const resolved = step(duel, cast('hex', 'enemy'), cast('arm', 'enemy-projectile'))
+    expect(resolved.winner).toBe('wizard')
+    expect(resolved.fighters.wizard.traps.map(({id}) => id)).not.toContain('666')
+  })
+
+  it('should keep a burn already due and refresh the following two turns', () => {
+    const hex = cast('hex', 'enemy')
+    const secondTurn = step(step(createDuel(), hex))
+    const thirdTurn = step(step(secondTurn, hex))
+    expect(thirdTurn.fighters.opponent).toMatchObject({burn: 2, hp: 15})
+    const fourthTurn = step(step(thirdTurn))
+    const fifthTurn = step(step(fourthTurn))
+    expect(fifthTurn.fighters.opponent).toMatchObject({burn: 0, hp: 13})
+  })
+
+  it('should reject piercing on non-bolts and keep piercing on the water bolt', () => {
+    const duel = createDuel()
+    const impossible = {...cast('thunderstorm', 'enemy'), pierce: true}
+    expect(resolvePhase(duel, impossible, null)).toMatchObject({
+      message: expect.stringContaining('관통'),
+      ok: false,
+    })
+    const bolt = {...cast('water-ball', 'enemy'), pierce: true}
+    expect(step(duel, bolt).flying[0]?.pierce).toBe(true)
+  })
+})

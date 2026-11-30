@@ -73,6 +73,33 @@ function combine(current: Ground, next: Ground, reaction: Reaction): Ground | nu
   return duration > 0 ? {duration, status: result.status} : null
 }
 
+function firstPair(changes: readonly Ground[]) {
+  for (const reaction of reactions) {
+    const [first, second] = reaction.inputs
+    const left = changes.findIndex(({status}) => statusKeys[status] === first)
+    const right = changes.findIndex(
+      ({status}, index) => index !== left && statusKeys[status] === second,
+    )
+    if (left !== -1 && right !== -1) {
+      return {left, reaction, right}
+    }
+  }
+  return null
+}
+
+function applyReaction(
+  current: Ground,
+  next: Ground,
+  reaction: Reaction,
+  burst: (damage: number) => void,
+): Ground | null {
+  const damage = Math.abs(reaction.effects?.[0]?.effects[0]?.hp ?? 0)
+  if (damage > 0) {
+    burst(damage)
+  }
+  return combine(current, next, reaction)
+}
+
 function resolveFields(
   initial: Ground | null,
   changes: Ground[],
@@ -87,15 +114,21 @@ function resolveFields(
       }
       const [next] = changes.splice(match.index, 1)
       if (next) {
-        const damage = Math.abs(match.reaction.effects?.[0]?.effects[0]?.hp ?? 0)
-        if (damage > 0) {
-          burst(damage)
-        }
-        current = combine(current, next, match.reaction)
+        current = applyReaction(current, next, match.reaction, burst)
       }
     } else {
-      const next = changes.shift()
-      current = next ? {duration: next.duration, status: next.status} : null
+      const pair = firstPair(changes)
+      if (pair) {
+        const {left, reaction, right} = pair
+        const first = changes[left]
+        const second = changes[right]
+        changes.splice(Math.max(left, right), 1)
+        changes.splice(Math.min(left, right), 1)
+        current = applyReaction(first, second, reaction, burst)
+      } else {
+        const next = changes.shift()
+        current = next ? {duration: next.duration, status: next.status} : null
+      }
     }
   }
   return current

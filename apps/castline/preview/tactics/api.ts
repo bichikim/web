@@ -1,4 +1,4 @@
-import {MAX_SEQUENCE} from '../duel/catalog.ts'
+import {BOLT_RECIPES, MAX_SEQUENCE, supportsPiercing} from '../duel/catalog.ts'
 import type {Order} from '../duel/types'
 import type {TacticContext} from './tactic-context'
 
@@ -28,18 +28,11 @@ function order(id: unknown, ...args: unknown[]): Order {
   return {args, id}
 }
 
-const bolts: Readonly<Record<string, string>> = {
-  earth: 'stone-bont',
-  fire: 'fire-bolt',
-  ice: 'ice-bolt',
-  water: 'water-ball',
-}
-
 function recipe(element: unknown): Order {
-  if (typeof element !== 'string' || !Object.hasOwn(bolts, element)) {
+  if (typeof element !== 'string' || !Object.hasOwn(BOLT_RECIPES, element)) {
     throw new Error('볼트 속성은 fire, water, ice, earth 중에서 고르세요.')
   }
-  return order(bolts[element])
+  return order(BOLT_RECIPES[element])
 }
 
 export function tacticApi(
@@ -96,7 +89,7 @@ export function tacticApi(
       iceCover: () => cast('ice-cover'),
       manaRefund: () => order('refund'),
       modify: (part: unknown, modifier: unknown) => {
-        if (!isOrder(part) || !Object.values(bolts).includes(part.id) || modifier !== 'pierce') {
+        if (!isOrder(part) || !supportsPiercing(part.id) || modifier !== 'pierce') {
           throw new Error('관통은 투사체에 magic.modify(주문, "pierce")로 적용합니다.')
         }
         return {...part, pierce: true}

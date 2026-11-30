@@ -2,6 +2,7 @@ import {Client} from '@modelcontextprotocol/sdk/client/index.js'
 import {StreamableHTTPClientTransport} from '@modelcontextprotocol/sdk/client/streamableHttp.js'
 import {expect, type Page, test} from 'playwright/test'
 import {createRoom, seatHeaders} from './fixtures'
+import {type RoomLinks, type RoomTicket} from '../preview/network/protocol'
 
 async function navigateToHash(page: Page, hash: string): Promise<void> {
   await page.evaluate(
@@ -126,9 +127,11 @@ test('MCP and a browser hand over the same seat while spectators see public stat
       name: 'join_room',
     })
     expect(joined.isError).toBeFalsy()
-    const {access} = joined.structuredContent as {
+    const {access, links: opponentLinks} = joined.structuredContent as {
       access: {roomCode: string; seatToken: string}
+      links: {playerUrl: string}
     }
+    expect(opponentLinks.playerUrl).not.toBe(participant.href)
     const ordered = await agent.callTool({
       arguments: {...access, revision: 0, source: "// private tactic\ncast('fire-bolt','enemy')"},
       name: 'submit_order',
@@ -138,6 +141,8 @@ test('MCP and a browser hand over the same seat while spectators see public stat
     await page.goto(`/?room=${wizard.code}`)
     await expect(page.getByRole('heading', {name: '관전 중'})).toBeVisible()
     await page.goto(participant.href)
+    await expect(page.getByRole('alert')).toHaveText('이 대결방의 참전 링크를 확인하세요.')
+    await page.goto(opponentLinks.playerUrl)
     await expect(page.getByRole('heading', {name: '내 시점 보기'})).toBeVisible()
     const submit = page.getByRole('button', {name: /주문 확정/u})
     await expect(submit).toHaveCount(0)
@@ -186,11 +191,16 @@ test('the browser loads the saved base tactic when it regains control of its sea
 }) => {
   const {links, wizard} = await createRoom(request)
   const invitation = new URL(links.invitationPath, baseURL)
-  const key = new URLSearchParams(invitation.hash.slice(1)).get('player')
+  const room = `/api/rooms/${wizard.code}`
+  const claim = page.waitForResponse((response) => response.url().endsWith(`${room}/claim`))
   await page.goto(invitation.href)
   await expect(page.getByRole('button', {name: /주문 확정/u})).toBeEnabled()
+  const ticket: RoomTicket = await (await claim).json()
+  const own = await request.get(`${room}/links`, {headers: seatHeaders(ticket)})
+  await expect(own).toBeOK()
+  const recovery: RoomLinks = await own.json()
+  const key = new URLSearchParams(new URL(recovery.playerPath, baseURL).hash.slice(1)).get('player')
 
-  const room = `/api/rooms/${wizard.code}`
   const recovered = await request.post(`${room}/claim`, {data: {key}})
   await expect(recovered).toBeOK()
   const headers = seatHeaders(await recovered.json())

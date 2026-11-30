@@ -9,6 +9,7 @@ import {
   SPELL_NAMES,
   SPELLS,
   type SpellStats,
+  supportsPiercing,
   TRAP_LIMIT,
   TRAPS,
 } from './catalog'
@@ -235,6 +236,9 @@ function prepareCast(context: CastingContext, order: Order, index: number): Vali
   }
   if (!spellPhases(spell).includes(phase)) {
     return reject(`${SPELL_NAMES[spell.id]}은(는) ${PHASE_NAMES[phase]}에 사용할 수 없습니다.`)
+  }
+  if (order.pierce === true && !supportsPiercing(spell.id)) {
+    return reject('관통은 볼트와 물덩이에만 적용할 수 있습니다.')
   }
   const trap = spell.id === 'arm' ? order.args[0] : undefined
   if (

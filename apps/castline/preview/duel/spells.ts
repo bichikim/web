@@ -65,8 +65,9 @@ export function support(combat: Combat, cast: Cast): void {
     case 'hex': {
       const enemy = duel.fighters[target.side]
       if (damageUnit(combat, target.side, 1, cast) > 0) {
-        enemy.burn = 2
-        enemy.burnFrom = Math.max(enemy.burnFrom, duel.turn + 1)
+        const due = enemy.burn > 0 && enemy.burnFrom <= duel.turn
+        enemy.burn = 2 + Number(due)
+        enemy.burnFrom = due ? duel.turn : duel.turn + 1
       }
       break
     }

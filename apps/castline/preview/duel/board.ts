@@ -8,6 +8,7 @@ import {
   type Mana,
   type Position,
   type Side,
+  type Trap,
 } from './types'
 
 export const otherSide = (side: Side): Side => (side === 'wizard' ? 'opponent' : 'wizard')
@@ -36,9 +37,12 @@ export function occupants(duel: Duel, location: Location): string[] {
   ]
 }
 
-export function spendTrap(fighter: Fighter, id: string, turn: number): boolean {
+export function spendTrap(fighter: Fighter, match: string | Trap, turn: number): boolean {
   const index = fighter.traps.findIndex(
-    (trap) => trap.id === id && trap.from <= turn && trap.through >= turn,
+    (trap) =>
+      (typeof match === 'string' ? trap.id === match : trap === match) &&
+      trap.from <= turn &&
+      trap.through >= turn,
   )
   if (index < 0) {
     return false
