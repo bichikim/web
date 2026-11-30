@@ -497,8 +497,7 @@ function finishTurn(combat: Combat): void {
     damageUnit(combat, target, summon.attack)
     summon.hp = 0
   }
-  killSummons(combat)
-  if (updateOutcome(combat, duel.turn >= LAST_TURN)) {
+  if (settle(combat) || (duel.turn >= LAST_TURN && updateOutcome(combat, true))) {
     return
   }
   for (const side of SIDES) {

@@ -29,6 +29,26 @@ test('the spell editor enforces its limit and submits a practice order with Ente
   ).toBeVisible()
 })
 
+test('leaving local practice returns to the lobby without reloading', async ({page}) => {
+  await page.goto('/')
+  await page.getByRole('button', {name: '로컬 연습'}).click()
+  await expect(page.getByRole('region', {name: '결투 전장'})).toBeVisible()
+  const navigations: string[] = []
+  page.on('request', (request) => {
+    if (request.isNavigationRequest()) {
+      navigations.push(request.url())
+    }
+  })
+
+  await page.getByRole('button', {name: '대기실로'}).click()
+
+  await expect(page.getByRole('button', {name: '대결방 만들기'})).toBeVisible()
+  await expect(page.getByRole('region', {name: '결투 전장'})).toHaveCount(0)
+  await page.getByRole('button', {name: '로컬 연습'}).click()
+  await expect(page.getByRole('button', {name: '대기실로'})).toBeVisible()
+  expect(navigations).toEqual([])
+})
+
 test('a new practice starts with an empty base tactic after leaving a room', async ({
   page,
   request,

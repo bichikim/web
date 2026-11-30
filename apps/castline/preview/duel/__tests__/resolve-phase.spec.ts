@@ -333,6 +333,25 @@ describe('reviewed duel rules', () => {
     expect(terrain([lava, frost])).toEqual({duration: 2, status: 'lava'})
   })
 
+  it('should trigger a trap from turn-end damage before refilling mana', () => {
+    const main = step(
+      createDuel(),
+      [cast('hex', 'enemy'), cast('arm', 'exploit-weak')],
+      cast('summon-boulder', 'self', 'front'),
+    )
+    const second = step(main)
+    const boulder = second.summons[0]
+    const bolts = Array.from({length: 4}, () => cast('fire-bolt', 'enemy'))
+    const flight = step(second, null, [cast('consume', boulder.id), ...bolts])
+    const followUp = step(flight)
+
+    expect(followUp.fighters.opponent).toMatchObject({hp: 18, mana: {mana: 0}})
+    const next = step(followUp)
+    expect(next.fighters.opponent).toMatchObject({hp: 15, mana: {mana: MAX_MANA}})
+    expect(next.fighters.wizard.hp).toBe(followUp.fighters.wizard.hp + 2)
+    expect(next.fighters.wizard.traps).toEqual([])
+  })
+
   it('should reevaluate state traps in installation order', () => {
     const duel = createDuel()
     const installed = [

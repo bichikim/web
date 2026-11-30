@@ -9,6 +9,7 @@ import {tacticContext} from '../tactics/tactic-context'
 import {type RoomResponse, type RoomTicket} from './protocol'
 import {broadcast} from './room-stream'
 import {type Rooms} from './rooms'
+import {TacticFailures} from './tactic-failures'
 import {type Room} from './types'
 
 const has = (room: Room, side: Side): boolean => Object.hasOwn(room.orders, side)
@@ -85,21 +86,30 @@ function submit(
   return {status: 200, value: {ok: true}}
 }
 
+interface OrderRequest extends TacticSubmission {
+  readonly caller: string
+  readonly revision: number
+}
+
 export type PlaceOrder = (
   room: Room,
   seat: RoomTicket,
-  order: TacticSubmission,
-  revision: number,
+  request: OrderRequest,
 ) => Promise<SubmissionResult>
 
 export function createOrderPlacement(rooms: Rooms, entry: URL): PlaceOrder {
   const run = createServerTactics(entry)
+  const failures = new TacticFailures()
+  const limited: SubmissionResult = {
+    status: 429,
+    value: {message: '전술 오류가 반복됐습니다. 잠시 뒤 다시 시도하세요.'},
+  }
   const unavailable: SubmissionResult = {
     status: 503,
     value: {message: '전술을 실행할 수 없습니다. 잠시 뒤 다시 시도하세요.'},
   }
 
-  return async (room, seat, order, revision) => {
+  return async (room, seat, {base, caller, revision, source}) => {
     const phase = submissionPhase(room, seat, revision)
     if (typeof phase !== 'string') {
       return phase
@@ -107,14 +117,28 @@ export function createOrderPlacement(rooms: Rooms, entry: URL): PlaceOrder {
     if (room.pending.has(seat.side)) {
       return {status: 409, value: {message: '이미 이 자리의 주문을 처리하고 있습니다.'}}
     }
-    if (order.base === undefined && order.source === '') {
+    const order = {base, source}
+    if (base === undefined && source === '') {
       return submit(room, seat.side, order, {ok: true, orders: [], trace: skippedTactic})
+    }
+    if (failures.blocked(caller, Date.now())) {
+      return limited
     }
     room.pending.add(seat.side)
     try {
-      const result = await run({...order, context: tacticContext(room.duel, seat.side), phase})
+      const result = await run(caller, {
+        ...order,
+        context: tacticContext(room.duel, seat.side),
+        phase,
+      }).catch(() => {
+        failures.record(caller, Date.now())
+        return null
+      })
       if (!result) {
         return unavailable
+      }
+      if (!result.ok) {
+        failures.record(caller, Date.now())
       }
       const current = submissionPhase(room, seat, revision)
       if (typeof current !== 'string') {
@@ -123,7 +147,11 @@ export function createOrderPlacement(rooms: Rooms, entry: URL): PlaceOrder {
       if (rooms.get(room.code) !== room) {
         return {status: 404, value: {message: '대결방을 찾을 수 없습니다.'}}
       }
-      return submit(room, seat.side, order, result)
+      const submitted = submit(room, seat.side, order, result)
+      if (result.ok && submitted.status === 422) {
+        failures.record(caller, Date.now())
+      }
+      return submitted
     } catch {
       return unavailable
     } finally {

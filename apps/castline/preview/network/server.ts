@@ -233,9 +233,9 @@ function agentRooms(rooms: Rooms, placeOrder: PlaceOrder): AgentRooms {
       const client = authorizeAgent(access)
       return readAgent(client.room, client.seat)
     },
-    submit: async (input) => {
+    submit: async (input, caller) => {
       const {room, seat} = authorizeAgent(input)
-      const {status, value} = await placeOrder(room, seat, input, input.revision)
+      const {status, value} = await placeOrder(room, seat, {...input, caller})
       return {
         ok: status === 200,
         state: readAgent(room, seat),
@@ -279,7 +279,12 @@ async function submitFromBrowser(
   if (base !== undefined && typeof base !== 'string') {
     return {status: 400, value: {message: '기본 전술 코드는 문자열로 입력하세요.'}}
   }
-  return placeOrder(room, seat, {base, source}, revision)
+  return placeOrder(room, seat, {
+    base,
+    caller: request.socket.remoteAddress ?? '',
+    revision,
+    source,
+  })
 }
 
 function resetMatch(room: Room, seat: RoomTicket, response: ServerResponse): void {

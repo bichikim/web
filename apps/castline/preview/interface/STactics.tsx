@@ -152,16 +152,12 @@ export function STactics(props: STacticsProps) {
           {props.game.error()}
         </p>
       </Show>
-      <Show when={props.game.seat()}>
-        {(seat) => (
-          <div class="mt-3 space-y-3">
-            <SRoomLinks seat={seat()} />
-            <button type="button" class={button} onClick={() => props.game.leaveRoom()}>
-              방 나가기
-            </button>
-          </div>
-        )}
-      </Show>
+      <div class="mt-3 space-y-3">
+        <Show when={props.game.seat()}>{(seat) => <SRoomLinks seat={seat()} />}</Show>
+        <button type="button" class={button} onClick={() => props.game.leaveRoom()}>
+          {props.game.seat() ? '방 나가기' : '대기실로'}
+        </button>
+      </div>
     </section>
   )
 }

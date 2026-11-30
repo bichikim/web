@@ -6,6 +6,7 @@ import {expect, it, onTestFinished, vi} from 'vitest'
 import {type RoomLinks, type RoomTicket} from '../protocol'
 import {RoomChanges} from '../room-changes'
 import {createRoomHandler} from '../server'
+import {TacticFailures} from '../tactic-failures'
 
 async function startServer(): Promise<string> {
   const handle = createRoomHandler(new URL('../../tactics/server-thread.ts', import.meta.url))
@@ -117,6 +118,55 @@ it('returns a tactic diagnostic from the worker and accepts a corrected order', 
   const accepted = await submit("magic.bolt('fire')")
   expect(accepted.status).toBe(200)
   expect(await accepted.json()).toEqual({ok: true})
+})
+
+it('shares tactic failure admission between HTTP and MCP and still accepts passing', async () => {
+  const origin = await startServer()
+  const created = await fetch(`${origin}/api/rooms`, {method: 'POST'})
+  expect(created.status).toBe(201)
+  const host: RoomTicket = await created.json()
+  const path = `${origin}/api/rooms/${host.code}`
+  const joined = await fetch(`${path}/join`, {method: 'POST'})
+  expect(joined.status).toBe(201)
+  await joined.body?.cancel()
+  const agent = new Client({name: 'castline-integration', version: '1.0.0'})
+  await agent.connect(new StreamableHTTPClientTransport(new URL('/mcp', origin)))
+  onTestFinished(() => agent.close())
+
+  const check = TacticFailures.prototype.blocked
+  const admission = vi
+    .spyOn(TacticFailures.prototype, 'blocked')
+    .mockImplementationOnce(function seedFailures(this: TacticFailures, caller, now) {
+      for (const age of [5, 4, 3, 2, 1, 0]) {
+        this.record(caller, now - age)
+      }
+      return check.call(this, caller, now)
+    })
+  onTestFinished(() => {
+    admission.mockRestore()
+  })
+
+  const submit = (source: string) =>
+    fetch(`${path}/submit`, {
+      body: JSON.stringify({revision: 0, source}),
+      headers: {authorization: `Bearer ${host.token}`, 'content-type': 'application/json'},
+      method: 'POST',
+    })
+  const source = "magic.bolt('fire')"
+  const browser = await submit(source)
+  expect(browser.status).toBe(429)
+  const diagnostic = await browser.json()
+  const mcp = await agent.callTool({
+    arguments: {revision: 0, roomCode: host.code, seatToken: host.token, source},
+    name: 'submit_order',
+  })
+  expect(mcp).toMatchObject({
+    isError: true,
+    structuredContent: {error: diagnostic, ok: false},
+  })
+  const skipped = await submit('')
+  expect(skipped.status).toBe(200)
+  expect(await skipped.json()).toEqual({ok: true})
 })
 
 it('returns an MCP tool error for an extra wait on the same seat and admits a later wait', async () => {

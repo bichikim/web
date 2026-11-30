@@ -60,7 +60,10 @@ export interface AgentRooms {
   history(access: AgentAccess, limit: number): readonly ReturnType<typeof agentLog>[]
   replays(access: AgentReplayAccess): readonly ReplaySummary[]
   replay(access: AgentReplayAccess, selection: ReplaySelection): DuelReplay
-  submit(input: AgentSubmission): Promise<{ok: boolean; state: AgentState; error?: RoomResponse}>
+  submit(
+    input: AgentSubmission,
+    caller: string,
+  ): Promise<{ok: boolean; state: AgentState; error?: RoomResponse}>
   wait(access: AgentAccess, cursor: number, signal: AbortSignal): Promise<AgentState>
   leave(access: AgentAccess): void
 }
@@ -71,7 +74,12 @@ const result = (structuredContent: Record<string, unknown>, isError = false): Ca
   structuredContent,
 })
 
-function castlineServer(rooms: AgentRooms, requestSignal: AbortSignal, origin: string): McpServer {
+function castlineServer(
+  rooms: AgentRooms,
+  requestSignal: AbortSignal,
+  origin: string,
+  caller: string,
+): McpServer {
   const server = new McpServer({name: 'castline', version: '1.0.0'})
   server.registerTool(
     'get_rules',
@@ -165,7 +173,7 @@ function castlineServer(rooms: AgentRooms, requestSignal: AbortSignal, origin: s
       inputSchema: submissionSchema,
     },
     async (input) => {
-      const submitted = await rooms.submit(input)
+      const submitted = await rooms.submit(input, caller)
       return result(submitted, !submitted.ok)
     },
   )
@@ -243,7 +251,12 @@ export async function serveMcp(
   }
   const controller = new AbortController()
   const scheme = 'encrypted' in request.socket && request.socket.encrypted ? 'https' : 'http'
-  const server = castlineServer(rooms, controller.signal, `${scheme}://${request.headers.host}`)
+  const server = castlineServer(
+    rooms,
+    controller.signal,
+    `${scheme}://${request.headers.host}`,
+    request.socket.remoteAddress ?? '',
+  )
   const transport = new StreamableHTTPServerTransport({enableJsonResponse: true})
   response.once('close', () => {
     controller.abort()

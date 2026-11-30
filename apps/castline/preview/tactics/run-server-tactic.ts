@@ -3,16 +3,20 @@ import {type ScriptResult} from './execute'
 import {type TacticExecutionRequest} from './types'
 
 const MAX_CONCURRENT_WORKERS = 4
+const MAX_CALLER_WORKERS = 2
 const DEADLINE_MS = 2_000
 const MAX_HEAP_MB = 48
 
 export function createServerTactics(entry: URL) {
   let active = 0
+  const callers = new Map<string, number>()
 
-  return async (request: TacticExecutionRequest): Promise<ScriptResult | null> => {
-    if (active >= MAX_CONCURRENT_WORKERS) {
+  return async (caller: string, request: TacticExecutionRequest): Promise<ScriptResult | null> => {
+    const occupied = callers.get(caller) ?? 0
+    if (active >= MAX_CONCURRENT_WORKERS || occupied >= MAX_CALLER_WORKERS) {
       return null
     }
+    callers.set(caller, occupied + 1)
     active += 1
     try {
       const worker = new Worker(entry, {
@@ -34,6 +38,12 @@ export function createServerTactics(entry: URL) {
       }
     } finally {
       active -= 1
+      const remaining = (callers.get(caller) ?? 1) - 1
+      if (remaining === 0) {
+        callers.delete(caller)
+      } else {
+        callers.set(caller, remaining)
+      }
     }
   }
 }
