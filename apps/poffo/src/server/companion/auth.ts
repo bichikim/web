@@ -10,6 +10,8 @@ const OTP_RECIPIENT_HOURLY_LIMIT = 5
 const AUTH_TIMEOUT = 12_000
 const AUTH_INPUT_BYTES = 4096
 const SESSION_BYTES = 16_384
+const SESSION_CLIENT_RATE_LIMIT = 60
+const SESSION_GLOBAL_RATE_LIMIT = 600
 const MAXIMUM_EMAIL_LENGTH = 254
 const COOKIE_NAME = '__Secure-neon-auth.session_token'
 const emailSchema = z
@@ -29,6 +31,16 @@ const findSessionCookie = (value: string): string | undefined =>
     .map((part) => part.trim())
     .find((part) => part.startsWith(`${COOKIE_NAME}=`) && part.length > COOKIE_NAME.length + 1)
 
+const sessionCookie = (request: Request): string | undefined =>
+  findSessionCookie(request.headers.get('Cookie') ?? '')
+
+const allowSessionForward = async ({
+  clientAddress,
+  rateLimit,
+}: CompanionOptions): Promise<boolean> =>
+  (await rateLimit(`auth:session:ip:${clientAddress}`, SESSION_CLIENT_RATE_LIMIT)) &&
+  rateLimit('auth:session:global', SESSION_GLOBAL_RATE_LIMIT)
+
 const forwardAuth = async (
   request: Request,
   env: CompanionEnvironment,
@@ -47,7 +59,7 @@ const forwardAuth = async (
     throw new Error('Invalid companion auth URL')
   }
   const headers = new Headers({Origin: origin, 'X-Neon-Auth-Middleware': 'true'})
-  const cookie = findSessionCookie(request.headers.get('Cookie') ?? '')
+  const cookie = sessionCookie(request)
   if (cookie !== undefined) {
     headers.set('Cookie', cookie)
   }
@@ -65,12 +77,15 @@ const forwardAuth = async (
 
 export const requireAccount = async (
   request: Request,
-  env: CompanionEnvironment,
+  options: CompanionOptions,
 ): Promise<string | Response> => {
-  if (findSessionCookie(request.headers.get('Cookie') ?? '') === undefined) {
+  if (sessionCookie(request) === undefined) {
     return json({error: 'login'}, HTTP.UNAUTHORIZED)
   }
-  const response = await forwardAuth(request, env, '/get-session?disableCookieCache=true')
+  if (!(await allowSessionForward(options))) {
+    return json({error: 'limit'}, HTTP.TOO_MANY_REQUESTS)
+  }
+  const response = await forwardAuth(request, options.env, '/get-session?disableCookieCache=true')
   if (!response.ok) {
     await response.body?.cancel()
     return response.status === HTTP.UNAUTHORIZED
@@ -166,16 +181,25 @@ export const signIn = async (request: Request, options: CompanionOptions): Promi
   return result
 }
 
-export const signOut = async (request: Request, env: CompanionEnvironment): Promise<Response> => {
-  const response = await forwardAuth(request, env, '/sign-out', {})
-  await response.body?.cancel()
-  if (!response.ok && response.status !== HTTP.UNAUTHORIZED) {
-    return authError(response.status, false)
-  }
+const clearSessionCookie = (): Response => {
   const result = json(null, HTTP.NO_CONTENT)
   result.headers.set(
     'Set-Cookie',
     `${COOKIE_NAME}=; Path=/api/v1; Max-Age=0; Secure; HttpOnly; SameSite=Strict`,
   )
   return result
+}
+
+export const signOut = async (request: Request, options: CompanionOptions): Promise<Response> => {
+  if (sessionCookie(request) === undefined) {
+    return clearSessionCookie()
+  }
+  if (!(await allowSessionForward(options))) {
+    return json({error: 'limit'}, HTTP.TOO_MANY_REQUESTS)
+  }
+  const response = await forwardAuth(request, options.env, '/sign-out', {})
+  await response.body?.cancel()
+  return response.ok || response.status === HTTP.UNAUTHORIZED
+    ? clearSessionCookie()
+    : authError(response.status, false)
 }

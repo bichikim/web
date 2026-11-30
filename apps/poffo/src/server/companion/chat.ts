@@ -25,7 +25,7 @@ const chatSchema = z.object({
     .max(COMPANION_CHAT_MAXIMUM_MESSAGES),
 })
 export const reply = async (request: Request, options: CompanionOptions): Promise<Response> => {
-  const account = await requireAccount(request, options.env)
+  const account = await requireAccount(request, options)
   if (account instanceof Response) {
     return account
   }

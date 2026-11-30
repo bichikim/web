@@ -7,7 +7,6 @@ export const handleCompanionRequest = async (
   request: Request,
   options: CompanionOptions,
 ): Promise<Response> => {
-  const {env} = options
   const {origin, pathname} = new URL(request.url)
   if (request.method === 'POST' && request.headers.get('Origin') !== origin) {
     return json({error: 'origin'}, HTTP.FORBIDDEN)
@@ -17,7 +16,7 @@ export const handleCompanionRequest = async (
       case 'GET /api/health':
         return json({status: 'ok'})
       case 'GET /api/v1/account': {
-        const account = await requireAccount(request, env)
+        const account = await requireAccount(request, options)
         return account instanceof Response ? account : json({authenticated: true})
       }
       case 'POST /api/v1/auth/code':
@@ -25,7 +24,7 @@ export const handleCompanionRequest = async (
       case 'POST /api/v1/auth/sign-in':
         return await signIn(request, options)
       case 'POST /api/v1/auth/sign-out':
-        return await signOut(request, env)
+        return await signOut(request, options)
       case 'POST /api/v1/chat':
         return await reply(request, options)
       default:

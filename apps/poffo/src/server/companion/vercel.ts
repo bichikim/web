@@ -13,7 +13,7 @@ export default {
   fetch(request: Request): Promise<Response> {
     const {env} = process
     return handleCompanionRequest(request, {
-      clientAddress: request.headers.get('x-forwarded-for') ?? 'unknown',
+      clientAddress: request.headers.get('x-vercel-forwarded-for') ?? 'unknown',
       env: {
         COMPANION_MODEL_PROVIDER: env.COMPANION_MODEL_PROVIDER,
         COMPANION_OPENAI_KEY: env.COMPANION_OPENAI_KEY,

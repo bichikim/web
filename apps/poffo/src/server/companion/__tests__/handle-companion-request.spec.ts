@@ -103,9 +103,58 @@ test('should publish only the login cookie after successful code sign-in', async
 })
 
 test('should reject a signed-out chat without calling either provider', async () => {
-  const {send, upstream} = setup()
+  const {rateLimit, send, upstream} = setup()
   const response = await send('/api/v1/chat', {messages})
   expect(response.status).toBe(401)
+  expect(rateLimit).not.toHaveBeenCalled()
+  expect(upstream).not.toHaveBeenCalled()
+})
+
+test('should verify an account only after checking both pre-auth quotas', async () => {
+  const {rateLimit, send, upstream} = setup()
+  upstream.mockResolvedValueOnce(
+    Response.json({
+      session: {userId: 'companion-user'},
+      user: {emailVerified: true, id: 'companion-user'},
+    }),
+  )
+
+  const response = await send('/api/v1/account', undefined, true)
+  expect(response.status).toBe(200)
+  expect(rateLimit.mock.calls).toEqual([
+    ['auth:session:ip:127.0.0.1', 60],
+    ['auth:session:global', 600],
+  ])
+  expect(rateLimit).toHaveBeenCalledBefore(upstream)
+})
+
+test.describe.each([
+  {body: undefined, path: '/api/v1/account'},
+  {body: {messages}, path: '/api/v1/chat'},
+  {body: {}, path: '/api/v1/auth/sign-out'},
+])('$path pre-auth rate limits', ({body, path}) => {
+  test.each(['auth:session:ip:127.0.0.1', 'auth:session:global'])(
+    'should reject before forwarding when %s is exhausted',
+    async (key) => {
+      const {rateLimit, send, upstream} = setup()
+      rateLimit.mockImplementation(async (counter) => counter !== key)
+      upstream.mockResolvedValueOnce(new Response(null, {status: 401}))
+
+      const response = await send(path, body, true)
+      expect(response.status).toBe(429)
+      expect(upstream).not.toHaveBeenCalled()
+    },
+  )
+})
+
+test('should clear the local cookie without forwarding a sign-out that has no session', async () => {
+  const {rateLimit, send, upstream} = setup()
+  upstream.mockResolvedValueOnce(new Response(null))
+
+  const response = await send('/api/v1/auth/sign-out', {})
+  expect(response.status).toBe(204)
+  expect(response.headers.get('Set-Cookie')).toContain('Max-Age=0')
+  expect(rateLimit).not.toHaveBeenCalled()
   expect(upstream).not.toHaveBeenCalled()
 })
 
@@ -140,7 +189,7 @@ test('should generate a reply only after verifying a dedicated account session',
 
 test('should enforce an account rate limit before invoking the model', async () => {
   const {send, upstream, rateLimit} = setup()
-  rateLimit.mockResolvedValueOnce(false)
+  rateLimit.mockImplementation(async (key) => key !== 'chat:account:companion-user')
   upstream.mockResolvedValueOnce(
     Response.json({
       session: {userId: 'companion-user'},
