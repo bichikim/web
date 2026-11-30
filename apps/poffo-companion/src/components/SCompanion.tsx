@@ -10,6 +10,15 @@ import {useLibrary, useWidget} from '../features/library'
 import {cloudProvider, createLocalProvider, useTranscription} from '../features/conversation'
 import {SCompanionSettings} from './SCompanionSettings'
 
+const useConversationSession = (reset: () => void) => {
+  const [key, setKey] = createSignal(1)
+  const resetSession = () => {
+    setKey((value) => value + 1)
+    reset()
+  }
+  return {key, reset: resetSession}
+}
+
 export const SCompanion = () => {
   const library = useLibrary()
   const id = () => library.selected().id
@@ -31,6 +40,7 @@ export const SCompanion = () => {
     widgetId: id,
   })
   const speech = () => settings().speech
+  const session = useConversationSession(chat.reset)
   const lipsync = useSpeechLipSync({message: chat.message, speech, widgetId: id})
   const voice = useVoice({message: chat.message, onShape: lipsync.audioShape, speech})
   const character = usePuppet({
@@ -54,7 +64,6 @@ export const SCompanion = () => {
     tracking: () => settings().tracking,
     trackingBindings: () => settings().trackingBindings,
   })
-  const camera = () => settings().tracking === 'camera' || settings().tracking === 'camera-pose'
   const handleCameraError = () => {
     setCameraError('카메라를 열 수 없어요. Android 앱 권한을 확인해 주세요.')
     widget.configure({tracking: 'off'})
@@ -76,7 +85,7 @@ export const SCompanion = () => {
         </button>
       </header>
       <SPoffoCamera
-        enabled={camera}
+        enabled={() => settings().tracking === 'camera' || settings().tracking === 'camera-pose'}
         pose={() => settings().tracking === 'camera-pose'}
         onPoint={setFace}
         onError={handleCameraError}
@@ -112,7 +121,7 @@ export const SCompanion = () => {
         </Show>
       </section>
       <section class="box-border mx-auto w-full max-w-xl px-3 pb-3">
-        <Show when={settings().speech.enabled && settings().speech.showCharacter !== false}>
+        <Show keyed when={speech().enabled && speech().showCharacter !== false && session.key()}>
           <div class="[--speech-height:100%] [&_[data-speech-body]]:max-h-[35dvh]">
             <SCharacterSpeech
               chat={chat}
@@ -151,7 +160,7 @@ export const SCompanion = () => {
                 motions={motions()}
                 cameraError={cameraError()}
                 onTracking={() => setCameraError(null)}
-                onSessionChange={chat.reset}
+                onSessionChange={session.reset}
               />
             </Show>
           </div>

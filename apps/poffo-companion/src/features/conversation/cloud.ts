@@ -1,5 +1,26 @@
 import {invoke, isTauri} from '@tauri-apps/api/core'
 import type {CharacterConversationProvider} from '@apps/wallpaper/features/conversation/use-character-conversation'
+import type {ConversationMessage} from '@apps/wallpaper/features/inference/types'
+import {
+  COMPANION_CHAT_MAXIMUM_BYTES,
+  COMPANION_CHAT_MAXIMUM_MESSAGE_LENGTH,
+  COMPANION_CHAT_MAXIMUM_MESSAGES,
+} from '../../../../poffo/src/companion/chat-limits'
+
+const selectCloudMessages = (messages: readonly ConversationMessage[]) => {
+  const encoder = new TextEncoder()
+  const maximumHistory = Math.max(0, messages.length - COMPANION_CHAT_MAXIMUM_MESSAGES)
+  for (let start = maximumHistory; start < messages.length - 1; start += 2) {
+    const recent = messages.slice(start)
+    if (
+      recent.every(({content}) => content.length <= COMPANION_CHAT_MAXIMUM_MESSAGE_LENGTH) &&
+      encoder.encode(JSON.stringify({messages: recent})).byteLength <= COMPANION_CHAT_MAXIMUM_BYTES
+    ) {
+      return recent
+    }
+  }
+  return messages.slice(-1)
+}
 
 export const cloudError = (cause: unknown): string => {
   switch (cause) {
@@ -43,7 +64,10 @@ export const cloudProvider: CharacterConversationProvider = {
     }
     signal.addEventListener('abort', cancel, {once: true})
     try {
-      const result = await invoke<string>('companion_reply', {messages, requestId})
+      const result = await invoke<string>('companion_reply', {
+        messages: selectCloudMessages(messages),
+        requestId,
+      })
       signal.throwIfAborted()
       return result
     } catch (cause) {
