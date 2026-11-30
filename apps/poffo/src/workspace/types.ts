@@ -1,10 +1,11 @@
 import {
   type EditorController,
   type ModelBinding,
-  type ModelCommandResult,
+  type ModelRequestResult,
   type ViewportProps,
 } from '@winter-love/puppet/editor'
-import type {Accessor, JSX} from 'solid-js'
+import {type Accessor} from 'solid-js'
+import {type JSX} from '@solidjs/web'
 import type {
   PlayerAntialiasing,
   PlayerBufferingInfo,
@@ -54,7 +55,7 @@ export interface WorkspaceContextValue {
   readonly replaceDocument: (
     document: PuppetDocument,
     expectedRevision?: number,
-  ) => ModelCommandResult
+  ) => ModelRequestResult
   readonly openRuntime: (page: 'studio' | 'viewer') => Promise<boolean>
   readonly setEditorControl: (control: EditorController) => void
   readonly bindHeader: (entry: SurfaceEntry<HeaderProps>) => () => void

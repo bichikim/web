@@ -5,6 +5,7 @@ import {storyShortcuts} from '../uno/shortcuts/stories'
 import {spacingTheme} from '../uno/spacing'
 
 export default defineConfig({
+  optimizeDeps: {exclude: ['es-toolkit']},
   plugins: [
     UnoCSS({
       ...unoConfig,

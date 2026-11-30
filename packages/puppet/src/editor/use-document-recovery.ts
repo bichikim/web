@@ -1,5 +1,5 @@
-import {type Accessor, batch, createSignal, onCleanup, onMount} from 'solid-js'
-import type {ModelCommandResult} from './model'
+import {type Accessor, createSignal, onCleanup, onSettled} from 'solid-js'
+import type {ModelRequestResult} from './model'
 import type {PuppetDocument} from '../player'
 import type {DocumentRecovery, DocumentRecoveryEntry} from './document-recovery'
 
@@ -9,7 +9,7 @@ interface UseDocumentRecoveryProps {
   /** Current host revision. Omitted, the host is responsible for detecting source changes. */
   readonly revision?: Accessor<number>
   /** Submits the recovered model; only a completed host commit closes the dialog. */
-  readonly onRestore: (document: PuppetDocument) => ModelCommandResult
+  readonly onRestore: (document: PuppetDocument) => ModelRequestResult
   /** Closes the UI after successful host application, never after rejection. */
   readonly onClose: () => void
 }
@@ -24,10 +24,8 @@ export const useDocumentRecovery = (props: UseDocumentRecoveryProps) => {
     disposed = true
   })
   const refresh = async () => {
-    batch(() => {
-      setLoading(true)
-      setError(null)
-    })
+    setLoading(true)
+    setError(null)
     try {
       const entries = await props.recovery.listRecoveries()
       if (!disposed) {
@@ -43,16 +41,16 @@ export const useDocumentRecovery = (props: UseDocumentRecoveryProps) => {
       }
     }
   }
-  onMount(refresh)
+  onSettled(() => {
+    refresh()
+  })
   const restore = async (id: string) => {
     if (restoring() || disposed) {
       return
     }
     const revision = props.revision?.()
-    batch(() => {
-      setRestoring(true)
-      setError(null)
-    })
+    setRestoring(true)
+    setError(null)
     try {
       const document = await props.recovery.loadRecovery(id)
       if (disposed) {
@@ -66,7 +64,7 @@ export const useDocumentRecovery = (props: UseDocumentRecoveryProps) => {
         setError('문서가 변경되었습니다. 복구할 작업을 다시 선택하세요.')
         return
       }
-      const result = props.onRestore(document)
+      const result = await props.onRestore(document)
       if (!result.ok) {
         setError('진행 중인 편집을 마친 후 다시 복구하세요.')
         return

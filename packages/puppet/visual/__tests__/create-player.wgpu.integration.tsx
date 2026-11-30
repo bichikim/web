@@ -106,6 +106,35 @@ gpuTest(
   },
 )
 
+gpuTest('should retain a usable Worker Canvas when a texture cannot be converted', async () => {
+  const canvas = document.createElement('canvas')
+  document.body.append(canvas)
+  const failure = new Error('Browser texture conversion failed')
+  const convert = vi.spyOn(globalThis, 'createImageBitmap').mockRejectedValueOnce(failure)
+  try {
+    await expect(
+      createPlayer({
+        buffering: false,
+        canvas,
+        document: prepared(createDemoDocument()),
+        gpuPresentation: 'worker-canvas',
+        renderer: 'wgpu',
+      }),
+    ).rejects.toBe(failure)
+  } finally {
+    convert.mockRestore()
+  }
+  const player = await createPlayer({
+    buffering: false,
+    canvas,
+    document: prepared(createDemoDocument()),
+    renderer: 'pixi-webgl',
+  })
+  players.push(player)
+  await flushPlayerInputs(player)
+  expect(pixels(canvas).some((value, index) => index % 4 === 3 && value > 0)).toBe(true)
+})
+
 gpuTest('should initialize the supported browser wgpu renderer in auto mode', async () => {
   const {canvas, player} = await prepare(false, undefined, 'auto')
   await flushPlayerInputs(player)

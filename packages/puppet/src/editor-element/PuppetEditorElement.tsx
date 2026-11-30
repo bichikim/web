@@ -1,10 +1,11 @@
 import {hasTextureAtlas} from '../editor/internal/texture-atlas'
 import {unpackTextureAtlas} from '../editor/internal/texture-atlas-canvas'
-import {createEffect, createSignal, untrack} from 'solid-js'
-import {render} from 'solid-js/web'
+import {createSignal, createTrackedEffect, flush, onCleanup, untrack} from 'solid-js'
+import {render} from '@solidjs/web'
+
 import {PuppetEditor} from '../editor/PuppetEditor'
 import type {EditorController, EditorState} from '../editor/control'
-import type {ModelApplied, ModelBinding, ModelChange} from '../editor/model'
+import type {LocalModelBinding, ModelApplied, ModelChange} from '../editor/model'
 import {EditorPortalProvider} from '../design-system'
 import {createEmptyDocument, parseDocumentValue, type PuppetDocument} from '../player'
 import {createElementModel} from './create-element-model'
@@ -29,7 +30,7 @@ export interface PuppetDocumentCommit {
 
 interface ElementConnection {
   readonly id: string
-  model: ModelBinding | null
+  model: LocalModelBinding | null
   control: EditorController | undefined
   boundControl: PuppetEditorElementControl | undefined
   dispose: (() => void) | null
@@ -64,12 +65,14 @@ export class PuppetEditorElement extends HTMLElement {
       return
     }
     this.#sequence += 1
-    connection.model.request({
-      document: parsed,
-      ownerId: connection.id,
-      requestId: `reset:${this.#sequence}`,
-      type: 'reset',
-    })
+    flush(() =>
+      connection.model?.request({
+        document: parsed,
+        ownerId: connection.id,
+        requestId: `reset:${this.#sequence}`,
+        type: 'reset',
+      }),
+    )
   }
 
   get control(): PuppetEditorElementControl | undefined {
@@ -97,7 +100,9 @@ export class PuppetEditorElement extends HTMLElement {
     }
     this.#connection = connection
     const shadow = this.shadowRoot ?? this.attachShadow({mode: 'open'})
+    const portal = this.ownerDocument.createElement('div')
     connection.dispose = render(() => {
+      onCleanup(() => portal.remove())
       const [control, setControl] = createSignal<EditorController>()
       const model = createElementModel({
         document: this.#currentDocument,
@@ -105,7 +110,7 @@ export class PuppetEditorElement extends HTMLElement {
         sessionId: connection.id,
       })
       connection.model = model
-      createEffect(() => {
+      createTrackedEffect(() => {
         control()?.getState()
         model.read()
         untrack(() => {
@@ -115,7 +120,7 @@ export class PuppetEditorElement extends HTMLElement {
         })
       })
       return (
-        <EditorPortalProvider mount={shadow}>
+        <EditorPortalProvider mount={portal}>
           <PuppetEditor
             model={model}
             onControl={(control) => {
@@ -128,6 +133,7 @@ export class PuppetEditorElement extends HTMLElement {
         </EditorPortalProvider>
       )
     }, shadow)
+    shadow.append(portal)
     connection.opening = false
     const revision = connection.model?.read().revision
     this.#emit('puppet-document-change', this.document)

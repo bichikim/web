@@ -36,6 +36,56 @@ const createLegacyDocument = () => {
 }
 
 describe('parseDocument', () => {
+  test.each([true, false])('should round-trip order isolation %s', (isolateOrder) => {
+    const document = createDemoDocument()
+    const source = {
+      ...document,
+      scene: {
+        roots: [
+          {
+            children: document.scene!.roots,
+            id: 'scope',
+            kind: 'group',
+            locked: false,
+            name: 'Scope',
+            properties: {isolateOrder},
+            visible: true,
+          },
+        ],
+      },
+    }
+    const result = parseDocumentValue(source)
+    expect(result).toMatchObject({document: {scene: source.scene}, ok: true})
+    if (result.ok) {
+      expect(parseDocument(serializeDocument(result.document))).toMatchObject({
+        document: {scene: source.scene},
+        ok: true,
+      })
+    }
+  })
+
+  test.each([1, 'true', null])('should reject invalid order isolation %s', (isolateOrder) => {
+    const document = createDemoDocument()
+    expect(
+      parseDocumentValue({
+        ...document,
+        scene: {
+          roots: [
+            {
+              children: document.scene!.roots,
+              id: 'scope',
+              kind: 'group',
+              locked: false,
+              name: 'Scope',
+              properties: {isolateOrder},
+              visible: true,
+            },
+          ],
+        },
+      }).ok,
+    ).toBe(false)
+  })
+
   test.each([{vertices: []}, {vertices: [0, 0]}, {vertices: [0, 0, 1, 1]}])(
     'should round-trip a compiled mesh without triangles and coordinates $vertices',
     ({vertices}) => {

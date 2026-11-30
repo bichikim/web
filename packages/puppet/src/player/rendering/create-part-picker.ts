@@ -16,6 +16,8 @@ interface Point {
   readonly x: number
   readonly y: number
 }
+const COMPONENTS_PER_TEXEL = 4
+const ALPHA_CHANNEL = 3
 const ALPHA_CHANNEL_MAX = 255
 const OPACITY_INDEX = 18
 const ALPHA_THRESHOLD = 0.05
@@ -25,18 +27,13 @@ export const createPartPicker = (options: CreatePartPickerOptions) => {
   let sample: CanvasRenderingContext2D | null = null
   const texel = (mesh: MeshSimple, point: Point): number => {
     const hit = meshPoint({indices: mesh.geometry.indices, point, vertices: mesh.vertices})
-    const image = mesh.texture.source.resource
-    if (hit === undefined || !(image instanceof HTMLImageElement)) {
+    const {source} = mesh.texture
+    const {resource} = source
+    if (
+      hit === undefined ||
+      !(resource instanceof Uint8Array || resource instanceof HTMLImageElement)
+    ) {
       return 0
-    }
-    if (sample === null) {
-      const canvas = options.canvas.ownerDocument.createElement('canvas')
-      canvas.width = 1
-      canvas.height = 1
-      sample = canvas.getContext('2d', {willReadFrequently: true})
-    }
-    if (sample === null) {
-      throw new Error('Cannot sample character texture')
     }
     const {uvs} = mesh.geometry
     const textureX = hit.indices.reduce(
@@ -47,17 +44,27 @@ export const createPartPicker = (options: CreatePartPickerOptions) => {
       (sum, index, axis) => sum + uvs[index * 2 + 1]! * hit.weights[axis]!,
       0,
     )
-    const x = Math.max(
-      0,
-      Math.min(image.naturalWidth - 1, Math.floor(textureX * image.naturalWidth)),
-    )
-    const y = Math.max(
-      0,
-      Math.min(image.naturalHeight - 1, Math.floor(textureY * image.naturalHeight)),
-    )
+    const width = resource instanceof HTMLImageElement ? resource.naturalWidth : source.pixelWidth
+    const height =
+      resource instanceof HTMLImageElement ? resource.naturalHeight : source.pixelHeight
+    const x = Math.max(0, Math.min(width - 1, Math.floor(textureX * width)))
+    const y = Math.max(0, Math.min(height - 1, Math.floor(textureY * height)))
+    if (resource instanceof Uint8Array) {
+      const alpha = resource[(y * width + x) * COMPONENTS_PER_TEXEL + ALPHA_CHANNEL] ?? 0
+      return alpha / ALPHA_CHANNEL_MAX
+    }
+    if (sample === null) {
+      const canvas = options.canvas.ownerDocument.createElement('canvas')
+      canvas.width = 1
+      canvas.height = 1
+      sample = canvas.getContext('2d', {willReadFrequently: true})
+    }
+    if (sample === null) {
+      throw new Error('Cannot sample character texture')
+    }
     sample.clearRect(0, 0, 1, 1)
-    sample.drawImage(image, x, y, 1, 1, 0, 0, 1, 1)
-    return sample.getImageData(0, 0, 1, 1).data[3]! / ALPHA_CHANNEL_MAX
+    sample.drawImage(resource, x, y, 1, 1, 0, 0, 1, 1)
+    return sample.getImageData(0, 0, 1, 1).data[ALPHA_CHANNEL]! / ALPHA_CHANNEL_MAX
   }
   const maskAlpha = (mask: RuntimePartMask | undefined, point: Point): number => {
     if (mask === undefined) {

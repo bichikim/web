@@ -1,7 +1,7 @@
 import {readFileSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
 import UnoCSS from 'unocss/vite'
-import solidPlugin from 'vite-plugin-solid'
+import solidPlugin from '@solidjs/vite-plugin'
 import {defineConfig} from 'vite'
 
 import unoConfig from './uno.config'
@@ -11,8 +11,10 @@ const BUILD_TARGETS = {
   editor: './src/editor/index.ts',
   'editor-element': './src/editor-element/index.ts',
   player: {
+    model: './src/editor/model/index.ts',
     native: './src/native/index.ts',
     player: './src/player/index.ts',
+    'prepare-document': './src/player/prepare-puppet-document.ts',
   },
 } as const
 
@@ -64,7 +66,7 @@ export default defineConfig(({command, mode}) => {
         formats: ['es'],
       },
       rollupOptions: {
-        external: mode === 'editor' ? ['solid-js', 'solid-js/web'] : [],
+        external: mode === 'editor' ? ['solid-js', '@solidjs/web'] : [],
         output:
           mode === 'converter'
             ? {
@@ -74,5 +76,13 @@ export default defineConfig(({command, mode}) => {
       },
     },
     plugins,
+    ...(mode === 'player'
+      ? {
+          worker: {
+            format: 'es',
+            rolldownOptions: {output: {chunkFileNames: 'assets/puppet-worker-[name]-[hash].js'}},
+          },
+        }
+      : {}),
   }
 })

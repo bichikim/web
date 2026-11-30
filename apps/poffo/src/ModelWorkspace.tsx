@@ -1,4 +1,4 @@
-import {createSignal, lazy, Show, Suspense, untrack} from 'solid-js'
+import {createSignal, lazy, Loading, Show, untrack} from 'solid-js'
 import {EditorToast} from '@winter-love/puppet/editor'
 import type {EditorAppProps} from './EditorApp'
 import {useWorkspaceLocation} from './use-workspace-location'
@@ -19,13 +19,15 @@ interface ModelWorkspaceProps extends EditorAppProps {
 }
 
 export const ModelWorkspace = (props: ModelWorkspaceProps) => {
-  const model = createModelSession({
-    document: untrack(() => props.document),
-    onCommit: (document) => {
-      props.recovery.save(document)
-    },
-    sessionId: crypto.randomUUID(),
-  })
+  const model =
+    untrack(() => props.model) ??
+    createModelSession({
+      document: untrack(() => props.document),
+      onCommit: (document) => {
+        props.recovery.save(document)
+      },
+      sessionId: crypto.randomUUID(),
+    })
   const [navigationError, setNavigationError] = createSignal<string | null>(null)
   if (location.pathname === '/') {
     history.replaceState(history.state, '', `/editor${location.search}${location.hash}`)
@@ -61,9 +63,9 @@ export const ModelWorkspace = (props: ModelWorkspaceProps) => {
         onDismiss={() => setNavigationError(null)}
       />
       <Show when={converter()}>
-        <Suspense>
+        <Loading>
           <ConverterPage />
-        </Suspense>
+        </Loading>
       </Show>
     </>
   )

@@ -1,4 +1,5 @@
 import type {Meta, StoryObj} from 'storybook-solidjs-vite'
+import {expect, within} from 'storybook/test'
 
 import {createDemoDocument} from '../player'
 import {PuppetEditor} from './PuppetEditor'
@@ -23,4 +24,9 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-export const ModelingWorkspace: Story = {}
+export const ModelingWorkspace: Story = {
+  play: async ({canvasElement}) => {
+    const canvas = within(canvasElement)
+    await expect(canvas.getByRole('region', {name: '모델 보기'})).toBeVisible()
+  },
+}

@@ -1,11 +1,10 @@
+import {mapModelRequest} from '../model'
 import {
   type Accessor,
-  batch,
   createEffect,
   createMemo,
   createSignal,
   createUniqueId,
-  on,
   untrack,
 } from 'solid-js'
 import {type Player, type PuppetDocument} from '../../player'
@@ -69,7 +68,7 @@ export interface UseEditorStateResult {
   readonly glueVertex: Accessor<PuppetVertexReference | null>
   readonly handleContainerUnwrap: () => void
   readonly handleDocumentEditStart: () => void
-  readonly handleHistorySelect: (id: number) => boolean
+  readonly handleHistorySelect: (id: number) => boolean | Promise<boolean>
   readonly handleInspectorDocumentChange: (document: PuppetDocument) => void
   readonly handleMaskPick: (partId: string) => void
   readonly handleMaskPickCancel: () => void
@@ -240,25 +239,28 @@ export const useEditorState = (props: UseEditorStateProps): UseEditorStateResult
     }
   }
 
-  createEffect(() => {
-    const {motions} = sourceDocument()
-    const selectedMotionId = activeMotionId()
+  createEffect(
+    () => ({motions: sourceDocument().motions, selectedMotionId: activeMotionId()}),
+    ({motions, selectedMotionId}) => {
+      if (selectedMotionId !== null && motions.some((motion) => motion.id === selectedMotionId)) {
+        return
+      }
 
-    if (selectedMotionId !== null && motions.some((motion) => motion.id === selectedMotionId)) {
-      return
-    }
-
-    setActiveMotionId(motions[0]?.id ?? null)
-  })
+      setActiveMotionId(motions[0]?.id ?? null)
+    },
+  )
   const handleDocumentEditStart = () => {
     pausePlayback()
     history.beginTransaction()
   }
-  const handleHistoryChange = (changed: boolean) => {
-    if (changed) {
-      pausePlayback()
+  const handleHistoryChange = (result: boolean | Promise<boolean>): boolean | Promise<boolean> => {
+    const completed = (changed: boolean) => {
+      if (changed) {
+        pausePlayback()
+      }
+      return changed
     }
-    return changed
+    return result instanceof Promise ? result.then(completed) : completed(result)
   }
   const handleUndo = () => handleHistoryChange(history.undo())
   const handleRedo = () => handleHistoryChange(history.redo())
@@ -273,10 +275,12 @@ export const useEditorState = (props: UseEditorStateProps): UseEditorStateResult
     onBeforeApply: pausePlayback,
     onDocumentChange(document) {
       const result = history.setDocument(document, '자동 메시 생성')
-      if (result.ok) {
-        setActiveVertexIndex(null)
-      }
-      return result
+      return mapModelRequest(result, (completed) => {
+        if (completed.ok) {
+          setActiveVertexIndex(null)
+        }
+        return completed
+      })
     },
     onNotice: setNotice,
     partIds: () => selectionActions().autoMeshPartIds,
@@ -320,10 +324,8 @@ export const useEditorState = (props: UseEditorStateProps): UseEditorStateResult
     }
 
     pausePlayback()
-    batch(() => {
-      setActiveMotionId(motionId)
-      setCurrentTime(time)
-    })
+    setActiveMotionId(motionId)
+    setCurrentTime(time)
     currentPlayer.setMotion(motionId)
     currentPlayer.seek(time)
   }
@@ -335,12 +337,10 @@ export const useEditorState = (props: UseEditorStateProps): UseEditorStateResult
   const handleContainerUnwrap = () => {
     const document = unwrapSceneNodes(sourceDocument(), selectionActions().containerIds)
     if (document !== undefined) {
-      batch(() => {
-        history.setDocument(document)
-        setLayerSelection({activeNodeId: null, nodeIds: []})
-        setActiveVertexIndex(null)
-        selectionTransition.reset()
-      })
+      history.setDocument(document)
+      setLayerSelection({activeNodeId: null, nodeIds: []})
+      setActiveVertexIndex(null)
+      selectionTransition.reset()
     }
   }
   const handleMaskPick = (targetPartId: string) => {
@@ -384,43 +384,49 @@ export const useEditorState = (props: UseEditorStateProps): UseEditorStateResult
       autoMesh.onOpenChange(false)
     },
   })
-  createEffect(() => {
-    const inactive = props.active === false
-    const blocked = inactive && model.read().transaction !== null
-    if (!blocked) {
-      untrack(() => (inactive ? control.lifecycle.deactivate() : control.lifecycle.activate()))
-    }
-  })
   createEffect(
-    on(
-      model.revision,
-      () => {
-        const current = model.read()
-        const {change} = current
-        if (change === null) {
-          return
-        }
-        untrack(() => {
-          if (change.kind === 'reset' || change.historyKind === 'replace') {
-            pausePlayback()
-            temporary.reset()
-            setLayerSelection(createSceneSelection(current.document.parts[0]?.id ?? null))
-            setActiveVertexIndex(null)
-            setMaskPickSourcePartId(null)
-            deformerControlSelection.clear()
-            parameterEditor.reset(current.document)
-            setCurrentTime(0)
+    () => {
+      if (props.active !== false) {
+        return 'active'
+      }
+      return model.read().transaction === null ? 'inactive' : 'blocked'
+    },
+    (status) => {
+      if (status !== 'blocked') {
+        untrack(() =>
+          status === 'inactive' ? control.lifecycle.deactivate() : control.lifecycle.activate(),
+        )
+      }
+    },
+  )
+  createEffect(
+    model.revision,
+    () => {
+      const current = model.read()
+      const {change} = current
+      if (change === null) {
+        return
+      }
+      untrack(() => {
+        if (change.kind === 'reset' || change.historyKind === 'replace') {
+          pausePlayback()
+          temporary.reset()
+          setLayerSelection(createSceneSelection(current.document.parts[0]?.id ?? null))
+          setActiveVertexIndex(null)
+          setMaskPickSourcePartId(null)
+          deformerControlSelection.clear()
+          parameterEditor.reset(current.document)
+          setCurrentTime(0)
+          selectionTransition.reset()
+        } else {
+          setLayerSelection((selection) => reconcileSceneSelection(current.document, selection))
+          if (change.phase === 'rollback') {
             selectionTransition.reset()
-          } else {
-            setLayerSelection((selection) => reconcileSceneSelection(current.document, selection))
-            if (change.phase === 'rollback') {
-              selectionTransition.reset()
-            }
           }
-        })
-      },
-      {defer: true},
-    ),
+        }
+      })
+    },
+    {defer: true},
   )
   const handleInspectorDocumentChange = (document: PuppetDocument) => {
     if (temporary.target() === undefined) {
