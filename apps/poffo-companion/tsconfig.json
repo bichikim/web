@@ -8,5 +8,5 @@
       "@paraglide/message": ["../pomo/.i18n/paraglide/messages.js"]
     }
   },
-  "include": ["src", "browser", "playwright.config.ts", "vite.config.ts", "uno.config.ts"]
+  "include": ["src", "e2e", "playwright.config.ts", "vite.config.ts", "uno.config.ts"]
 }

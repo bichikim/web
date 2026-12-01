@@ -2,7 +2,7 @@ import {defineConfig} from 'playwright/test'
 
 export default defineConfig({
   reporter: 'list',
-  testDir: './browser',
+  testDir: './e2e',
   testMatch: '**/*.e2e.ts',
   use: {
     baseURL: 'http://127.0.0.1:4191',
