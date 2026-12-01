@@ -16,6 +16,9 @@ import {commanderMultiplier} from './commanders'
 import {mothershipId} from './mothership-fleet'
 import {type GameDraft, type GameState, RESOURCE_IDS, type Resources} from './types'
 
+const CARGO_OUTPUTS = RESOURCE_IDS.filter((resource) => resource !== 'rare')
+const CARGO_INPUTS = [...CARGO_OUTPUTS, 'food-source'] as const
+
 const PROCESSORS = [
   {module: 'hydroponics', recipe: 'cultivate'},
   {module: 'foundry', recipe: 'smelt'},
@@ -101,31 +104,36 @@ export const shipProduction = (state: GameState): ProductionResult => {
     return {conversion, id: entry.module, work}
   })
   const planned = resolveProduction(inventory, requests)
-  const output = RESOURCE_IDS.reduce(
-    (sum, id) => sum + planned.flows.reduce((total, flow) => total + (flow.produced[id] ?? 0), 0),
-    0,
-  )
-  const localUsed =
-    RESOURCE_IDS.reduce(
-      (sum, id) =>
-        sum +
-        Math.min(
-          state.cargo[id],
-          planned.flows.reduce((total, flow) => total + (flow.consumed[id] ?? 0), 0),
-        ),
+  const localStock = {...state.cargo, 'food-source': state.sources.food}
+  // Only onboard inputs free cargo space. Prorate them across all planned consumers.
+  const localShares = CARGO_INPUTS.map((resource) => {
+    const consumed = planned.flows.reduce(
+      (total, flow) => total + (flow.consumed[resource] ?? 0),
       0,
-    ) +
-    Math.min(
-      state.sources.food,
-      planned.flows.reduce((sum, flow) => sum + (flow.consumed['food-source'] ?? 0), 0),
     )
-  const gain = output - localUsed
-  const ratio =
-    gain > 0 ? Math.min(1, Math.max(0, cargoCapacity(state) - cargoSpace(state)) / gain) : 1
-  return ratio < 1
+    return {resource, share: consumed > localStock[resource] ? localStock[resource] / consumed : 1}
+  })
+  const cargoChanges = planned.flows.map((flow) => {
+    const produced = CARGO_OUTPUTS.reduce(
+      (sum, resource) => sum + (flow.produced[resource] ?? 0),
+      0,
+    )
+    const consumed = localShares.reduce(
+      (sum, {resource, share}) => sum + share * (flow.consumed[resource] ?? 0),
+      0,
+    )
+    return produced - consumed
+  })
+  const required = cargoChanges.reduce((sum, change) => sum + Math.max(0, change), 0)
+  const released = cargoChanges.reduce((sum, change) => sum + Math.max(0, -change), 0)
+  const space = Math.max(0, cargoCapacity(state) - cargoSpace(state) + released)
+  return required > space
     ? resolveProduction(
         inventory,
-        requests.map((request, index) => ({...request, work: planned.flows[index].work * ratio})),
+        requests.map((request, index) => ({
+          ...request,
+          work: planned.flows[index].work * (cargoChanges[index] > 0 ? space / required : 1),
+        })),
       )
     : planned
 }
