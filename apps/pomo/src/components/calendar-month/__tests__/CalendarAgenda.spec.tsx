@@ -73,3 +73,21 @@ it.each([' 2026-09-05T00:00:00Z', '2026-09-05T00:00:00Z ', '\t2026-09-05T09:00:0
     expect(screen.getByRole('listitem')).toHaveTextContent('9:00')
   },
 )
+
+it('should show only the selected-day portion of a timed event that crosses midnight', () => {
+  const source = {
+    ...event,
+    allDay: false,
+    end: '2026-09-04T00:30:00+09:00',
+    start: '2026-09-03T23:30:00+09:00',
+  }
+  const selectedEvents = groupCalendarEvents([source], ['2026-09-04'], 'Asia/Seoul').get(
+    '2026-09-04',
+  )!
+
+  render(() => <CalendarAgenda {...base} selectedEvents={selectedEvents} />)
+
+  const row = screen.getByRole('listitem')
+  expect(row).toHaveTextContent('12:30')
+  expect(row).not.toHaveTextContent('11:30')
+})

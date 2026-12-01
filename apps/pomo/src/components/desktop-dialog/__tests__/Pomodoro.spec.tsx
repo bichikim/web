@@ -1,6 +1,7 @@
 /** @vitest-environment jsdom */
 
-import {fireEvent, render, screen} from '@solidjs/testing-library'
+import {fireEvent, render, screen, waitFor} from '@solidjs/testing-library'
+import {PreferenceProvider} from 'src/hooks/use-preference'
 import {afterEach, beforeEach, expect, it, vi} from 'vitest'
 
 import {closeDesktopDialog} from '../../../features/desktop-mode/dialogs'
@@ -16,12 +17,16 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.clearAllMocks()
+  localStorage.clear()
 })
 
-it('should render the desktop Pomodoro content and close its native window', () => {
-  render(() => <DesktopPomodoroDialog />)
+it('should render the configured desktop Pomodoro style and close its native window', async () => {
+  localStorage.setItem('pomo:focus-room-scene-style:v1', JSON.stringify('scribble'))
+  render(() => <DesktopPomodoroDialog />, {wrapper: PreferenceProvider})
 
-  expect(PPomodoro).toHaveBeenCalledWith({desktopDialog: true})
+  const props = vi.mocked(PPomodoro).mock.lastCall?.[0]
+  expect(props?.desktopDialog).toBe(true)
+  await waitFor(() => expect(props?.sceneStyle).toBe('scribble'), {interval: 1})
 
   fireEvent.click(screen.getByRole('button'))
 

@@ -84,6 +84,7 @@ const activateAll = vi.fn(() => setIsStopped(false))
 const stopAll = vi.fn(() => setIsStopped(true))
 const controller: SoundEffectsController = {
   activate: activateAll,
+  activatePlayback: vi.fn(),
   effects: () => EFFECTS,
   getPlayback: () => playback,
   isStopped,

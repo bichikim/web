@@ -148,8 +148,8 @@ it.each([
   expect(events.startDelayedEndEvent).toHaveBeenCalledOnce()
 })
 
-it.each(['０', '１２１', '１.５'])(
-  'should reject invalid fullwidth duration %s after paste',
+it.each(['０', '１２１', '１.５', '1e2', '0x10'])(
+  'should reject invalid duration %s after paste',
   async (pasted) => {
     const events = createEvents()
     eventMocks.usePEvents.mockReturnValue(events)

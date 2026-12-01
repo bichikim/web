@@ -31,7 +31,7 @@ export const useCloudTextUsage = () => {
     })
   })
   return {
-    error: () => usage.error !== undefined,
+    error: () => usage.state === 'errored',
     usage: () => {
       const session = authentication.session()
       if (

@@ -1,6 +1,6 @@
 import {POMODORO_TIMER_LIMITS} from '../../features/pomodoro-timer/limits'
 import type {PomodoroTimerConfig} from '../../features/pomodoro-timer/model'
-import {normalizePasteNumericInput} from '@winter-love/supertonic/normalize-paste-numeric-input'
+import {parseDecimalInteger} from 'src/utils/parse-decimal-integer'
 
 export interface DurationDraft {
   /** 집중 시간의 분 단위 문자열. */
@@ -17,16 +17,11 @@ const MIN_DURATION_MINUTES = 1
 const MIN_FOCUS_SESSIONS = 1
 const SECONDS_PER_MINUTE = 60
 
-const parseDecimalInteger = (value: string): number => {
-  const normalized = normalizePasteNumericInput(value).trim()
-  return /^\+?\d+$/u.test(normalized) ? Number(normalized) : Number.NaN
-}
-
 const parseDurationMinutes = (value: string) => {
   const minutes = parseDecimalInteger(value)
 
   if (
-    !Number.isInteger(minutes) ||
+    minutes === undefined ||
     minutes < MIN_DURATION_MINUTES ||
     minutes > POMODORO_TIMER_LIMITS.maxDurationMinutes
   ) {
@@ -51,7 +46,7 @@ export const parseDurationDraft = (durationDraft: DurationDraft): PomodoroTimerC
     focusMinutes === null ||
     longBreakMinutes === null ||
     shortBreakMinutes === null ||
-    !Number.isInteger(sessionCount) ||
+    sessionCount === undefined ||
     sessionCount < MIN_FOCUS_SESSIONS ||
     sessionCount > POMODORO_TIMER_LIMITS.maxFocusSessions
   ) {

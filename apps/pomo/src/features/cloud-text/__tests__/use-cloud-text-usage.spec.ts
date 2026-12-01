@@ -47,9 +47,10 @@ it('should hide previous account usage until the newly signed-in account resolve
 })
 
 it('should expose a failed read and recover on a generation completion event', async () => {
+  const retry = createDeferred<CloudTextUsage>()
   vi.mocked(readCloudTextUsage)
     .mockRejectedValueOnce(new Error('Usage unavailable'))
-    .mockResolvedValueOnce(FIRST_USAGE)
+    .mockReturnValueOnce(retry.promise)
   const [session] = createSignal<AuthenticatedSession>({
     email: 'first@example.com',
     kind: 'authenticated',
@@ -60,6 +61,9 @@ it('should expose a failed read and recover on a generation completion event', a
   await waitFor(() => expect(result.error()).toBe(true), {interval: 1})
   expect(result.usage()).toBe(null)
   globalThis.dispatchEvent(new Event(CLOUD_TEXT_USAGE_EVENT))
+  expect(result.error()).toBe(false)
+  expect(result.usage()).toBeNull()
+  retry.resolve(FIRST_USAGE)
   await waitFor(() => expect(result.usage()).toEqual(FIRST_USAGE), {interval: 1})
   expect(result.error()).toBe(false)
 })

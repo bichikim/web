@@ -1,5 +1,6 @@
 import * as m from '@paraglide/message'
 import {createEffect, createMemo, createSignal, on, onCleanup, untrack} from 'solid-js'
+import {getAppLocale} from 'src/features/locale'
 import {isNonBlankString} from 'src/utils/is-non-blank-string'
 import {replaceBlobObjectUrl} from '../blob-object-url'
 
@@ -33,11 +34,7 @@ import {
 } from './dialogue-audio-runtime'
 import type {GeneratedDialogueAudio} from './generate-dialogue-audio'
 import {createPDialogueRepository} from './repository'
-import {
-  DEFAULT_FOCUS_ROOM_DIALOGUE_LANGUAGE,
-  MAXIMUM_DIALOGUE_TEXT_LENGTH,
-  type PDialogue,
-} from './schema'
+import {MAXIMUM_DIALOGUE_TEXT_LENGTH, type PDialogue} from './schema'
 import {DEFAULT_DIALOGUE_MODEL_ID, DEFAULT_DIALOGUE_VOICE_ID} from './speech-defaults'
 
 const MAXIMUM_PROGRESS = 100
@@ -54,9 +51,7 @@ interface DialogueAudioRequest {
 }
 
 const createSpeechSelection = () => {
-  const [language, setLanguage] = createSignal<SupertonicLanguage>(
-    DEFAULT_FOCUS_ROOM_DIALOGUE_LANGUAGE,
-  )
+  const [language, setLanguage] = createSignal<SupertonicLanguage>(getAppLocale())
   const [modelId, setModelId] = createSignal<SupertonicModelId>(DEFAULT_DIALOGUE_MODEL_ID)
   const [voiceId, setVoiceId] = createSignal<SupertonicVoiceId>(DEFAULT_DIALOGUE_VOICE_ID)
   return {language, modelId, setLanguage, setModelId, setVoiceId, voiceId}
@@ -242,7 +237,7 @@ export const usePDialogueEditor = (props: UsePDialogueEditorProps): PDialogueEdi
       clearGeneratedAudio()
       setRegeneratingSegmentIndex(null)
       setText('')
-      setLanguageSignal(DEFAULT_FOCUS_ROOM_DIALOGUE_LANGUAGE)
+      setLanguageSignal(getAppLocale())
       setModelIdSignal(DEFAULT_DIALOGUE_MODEL_ID)
       setVoiceIdSignal(DEFAULT_DIALOGUE_VOICE_ID)
       setEditorState({

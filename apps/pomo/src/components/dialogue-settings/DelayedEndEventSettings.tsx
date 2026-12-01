@@ -1,5 +1,5 @@
 import {createPendingSave} from 'src/features/pending-save'
-import {normalizePasteNumericInput} from '@winter-love/supertonic/normalize-paste-numeric-input'
+import {parseDecimalInteger} from 'src/utils/parse-decimal-integer'
 import {PButton} from 'src/components/p-button/PButton'
 import {PNumberInput} from 'src/components/p-number-input/PNumberInput'
 import {createEffect, createSignal, onCleanup, Show} from 'solid-js'
@@ -18,8 +18,8 @@ const MESSAGE_CLASS = 'm-0 text-sm leading-[1.5] text-muted-foreground'
 const SAVE_DEBOUNCE_MILLISECONDS = 500
 
 const parseDuration = (value: string) => {
-  const durationMinutes = Number(normalizePasteNumericInput(value))
-  return Number.isInteger(durationMinutes) &&
+  const durationMinutes = parseDecimalInteger(value)
+  return durationMinutes !== undefined &&
     durationMinutes >= MIN_DELAYED_END_EVENT_MINUTES &&
     durationMinutes <= MAX_DELAYED_END_EVENT_MINUTES
     ? durationMinutes
@@ -116,6 +116,7 @@ export const DelayedEndEventSettings = () => {
               min={MIN_DELAYED_END_EVENT_MINUTES}
               onInputValueChange={updateDuration}
               onValueChange={(value) => updateDuration(String(value))}
+              parseInput={parseDecimalInteger}
               step={1}
               type="text"
               unit={m.pomodoro_minute_suffix()}

@@ -41,6 +41,10 @@ it('should load memory assist content and close its native window', async () => 
 
   expect(PMemoryAssistTabList).toHaveBeenCalledOnce()
   expect(contentProps.calendarRevision).toBe(0)
+  const view = {month: new Date(2026, 9, 1), selectedDate: new Date(2026, 9, 8)}
+  expect(contentProps.onCalendarViewChange).toBeTypeOf('function')
+  contentProps.onCalendarViewChange?.(view)
+  expect(contentProps.calendarView).toEqual(view)
   if (contentProps.onRefreshCalendar === undefined) {
     throw new Error('Missing calendar refresh callback')
   }

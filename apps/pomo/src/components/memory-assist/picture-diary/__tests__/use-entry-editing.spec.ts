@@ -160,3 +160,20 @@ it('should expose synchronous entry validation failures without writing storage'
   expect(editing.editor()!.editingMessage).toBeUndefined()
   dispose()
 })
+
+it('should keep each edited diary draft until it is saved or cancelled', () => {
+  const {dispose, editing, repository} = setup()
+  const second = {...entry, id: 'another-entry'}
+  editing.editor()!.onTextChange('Edited first diary')
+  editing.open(second)
+  editing.editor()!.onTextChange('Edited second diary')
+  editing.open(entry)
+  expect(editing.editor()?.text).toBe('Edited first diary')
+  editing.editor()!.onCancelEdit()
+  editing.open(second)
+  expect(editing.editor()?.text).toBe('Edited second diary')
+  editing.open(entry)
+  expect(editing.editor()?.text).toBe(entry.text)
+  expect(repository.save).not.toHaveBeenCalled()
+  dispose()
+})
