@@ -1,5 +1,6 @@
 /* eslint-disable no-magic-numbers -- Damage, recovery and trap counts follow the duel rules. */
 import {
+  canBlockProjectile,
   describeMana,
   emptyMana,
   nearby,
@@ -186,12 +187,14 @@ function trapBolt(source: Side, index: number): Cast {
   }
 }
 
+const castGroupPriority = ([first]: Cast[]) => Number(first.target.side !== first.source)
+
 function resolveInstants(combat: Combat, casts: Cast[]): void {
   const {duel} = combat
-  const ordered = casts.toSorted(
-    (first, second) =>
-      Number(first.target.side !== first.source) - Number(second.target.side !== second.source),
-  )
+  const groups = Map.groupBy(casts, (cast) => cast.sequence ?? cast.uid)
+  const ordered = [...groups.values()]
+    .toSorted((first, second) => castGroupPriority(first) - castGroupPriority(second))
+    .flat()
   for (const cast of ordered) {
     const spell = findSpell(cast.id)
     if (spell.kind === 'summon') {
@@ -335,12 +338,13 @@ function augmentFlights(combat: Combat, casts: Cast[]): Cast[] {
 function impactBatch(combat: Combat, flights: Cast[], quick: boolean): void {
   const {duel} = combat
   for (const cast of flights) {
-    if (
-      cast.reachable &&
-      cast.target.position === 'center' &&
-      recordTrap(combat, cast.target.side, 'enemy-projectile')
-    ) {
-      duel.fighters[cast.target.side].guard += 3
+    if (cast.source !== cast.target.side && canBlockProjectile(cast)) {
+      const defender = duel.fighters[cast.target.side]
+      for (const trap of defender.traps.slice()) {
+        if (trap.id === 'enemy-projectile' && recordTrap(combat, defender.id, trap)) {
+          defender.guard += 3
+        }
+      }
     }
     combat.events.push({
       cast,

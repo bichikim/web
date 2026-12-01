@@ -390,6 +390,34 @@ describe('reviewed duel rules', () => {
 })
 
 describe('projectile reviews', () => {
+  it('should preserve a sequence that targets an opponent before an allied summon', () => {
+    const meteor = cast('meteor', 'enemy', 'front', 'overhead', 'small')
+    const boulder = cast('summon-boulder', 'self', 'front')
+    const secondTurn = step(step(step(createDuel(), boulder, meteor)))
+    const ally = secondTurn.summons.find(({spell}) => spell === 'summon-boulder')
+    const parts = [cast('fire-bolt', 'enemy'), cast('water-ball', ally?.id)]
+
+    expect(secondTurn.terrain.wizard.front?.status).toBe('burning')
+    const flight = step(secondTurn, {...cast('sequence'), parts})
+    expect(flight.flying.map(({id}) => id)).toEqual(['fire-bolt', 'water-ball'])
+    expect(step(flight).fighters.opponent.hp).toBe(15)
+  })
+
+  it('should spend both active detection traps on the same incoming projectile', () => {
+    const detection = cast('arm', 'enemy-projectile')
+    const armed = step(step(createDuel(), null, [detection, detection]))
+    const bolt = {...cast('stone-bont', 'enemy'), pierce: true}
+    const flight = step(armed, bolt)
+    const result = resolvePhase(flight, null, null)
+    if (!result.ok) {
+      throw new Error(result.message)
+    }
+
+    expect(result.duel.fighters.opponent.hp).toBe(armed.fighters.opponent.hp)
+    expect(result.duel.fighters.opponent.traps).toEqual([])
+    expect(result.events.filter(({kind}) => kind === 'trap')).toHaveLength(2)
+  })
+
   it.each([
     ['sequence', 5],
     ['independent orders', 6],

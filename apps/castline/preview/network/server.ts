@@ -247,10 +247,10 @@ function agentRooms(rooms: Rooms, placeOrder: PlaceOrder): AgentRooms {
       transferControl(room, seat)
       return readAgent(room, seat)
     },
-    wait: async (access, cursor, signal) => {
+    wait: async (access, cursor, signal, caller) => {
       const {room, seat} = authorizeAgent(access)
       if (room.duel.phase !== 'ended') {
-        await waits.wait(room.changes, seat.side, cursor, signal)
+        await waits.wait(room.changes, {caller, cursor, side: seat.side, signal})
       }
       return readAgent(room, seat)
     },

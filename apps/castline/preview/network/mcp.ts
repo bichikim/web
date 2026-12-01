@@ -64,7 +64,12 @@ export interface AgentRooms {
     input: AgentSubmission,
     caller: string,
   ): Promise<{ok: boolean; state: AgentState; error?: RoomResponse}>
-  wait(access: AgentAccess, cursor: number, signal: AbortSignal): Promise<AgentState>
+  wait(
+    access: AgentAccess,
+    cursor: number,
+    signal: AbortSignal,
+    caller: string,
+  ): Promise<AgentState>
   leave(access: AgentAccess): void
 }
 
@@ -191,7 +196,7 @@ function castlineServer(
     },
     async (input, {signal}) => {
       const deadline = AbortSignal.any([requestSignal, signal, AbortSignal.timeout(input.waitMs)])
-      return result(await rooms.wait(input, input.afterCursor, deadline))
+      return result(await rooms.wait(input, input.afterCursor, deadline, caller))
     },
   )
 

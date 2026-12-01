@@ -98,22 +98,42 @@ export function createField(scene) {
   const boulder = new THREE.DodecahedronGeometry(0.49, 0)
   const shell = new THREE.MeshStandardMaterial({roughness: 0.65})
 
+  function removeUnit(id, node) {
+    const materials = new Set()
+    node.traverse((child) => {
+      if (child.isMesh) {
+        if (child.geometry !== boulder && child.geometry !== gemstones) {
+          child.geometry.dispose()
+        }
+        materials.add(child.material)
+      }
+    })
+    for (const material of materials) {
+      material.dispose()
+    }
+    scene.remove(node)
+    units.delete(id)
+  }
+
   function update(state, time) {
     readiness.forEach((positions, side) =>
       positions.forEach((draw, index) => draw(state.terrain[sides[side]][slotNames[index]], time)),
     )
     const alive = new Set(state.summons.map(({id}) => id))
-    units.forEach((mesh, id) => {
+    units.forEach(({node}, id) => {
       if (!alive.has(id)) {
-        scene.remove(mesh)
-        units.delete(id)
+        removeUnit(id, node)
       }
     })
     for (const unit of state.summons) {
       const dragon = unit.spell === 'summon-dragon'
       const rock = unit.spell === 'summon-boulder'
-      let node = units.get(unit.id)
-      if (!node) {
+      const cached = units.get(unit.id)
+      let node = cached?.node
+      if (!cached || cached.spell !== unit.spell || cached.element !== unit.element) {
+        if (cached) {
+          removeUnit(unit.id, cached.node)
+        }
         node = dragon ? dragonModel() : new THREE.Mesh(rock ? boulder : gemstones, shell.clone())
         if (!dragon) {
           node.material.color.set(rock ? '#9a8a7d' : manaColors[unit.element])
@@ -122,7 +142,7 @@ export function createField(scene) {
           }
         }
         node.castShadow = true
-        units.set(unit.id, node)
+        units.set(unit.id, {element: unit.element, node, spell: unit.spell})
         scene.add(node)
       }
       const float = rock ? 0 : Math.sin(time * 5) * 0.048
