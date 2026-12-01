@@ -4,8 +4,9 @@ import {createServer, type RequestListener} from 'node:http'
 import {createServer as createTlsServer} from 'node:https'
 import {resolve} from 'node:path'
 import {isMainThread} from 'node:worker_threads'
-import {HostResourceBudget, MAX_HOST_CONNECTIONS} from './host-resource-budget'
+import {HostResourceBudget} from './host-resource-budget'
 import {createRoomHandler} from './server'
+import {HOST_HTTP_OPTIONS, limitHostSockets, TLS_HANDSHAKE_TIMEOUT} from './socket-admission'
 import {createStaticFiles} from './static-files'
 import {requireTlsForBind} from './transport'
 
@@ -44,9 +45,17 @@ if (isMainThread) {
   }
   const server =
     certFile && keyFile
-      ? createTlsServer({cert: await readFile(certFile), key: await readFile(keyFile)}, listener)
-      : createServer(listener)
-  server.maxConnections = MAX_HOST_CONNECTIONS
+      ? createTlsServer(
+          {
+            ...HOST_HTTP_OPTIONS,
+            cert: await readFile(certFile),
+            handshakeTimeout: TLS_HANDSHAKE_TIMEOUT,
+            key: await readFile(keyFile),
+          },
+          listener,
+        )
+      : createServer(HOST_HTTP_OPTIONS, listener)
+  limitHostSockets(server)
   const address = host.includes(':') ? `[${host}]` : host
   const scheme = secure ? 'https' : 'http'
   server.listen(port, host, () => console.log(`Castline · ${scheme}://${address}:${port}/`))
