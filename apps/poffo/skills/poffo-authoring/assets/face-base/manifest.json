@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "scope": "Face skin and separate outline only; no eyes, nose, mouth, hair, or ears.",
+  "source": {
+    "path": "apps/wallpaper-web/public/models/white-cat/model.poffo",
+    "sha256": "b00d31327c226eb9f28cb50675caaa482244dab07b81ce2f5efc1037145bcd9a"
+  },
+  "parts": [
+    {
+      "id": "ArtMesh390",
+      "role": "skin"
+    },
+    {
+      "id": "ArtMesh370",
+      "role": "outline"
+    }
+  ],
+  "documents": {
+    "neutral": "neutral.poffo",
+    "reference": "reference.poffo"
+  },
+  "overview": "overview.png",
+  "poses": {
+    "table": "poses.json",
+    "directory": "poses",
+    "parameterIds": {
+      "x": "ParamAngleX",
+      "y": "ParamAngleY",
+      "z": "ParamAngleZ"
+    },
+    "otherParameters": "document defaults",
+    "renderSize": {
+      "width": 913,
+      "height": 1024
+    },
+    "viewport": {
+      "width": 1421.371776383366,
+      "height": 1593.6136908582641
+    }
+  },
+  "preparation": "The reference retains the original face parts and ancestor rig. The neutral input bakes default ancestor deformation into document-space vertices and removes the rig. Both use the same cropped textures and remapped UVs. Pose images are actual Poffo GUI renders of the reference; artwork was not repainted.",
+  "sha256": {
+    "neutral.poffo": "7399a5c4fedcfca8af39ec621be123818182efeb3f77c1c0927ab862765d99ac",
+    "reference.poffo": "f6f67bd8b03a9e968872437969b5ee1fc161674e476b332f52ede018485c2507",
+    "overview.png": "b478b45a437b431d84a74c484dce6e163efeae8a708f10fe7d70ac757e3fd134",
+    "poses.json": "981c2e2aa6bb076efd914df8912e1fa5478832295b03d39c97ec3ceb017ed6fc",
+    "poses/neutral.png": "a4b8e4a4f8db4d0374635a9db3534699809e329611e57faad03f5a7c6ab6ee85",
+    "poses/x-negative.png": "fcaf77a7c90ff2384a58c46c79620caf6c9ade265f77ad8873ee90bc48af6b26",
+    "poses/x-positive.png": "e93fe0f31c51b710e157a4f354ad531839caea19e456938f38c40553ad0fe4d5",
+    "poses/y-negative.png": "3f795da95fd02b8941afb0e89222d351cdabacef6a40c45c144cdf4e2a3bc67e",
+    "poses/y-positive.png": "27e1675c8fc88392d0925de47c3a1a63d7b78248d0002c0c9d2ff9199c582efb",
+    "poses/z-negative.png": "2123c7c5b6ae631d297772a20e29171f8cda4ebf9e35bcb1d34a27033a44c597",
+    "poses/z-positive.png": "e362551f9d25c85678db135a59a3983e36eb63105e05ef67f26c0eb606972a27",
+    "poses/xy-negative-negative.png": "37e985e42f1034e0b0022c148b1242b47e3b6701f299e9625073a3c63fa46282",
+    "poses/xy-negative-positive.png": "f8ab92254bd1145cee3c29c32e9b21357761ef72d2c7d32e491c70a3b208dc5c",
+    "poses/xy-positive-negative.png": "fd619f3ee9cd60a64ba8d6185106cccbbb5bc49079c5556fa9aac1f33ccd8a2a",
+    "poses/xy-positive-positive.png": "59957edb586b596edf095acd448de7e2edd8ed3fd11e8355fb0b042e599d23da",
+    "rigging/structure.json": "e85bcb3b9f5cb66bf523985db0b084933e4116550ba0464bd4fc624795f0465a",
+    "rigging/structure.png": "9389b64e4fde84a71c026914bcb538d19eed5c78d71fc2900ae8334ac590f040",
+    "rigging/mesh.png": "0996c0b0612759821ed5f9167abfcbd342913f8c38cdb26c7ccffa9997920563",
+    "mesh/topology.json": "a46f24cf0da1bda901cd51deb23b529323ce6118a7e9d1269960fb926a869350",
+    "mesh/structure.png": "a0febecb68528143dcb9e3c4a09c7f0ef69987b82f21713a6b3660999b40f864",
+    "mesh/contact.png": "c125747cef53b61a839bb61988115fbf9570dc8d8082a5edb6c53eddccb24017",
+    "mesh/comparison.png": "ebcf13a82b5de0f720129ef34fce62b2a1539decfb67f5cc605e35f1f2aab84c"
+  },
+  "rigging": {
+    "guide": "../../references/rigging/face-reference.md",
+    "structure": "rigging/structure.json",
+    "hierarchyImage": "rigging/structure.png",
+    "meshImage": "rigging/mesh.png",
+    "kind": "Document-derived analysis of the bundled original reference rig; no repainted artwork or inferred anatomy.",
+    "mesh": {
+      "guide": "../../references/rigging/face-surface.md",
+      "topology": "mesh/topology.json",
+      "structureImage": "mesh/structure.png",
+      "contactImage": "mesh/contact.png",
+      "comparisonImage": "mesh/comparison.png",
+      "scope": "Measured White Cat topology with separate UV registration; diagnostic images use the previous dev and experimental controls, not a completed repair."
+    }
+  }
+}

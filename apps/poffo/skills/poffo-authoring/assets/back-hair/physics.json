@@ -1,0 +1,416 @@
+{
+  "chains": [
+    {
+      "id": "PhysicsSetting1",
+      "inputs": [
+        {
+          "axis": "x",
+          "parameterId": "ParamAngleX",
+          "reflect": false,
+          "weight": 0.3
+        },
+        {
+          "axis": "x",
+          "parameterId": "ParamAngleY",
+          "reflect": false,
+          "weight": 0.3
+        },
+        {
+          "axis": "angle",
+          "parameterId": "ParamAngleZ",
+          "reflect": false,
+          "weight": 0.6
+        },
+        {
+          "axis": "angle",
+          "parameterId": "ParamBreath",
+          "reflect": false,
+          "weight": 0.05
+        },
+        {
+          "axis": "x",
+          "parameterId": "Param115",
+          "reflect": false,
+          "weight": 0.4
+        }
+      ],
+      "normalization": {
+        "angle": {
+          "center": 0,
+          "maximum": 40,
+          "minimum": -40
+        },
+        "position": {
+          "center": 0,
+          "maximum": 30,
+          "minimum": -30
+        }
+      },
+      "outputs": [
+        {
+          "axis": "angle",
+          "parameterId": "Param22",
+          "pendulumIndex": 0,
+          "reflect": false,
+          "scale": 1,
+          "weight": 1
+        },
+        {
+          "axis": "angle",
+          "parameterId": "Param24",
+          "pendulumIndex": 1,
+          "reflect": false,
+          "scale": 1,
+          "weight": 1
+        },
+        {
+          "axis": "angle",
+          "parameterId": "Param23",
+          "pendulumIndex": 2,
+          "reflect": false,
+          "scale": 1,
+          "weight": 1
+        }
+      ],
+      "pendulums": [
+        {
+          "acceleration": 0.9,
+          "length": 10,
+          "mobility": 0.9,
+          "reaction": 0.9
+        },
+        {
+          "acceleration": 0.9,
+          "length": 10,
+          "mobility": 0.9,
+          "reaction": 0.9
+        },
+        {
+          "acceleration": 0.9,
+          "length": 10,
+          "mobility": 0.9,
+          "reaction": 0.9
+        },
+        {
+          "acceleration": 0.9,
+          "length": 10,
+          "mobility": 0.9,
+          "reaction": 0.9
+        },
+        {
+          "acceleration": 0.9,
+          "length": 10,
+          "mobility": 0.9,
+          "reaction": 0.9
+        }
+      ]
+    },
+    {
+      "id": "PhysicsSetting4",
+      "inputs": [
+        {
+          "axis": "x",
+          "parameterId": "ParamAngleX",
+          "reflect": false,
+          "weight": 0.3
+        },
+        {
+          "axis": "x",
+          "parameterId": "ParamAngleY",
+          "reflect": true,
+          "weight": 0.3
+        },
+        {
+          "axis": "angle",
+          "parameterId": "ParamAngleZ",
+          "reflect": false,
+          "weight": 0.6
+        },
+        {
+          "axis": "angle",
+          "parameterId": "ParamBreath",
+          "reflect": true,
+          "weight": 0.05
+        },
+        {
+          "axis": "x",
+          "parameterId": "Param115",
+          "reflect": true,
+          "weight": 0.4
+        }
+      ],
+      "normalization": {
+        "angle": {
+          "center": 0,
+          "maximum": 40,
+          "minimum": -40
+        },
+        "position": {
+          "center": 0,
+          "maximum": 30,
+          "minimum": -30
+        }
+      },
+      "outputs": [
+        {
+          "axis": "angle",
+          "parameterId": "Param19",
+          "pendulumIndex": 0,
+          "reflect": false,
+          "scale": 1,
+          "weight": 1
+        },
+        {
+          "axis": "angle",
+          "parameterId": "Param20",
+          "pendulumIndex": 1,
+          "reflect": false,
+          "scale": 1,
+          "weight": 1
+        },
+        {
+          "axis": "angle",
+          "parameterId": "Param21",
+          "pendulumIndex": 2,
+          "reflect": false,
+          "scale": 1,
+          "weight": 1
+        }
+      ],
+      "pendulums": [
+        {
+          "acceleration": 0.9,
+          "length": 10,
+          "mobility": 0.9,
+          "reaction": 0.9
+        },
+        {
+          "acceleration": 0.9,
+          "length": 10,
+          "mobility": 0.9,
+          "reaction": 0.9
+        },
+        {
+          "acceleration": 0.9,
+          "length": 10,
+          "mobility": 0.9,
+          "reaction": 0.9
+        },
+        {
+          "acceleration": 0.9,
+          "length": 10,
+          "mobility": 0.9,
+          "reaction": 0.9
+        },
+        {
+          "acceleration": 0.9,
+          "length": 10,
+          "mobility": 0.9,
+          "reaction": 0.9
+        }
+      ]
+    },
+    {
+      "id": "PhysicsSetting9",
+      "inputs": [
+        {
+          "axis": "x",
+          "parameterId": "ParamAngleX",
+          "reflect": false,
+          "weight": 1
+        },
+        {
+          "axis": "angle",
+          "parameterId": "ParamAngleZ",
+          "reflect": false,
+          "weight": 0.8
+        }
+      ],
+      "normalization": {
+        "angle": {
+          "center": 0,
+          "maximum": 20,
+          "minimum": -20
+        },
+        "position": {
+          "center": 0,
+          "maximum": 10,
+          "minimum": -10
+        }
+      },
+      "outputs": [
+        {
+          "axis": "angle",
+          "parameterId": "Param25",
+          "pendulumIndex": 0,
+          "reflect": false,
+          "scale": 1,
+          "weight": 1
+        },
+        {
+          "axis": "angle",
+          "parameterId": "Param26",
+          "pendulumIndex": 1,
+          "reflect": false,
+          "scale": 1,
+          "weight": 1
+        },
+        {
+          "axis": "angle",
+          "parameterId": "Param27",
+          "pendulumIndex": 2,
+          "reflect": false,
+          "scale": 1,
+          "weight": 1
+        }
+      ],
+      "pendulums": [
+        {
+          "acceleration": 0.9,
+          "length": 10,
+          "mobility": 0.9,
+          "reaction": 0.9
+        },
+        {
+          "acceleration": 0.9,
+          "length": 10,
+          "mobility": 0.9,
+          "reaction": 0.9
+        },
+        {
+          "acceleration": 0.9,
+          "length": 10,
+          "mobility": 0.9,
+          "reaction": 0.9
+        },
+        {
+          "acceleration": 0.9,
+          "length": 10,
+          "mobility": 0.9,
+          "reaction": 0.9
+        },
+        {
+          "acceleration": 0.9,
+          "length": 10,
+          "mobility": 0.9,
+          "reaction": 0.9
+        },
+        {
+          "acceleration": 0.9,
+          "length": 10,
+          "mobility": 0.9,
+          "reaction": 0.9
+        },
+        {
+          "acceleration": 0.9,
+          "length": 10,
+          "mobility": 0.9,
+          "reaction": 0.9
+        },
+        {
+          "acceleration": 0.9,
+          "length": 10,
+          "mobility": 0.9,
+          "reaction": 0.9
+        },
+        {
+          "acceleration": 0.9,
+          "length": 10,
+          "mobility": 0.9,
+          "reaction": 0.9
+        },
+        {
+          "acceleration": 0.9,
+          "length": 10,
+          "mobility": 0.9,
+          "reaction": 0.9
+        }
+      ]
+    },
+    {
+      "id": "PhysicsSetting10",
+      "inputs": [
+        {
+          "axis": "x",
+          "parameterId": "ParamAngleY",
+          "reflect": false,
+          "weight": 0.7
+        },
+        {
+          "axis": "angle",
+          "parameterId": "ParamBreath",
+          "reflect": false,
+          "weight": 0.1
+        }
+      ],
+      "normalization": {
+        "angle": {
+          "center": 0,
+          "maximum": 20,
+          "minimum": -20
+        },
+        "position": {
+          "center": 0,
+          "maximum": 20,
+          "minimum": -20
+        }
+      },
+      "outputs": [
+        {
+          "axis": "angle",
+          "parameterId": "Param28",
+          "pendulumIndex": 0,
+          "reflect": false,
+          "scale": 1,
+          "weight": 1
+        },
+        {
+          "axis": "angle",
+          "parameterId": "Param29",
+          "pendulumIndex": 1,
+          "reflect": false,
+          "scale": 1,
+          "weight": 1
+        },
+        {
+          "axis": "angle",
+          "parameterId": "Param30",
+          "pendulumIndex": 2,
+          "reflect": false,
+          "scale": 1,
+          "weight": 1
+        }
+      ],
+      "pendulums": [
+        {
+          "acceleration": 1.1,
+          "length": 10,
+          "mobility": 0.9,
+          "reaction": 0.9
+        },
+        {
+          "acceleration": 1.1,
+          "length": 10,
+          "mobility": 0.9,
+          "reaction": 0.9
+        },
+        {
+          "acceleration": 1.1,
+          "length": 10,
+          "mobility": 0.9,
+          "reaction": 0.9
+        },
+        {
+          "acceleration": 1.1,
+          "length": 10,
+          "mobility": 0.9,
+          "reaction": 0.9
+        }
+      ]
+    }
+  ],
+  "fps": 60,
+  "gravity": [0, 1],
+  "pendulums": [],
+  "wind": [0, 0]
+}

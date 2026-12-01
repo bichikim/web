@@ -1,0 +1,352 @@
+{
+  "renderCount": 34,
+  "renderer": "Local Poffo GUI Chromium WebGL",
+  "records": [
+    {
+      "name": "form--1-open-0",
+      "sha256": "6181d8f5f7de52212fb7f8dc898a06b24f6581687b54d1ed77ba4bf01aa3814a",
+      "parameters": {
+        "ParamMouthForm": -1,
+        "ParamMouthOpenY": 0
+      }
+    },
+    {
+      "name": "form--1-open-0.25",
+      "sha256": "55603a53fa1194136b3f37d108676a1314cf81d94907c6453e37b382c15091b8",
+      "parameters": {
+        "ParamMouthForm": -1,
+        "ParamMouthOpenY": 0.25
+      }
+    },
+    {
+      "name": "form--1-open-0.5",
+      "sha256": "2dfe30a733501bac11c742e7edecb55f4a56ad8b9e4c634b9acd06551ceadf0b",
+      "parameters": {
+        "ParamMouthForm": -1,
+        "ParamMouthOpenY": 0.5
+      }
+    },
+    {
+      "name": "form--1-open-1",
+      "sha256": "5faeed20ca62e6e1782d0c73af3a9c0e104a26f952c333cb1fa0fdb59baa4718",
+      "parameters": {
+        "ParamMouthForm": -1,
+        "ParamMouthOpenY": 1
+      }
+    },
+    {
+      "name": "form-0-open-0",
+      "sha256": "b6abf1904a57cad75c6f10220377b0c8d1126d390da23fdfd555960e2d8d0150",
+      "parameters": {
+        "ParamMouthForm": 0,
+        "ParamMouthOpenY": 0
+      }
+    },
+    {
+      "name": "form-0-open-0.25",
+      "sha256": "c7f40fbc606984ef982140b18679913ae175a5e26a52a75e6769670f27891a75",
+      "parameters": {
+        "ParamMouthForm": 0,
+        "ParamMouthOpenY": 0.25
+      }
+    },
+    {
+      "name": "form-0-open-0.5",
+      "sha256": "01ea0399604436a066fb42c4465101401bb5c0d4f64dbbcf4374467f9b45cd67",
+      "parameters": {
+        "ParamMouthForm": 0,
+        "ParamMouthOpenY": 0.5
+      }
+    },
+    {
+      "name": "form-0-open-1",
+      "sha256": "f8435defddca80a673855c24df8c59b1c0debef0ff0ff43852a1a8162e8aac2e",
+      "parameters": {
+        "ParamMouthForm": 0,
+        "ParamMouthOpenY": 1
+      }
+    },
+    {
+      "name": "form-1-open-0",
+      "sha256": "9c6a60c0aecf464462efa8e7d7d9c790da137b77b0a3e394d89389cb2e2bb42e",
+      "parameters": {
+        "ParamMouthForm": 1,
+        "ParamMouthOpenY": 0
+      }
+    },
+    {
+      "name": "form-1-open-0.25",
+      "sha256": "fa82a65c937467653157ac200da57e6e8a7bc1e2e693990fb3f596feacdd89e6",
+      "parameters": {
+        "ParamMouthForm": 1,
+        "ParamMouthOpenY": 0.25
+      }
+    },
+    {
+      "name": "form-1-open-0.5",
+      "sha256": "76bcabbb18a704c816fb0ca9a1b270aebef0723af44d77aa589c31783a4ee749",
+      "parameters": {
+        "ParamMouthForm": 1,
+        "ParamMouthOpenY": 0.5
+      }
+    },
+    {
+      "name": "form-1-open-1",
+      "sha256": "5e5fd1312a23aae0f37d9bf419a3a02ca7618e03cf5e6476890c2e5c372e0537",
+      "parameters": {
+        "ParamMouthForm": 1,
+        "ParamMouthOpenY": 1
+      }
+    },
+    {
+      "name": "head-neutral-open-0",
+      "sha256": "b6abf1904a57cad75c6f10220377b0c8d1126d390da23fdfd555960e2d8d0150",
+      "parameters": {
+        "ParamAngleX": 0,
+        "ParamAngleY": 0,
+        "ParamAngleZ": 0,
+        "ParamMouthOpenY": 0,
+        "ParamMouthForm": 0
+      }
+    },
+    {
+      "name": "head-x-negative-open-0",
+      "sha256": "7d80fa93f6af210146d46b6c726cd42ba71d72d93e43881af0d19fc0dbb4a693",
+      "parameters": {
+        "ParamAngleX": -30,
+        "ParamAngleY": 0,
+        "ParamAngleZ": 0,
+        "ParamMouthOpenY": 0,
+        "ParamMouthForm": 0
+      }
+    },
+    {
+      "name": "head-x-positive-open-0",
+      "sha256": "e17196e496f414881dc46165db0f3df5eb7841881bfbbe93cd20366d245ec214",
+      "parameters": {
+        "ParamAngleX": 30,
+        "ParamAngleY": 0,
+        "ParamAngleZ": 0,
+        "ParamMouthOpenY": 0,
+        "ParamMouthForm": 0
+      }
+    },
+    {
+      "name": "head-y-negative-open-0",
+      "sha256": "fa2a8f5a4836a744b67f69c5bccccaa7c63f2d5d759808bc72cdab035b92f74d",
+      "parameters": {
+        "ParamAngleX": 0,
+        "ParamAngleY": -30,
+        "ParamAngleZ": 0,
+        "ParamMouthOpenY": 0,
+        "ParamMouthForm": 0
+      }
+    },
+    {
+      "name": "head-y-positive-open-0",
+      "sha256": "99e47f0c3530b610e5b75b232c0706c24367180b5fe644bcb0d8e54e175f1c5c",
+      "parameters": {
+        "ParamAngleX": 0,
+        "ParamAngleY": 30,
+        "ParamAngleZ": 0,
+        "ParamMouthOpenY": 0,
+        "ParamMouthForm": 0
+      }
+    },
+    {
+      "name": "head-z-negative-open-0",
+      "sha256": "b2518db6e3755ae52e0fa1e80d6278fc4cbfc26d4ae56b8a9b375ab129b25214",
+      "parameters": {
+        "ParamAngleX": 0,
+        "ParamAngleY": 0,
+        "ParamAngleZ": -30,
+        "ParamMouthOpenY": 0,
+        "ParamMouthForm": 0
+      }
+    },
+    {
+      "name": "head-z-positive-open-0",
+      "sha256": "89a986757487959de882fd3f99b9c560292ac70b24c39b54b9a587f0b357d2c9",
+      "parameters": {
+        "ParamAngleX": 0,
+        "ParamAngleY": 0,
+        "ParamAngleZ": 30,
+        "ParamMouthOpenY": 0,
+        "ParamMouthForm": 0
+      }
+    },
+    {
+      "name": "head-xy-negative-negative-open-0",
+      "sha256": "2c8d54dc3e3915cb786fa658eeba465030826bee9e4d516587ba4fb3da6be0bb",
+      "parameters": {
+        "ParamAngleX": -30,
+        "ParamAngleY": -30,
+        "ParamAngleZ": 0,
+        "ParamMouthOpenY": 0,
+        "ParamMouthForm": 0
+      }
+    },
+    {
+      "name": "head-xy-negative-positive-open-0",
+      "sha256": "00c24404d392a7a9d71833a9b0d774e57c47c53ffc30749389406db1b2df5300",
+      "parameters": {
+        "ParamAngleX": -30,
+        "ParamAngleY": 30,
+        "ParamAngleZ": 0,
+        "ParamMouthOpenY": 0,
+        "ParamMouthForm": 0
+      }
+    },
+    {
+      "name": "head-xy-positive-negative-open-0",
+      "sha256": "f4578d7f3ebd67b41c2b6c4abea9c2a34611e7e641e8f98ff5481ab180f410ba",
+      "parameters": {
+        "ParamAngleX": 30,
+        "ParamAngleY": -30,
+        "ParamAngleZ": 0,
+        "ParamMouthOpenY": 0,
+        "ParamMouthForm": 0
+      }
+    },
+    {
+      "name": "head-xy-positive-positive-open-0",
+      "sha256": "f52dbc37c32a7b7e1b9cab8f946904dc5d2c1e81f9867a46cde509f9fcea7261",
+      "parameters": {
+        "ParamAngleX": 30,
+        "ParamAngleY": 30,
+        "ParamAngleZ": 0,
+        "ParamMouthOpenY": 0,
+        "ParamMouthForm": 0
+      }
+    },
+    {
+      "name": "head-neutral-open-1",
+      "sha256": "f8435defddca80a673855c24df8c59b1c0debef0ff0ff43852a1a8162e8aac2e",
+      "parameters": {
+        "ParamAngleX": 0,
+        "ParamAngleY": 0,
+        "ParamAngleZ": 0,
+        "ParamMouthOpenY": 1,
+        "ParamMouthForm": 0
+      }
+    },
+    {
+      "name": "head-x-negative-open-1",
+      "sha256": "86cc2c8f13c969443c698d51e493c620e7fb28970c1874d26e74a766d909f60a",
+      "parameters": {
+        "ParamAngleX": -30,
+        "ParamAngleY": 0,
+        "ParamAngleZ": 0,
+        "ParamMouthOpenY": 1,
+        "ParamMouthForm": 0
+      }
+    },
+    {
+      "name": "head-x-positive-open-1",
+      "sha256": "96805b143fe878251581b935d3162e06c53c8be5a096c8ffede9b62d647bcd28",
+      "parameters": {
+        "ParamAngleX": 30,
+        "ParamAngleY": 0,
+        "ParamAngleZ": 0,
+        "ParamMouthOpenY": 1,
+        "ParamMouthForm": 0
+      }
+    },
+    {
+      "name": "head-y-negative-open-1",
+      "sha256": "e7f5206340f2460fdb1d0e9e84e1249e2d206db5d1d779e2225620de19c1a7c4",
+      "parameters": {
+        "ParamAngleX": 0,
+        "ParamAngleY": -30,
+        "ParamAngleZ": 0,
+        "ParamMouthOpenY": 1,
+        "ParamMouthForm": 0
+      }
+    },
+    {
+      "name": "head-y-positive-open-1",
+      "sha256": "556b8a7a2b035305ff73d7abd9ba5e4dc4976be89c22b1858acf1f0895ec85e8",
+      "parameters": {
+        "ParamAngleX": 0,
+        "ParamAngleY": 30,
+        "ParamAngleZ": 0,
+        "ParamMouthOpenY": 1,
+        "ParamMouthForm": 0
+      }
+    },
+    {
+      "name": "head-z-negative-open-1",
+      "sha256": "7278fd672bafcd82bbd9c4be04f97691a3261e908cc83640415417330b623408",
+      "parameters": {
+        "ParamAngleX": 0,
+        "ParamAngleY": 0,
+        "ParamAngleZ": -30,
+        "ParamMouthOpenY": 1,
+        "ParamMouthForm": 0
+      }
+    },
+    {
+      "name": "head-z-positive-open-1",
+      "sha256": "21b02ce331d9d679098faf519e13110a23d82b7ace77a71affa386b52596cd75",
+      "parameters": {
+        "ParamAngleX": 0,
+        "ParamAngleY": 0,
+        "ParamAngleZ": 30,
+        "ParamMouthOpenY": 1,
+        "ParamMouthForm": 0
+      }
+    },
+    {
+      "name": "head-xy-negative-negative-open-1",
+      "sha256": "673cb1f5e657f84d7f77784f2e13350e94e477b47189e42fb17236a7f3a9d329",
+      "parameters": {
+        "ParamAngleX": -30,
+        "ParamAngleY": -30,
+        "ParamAngleZ": 0,
+        "ParamMouthOpenY": 1,
+        "ParamMouthForm": 0
+      }
+    },
+    {
+      "name": "head-xy-negative-positive-open-1",
+      "sha256": "700dc95253af4e5e9ec558994e895c6297fa25f385a6fddd2d52b38af6e842ab",
+      "parameters": {
+        "ParamAngleX": -30,
+        "ParamAngleY": 30,
+        "ParamAngleZ": 0,
+        "ParamMouthOpenY": 1,
+        "ParamMouthForm": 0
+      }
+    },
+    {
+      "name": "head-xy-positive-negative-open-1",
+      "sha256": "00ab0dad8fa72a3a95ba90418f5cd29416796285df2852fba0bddf100ba9a764",
+      "parameters": {
+        "ParamAngleX": 30,
+        "ParamAngleY": -30,
+        "ParamAngleZ": 0,
+        "ParamMouthOpenY": 1,
+        "ParamMouthForm": 0
+      }
+    },
+    {
+      "name": "head-xy-positive-positive-open-1",
+      "sha256": "13404c097cf25e4d8492d8ddb72a3233cf91881f928efbfcf23fe433547eecff",
+      "parameters": {
+        "ParamAngleX": 30,
+        "ParamAngleY": 30,
+        "ParamAngleZ": 0,
+        "ParamMouthOpenY": 1,
+        "ParamMouthForm": 0
+      }
+    }
+  ],
+  "crop": {
+    "x": 373,
+    "y": 679,
+    "width": 162,
+    "height": 123
+  },
+  "allArtifactHashesMatch": true,
+  "limit": "Capture hashes prove provenance. Visual quality and continuous motion are reviewed separately."
+}

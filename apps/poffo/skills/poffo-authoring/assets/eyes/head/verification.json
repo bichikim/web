@@ -1,0 +1,1612 @@
+{
+  "version": 1,
+  "scope": "Static head-rotation reference: 11 head poses at gaze zero, eye-only and face context; all 11 at half and closed too. No continuous playback proof.",
+  "renderer": "Local Poffo GUI Chromium WebGL via recipe view.render",
+  "referenceSha256": "c2d8aa55ad343db198a410d780fe9950db73e8a56e8419906db5d9db923d1f49",
+  "renderCount": 44,
+  "records": [
+    {
+      "mode": "face",
+      "name": "neutral",
+      "parameters": {
+        "ParamAngleX": 0,
+        "ParamAngleY": 0,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamEyeLSmile": 0,
+        "ParamEyeRSmile": 0,
+        "ParamEyeBallX": 0,
+        "ParamEyeBallY": 0
+      },
+      "sha256": "92e2a5b59da610ead342bed758479721b773d6661ff1a679cb0339ff8adadd01",
+      "width": 1812,
+      "height": 1878,
+      "alphaPixels": 1434573,
+      "cyanPixels": 13662,
+      "bounds": {
+        "left": 301,
+        "top": 124,
+        "right": 1509,
+        "bottom": 1674
+      },
+      "image": "poses/face/neutral.png"
+    },
+    {
+      "mode": "face",
+      "name": "x-negative",
+      "parameters": {
+        "ParamAngleX": -30,
+        "ParamAngleY": 0,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamEyeLSmile": 0,
+        "ParamEyeRSmile": 0,
+        "ParamEyeBallX": 0,
+        "ParamEyeBallY": 0
+      },
+      "sha256": "e4e2fc73461f035ff3bced5a1d03b9cbf3ec4969c0065dd432efe2acf48473d5",
+      "width": 1812,
+      "height": 1878,
+      "alphaPixels": 1378421,
+      "cyanPixels": 11592,
+      "bounds": {
+        "left": 207,
+        "top": 124,
+        "right": 1395,
+        "bottom": 1674
+      },
+      "image": "poses/face/x-negative.png"
+    },
+    {
+      "mode": "face",
+      "name": "x-positive",
+      "parameters": {
+        "ParamAngleX": 30,
+        "ParamAngleY": 0,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamEyeLSmile": 0,
+        "ParamEyeRSmile": 0,
+        "ParamEyeBallX": 0,
+        "ParamEyeBallY": 0
+      },
+      "sha256": "c8c4e8c45ca619c993d21aa89f827a2d7dc3230437a0c1bfd93235725a6c27ae",
+      "width": 1812,
+      "height": 1878,
+      "alphaPixels": 1378639,
+      "cyanPixels": 11627,
+      "bounds": {
+        "left": 415,
+        "top": 124,
+        "right": 1603,
+        "bottom": 1674
+      },
+      "image": "poses/face/x-positive.png"
+    },
+    {
+      "mode": "face",
+      "name": "y-negative",
+      "parameters": {
+        "ParamAngleX": 0,
+        "ParamAngleY": -30,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamEyeLSmile": 0,
+        "ParamEyeRSmile": 0,
+        "ParamEyeBallX": 0,
+        "ParamEyeBallY": 0
+      },
+      "sha256": "b9660aa9aa459886855b2ba030896fc77f9a451a0145afbcb4a45c154873e935",
+      "width": 1812,
+      "height": 1878,
+      "alphaPixels": 1353771,
+      "cyanPixels": 12380,
+      "bounds": {
+        "left": 301,
+        "top": 292,
+        "right": 1509,
+        "bottom": 1765
+      },
+      "image": "poses/face/y-negative.png"
+    },
+    {
+      "mode": "face",
+      "name": "y-positive",
+      "parameters": {
+        "ParamAngleX": 0,
+        "ParamAngleY": 30,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamEyeLSmile": 0,
+        "ParamEyeRSmile": 0,
+        "ParamEyeBallX": 0,
+        "ParamEyeBallY": 0
+      },
+      "sha256": "d0b544de663b3fdd9fc9e7baddc718fb83bcddde586b0aa802253644852747e7",
+      "width": 1812,
+      "height": 1878,
+      "alphaPixels": 1396397,
+      "cyanPixels": 13602,
+      "bounds": {
+        "left": 301,
+        "top": 114,
+        "right": 1509,
+        "bottom": 1617
+      },
+      "image": "poses/face/y-positive.png"
+    },
+    {
+      "mode": "face",
+      "name": "z-negative",
+      "parameters": {
+        "ParamAngleX": 0,
+        "ParamAngleY": 0,
+        "ParamAngleZ": -30,
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamEyeLSmile": 0,
+        "ParamEyeRSmile": 0,
+        "ParamEyeBallX": 0,
+        "ParamEyeBallY": 0
+      },
+      "sha256": "e3dae446891768345bfa8ee13b89e4b74af5fd5bb20b8e69c187435b77cc9789",
+      "width": 1812,
+      "height": 1878,
+      "alphaPixels": 1434423,
+      "cyanPixels": 13670,
+      "bounds": {
+        "left": 113,
+        "top": 139,
+        "right": 1332,
+        "bottom": 1674
+      },
+      "image": "poses/face/z-negative.png"
+    },
+    {
+      "mode": "face",
+      "name": "z-positive",
+      "parameters": {
+        "ParamAngleX": 0,
+        "ParamAngleY": 0,
+        "ParamAngleZ": 30,
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamEyeLSmile": 0,
+        "ParamEyeRSmile": 0,
+        "ParamEyeBallX": 0,
+        "ParamEyeBallY": 0
+      },
+      "sha256": "4c9cf005368f8347bfaa2217ba6adbb0b544d0a728563e22ddece1161a87b5c7",
+      "width": 1812,
+      "height": 1878,
+      "alphaPixels": 1434440,
+      "cyanPixels": 13715,
+      "bounds": {
+        "left": 479,
+        "top": 138,
+        "right": 1698,
+        "bottom": 1673
+      },
+      "image": "poses/face/z-positive.png"
+    },
+    {
+      "mode": "face",
+      "name": "xy-negative-negative",
+      "parameters": {
+        "ParamAngleX": -30,
+        "ParamAngleY": -30,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamEyeLSmile": 0,
+        "ParamEyeRSmile": 0,
+        "ParamEyeBallX": 0,
+        "ParamEyeBallY": 0
+      },
+      "sha256": "e6497d65c8eeb83dbab7ba962ca7a5bfe5ad1d919bdf7326163ae51762cd4a1a",
+      "width": 1812,
+      "height": 1878,
+      "alphaPixels": 1302203,
+      "cyanPixels": 10425,
+      "bounds": {
+        "left": 208,
+        "top": 292,
+        "right": 1396,
+        "bottom": 1756
+      },
+      "image": "poses/face/xy-negative-negative.png"
+    },
+    {
+      "mode": "face",
+      "name": "xy-negative-positive",
+      "parameters": {
+        "ParamAngleX": -30,
+        "ParamAngleY": 30,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamEyeLSmile": 0,
+        "ParamEyeRSmile": 0,
+        "ParamEyeBallX": 0,
+        "ParamEyeBallY": 0
+      },
+      "sha256": "66342ec21ca79f317cf6de1ad7d027f6b879ce83b57a3f196722d5625a2f3031",
+      "width": 1812,
+      "height": 1878,
+      "alphaPixels": 1340755,
+      "cyanPixels": 10846,
+      "bounds": {
+        "left": 206,
+        "top": 114,
+        "right": 1395,
+        "bottom": 1624
+      },
+      "image": "poses/face/xy-negative-positive.png"
+    },
+    {
+      "mode": "face",
+      "name": "xy-positive-negative",
+      "parameters": {
+        "ParamAngleX": 30,
+        "ParamAngleY": -30,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamEyeLSmile": 0,
+        "ParamEyeRSmile": 0,
+        "ParamEyeBallX": 0,
+        "ParamEyeBallY": 0
+      },
+      "sha256": "eaf5d55cc5c00ec9375bcb8232f395dcdede311959cdcf56a8d0a8404f796f7e",
+      "width": 1812,
+      "height": 1878,
+      "alphaPixels": 1302499,
+      "cyanPixels": 10417,
+      "bounds": {
+        "left": 415,
+        "top": 292,
+        "right": 1603,
+        "bottom": 1756
+      },
+      "image": "poses/face/xy-positive-negative.png"
+    },
+    {
+      "mode": "face",
+      "name": "xy-positive-positive",
+      "parameters": {
+        "ParamAngleX": 30,
+        "ParamAngleY": 30,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamEyeLSmile": 0,
+        "ParamEyeRSmile": 0,
+        "ParamEyeBallX": 0,
+        "ParamEyeBallY": 0
+      },
+      "sha256": "a459fece75a69c8676c6100b2b5d715c92c0a448649021b2aba923b05a58a222",
+      "width": 1812,
+      "height": 1878,
+      "alphaPixels": 1340973,
+      "cyanPixels": 10915,
+      "bounds": {
+        "left": 415,
+        "top": 114,
+        "right": 1605,
+        "bottom": 1624
+      },
+      "image": "poses/face/xy-positive-positive.png"
+    },
+    {
+      "mode": "face",
+      "name": "half-neutral",
+      "parameters": {
+        "ParamAngleX": 0,
+        "ParamAngleY": 0,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 0.5,
+        "ParamEyeROpen": 0.5,
+        "ParamEyeLSmile": 0,
+        "ParamEyeRSmile": 0,
+        "ParamEyeBallX": 0,
+        "ParamEyeBallY": 0
+      },
+      "sha256": "f5e4bf96eaf843b07cdbd35f22e6a2ff54316a85b55f654673c436d1e9c1d907",
+      "width": 1812,
+      "height": 1878,
+      "alphaPixels": 1434463,
+      "cyanPixels": 3240,
+      "bounds": {
+        "left": 301,
+        "top": 124,
+        "right": 1509,
+        "bottom": 1674
+      },
+      "image": null
+    },
+    {
+      "mode": "face",
+      "name": "half-x-negative",
+      "parameters": {
+        "ParamAngleX": -30,
+        "ParamAngleY": 0,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 0.5,
+        "ParamEyeROpen": 0.5,
+        "ParamEyeLSmile": 0,
+        "ParamEyeRSmile": 0,
+        "ParamEyeBallX": 0,
+        "ParamEyeBallY": 0
+      },
+      "sha256": "a2b5dce86298c312e5217217d5e88f68fafa2f646b6314ac8366d58baa9d66dd",
+      "width": 1812,
+      "height": 1878,
+      "alphaPixels": 1378443,
+      "cyanPixels": 2673,
+      "bounds": {
+        "left": 207,
+        "top": 124,
+        "right": 1395,
+        "bottom": 1674
+      },
+      "image": null
+    },
+    {
+      "mode": "face",
+      "name": "half-x-positive",
+      "parameters": {
+        "ParamAngleX": 30,
+        "ParamAngleY": 0,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 0.5,
+        "ParamEyeROpen": 0.5,
+        "ParamEyeLSmile": 0,
+        "ParamEyeRSmile": 0,
+        "ParamEyeBallX": 0,
+        "ParamEyeBallY": 0
+      },
+      "sha256": "6896c0a2c63b7f82de3c342cc6135944946f00787f85933bb31e14b2033030d8",
+      "width": 1812,
+      "height": 1878,
+      "alphaPixels": 1378666,
+      "cyanPixels": 2740,
+      "bounds": {
+        "left": 415,
+        "top": 124,
+        "right": 1603,
+        "bottom": 1674
+      },
+      "image": null
+    },
+    {
+      "mode": "face",
+      "name": "half-y-negative",
+      "parameters": {
+        "ParamAngleX": 0,
+        "ParamAngleY": -30,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 0.5,
+        "ParamEyeROpen": 0.5,
+        "ParamEyeLSmile": 0,
+        "ParamEyeRSmile": 0,
+        "ParamEyeBallX": 0,
+        "ParamEyeBallY": 0
+      },
+      "sha256": "04ac2c7dab9e17328c4155c1e0b175f7f4c70fd208d3353188cb19dade4307b8",
+      "width": 1812,
+      "height": 1878,
+      "alphaPixels": 1353727,
+      "cyanPixels": 2957,
+      "bounds": {
+        "left": 301,
+        "top": 292,
+        "right": 1509,
+        "bottom": 1765
+      },
+      "image": null
+    },
+    {
+      "mode": "face",
+      "name": "half-y-positive",
+      "parameters": {
+        "ParamAngleX": 0,
+        "ParamAngleY": 30,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 0.5,
+        "ParamEyeROpen": 0.5,
+        "ParamEyeLSmile": 0,
+        "ParamEyeRSmile": 0,
+        "ParamEyeBallX": 0,
+        "ParamEyeBallY": 0
+      },
+      "sha256": "ceaa6c556050e807d74b76d2233f05ad8934d0382377da151abc2170f92215c9",
+      "width": 1812,
+      "height": 1878,
+      "alphaPixels": 1396377,
+      "cyanPixels": 3197,
+      "bounds": {
+        "left": 301,
+        "top": 114,
+        "right": 1509,
+        "bottom": 1617
+      },
+      "image": null
+    },
+    {
+      "mode": "face",
+      "name": "half-z-negative",
+      "parameters": {
+        "ParamAngleX": 0,
+        "ParamAngleY": 0,
+        "ParamAngleZ": -30,
+        "ParamEyeLOpen": 0.5,
+        "ParamEyeROpen": 0.5,
+        "ParamEyeLSmile": 0,
+        "ParamEyeRSmile": 0,
+        "ParamEyeBallX": 0,
+        "ParamEyeBallY": 0
+      },
+      "sha256": "921f9ebfbeba08a5157ff3e7232efa0d3ac61a22a8d902808fe682fe034093cd",
+      "width": 1812,
+      "height": 1878,
+      "alphaPixels": 1434312,
+      "cyanPixels": 3242,
+      "bounds": {
+        "left": 113,
+        "top": 139,
+        "right": 1332,
+        "bottom": 1674
+      },
+      "image": null
+    },
+    {
+      "mode": "face",
+      "name": "half-z-positive",
+      "parameters": {
+        "ParamAngleX": 0,
+        "ParamAngleY": 0,
+        "ParamAngleZ": 30,
+        "ParamEyeLOpen": 0.5,
+        "ParamEyeROpen": 0.5,
+        "ParamEyeLSmile": 0,
+        "ParamEyeRSmile": 0,
+        "ParamEyeBallX": 0,
+        "ParamEyeBallY": 0
+      },
+      "sha256": "67ad473920eea5babf882a9c797b36698943ee2d802ea374e050bd4a6b8cf65f",
+      "width": 1812,
+      "height": 1878,
+      "alphaPixels": 1434332,
+      "cyanPixels": 3257,
+      "bounds": {
+        "left": 479,
+        "top": 138,
+        "right": 1698,
+        "bottom": 1673
+      },
+      "image": null
+    },
+    {
+      "mode": "face",
+      "name": "half-xy-negative-negative",
+      "parameters": {
+        "ParamAngleX": -30,
+        "ParamAngleY": -30,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 0.5,
+        "ParamEyeROpen": 0.5,
+        "ParamEyeLSmile": 0,
+        "ParamEyeRSmile": 0,
+        "ParamEyeBallX": 0,
+        "ParamEyeBallY": 0
+      },
+      "sha256": "897c57fe73aca6d05cf90023760293e3d9c617e79da861b248c7bc5cd040314e",
+      "width": 1812,
+      "height": 1878,
+      "alphaPixels": 1302203,
+      "cyanPixels": 2412,
+      "bounds": {
+        "left": 208,
+        "top": 292,
+        "right": 1396,
+        "bottom": 1756
+      },
+      "image": null
+    },
+    {
+      "mode": "face",
+      "name": "half-xy-negative-positive",
+      "parameters": {
+        "ParamAngleX": -30,
+        "ParamAngleY": 30,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 0.5,
+        "ParamEyeROpen": 0.5,
+        "ParamEyeLSmile": 0,
+        "ParamEyeRSmile": 0,
+        "ParamEyeBallX": 0,
+        "ParamEyeBallY": 0
+      },
+      "sha256": "07e39c7ad96d5cd5053b341c40d15af6e80a30cc6652ecb9147e5d534702dd07",
+      "width": 1812,
+      "height": 1878,
+      "alphaPixels": 1340724,
+      "cyanPixels": 2472,
+      "bounds": {
+        "left": 206,
+        "top": 114,
+        "right": 1395,
+        "bottom": 1624
+      },
+      "image": null
+    },
+    {
+      "mode": "face",
+      "name": "half-xy-positive-negative",
+      "parameters": {
+        "ParamAngleX": 30,
+        "ParamAngleY": -30,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 0.5,
+        "ParamEyeROpen": 0.5,
+        "ParamEyeLSmile": 0,
+        "ParamEyeRSmile": 0,
+        "ParamEyeBallX": 0,
+        "ParamEyeBallY": 0
+      },
+      "sha256": "9b7b42fe809be2c4dcf0869de33a1337704a6f9818fce497aa32933e08716457",
+      "width": 1812,
+      "height": 1878,
+      "alphaPixels": 1302499,
+      "cyanPixels": 2488,
+      "bounds": {
+        "left": 415,
+        "top": 292,
+        "right": 1603,
+        "bottom": 1756
+      },
+      "image": null
+    },
+    {
+      "mode": "face",
+      "name": "half-xy-positive-positive",
+      "parameters": {
+        "ParamAngleX": 30,
+        "ParamAngleY": 30,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 0.5,
+        "ParamEyeROpen": 0.5,
+        "ParamEyeLSmile": 0,
+        "ParamEyeRSmile": 0,
+        "ParamEyeBallX": 0,
+        "ParamEyeBallY": 0
+      },
+      "sha256": "3e46e60dcefee87d3d10e56576648edd40d926aa471e23f29040c31f6ddbcf5e",
+      "width": 1812,
+      "height": 1878,
+      "alphaPixels": 1340949,
+      "cyanPixels": 2560,
+      "bounds": {
+        "left": 415,
+        "top": 114,
+        "right": 1605,
+        "bottom": 1624
+      },
+      "image": null
+    },
+    {
+      "mode": "face",
+      "name": "closed-neutral",
+      "parameters": {
+        "ParamAngleX": 0,
+        "ParamAngleY": 0,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 0,
+        "ParamEyeROpen": 0,
+        "ParamEyeLSmile": 0,
+        "ParamEyeRSmile": 0,
+        "ParamEyeBallX": 0,
+        "ParamEyeBallY": 0
+      },
+      "sha256": "f8f442795c0840fa5aadb69a82bd1c4a68dcdc259ffc05de82e3ba62d7c2a94d",
+      "width": 1812,
+      "height": 1878,
+      "alphaPixels": 1434458,
+      "cyanPixels": 0,
+      "bounds": {
+        "left": 301,
+        "top": 124,
+        "right": 1509,
+        "bottom": 1674
+      },
+      "image": null
+    },
+    {
+      "mode": "face",
+      "name": "closed-x-negative",
+      "parameters": {
+        "ParamAngleX": -30,
+        "ParamAngleY": 0,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 0,
+        "ParamEyeROpen": 0,
+        "ParamEyeLSmile": 0,
+        "ParamEyeRSmile": 0,
+        "ParamEyeBallX": 0,
+        "ParamEyeBallY": 0
+      },
+      "sha256": "24408eeed6ca1f6e193d109025406e276cf95c4461c85b5055e298a1b9a50f2d",
+      "width": 1812,
+      "height": 1878,
+      "alphaPixels": 1378578,
+      "cyanPixels": 0,
+      "bounds": {
+        "left": 207,
+        "top": 124,
+        "right": 1395,
+        "bottom": 1674
+      },
+      "image": null
+    },
+    {
+      "mode": "face",
+      "name": "closed-x-positive",
+      "parameters": {
+        "ParamAngleX": 30,
+        "ParamAngleY": 0,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 0,
+        "ParamEyeROpen": 0,
+        "ParamEyeLSmile": 0,
+        "ParamEyeRSmile": 0,
+        "ParamEyeBallX": 0,
+        "ParamEyeBallY": 0
+      },
+      "sha256": "00d00626ddd1aabd014020900fc9ce35044bb09b27e975c21b52a39f0f03f2ac",
+      "width": 1812,
+      "height": 1878,
+      "alphaPixels": 1378810,
+      "cyanPixels": 0,
+      "bounds": {
+        "left": 415,
+        "top": 124,
+        "right": 1603,
+        "bottom": 1674
+      },
+      "image": null
+    },
+    {
+      "mode": "face",
+      "name": "closed-y-negative",
+      "parameters": {
+        "ParamAngleX": 0,
+        "ParamAngleY": -30,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 0,
+        "ParamEyeROpen": 0,
+        "ParamEyeLSmile": 0,
+        "ParamEyeRSmile": 0,
+        "ParamEyeBallX": 0,
+        "ParamEyeBallY": 0
+      },
+      "sha256": "169bac313c979590bb29a2d2f2bef3105fe6c90c19925721370b10c3924d5127",
+      "width": 1812,
+      "height": 1878,
+      "alphaPixels": 1353726,
+      "cyanPixels": 0,
+      "bounds": {
+        "left": 301,
+        "top": 292,
+        "right": 1509,
+        "bottom": 1765
+      },
+      "image": null
+    },
+    {
+      "mode": "face",
+      "name": "closed-y-positive",
+      "parameters": {
+        "ParamAngleX": 0,
+        "ParamAngleY": 30,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 0,
+        "ParamEyeROpen": 0,
+        "ParamEyeLSmile": 0,
+        "ParamEyeRSmile": 0,
+        "ParamEyeBallX": 0,
+        "ParamEyeBallY": 0
+      },
+      "sha256": "b60f6cb66126a34b6b524d3cba1a20410d8aacd0411b4b890f19617cc1468193",
+      "width": 1812,
+      "height": 1878,
+      "alphaPixels": 1396377,
+      "cyanPixels": 0,
+      "bounds": {
+        "left": 301,
+        "top": 114,
+        "right": 1509,
+        "bottom": 1617
+      },
+      "image": null
+    },
+    {
+      "mode": "face",
+      "name": "closed-z-negative",
+      "parameters": {
+        "ParamAngleX": 0,
+        "ParamAngleY": 0,
+        "ParamAngleZ": -30,
+        "ParamEyeLOpen": 0,
+        "ParamEyeROpen": 0,
+        "ParamEyeLSmile": 0,
+        "ParamEyeRSmile": 0,
+        "ParamEyeBallX": 0,
+        "ParamEyeBallY": 0
+      },
+      "sha256": "96cf5cfd8003cbdd1fa2abdba579d0150ac6fa4c1e22c03bac42806575d56f0a",
+      "width": 1812,
+      "height": 1878,
+      "alphaPixels": 1434311,
+      "cyanPixels": 0,
+      "bounds": {
+        "left": 113,
+        "top": 139,
+        "right": 1332,
+        "bottom": 1674
+      },
+      "image": null
+    },
+    {
+      "mode": "face",
+      "name": "closed-z-positive",
+      "parameters": {
+        "ParamAngleX": 0,
+        "ParamAngleY": 0,
+        "ParamAngleZ": 30,
+        "ParamEyeLOpen": 0,
+        "ParamEyeROpen": 0,
+        "ParamEyeLSmile": 0,
+        "ParamEyeRSmile": 0,
+        "ParamEyeBallX": 0,
+        "ParamEyeBallY": 0
+      },
+      "sha256": "feeab6c92bf49debf444f210d7620aedaf6ef382bfd99db500ce52091eefb9c0",
+      "width": 1812,
+      "height": 1878,
+      "alphaPixels": 1434330,
+      "cyanPixels": 0,
+      "bounds": {
+        "left": 479,
+        "top": 138,
+        "right": 1698,
+        "bottom": 1673
+      },
+      "image": null
+    },
+    {
+      "mode": "face",
+      "name": "closed-xy-negative-negative",
+      "parameters": {
+        "ParamAngleX": -30,
+        "ParamAngleY": -30,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 0,
+        "ParamEyeROpen": 0,
+        "ParamEyeLSmile": 0,
+        "ParamEyeRSmile": 0,
+        "ParamEyeBallX": 0,
+        "ParamEyeBallY": 0
+      },
+      "sha256": "0f55bcab976d78d428550469dd3da318f5b64fd1bc36381b937141c89e7e8e0c",
+      "width": 1812,
+      "height": 1878,
+      "alphaPixels": 1302203,
+      "cyanPixels": 0,
+      "bounds": {
+        "left": 208,
+        "top": 292,
+        "right": 1396,
+        "bottom": 1756
+      },
+      "image": null
+    },
+    {
+      "mode": "face",
+      "name": "closed-xy-negative-positive",
+      "parameters": {
+        "ParamAngleX": -30,
+        "ParamAngleY": 30,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 0,
+        "ParamEyeROpen": 0,
+        "ParamEyeLSmile": 0,
+        "ParamEyeRSmile": 0,
+        "ParamEyeBallX": 0,
+        "ParamEyeBallY": 0
+      },
+      "sha256": "094f8c7f95dd3ff3840d5802a637c78259bf4a234119af0c6ff7f5e777c56d0b",
+      "width": 1812,
+      "height": 1878,
+      "alphaPixels": 1340740,
+      "cyanPixels": 0,
+      "bounds": {
+        "left": 206,
+        "top": 114,
+        "right": 1395,
+        "bottom": 1624
+      },
+      "image": null
+    },
+    {
+      "mode": "face",
+      "name": "closed-xy-positive-negative",
+      "parameters": {
+        "ParamAngleX": 30,
+        "ParamAngleY": -30,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 0,
+        "ParamEyeROpen": 0,
+        "ParamEyeLSmile": 0,
+        "ParamEyeRSmile": 0,
+        "ParamEyeBallX": 0,
+        "ParamEyeBallY": 0
+      },
+      "sha256": "147f9c952938f260bf5942b3bddb957a1780491a16b1946566961702d0971f13",
+      "width": 1812,
+      "height": 1878,
+      "alphaPixels": 1302499,
+      "cyanPixels": 0,
+      "bounds": {
+        "left": 415,
+        "top": 292,
+        "right": 1603,
+        "bottom": 1756
+      },
+      "image": null
+    },
+    {
+      "mode": "face",
+      "name": "closed-xy-positive-positive",
+      "parameters": {
+        "ParamAngleX": 30,
+        "ParamAngleY": 30,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 0,
+        "ParamEyeROpen": 0,
+        "ParamEyeLSmile": 0,
+        "ParamEyeRSmile": 0,
+        "ParamEyeBallX": 0,
+        "ParamEyeBallY": 0
+      },
+      "sha256": "af26badcdb5f19c2a7faa5a1796f6ffe98cf89cf17a1f99d70040b3c2517521b",
+      "width": 1812,
+      "height": 1878,
+      "alphaPixels": 1340970,
+      "cyanPixels": 0,
+      "bounds": {
+        "left": 415,
+        "top": 114,
+        "right": 1605,
+        "bottom": 1624
+      },
+      "image": null
+    },
+    {
+      "mode": "eyes",
+      "name": "neutral",
+      "parameters": {
+        "ParamAngleX": 0,
+        "ParamAngleY": 0,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamEyeLSmile": 0,
+        "ParamEyeRSmile": 0,
+        "ParamEyeBallX": 0,
+        "ParamEyeBallY": 0
+      },
+      "sha256": "68d0f1d1d3ecd90c431d57d4fdf5d4921a23e24d49a32d5330b1e97c0803a7e2",
+      "width": 1812,
+      "height": 1878,
+      "alphaPixels": 141674,
+      "cyanPixels": 13657,
+      "bounds": {
+        "left": 364,
+        "top": 839,
+        "right": 1448,
+        "bottom": 1229
+      },
+      "image": "poses/eyes/neutral.png"
+    },
+    {
+      "mode": "eyes",
+      "name": "x-negative",
+      "parameters": {
+        "ParamAngleX": -30,
+        "ParamAngleY": 0,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamEyeLSmile": 0,
+        "ParamEyeRSmile": 0,
+        "ParamEyeBallX": 0,
+        "ParamEyeBallY": 0
+      },
+      "sha256": "52ee8bd101657b08302c2362c8cea79a0929aba596102f87cc44f3484c040155",
+      "width": 1812,
+      "height": 1878,
+      "alphaPixels": 118442,
+      "cyanPixels": 11592,
+      "bounds": {
+        "left": 249,
+        "top": 839,
+        "right": 1144,
+        "bottom": 1229
+      },
+      "image": "poses/eyes/x-negative.png"
+    },
+    {
+      "mode": "eyes",
+      "name": "x-positive",
+      "parameters": {
+        "ParamAngleX": 30,
+        "ParamAngleY": 0,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamEyeLSmile": 0,
+        "ParamEyeRSmile": 0,
+        "ParamEyeBallX": 0,
+        "ParamEyeBallY": 0
+      },
+      "sha256": "d6afefc4b5d57749dba7176e77739bd85c1d181fa74686c22aea0566114b2213",
+      "width": 1812,
+      "height": 1878,
+      "alphaPixels": 118421,
+      "cyanPixels": 11628,
+      "bounds": {
+        "left": 667,
+        "top": 839,
+        "right": 1563,
+        "bottom": 1229
+      },
+      "image": "poses/eyes/x-positive.png"
+    },
+    {
+      "mode": "eyes",
+      "name": "y-negative",
+      "parameters": {
+        "ParamAngleX": 0,
+        "ParamAngleY": -30,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamEyeLSmile": 0,
+        "ParamEyeRSmile": 0,
+        "ParamEyeBallX": 0,
+        "ParamEyeBallY": 0
+      },
+      "sha256": "80c52eedaea43bf2f6a1295572289a3d6030c13b720052956132d044d2d849f8",
+      "width": 1812,
+      "height": 1878,
+      "alphaPixels": 129999,
+      "cyanPixels": 12381,
+      "bounds": {
+        "left": 364,
+        "top": 993,
+        "right": 1449,
+        "bottom": 1355
+      },
+      "image": "poses/eyes/y-negative.png"
+    },
+    {
+      "mode": "eyes",
+      "name": "y-positive",
+      "parameters": {
+        "ParamAngleX": 0,
+        "ParamAngleY": 30,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamEyeLSmile": 0,
+        "ParamEyeRSmile": 0,
+        "ParamEyeBallX": 0,
+        "ParamEyeBallY": 0
+      },
+      "sha256": "562482f3779dc1b44e868d88ef3cbbb19fdb54c626ddc030aa7a5abbcc33bf72",
+      "width": 1812,
+      "height": 1878,
+      "alphaPixels": 134769,
+      "cyanPixels": 13602,
+      "bounds": {
+        "left": 363,
+        "top": 776,
+        "right": 1449,
+        "bottom": 1148
+      },
+      "image": "poses/eyes/y-positive.png"
+    },
+    {
+      "mode": "eyes",
+      "name": "z-negative",
+      "parameters": {
+        "ParamAngleX": 0,
+        "ParamAngleY": 0,
+        "ParamAngleZ": -30,
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamEyeLSmile": 0,
+        "ParamEyeRSmile": 0,
+        "ParamEyeBallX": 0,
+        "ParamEyeBallY": 0
+      },
+      "sha256": "bdfd7a3ae455104117d0ddcbfefcc82ba823a43d811e7ae7f365c3835a24b922",
+      "width": 1812,
+      "height": 1878,
+      "alphaPixels": 141395,
+      "cyanPixels": 13669,
+      "bounds": {
+        "left": 217,
+        "top": 792,
+        "right": 1318,
+        "bottom": 1307
+      },
+      "image": "poses/eyes/z-negative.png"
+    },
+    {
+      "mode": "eyes",
+      "name": "z-positive",
+      "parameters": {
+        "ParamAngleX": 0,
+        "ParamAngleY": 0,
+        "ParamAngleZ": 30,
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamEyeLSmile": 0,
+        "ParamEyeRSmile": 0,
+        "ParamEyeBallX": 0,
+        "ParamEyeBallY": 0
+      },
+      "sha256": "77e0911dbc6ab3fc905a2381491cf05ce5001b6905eaba029242e2d6b9d7c634",
+      "width": 1812,
+      "height": 1878,
+      "alphaPixels": 141410,
+      "cyanPixels": 13715,
+      "bounds": {
+        "left": 493,
+        "top": 792,
+        "right": 1594,
+        "bottom": 1307
+      },
+      "image": "poses/eyes/z-positive.png"
+    },
+    {
+      "mode": "eyes",
+      "name": "xy-negative-negative",
+      "parameters": {
+        "ParamAngleX": -30,
+        "ParamAngleY": -30,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamEyeLSmile": 0,
+        "ParamEyeRSmile": 0,
+        "ParamEyeBallX": 0,
+        "ParamEyeBallY": 0
+      },
+      "sha256": "3cf865a518bdb3f16ceb1646e6ae0364aa4c6f9fe3073b048799524cf6fc2ec2",
+      "width": 1812,
+      "height": 1878,
+      "alphaPixels": 107773,
+      "cyanPixels": 10427,
+      "bounds": {
+        "left": 248,
+        "top": 940,
+        "right": 1145,
+        "bottom": 1392
+      },
+      "image": "poses/eyes/xy-negative-negative.png"
+    },
+    {
+      "mode": "eyes",
+      "name": "xy-negative-positive",
+      "parameters": {
+        "ParamAngleX": -30,
+        "ParamAngleY": 30,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamEyeLSmile": 0,
+        "ParamEyeRSmile": 0,
+        "ParamEyeBallX": 0,
+        "ParamEyeBallY": 0
+      },
+      "sha256": "82949a470529a995ec54a253fb87c1fd9211e5691850ccea0a2935cf2fd7fa80",
+      "width": 1812,
+      "height": 1878,
+      "alphaPixels": 111651,
+      "cyanPixels": 10847,
+      "bounds": {
+        "left": 247,
+        "top": 766,
+        "right": 1145,
+        "bottom": 1199
+      },
+      "image": "poses/eyes/xy-negative-positive.png"
+    },
+    {
+      "mode": "eyes",
+      "name": "xy-positive-negative",
+      "parameters": {
+        "ParamAngleX": 30,
+        "ParamAngleY": -30,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamEyeLSmile": 0,
+        "ParamEyeRSmile": 0,
+        "ParamEyeBallX": 0,
+        "ParamEyeBallY": 0
+      },
+      "sha256": "ab3aec9bee67f925fa9329fea4153efb7ebbb4383b98fe3b5eb0f6833eb0b78c",
+      "width": 1812,
+      "height": 1878,
+      "alphaPixels": 107956,
+      "cyanPixels": 10416,
+      "bounds": {
+        "left": 667,
+        "top": 941,
+        "right": 1564,
+        "bottom": 1392
+      },
+      "image": "poses/eyes/xy-positive-negative.png"
+    },
+    {
+      "mode": "eyes",
+      "name": "xy-positive-positive",
+      "parameters": {
+        "ParamAngleX": 30,
+        "ParamAngleY": 30,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamEyeLSmile": 0,
+        "ParamEyeRSmile": 0,
+        "ParamEyeBallX": 0,
+        "ParamEyeBallY": 0
+      },
+      "sha256": "4893f0ff53c03d7ec0204d8e4300b1f6c1997663dd2e2044865087992fafd62f",
+      "width": 1812,
+      "height": 1878,
+      "alphaPixels": 111873,
+      "cyanPixels": 10915,
+      "bounds": {
+        "left": 667,
+        "top": 767,
+        "right": 1564,
+        "bottom": 1197
+      },
+      "image": "poses/eyes/xy-positive-positive.png"
+    }
+  ],
+  "sourceComparison": {
+    "poseCount": 33,
+    "partCount": 46,
+    "maximumPositionDifference": 0.0001220703125,
+    "method": "Evaluate original scene and complete bindings, compare retained vertices against isolated reference after camera translation; identical rest vertices, indices and properties; UV texel registration retained."
+  },
+  "reopenedDocumentMatches": true,
+  "distinctEyeTurnImages": 11,
+  "noCanvasEdgeClipping": true,
+  "closedTurnImagesWithoutCyanIris": 11,
+  "frameMetrics": [
+    {
+      "name": "neutral",
+      "eyes": [
+        {
+          "id": "ArtMesh349",
+          "x": 217.681396484375,
+          "y": 504.37872314453125,
+          "width": 156.374755859375,
+          "height": 107.7410888671875
+        },
+        {
+          "id": "ArtMesh516",
+          "x": 532.0721435546875,
+          "y": 504.3809509277344,
+          "width": 156.37493896484375,
+          "height": 107.74105834960938
+        }
+      ]
+    },
+    {
+      "name": "x-negative",
+      "eyes": [
+        {
+          "id": "ArtMesh349",
+          "x": 153.87411499023438,
+          "y": 504.28704833984375,
+          "width": 89.34266662597656,
+          "height": 107.8314208984375
+        },
+        {
+          "id": "ArtMesh516",
+          "x": 351.79193115234375,
+          "y": 504.3517761230469,
+          "width": 174.78253173828125,
+          "height": 107.77291870117188
+        }
+      ]
+    },
+    {
+      "name": "x-positive",
+      "eyes": [
+        {
+          "id": "ArtMesh349",
+          "x": 379.55706787109375,
+          "y": 504.3500061035156,
+          "width": 174.7822265625,
+          "height": 107.77297973632812
+        },
+        {
+          "id": "ArtMesh516",
+          "x": 662.9141235351562,
+          "y": 504.2926940917969,
+          "width": 89.34332275390625,
+          "height": 107.83102416992188
+        }
+      ]
+    },
+    {
+      "name": "y-negative",
+      "eyes": [
+        {
+          "id": "ArtMesh349",
+          "x": 217.948486328125,
+          "y": 576.1952514648438,
+          "width": 156.3067626953125,
+          "height": 102.2003173828125
+        },
+        {
+          "id": "ArtMesh516",
+          "x": 532.3856811523438,
+          "y": 576.250732421875,
+          "width": 156.35247802734375,
+          "height": 101.4326171875
+        }
+      ]
+    },
+    {
+      "name": "y-positive",
+      "eyes": [
+        {
+          "id": "ArtMesh349",
+          "x": 217.93325805664062,
+          "y": 461.87603759765625,
+          "width": 156.35198974609375,
+          "height": 106.14324951171875
+        },
+        {
+          "id": "ArtMesh516",
+          "x": 532.3543090820312,
+          "y": 462.00286865234375,
+          "width": 156.4013671875,
+          "height": 105.32501220703125
+        }
+      ]
+    },
+    {
+      "name": "z-negative",
+      "eyes": [
+        {
+          "id": "ArtMesh349",
+          "x": 159.96690368652344,
+          "y": 538.6173706054688,
+          "width": 158.3940887451172,
+          "height": 108.9293212890625
+        },
+        {
+          "id": "ArtMesh516",
+          "x": 470.8398132324219,
+          "y": 475.2987976074219,
+          "width": 152.55856323242188,
+          "height": 115.08749389648438
+        }
+      ]
+    },
+    {
+      "name": "z-positive",
+      "eyes": [
+        {
+          "id": "ArtMesh349",
+          "x": 282.73211669921875,
+          "y": 475.2616271972656,
+          "width": 152.55856323242188,
+          "height": 115.08798217773438
+        },
+        {
+          "id": "ArtMesh516",
+          "x": 587.76904296875,
+          "y": 538.5830688476562,
+          "width": 158.39398193359375,
+          "height": 108.92962646484375
+        }
+      ]
+    },
+    {
+      "name": "xy-negative-negative",
+      "eyes": [
+        {
+          "id": "ArtMesh349",
+          "x": 154.22218322753906,
+          "y": 546.2893676757812,
+          "width": 88.58497619628906,
+          "height": 110.2325439453125
+        },
+        {
+          "id": "ArtMesh516",
+          "x": 352.6129150390625,
+          "y": 592.0969848632812,
+          "width": 174.3240966796875,
+          "height": 99.51715087890625
+        }
+      ]
+    },
+    {
+      "name": "xy-negative-positive",
+      "eyes": [
+        {
+          "id": "ArtMesh349",
+          "x": 155.09124755859375,
+          "y": 497.475830078125,
+          "width": 88.17732238769531,
+          "height": 97.07916259765625
+        },
+        {
+          "id": "ArtMesh516",
+          "x": 352.5828857421875,
+          "y": 453.84716796875,
+          "width": 174.9345703125,
+          "height": 104.98876953125
+        }
+      ]
+    },
+    {
+      "name": "xy-positive-negative",
+      "eyes": [
+        {
+          "id": "ArtMesh349",
+          "x": 379.75152587890625,
+          "y": 591.9736328125,
+          "width": 174.27838134765625,
+          "height": 100.38812255859375
+        },
+        {
+          "id": "ArtMesh516",
+          "x": 663.78955078125,
+          "y": 546.348388671875,
+          "width": 88.67767333984375,
+          "height": 109.46417236328125
+        }
+      ]
+    },
+    {
+      "name": "xy-positive-positive",
+      "eyes": [
+        {
+          "id": "ArtMesh349",
+          "x": 379.17523193359375,
+          "y": 453.7207946777344,
+          "width": 174.88494873046875,
+          "height": 105.86032104492188
+        },
+        {
+          "id": "ArtMesh516",
+          "x": 663.3116455078125,
+          "y": 497.5322265625,
+          "width": 88.28887939453125,
+          "height": 96.33453369140625
+        }
+      ]
+    }
+  ],
+  "sheets": [
+    {
+      "image": "xy.png",
+      "mode": "eyes",
+      "poses": [
+        "xy-negative-positive",
+        "y-positive",
+        "xy-positive-positive",
+        "x-negative",
+        "neutral",
+        "x-positive",
+        "xy-negative-negative",
+        "y-negative",
+        "xy-positive-negative"
+      ],
+      "crop": {
+        "x": 193,
+        "y": 742,
+        "width": 1426,
+        "height": 675
+      },
+      "width": 1320,
+      "height": 918
+    },
+    {
+      "image": "z.png",
+      "mode": "eyes",
+      "poses": ["z-negative", "neutral", "z-positive"],
+      "crop": {
+        "x": 193,
+        "y": 742,
+        "width": 1426,
+        "height": 675
+      },
+      "width": 1320,
+      "height": 402
+    },
+    {
+      "image": "face.png",
+      "mode": "face",
+      "poses": [
+        "xy-negative-positive",
+        "y-positive",
+        "xy-positive-positive",
+        "x-negative",
+        "neutral",
+        "x-positive",
+        "xy-negative-negative",
+        "y-negative",
+        "xy-positive-negative"
+      ],
+      "crop": {
+        "x": 89,
+        "y": 90,
+        "width": 1634,
+        "height": 1700
+      },
+      "width": 1320,
+      "height": 1611
+    },
+    {
+      "image": "mesh.png",
+      "mode": "eyes",
+      "poses": [
+        "xy-negative-positive",
+        "y-positive",
+        "xy-positive-positive",
+        "x-negative",
+        "neutral",
+        "x-positive",
+        "xy-negative-negative",
+        "y-negative",
+        "xy-positive-negative"
+      ],
+      "crop": {
+        "x": 193,
+        "y": 742,
+        "width": 1426,
+        "height": 675
+      },
+      "width": 1320,
+      "height": 918,
+      "meshPartIds": [
+        "ArtMesh349",
+        "ArtMesh348",
+        "ArtMesh347",
+        "ArtMesh346",
+        "ArtMesh340",
+        "ArtMesh497",
+        "ArtMesh339",
+        "ArtMesh338",
+        "ArtMesh337",
+        "ArtMesh345",
+        "ArtMesh344",
+        "ArtMesh343",
+        "ArtMesh342",
+        "ArtMesh341",
+        "ArtMesh336",
+        "ArtMesh335",
+        "ArtMesh333",
+        "ArtMesh334",
+        "ArtMesh332",
+        "ArtMesh516",
+        "ArtMesh515",
+        "ArtMesh514",
+        "ArtMesh513",
+        "ArtMesh512",
+        "ArtMesh511",
+        "ArtMesh510",
+        "ArtMesh509",
+        "ArtMesh508",
+        "ArtMesh507",
+        "ArtMesh506",
+        "ArtMesh505",
+        "ArtMesh504",
+        "ArtMesh503",
+        "ArtMesh502",
+        "ArtMesh501",
+        "ArtMesh499",
+        "ArtMesh500",
+        "ArtMesh498"
+      ],
+      "coordinateScale": 2
+    },
+    {
+      "image": "openness.png",
+      "mode": "face",
+      "poses": [
+        "xy-negative-positive",
+        "y-positive",
+        "xy-positive-positive",
+        "x-negative",
+        "neutral",
+        "x-positive",
+        "xy-negative-negative",
+        "y-negative",
+        "xy-positive-negative",
+        "half-xy-negative-positive",
+        "half-y-positive",
+        "half-xy-positive-positive",
+        "half-x-negative",
+        "half-neutral",
+        "half-x-positive",
+        "half-xy-negative-negative",
+        "half-y-negative",
+        "half-xy-positive-negative",
+        "closed-xy-negative-positive",
+        "closed-y-positive",
+        "closed-xy-positive-positive",
+        "closed-x-negative",
+        "closed-neutral",
+        "closed-x-positive",
+        "closed-xy-negative-negative",
+        "closed-y-negative",
+        "closed-xy-positive-negative"
+      ],
+      "crop": {
+        "x": 89,
+        "y": 90,
+        "width": 1634,
+        "height": 1700
+      },
+      "width": 2520,
+      "height": 1113
+    },
+    {
+      "image": "z-openness.png",
+      "mode": "face",
+      "poses": [
+        "z-negative",
+        "neutral",
+        "z-positive",
+        "half-z-negative",
+        "half-neutral",
+        "half-z-positive",
+        "closed-z-negative",
+        "closed-neutral",
+        "closed-z-positive"
+      ],
+      "crop": {
+        "x": 89,
+        "y": 90,
+        "width": 1634,
+        "height": 1700
+      },
+      "width": 1320,
+      "height": 1611
+    }
+  ],
+  "limitations": [
+    "Mask mesh bounds include transparent margin and are not anatomical landmarks.",
+    "Cyan detection does not prove every clipping edge or every highlight.",
+    "Other expression variants, head motion playback, combined nonzero XYZ and gaze changes remain separate checks."
+  ]
+}

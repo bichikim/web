@@ -1,0 +1,1265 @@
+{
+  "version": 2,
+  "sourceGroup": "Part69",
+  "mouthPartCount": 12,
+  "contextPartIds": ["ArtMesh390", "ArtMesh370"],
+  "parameters": [
+    {
+      "defaultValue": 0,
+      "id": "Param95",
+      "maximum": 1,
+      "minimum": 0,
+      "name": "Shrink",
+      "repeat": false,
+      "groupId": "ParamGroup21"
+    },
+    {
+      "defaultValue": 0,
+      "id": "Param115",
+      "maximum": 1,
+      "minimum": -1,
+      "name": "Walking Body Y",
+      "repeat": false,
+      "groupId": "ParamGroup54"
+    },
+    {
+      "defaultValue": 0,
+      "id": "Param116",
+      "maximum": 1,
+      "minimum": -1,
+      "name": "Walking Body Z",
+      "repeat": false,
+      "groupId": "ParamGroup54"
+    },
+    {
+      "defaultValue": 0,
+      "id": "ParamAngleX",
+      "maximum": 30,
+      "minimum": -30,
+      "name": "Head Angle X",
+      "repeat": false
+    },
+    {
+      "defaultValue": 0,
+      "id": "ParamAngleY",
+      "maximum": 30,
+      "minimum": -30,
+      "name": "Head Angle Y",
+      "repeat": false
+    },
+    {
+      "defaultValue": 0,
+      "id": "ParamAngleZ",
+      "maximum": 30,
+      "minimum": -30,
+      "name": "Head Angle Z",
+      "repeat": false
+    },
+    {
+      "defaultValue": 0,
+      "id": "ParamMouthForm",
+      "maximum": 1,
+      "minimum": -1,
+      "name": "Mouth Form",
+      "repeat": false
+    },
+    {
+      "defaultValue": 0,
+      "id": "ParamMouthOpenY",
+      "maximum": 1,
+      "minimum": 0,
+      "name": "Mouth Open",
+      "repeat": false
+    },
+    {
+      "defaultValue": 0,
+      "id": "ParamBodyAngleX",
+      "maximum": 10,
+      "minimum": -10,
+      "name": "Body Angle X",
+      "repeat": false
+    },
+    {
+      "defaultValue": 0,
+      "id": "ParamBodyAngleY",
+      "maximum": 10,
+      "minimum": -10,
+      "name": "Body Angle Y",
+      "repeat": false
+    },
+    {
+      "defaultValue": 0,
+      "id": "ParamBodyAngleZ",
+      "maximum": 10,
+      "minimum": -10,
+      "name": "Body Angle Z",
+      "repeat": false
+    },
+    {
+      "defaultValue": 0,
+      "id": "ParamBreath",
+      "maximum": 1,
+      "minimum": 0,
+      "name": "Breathing",
+      "repeat": false
+    },
+    {
+      "defaultValue": 0,
+      "id": "Param64",
+      "maximum": 1,
+      "minimum": -1,
+      "name": "Mouth Offset X",
+      "repeat": false,
+      "groupId": "ParamGroup40"
+    },
+    {
+      "defaultValue": 0,
+      "id": "Param102",
+      "maximum": 1,
+      "minimum": 0,
+      "name": "Puffed Cheeks",
+      "repeat": false,
+      "groupId": "ParamGroup40"
+    },
+    {
+      "defaultValue": 0,
+      "id": "Param103",
+      "maximum": 1,
+      "minimum": 0,
+      "name": "Mouth Shrug",
+      "repeat": false,
+      "groupId": "ParamGroup40"
+    },
+    {
+      "defaultValue": 0,
+      "id": "Param106",
+      "maximum": 1,
+      "minimum": 0,
+      "name": "Jaw Open",
+      "repeat": false,
+      "groupId": "ParamGroup40"
+    },
+    {
+      "defaultValue": 0,
+      "id": "Param50",
+      "maximum": 1,
+      "minimum": -1,
+      "name": "Head Physics Z",
+      "repeat": false,
+      "groupId": "ParamGroup27"
+    },
+    {
+      "defaultValue": 0,
+      "id": "Param57",
+      "maximum": 1,
+      "minimum": -1,
+      "name": "Body Physics Z 1",
+      "repeat": false,
+      "groupId": "ParamGroup27"
+    },
+    {
+      "defaultValue": 0,
+      "id": "Param58",
+      "maximum": 1,
+      "minimum": -1,
+      "name": "Body Physics Z 2",
+      "repeat": false,
+      "groupId": "ParamGroup27"
+    },
+    {
+      "defaultValue": 0,
+      "id": "Param61",
+      "maximum": 1,
+      "minimum": -1,
+      "name": "Body Physics Z 3",
+      "repeat": false,
+      "groupId": "ParamGroup27"
+    }
+  ],
+  "parts": [
+    {
+      "id": "ArtMesh390",
+      "name": "Head Mesh 390",
+      "vertexCount": 404,
+      "triangleCount": 670,
+      "opacity": 1,
+      "clippingMaskIds": []
+    },
+    {
+      "id": "ArtMesh389",
+      "name": "Mouth Interior Mesh 389",
+      "vertexCount": 33,
+      "triangleCount": 48,
+      "opacity": 1,
+      "clippingMaskIds": []
+    },
+    {
+      "id": "ArtMesh385",
+      "name": "Mouth Interior Mesh 385",
+      "vertexCount": 36,
+      "triangleCount": 52,
+      "opacity": 1,
+      "clippingMaskIds": ["ArtMesh389"]
+    },
+    {
+      "id": "ArtMesh387",
+      "name": "Mouth Interior Mesh 387",
+      "vertexCount": 13,
+      "triangleCount": 14,
+      "opacity": 1,
+      "clippingMaskIds": []
+    },
+    {
+      "id": "ArtMesh386",
+      "name": "Mouth Interior Mesh 386",
+      "vertexCount": 13,
+      "triangleCount": 14,
+      "opacity": 1,
+      "clippingMaskIds": []
+    },
+    {
+      "id": "ArtMesh383",
+      "name": "Mouth Interior Mesh 383",
+      "vertexCount": 78,
+      "triangleCount": 116,
+      "opacity": 1,
+      "clippingMaskIds": []
+    },
+    {
+      "id": "ArtMesh384",
+      "name": "Mouth Interior Mesh 384",
+      "vertexCount": 74,
+      "triangleCount": 110,
+      "opacity": 1,
+      "clippingMaskIds": []
+    },
+    {
+      "id": "ArtMesh382",
+      "name": "Mouth Mesh 382",
+      "vertexCount": 66,
+      "triangleCount": 94,
+      "opacity": 1,
+      "clippingMaskIds": ["ArtMesh390"]
+    },
+    {
+      "id": "ArtMesh638",
+      "name": "Mouth Mesh 638",
+      "vertexCount": 53,
+      "triangleCount": 68,
+      "opacity": 1,
+      "clippingMaskIds": []
+    },
+    {
+      "id": "ArtMesh381",
+      "name": "Mouth Mesh 381",
+      "vertexCount": 83,
+      "triangleCount": 132,
+      "opacity": 1,
+      "clippingMaskIds": ["ArtMesh390"]
+    },
+    {
+      "id": "ArtMesh378",
+      "name": "Mouth Mesh 378",
+      "vertexCount": 53,
+      "triangleCount": 68,
+      "opacity": 1,
+      "clippingMaskIds": []
+    },
+    {
+      "id": "ArtMesh376",
+      "name": "Mouth Mesh 376",
+      "vertexCount": 33,
+      "triangleCount": 50,
+      "opacity": 0,
+      "clippingMaskIds": []
+    },
+    {
+      "id": "ArtMesh1000",
+      "name": "Mouth Mesh 1000",
+      "vertexCount": 33,
+      "triangleCount": 50,
+      "opacity": 0,
+      "clippingMaskIds": []
+    },
+    {
+      "id": "ArtMesh370",
+      "name": "Head Mesh 370",
+      "vertexCount": 404,
+      "triangleCount": 670,
+      "opacity": 1,
+      "clippingMaskIds": []
+    }
+  ],
+  "hierarchy": [
+    {
+      "id": "moc3:canvas",
+      "name": "Character Canvas",
+      "kind": "deformer",
+      "parentId": null
+    },
+    {
+      "id": "Part30",
+      "name": "Separated Artwork",
+      "kind": "group",
+      "parentId": "moc3:canvas"
+    },
+    {
+      "id": "Part61",
+      "name": "Body",
+      "kind": "group",
+      "parentId": "Part30"
+    },
+    {
+      "id": "Part62",
+      "name": "Head",
+      "kind": "group",
+      "parentId": "Part61"
+    },
+    {
+      "id": "Part69",
+      "name": "Mouth",
+      "kind": "group",
+      "parentId": "Part62"
+    },
+    {
+      "id": "Part70",
+      "name": "Mouth Interior",
+      "kind": "group",
+      "parentId": "Part69"
+    },
+    {
+      "id": "Rotation@Part70",
+      "name": "Mouth Interior Rotation",
+      "kind": "deformer",
+      "parentId": "Part70"
+    },
+    {
+      "id": "Warp92@Part70",
+      "name": "Mouth Interior Warp 92",
+      "kind": "deformer",
+      "parentId": "Rotation@Part70"
+    },
+    {
+      "id": "Warp91@Part70",
+      "name": "Mouth Interior Warp 91",
+      "kind": "deformer",
+      "parentId": "Warp92@Part70"
+    },
+    {
+      "id": "Warp93@Part70",
+      "name": "Mouth Interior Warp 93",
+      "kind": "deformer",
+      "parentId": "Warp91@Part70"
+    },
+    {
+      "id": "Warp53@Part70",
+      "name": "Mouth Interior Warp 53",
+      "kind": "deformer",
+      "parentId": "Warp93@Part70"
+    },
+    {
+      "id": "Rotation4@Part70",
+      "name": "Mouth Interior Rotation 4",
+      "kind": "deformer",
+      "parentId": "Warp53@Part70"
+    },
+    {
+      "id": "Rotation34@Part70",
+      "name": "Mouth Interior Rotation 34",
+      "kind": "deformer",
+      "parentId": "Rotation4@Part70"
+    },
+    {
+      "id": "Rotation97@Part70",
+      "name": "Mouth Interior Rotation 97",
+      "kind": "deformer",
+      "parentId": "Rotation34@Part70"
+    },
+    {
+      "id": "Warp40@Part70",
+      "name": "Mouth Interior Warp 40",
+      "kind": "deformer",
+      "parentId": "Rotation97@Part70"
+    },
+    {
+      "id": "Warp81@Part70",
+      "name": "Mouth Interior Warp 81",
+      "kind": "deformer",
+      "parentId": "Warp40@Part70"
+    },
+    {
+      "id": "ArtMesh383",
+      "name": "Mouth Interior Mesh 383",
+      "kind": "part",
+      "parentId": "Warp81@Part70"
+    },
+    {
+      "id": "Warp83@Part70",
+      "name": "Mouth Interior Warp 83",
+      "kind": "deformer",
+      "parentId": "Warp40@Part70"
+    },
+    {
+      "id": "Warp82@Part70",
+      "name": "Mouth Interior Warp 82",
+      "kind": "deformer",
+      "parentId": "Warp83@Part70"
+    },
+    {
+      "id": "Warp84@Part70",
+      "name": "Mouth Interior Warp 84",
+      "kind": "deformer",
+      "parentId": "Warp82@Part70"
+    },
+    {
+      "id": "ArtMesh385",
+      "name": "Mouth Interior Mesh 385",
+      "kind": "part",
+      "parentId": "Warp84@Part70"
+    },
+    {
+      "id": "Warp209@Part70",
+      "name": "Mouth Interior Warp 209",
+      "kind": "deformer",
+      "parentId": "Warp84@Part70"
+    },
+    {
+      "id": "ArtMesh386",
+      "name": "Mouth Interior Mesh 386",
+      "kind": "part",
+      "parentId": "Warp209@Part70"
+    },
+    {
+      "id": "ArtMesh387",
+      "name": "Mouth Interior Mesh 387",
+      "kind": "part",
+      "parentId": "Warp209@Part70"
+    },
+    {
+      "id": "ArtMesh389",
+      "name": "Mouth Interior Mesh 389",
+      "kind": "part",
+      "parentId": "Warp40@Part70"
+    },
+    {
+      "id": "Warp80@Part70",
+      "name": "Mouth Interior Warp 80",
+      "kind": "deformer",
+      "parentId": "Warp40@Part70"
+    },
+    {
+      "id": "ArtMesh384",
+      "name": "Mouth Interior Mesh 384",
+      "kind": "part",
+      "parentId": "Warp80@Part70"
+    },
+    {
+      "id": "Rotation@Part69",
+      "name": "Mouth Rotation",
+      "kind": "deformer",
+      "parentId": "Part69"
+    },
+    {
+      "id": "Warp92@Part69",
+      "name": "Mouth Warp 92",
+      "kind": "deformer",
+      "parentId": "Rotation@Part69"
+    },
+    {
+      "id": "Warp91@Part69",
+      "name": "Mouth Warp 91",
+      "kind": "deformer",
+      "parentId": "Warp92@Part69"
+    },
+    {
+      "id": "Warp93@Part69",
+      "name": "Mouth Warp 93",
+      "kind": "deformer",
+      "parentId": "Warp91@Part69"
+    },
+    {
+      "id": "Warp53@Part69",
+      "name": "Mouth Warp 53",
+      "kind": "deformer",
+      "parentId": "Warp93@Part69"
+    },
+    {
+      "id": "Rotation4@Part69",
+      "name": "Mouth Rotation 4",
+      "kind": "deformer",
+      "parentId": "Warp53@Part69"
+    },
+    {
+      "id": "Rotation34@Part69",
+      "name": "Mouth Rotation 34",
+      "kind": "deformer",
+      "parentId": "Rotation4@Part69"
+    },
+    {
+      "id": "Rotation97@Part69",
+      "name": "Mouth Rotation 97",
+      "kind": "deformer",
+      "parentId": "Rotation34@Part69"
+    },
+    {
+      "id": "Warp40@Part69",
+      "name": "Mouth Warp 40",
+      "kind": "deformer",
+      "parentId": "Rotation97@Part69"
+    },
+    {
+      "id": "Warp197@Part69",
+      "name": "Mouth Warp 197",
+      "kind": "deformer",
+      "parentId": "Warp40@Part69"
+    },
+    {
+      "id": "ArtMesh376",
+      "name": "Mouth Mesh 376",
+      "kind": "part",
+      "parentId": "Warp197@Part69"
+    },
+    {
+      "id": "ArtMesh381",
+      "name": "Mouth Mesh 381",
+      "kind": "part",
+      "parentId": "Warp40@Part69"
+    },
+    {
+      "id": "ArtMesh382",
+      "name": "Mouth Mesh 382",
+      "kind": "part",
+      "parentId": "Warp40@Part69"
+    },
+    {
+      "id": "ArtMesh378",
+      "name": "Mouth Mesh 378",
+      "kind": "part",
+      "parentId": "Warp40@Part69"
+    },
+    {
+      "id": "ArtMesh638",
+      "name": "Mouth Mesh 638",
+      "kind": "part",
+      "parentId": "Warp40@Part69"
+    },
+    {
+      "id": "Warp198@Part69",
+      "name": "Mouth Warp 198",
+      "kind": "deformer",
+      "parentId": "Warp40@Part69"
+    },
+    {
+      "id": "ArtMesh1000",
+      "name": "Mouth Mesh 1000",
+      "kind": "part",
+      "parentId": "Warp198@Part69"
+    },
+    {
+      "id": "Rotation@Part62",
+      "name": "Head Rotation",
+      "kind": "deformer",
+      "parentId": "Part62"
+    },
+    {
+      "id": "Warp92@Part62",
+      "name": "Head Warp 92",
+      "kind": "deformer",
+      "parentId": "Rotation@Part62"
+    },
+    {
+      "id": "Warp91@Part62",
+      "name": "Head Warp 91",
+      "kind": "deformer",
+      "parentId": "Warp92@Part62"
+    },
+    {
+      "id": "Warp93@Part62",
+      "name": "Head Warp 93",
+      "kind": "deformer",
+      "parentId": "Warp91@Part62"
+    },
+    {
+      "id": "Warp53@Part62",
+      "name": "Head Warp 53",
+      "kind": "deformer",
+      "parentId": "Warp93@Part62"
+    },
+    {
+      "id": "Rotation4@Part62",
+      "name": "Head Rotation 4",
+      "kind": "deformer",
+      "parentId": "Warp53@Part62"
+    },
+    {
+      "id": "Rotation34@Part62",
+      "name": "Head Rotation 34",
+      "kind": "deformer",
+      "parentId": "Rotation4@Part62"
+    },
+    {
+      "id": "Rotation97@Part62",
+      "name": "Head Rotation 97",
+      "kind": "deformer",
+      "parentId": "Rotation34@Part62"
+    },
+    {
+      "id": "Warp@Part62",
+      "name": "Head Warp",
+      "kind": "deformer",
+      "parentId": "Rotation97@Part62"
+    },
+    {
+      "id": "Warp140@Part62",
+      "name": "Head Warp 140",
+      "kind": "deformer",
+      "parentId": "Warp@Part62"
+    },
+    {
+      "id": "ArtMesh370",
+      "name": "Head Mesh 370",
+      "kind": "part",
+      "parentId": "Warp140@Part62"
+    },
+    {
+      "id": "ArtMesh390",
+      "name": "Head Mesh 390",
+      "kind": "part",
+      "parentId": "Warp140@Part62"
+    }
+  ],
+  "bindings": [
+    {
+      "id": "moc3:Warp92@Part70",
+      "parameterIds": ["ParamBodyAngleZ", "ParamBodyAngleY"],
+      "targetDeformerIds": ["Warp92@Part70"],
+      "values": [
+        [-10, -10],
+        [-10, 0],
+        [-10, 10],
+        [0, -10],
+        [0, 0],
+        [0, 10],
+        [10, -10],
+        [10, 0],
+        [10, 10]
+      ]
+    },
+    {
+      "id": "moc3:Warp91@Part70",
+      "parameterIds": ["ParamBreath"],
+      "targetDeformerIds": ["Warp91@Part70"],
+      "values": [[0], [1]]
+    },
+    {
+      "id": "moc3:Warp93@Part70",
+      "parameterIds": ["ParamBodyAngleX"],
+      "targetDeformerIds": ["Warp93@Part70"],
+      "values": [[-10], [0], [10]]
+    },
+    {
+      "id": "moc3:Warp53@Part70",
+      "parameterIds": ["ParamAngleZ"],
+      "targetDeformerIds": ["Warp53@Part70"],
+      "values": [[-30], [0], [30]]
+    },
+    {
+      "id": "moc3:Rotation4@Part70",
+      "parameterIds": ["ParamAngleX"],
+      "targetDeformerIds": ["Rotation4@Part70"],
+      "values": [[-30], [0], [30]]
+    },
+    {
+      "id": "moc3:Rotation34@Part70",
+      "parameterIds": ["ParamAngleZ"],
+      "targetDeformerIds": ["Rotation34@Part70"],
+      "values": [[-30], [0], [30]]
+    },
+    {
+      "id": "moc3:Warp40@Part70",
+      "parameterIds": ["ParamAngleX", "ParamAngleY"],
+      "targetDeformerIds": ["Warp40@Part70"],
+      "values": [
+        [-30, -30],
+        [-30, 0],
+        [-30, 30],
+        [0, -30],
+        [0, 0],
+        [0, 30],
+        [30, -30],
+        [30, 0],
+        [30, 30]
+      ]
+    },
+    {
+      "id": "moc3:Warp81@Part70",
+      "parameterIds": ["ParamMouthOpenY", "ParamMouthForm"],
+      "targetDeformerIds": ["Warp81@Part70"],
+      "values": [
+        [0, -1],
+        [0, 0],
+        [0, 1],
+        [0.25, -1],
+        [0.25, 0],
+        [0.25, 1],
+        [0.5, -1],
+        [0.5, 0],
+        [0.5, 1],
+        [1, -1],
+        [1, 0],
+        [1, 1]
+      ]
+    },
+    {
+      "id": "moc3:Warp83@Part70",
+      "parameterIds": ["ParamAngleX", "ParamAngleY"],
+      "targetDeformerIds": ["Warp83@Part70"],
+      "values": [
+        [-30, -30],
+        [-30, 0],
+        [-30, 30],
+        [0, -30],
+        [0, 0],
+        [0, 30],
+        [30, -30],
+        [30, 0],
+        [30, 30]
+      ]
+    },
+    {
+      "id": "moc3:Warp82@Part70",
+      "parameterIds": ["ParamMouthOpenY", "ParamMouthForm"],
+      "targetDeformerIds": ["Warp82@Part70"],
+      "values": [
+        [0, -1],
+        [0, 0],
+        [0, 1],
+        [0.25, -1],
+        [0.25, 0],
+        [0.25, 1],
+        [1, -1],
+        [1, 0],
+        [1, 1]
+      ]
+    },
+    {
+      "id": "moc3:Warp84@Part70",
+      "parameterIds": ["ParamAngleX"],
+      "targetDeformerIds": ["Warp84@Part70"],
+      "values": [[-30], [0], [30]]
+    },
+    {
+      "id": "moc3:Warp92@Part69",
+      "parameterIds": ["ParamBodyAngleZ", "ParamBodyAngleY"],
+      "targetDeformerIds": ["Warp92@Part69"],
+      "values": [
+        [-10, -10],
+        [-10, 0],
+        [-10, 10],
+        [0, -10],
+        [0, 0],
+        [0, 10],
+        [10, -10],
+        [10, 0],
+        [10, 10]
+      ]
+    },
+    {
+      "id": "moc3:Warp91@Part69",
+      "parameterIds": ["ParamBreath"],
+      "targetDeformerIds": ["Warp91@Part69"],
+      "values": [[0], [1]]
+    },
+    {
+      "id": "moc3:Warp93@Part69",
+      "parameterIds": ["ParamBodyAngleX"],
+      "targetDeformerIds": ["Warp93@Part69"],
+      "values": [[-10], [0], [10]]
+    },
+    {
+      "id": "moc3:Warp53@Part69",
+      "parameterIds": ["ParamAngleZ"],
+      "targetDeformerIds": ["Warp53@Part69"],
+      "values": [[-30], [0], [30]]
+    },
+    {
+      "id": "moc3:Rotation4@Part69",
+      "parameterIds": ["ParamAngleX"],
+      "targetDeformerIds": ["Rotation4@Part69"],
+      "values": [[-30], [0], [30]]
+    },
+    {
+      "id": "moc3:Rotation34@Part69",
+      "parameterIds": ["ParamAngleZ"],
+      "targetDeformerIds": ["Rotation34@Part69"],
+      "values": [[-30], [0], [30]]
+    },
+    {
+      "id": "moc3:Warp40@Part69",
+      "parameterIds": ["ParamAngleX", "ParamAngleY"],
+      "targetDeformerIds": ["Warp40@Part69"],
+      "values": [
+        [-30, -30],
+        [-30, 0],
+        [-30, 30],
+        [0, -30],
+        [0, 0],
+        [0, 30],
+        [30, -30],
+        [30, 0],
+        [30, 30]
+      ]
+    },
+    {
+      "id": "moc3:Warp197@Part69",
+      "parameterIds": ["ParamAngleX"],
+      "targetDeformerIds": ["Warp197@Part69"],
+      "values": [[-30], [-10.100000381469727], [-10], [0], [10], [10.100000381469727], [30]]
+    },
+    {
+      "id": "moc3:Warp92@Part62",
+      "parameterIds": ["ParamBodyAngleZ", "ParamBodyAngleY"],
+      "targetDeformerIds": ["Warp92@Part62"],
+      "values": [
+        [-10, -10],
+        [-10, 0],
+        [-10, 10],
+        [0, -10],
+        [0, 0],
+        [0, 10],
+        [10, -10],
+        [10, 0],
+        [10, 10]
+      ]
+    },
+    {
+      "id": "moc3:Warp91@Part62",
+      "parameterIds": ["ParamBreath"],
+      "targetDeformerIds": ["Warp91@Part62"],
+      "values": [[0], [1]]
+    },
+    {
+      "id": "moc3:Warp93@Part62",
+      "parameterIds": ["ParamBodyAngleX"],
+      "targetDeformerIds": ["Warp93@Part62"],
+      "values": [[-10], [0], [10]]
+    },
+    {
+      "id": "moc3:Warp53@Part62",
+      "parameterIds": ["ParamAngleZ"],
+      "targetDeformerIds": ["Warp53@Part62"],
+      "values": [[-30], [0], [30]]
+    },
+    {
+      "id": "moc3:Rotation4@Part62",
+      "parameterIds": ["ParamAngleX"],
+      "targetDeformerIds": ["Rotation4@Part62"],
+      "values": [[-30], [0], [30]]
+    },
+    {
+      "id": "moc3:Rotation34@Part62",
+      "parameterIds": ["ParamAngleZ"],
+      "targetDeformerIds": ["Rotation34@Part62"],
+      "values": [[-30], [0], [30]]
+    },
+    {
+      "id": "moc3:Warp@Part62",
+      "parameterIds": ["ParamAngleX", "ParamAngleY"],
+      "targetDeformerIds": ["Warp@Part62"],
+      "values": [
+        [-30, -30],
+        [-30, 0],
+        [-30, 30],
+        [0, -30],
+        [0, 0],
+        [0, 30],
+        [30, -30],
+        [30, 0],
+        [30, 30]
+      ]
+    },
+    {
+      "id": "moc3:Warp140@Part62",
+      "parameterIds": ["ParamMouthOpenY"],
+      "targetDeformerIds": ["Warp140@Part62"],
+      "values": [[0], [0.25], [1]]
+    },
+    {
+      "id": "moc3:ArtMesh378",
+      "parameterIds": ["ParamMouthOpenY", "ParamMouthForm"],
+      "targetPartIds": ["ArtMesh378"],
+      "values": [
+        [0, -1],
+        [0, 0],
+        [0, 1],
+        [0.25, -1],
+        [0.25, 0],
+        [0.25, 1],
+        [0.5, -1],
+        [0.5, 0],
+        [0.5, 1],
+        [1, -1],
+        [1, 0],
+        [1, 1]
+      ]
+    },
+    {
+      "id": "moc3:ArtMesh638",
+      "parameterIds": ["ParamMouthOpenY", "ParamMouthForm"],
+      "targetPartIds": ["ArtMesh638"],
+      "values": [
+        [0, -1],
+        [0, 0],
+        [0, 1],
+        [0.25, -1],
+        [0.25, 0],
+        [0.25, 1],
+        [0.5, -1],
+        [0.5, 0],
+        [0.5, 1],
+        [1, -1],
+        [1, 0],
+        [1, 1]
+      ]
+    },
+    {
+      "id": "moc3:Warp80@Part70",
+      "parameterIds": ["ParamMouthOpenY", "ParamMouthForm"],
+      "targetDeformerIds": ["Warp80@Part70"],
+      "values": [
+        [0, -1],
+        [0, 0],
+        [0, 1],
+        [0.25, -1],
+        [0.25, 0],
+        [0.25, 1],
+        [0.5, -1],
+        [0.5, 0],
+        [0.5, 1],
+        [1, -1],
+        [1, 0],
+        [1, 1]
+      ]
+    },
+    {
+      "id": "moc3:Warp209@Part70",
+      "parameterIds": ["ParamMouthOpenY", "ParamMouthForm"],
+      "targetDeformerIds": ["Warp209@Part70"],
+      "values": [
+        [0, -1],
+        [0, 0],
+        [0, 1],
+        [0.25, -1],
+        [0.25, 0],
+        [0.25, 1],
+        [0.5, -1],
+        [0.5, 0],
+        [0.5, 1],
+        [1, -1],
+        [1, 0],
+        [1, 1]
+      ]
+    },
+    {
+      "id": "moc3:Warp198@Part69",
+      "parameterIds": ["ParamAngleX"],
+      "targetDeformerIds": ["Warp198@Part69"],
+      "values": [[-30], [0], [10], [10.100000381469727], [30]]
+    },
+    {
+      "id": "moc3:blend:Rotation@Part70:754",
+      "parameterIds": ["Param95"],
+      "targetDeformerIds": ["Rotation@Part70"],
+      "values": [[0], [1]]
+    },
+    {
+      "id": "moc3:blend:Warp92@Part70:0",
+      "parameterIds": ["Param95"],
+      "targetDeformerIds": ["Warp92@Part70"],
+      "values": [[0], [1]]
+    },
+    {
+      "id": "moc3:blend:Warp92@Part70:1",
+      "parameterIds": ["Param115"],
+      "targetDeformerIds": ["Warp92@Part70"],
+      "values": [[-1], [0], [1]]
+    },
+    {
+      "id": "moc3:blend:Warp92@Part70:2",
+      "parameterIds": ["Param116"],
+      "targetDeformerIds": ["Warp92@Part70"],
+      "values": [[-1], [0], [1]]
+    },
+    {
+      "id": "moc3:blend:Warp92@Part70:3",
+      "parameterIds": ["Param57"],
+      "targetDeformerIds": ["Warp92@Part70"],
+      "values": [[-1], [0], [1]]
+    },
+    {
+      "id": "moc3:blend:Warp92@Part70:4",
+      "parameterIds": ["Param58"],
+      "targetDeformerIds": ["Warp92@Part70"],
+      "values": [[-1], [0], [1]]
+    },
+    {
+      "id": "moc3:blend:Warp92@Part70:5",
+      "parameterIds": ["Param61"],
+      "targetDeformerIds": ["Warp92@Part70"],
+      "values": [[-1], [0], [1]]
+    },
+    {
+      "id": "moc3:blend:Warp93@Part70:13",
+      "parameterIds": ["Param95"],
+      "targetDeformerIds": ["Warp93@Part70"],
+      "values": [[0], [1]]
+    },
+    {
+      "id": "moc3:blend:Warp53@Part70:88",
+      "parameterIds": ["Param50"],
+      "targetDeformerIds": ["Warp53@Part70"],
+      "values": [[-1], [0], [1]]
+    },
+    {
+      "id": "moc3:blend:Rotation97@Part70:781",
+      "parameterIds": ["Param95"],
+      "targetDeformerIds": ["Rotation97@Part70"],
+      "values": [[0], [1]]
+    },
+    {
+      "id": "moc3:blend:Warp40@Part70:104",
+      "parameterIds": ["Param95"],
+      "targetDeformerIds": ["Warp40@Part70"],
+      "values": [[0], [1]]
+    },
+    {
+      "id": "moc3:blend:Warp40@Part70:105",
+      "parameterIds": ["Param64"],
+      "targetDeformerIds": ["Warp40@Part70"],
+      "values": [[-1], [0], [1]]
+    },
+    {
+      "id": "moc3:blend:Warp40@Part70:106",
+      "parameterIds": ["Param102"],
+      "targetDeformerIds": ["Warp40@Part70"],
+      "values": [[0], [1]]
+    },
+    {
+      "id": "moc3:blend:Warp40@Part70:107",
+      "parameterIds": ["Param103"],
+      "targetDeformerIds": ["Warp40@Part70"],
+      "values": [[0], [1]]
+    },
+    {
+      "id": "moc3:blend:Warp40@Part70:108",
+      "parameterIds": ["Param106"],
+      "targetDeformerIds": ["Warp40@Part70"],
+      "values": [[0], [1]]
+    },
+    {
+      "id": "moc3:blend:Rotation@Part69:754",
+      "parameterIds": ["Param95"],
+      "targetDeformerIds": ["Rotation@Part69"],
+      "values": [[0], [1]]
+    },
+    {
+      "id": "moc3:blend:Warp92@Part69:0",
+      "parameterIds": ["Param95"],
+      "targetDeformerIds": ["Warp92@Part69"],
+      "values": [[0], [1]]
+    },
+    {
+      "id": "moc3:blend:Warp92@Part69:1",
+      "parameterIds": ["Param115"],
+      "targetDeformerIds": ["Warp92@Part69"],
+      "values": [[-1], [0], [1]]
+    },
+    {
+      "id": "moc3:blend:Warp92@Part69:2",
+      "parameterIds": ["Param116"],
+      "targetDeformerIds": ["Warp92@Part69"],
+      "values": [[-1], [0], [1]]
+    },
+    {
+      "id": "moc3:blend:Warp92@Part69:3",
+      "parameterIds": ["Param57"],
+      "targetDeformerIds": ["Warp92@Part69"],
+      "values": [[-1], [0], [1]]
+    },
+    {
+      "id": "moc3:blend:Warp92@Part69:4",
+      "parameterIds": ["Param58"],
+      "targetDeformerIds": ["Warp92@Part69"],
+      "values": [[-1], [0], [1]]
+    },
+    {
+      "id": "moc3:blend:Warp92@Part69:5",
+      "parameterIds": ["Param61"],
+      "targetDeformerIds": ["Warp92@Part69"],
+      "values": [[-1], [0], [1]]
+    },
+    {
+      "id": "moc3:blend:Warp93@Part69:13",
+      "parameterIds": ["Param95"],
+      "targetDeformerIds": ["Warp93@Part69"],
+      "values": [[0], [1]]
+    },
+    {
+      "id": "moc3:blend:Warp53@Part69:88",
+      "parameterIds": ["Param50"],
+      "targetDeformerIds": ["Warp53@Part69"],
+      "values": [[-1], [0], [1]]
+    },
+    {
+      "id": "moc3:blend:Rotation97@Part69:781",
+      "parameterIds": ["Param95"],
+      "targetDeformerIds": ["Rotation97@Part69"],
+      "values": [[0], [1]]
+    },
+    {
+      "id": "moc3:blend:Warp40@Part69:104",
+      "parameterIds": ["Param95"],
+      "targetDeformerIds": ["Warp40@Part69"],
+      "values": [[0], [1]]
+    },
+    {
+      "id": "moc3:blend:Warp40@Part69:105",
+      "parameterIds": ["Param64"],
+      "targetDeformerIds": ["Warp40@Part69"],
+      "values": [[-1], [0], [1]]
+    },
+    {
+      "id": "moc3:blend:Warp40@Part69:106",
+      "parameterIds": ["Param102"],
+      "targetDeformerIds": ["Warp40@Part69"],
+      "values": [[0], [1]]
+    },
+    {
+      "id": "moc3:blend:Warp40@Part69:107",
+      "parameterIds": ["Param103"],
+      "targetDeformerIds": ["Warp40@Part69"],
+      "values": [[0], [1]]
+    },
+    {
+      "id": "moc3:blend:Warp40@Part69:108",
+      "parameterIds": ["Param106"],
+      "targetDeformerIds": ["Warp40@Part69"],
+      "values": [[0], [1]]
+    },
+    {
+      "id": "moc3:blend:ArtMesh376:380",
+      "parameterIds": ["Param102"],
+      "targetPartIds": ["ArtMesh376"],
+      "values": [[0], [0.08999999612569809], [0.10000000149011612], [1]]
+    },
+    {
+      "id": "moc3:blend:Rotation@Part62:754",
+      "parameterIds": ["Param95"],
+      "targetDeformerIds": ["Rotation@Part62"],
+      "values": [[0], [1]]
+    },
+    {
+      "id": "moc3:blend:Warp92@Part62:0",
+      "parameterIds": ["Param95"],
+      "targetDeformerIds": ["Warp92@Part62"],
+      "values": [[0], [1]]
+    },
+    {
+      "id": "moc3:blend:Warp92@Part62:1",
+      "parameterIds": ["Param115"],
+      "targetDeformerIds": ["Warp92@Part62"],
+      "values": [[-1], [0], [1]]
+    },
+    {
+      "id": "moc3:blend:Warp92@Part62:2",
+      "parameterIds": ["Param116"],
+      "targetDeformerIds": ["Warp92@Part62"],
+      "values": [[-1], [0], [1]]
+    },
+    {
+      "id": "moc3:blend:Warp92@Part62:3",
+      "parameterIds": ["Param57"],
+      "targetDeformerIds": ["Warp92@Part62"],
+      "values": [[-1], [0], [1]]
+    },
+    {
+      "id": "moc3:blend:Warp92@Part62:4",
+      "parameterIds": ["Param58"],
+      "targetDeformerIds": ["Warp92@Part62"],
+      "values": [[-1], [0], [1]]
+    },
+    {
+      "id": "moc3:blend:Warp92@Part62:5",
+      "parameterIds": ["Param61"],
+      "targetDeformerIds": ["Warp92@Part62"],
+      "values": [[-1], [0], [1]]
+    },
+    {
+      "id": "moc3:blend:Warp93@Part62:13",
+      "parameterIds": ["Param95"],
+      "targetDeformerIds": ["Warp93@Part62"],
+      "values": [[0], [1]]
+    },
+    {
+      "id": "moc3:blend:Warp53@Part62:88",
+      "parameterIds": ["Param50"],
+      "targetDeformerIds": ["Warp53@Part62"],
+      "values": [[-1], [0], [1]]
+    },
+    {
+      "id": "moc3:blend:Rotation97@Part62:781",
+      "parameterIds": ["Param95"],
+      "targetDeformerIds": ["Rotation97@Part62"],
+      "values": [[0], [1]]
+    },
+    {
+      "id": "moc3:blend:Warp@Part62:92",
+      "parameterIds": ["Param95"],
+      "targetDeformerIds": ["Warp@Part62"],
+      "values": [[0], [1]]
+    },
+    {
+      "id": "moc3:blend:Warp@Part62:93",
+      "parameterIds": ["Param64"],
+      "targetDeformerIds": ["Warp@Part62"],
+      "values": [[-1], [0], [1]]
+    },
+    {
+      "id": "moc3:blend:Warp@Part62:94",
+      "parameterIds": ["Param102"],
+      "targetDeformerIds": ["Warp@Part62"],
+      "values": [[0], [1]]
+    },
+    {
+      "id": "moc3:blend:Warp@Part62:95",
+      "parameterIds": ["Param103"],
+      "targetDeformerIds": ["Warp@Part62"],
+      "values": [[0], [1]]
+    },
+    {
+      "id": "moc3:blend:Warp@Part62:96",
+      "parameterIds": ["Param106"],
+      "targetDeformerIds": ["Warp@Part62"],
+      "values": [[0], [1]]
+    },
+    {
+      "id": "moc3:blend:ArtMesh378:464",
+      "parameterIds": ["Param103"],
+      "targetPartIds": ["ArtMesh378"],
+      "values": [[0], [1]]
+    },
+    {
+      "id": "moc3:blend:ArtMesh638:465",
+      "parameterIds": ["Param103"],
+      "targetPartIds": ["ArtMesh638"],
+      "values": [[0], [1]]
+    },
+    {
+      "id": "moc3:blend:ArtMesh1000:753",
+      "parameterIds": ["Param102"],
+      "targetPartIds": ["ArtMesh1000"],
+      "values": [[0], [0.08999999612569809], [0.10000000149011612], [1]]
+    }
+  ],
+  "parameterSelection": "All inputs used by retained bindings, not an ID-name filter."
+}

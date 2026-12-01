@@ -1,0 +1,624 @@
+{
+  "headPoses": 11,
+  "hairPoses": 11,
+  "individualEarPoses": 22,
+  "physics": false,
+  "records": [
+    {
+      "path": "poses/head/xy-negative-negative.png",
+      "parameters": {
+        "ParamAngleX": -30,
+        "ParamAngleY": -30,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1
+      },
+      "hair": false,
+      "width": 1135,
+      "height": 1287,
+      "sha256": "ab28b252db50e2213f50e6807a11abd7496eab564b9bd0cc4d44b582ef93575f"
+    },
+    {
+      "path": "poses/head/x-negative.png",
+      "parameters": {
+        "ParamAngleX": -30,
+        "ParamAngleY": 0,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1
+      },
+      "hair": false,
+      "width": 1135,
+      "height": 1287,
+      "sha256": "327b1c13249b949bb6fae70d6f7ab1c7ff60ab3de8bef2ede28f6ee63fbd3f16"
+    },
+    {
+      "path": "poses/head/xy-negative-positive.png",
+      "parameters": {
+        "ParamAngleX": -30,
+        "ParamAngleY": 30,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1
+      },
+      "hair": false,
+      "width": 1135,
+      "height": 1287,
+      "sha256": "1ff1103f76d21cfa528344f6aa86e1cf482d94970950b144ecdc7d2adf8397c5"
+    },
+    {
+      "path": "poses/head/y-negative.png",
+      "parameters": {
+        "ParamAngleX": 0,
+        "ParamAngleY": -30,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1
+      },
+      "hair": false,
+      "width": 1135,
+      "height": 1287,
+      "sha256": "44472db479ff3f6d08a3692e29365e748ab40cc3c65d05639a5436c36f6bcbb7"
+    },
+    {
+      "path": "poses/head/neutral.png",
+      "parameters": {
+        "ParamAngleX": 0,
+        "ParamAngleY": 0,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1
+      },
+      "hair": false,
+      "width": 1135,
+      "height": 1287,
+      "sha256": "b0079b7faada96ddb6c32549e83867584bb4e8dbcb1b10b6cdf8db334cea1e41"
+    },
+    {
+      "path": "poses/head/y-positive.png",
+      "parameters": {
+        "ParamAngleX": 0,
+        "ParamAngleY": 30,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1
+      },
+      "hair": false,
+      "width": 1135,
+      "height": 1287,
+      "sha256": "28451a75c8bf31cf5b14360530e788dec60f689722ff5e2e714a0fa2b3663aba"
+    },
+    {
+      "path": "poses/head/xy-positive-negative.png",
+      "parameters": {
+        "ParamAngleX": 30,
+        "ParamAngleY": -30,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1
+      },
+      "hair": false,
+      "width": 1135,
+      "height": 1287,
+      "sha256": "7ad7fc96ecce0c45c99b89493a295c2811b877212580a777d58eb038872eb887"
+    },
+    {
+      "path": "poses/head/x-positive.png",
+      "parameters": {
+        "ParamAngleX": 30,
+        "ParamAngleY": 0,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1
+      },
+      "hair": false,
+      "width": 1135,
+      "height": 1287,
+      "sha256": "c5c7ae9477d84433ab9503649a7527c37716c04d3d152aa8bda1f1dd29494b88"
+    },
+    {
+      "path": "poses/head/xy-positive-positive.png",
+      "parameters": {
+        "ParamAngleX": 30,
+        "ParamAngleY": 30,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1
+      },
+      "hair": false,
+      "width": 1135,
+      "height": 1287,
+      "sha256": "f1ceac92c0ea6d9fb719f749237354451dfd5e35618dd62a3c396622a34e733c"
+    },
+    {
+      "path": "poses/head/z-negative.png",
+      "parameters": {
+        "ParamAngleX": 0,
+        "ParamAngleY": 0,
+        "ParamAngleZ": -30,
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1
+      },
+      "hair": false,
+      "width": 1135,
+      "height": 1287,
+      "sha256": "d23c94654d0ce7c9c7fe2f12ed8e4507dc21a5a3ec996418a983495ad5b38a65"
+    },
+    {
+      "path": "poses/head/z-positive.png",
+      "parameters": {
+        "ParamAngleX": 0,
+        "ParamAngleY": 0,
+        "ParamAngleZ": 30,
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1
+      },
+      "hair": false,
+      "width": 1135,
+      "height": 1287,
+      "sha256": "95e58cb28ab9725044ce6fd9f0021b078e390801703a6986e25330c9baed8343"
+    },
+    {
+      "path": "poses/hair/xy-negative-negative.png",
+      "parameters": {
+        "ParamAngleX": -30,
+        "ParamAngleY": -30,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1
+      },
+      "hair": true,
+      "width": 1135,
+      "height": 1287,
+      "sha256": "b7876a5fd6c5dc1d5725d6f80cd6d621032f258d0423a9928105c70181848305"
+    },
+    {
+      "path": "poses/hair/x-negative.png",
+      "parameters": {
+        "ParamAngleX": -30,
+        "ParamAngleY": 0,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1
+      },
+      "hair": true,
+      "width": 1135,
+      "height": 1287,
+      "sha256": "0ae2d146681cd1748404ba94805124c1f026240caa9799442356174b358338c0"
+    },
+    {
+      "path": "poses/hair/xy-negative-positive.png",
+      "parameters": {
+        "ParamAngleX": -30,
+        "ParamAngleY": 30,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1
+      },
+      "hair": true,
+      "width": 1135,
+      "height": 1287,
+      "sha256": "affc6f8221a9c7366e25ffb26ddc7ba03871365a5bba72aefeaf9bc719a41da4"
+    },
+    {
+      "path": "poses/hair/y-negative.png",
+      "parameters": {
+        "ParamAngleX": 0,
+        "ParamAngleY": -30,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1
+      },
+      "hair": true,
+      "width": 1135,
+      "height": 1287,
+      "sha256": "e065aaef9898a8671e9efb1f05053724332ae9f02c681c8cfe57bd84fb2554f9"
+    },
+    {
+      "path": "poses/hair/neutral.png",
+      "parameters": {
+        "ParamAngleX": 0,
+        "ParamAngleY": 0,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1
+      },
+      "hair": true,
+      "width": 1135,
+      "height": 1287,
+      "sha256": "01847db502e98570677a2ca3f1d27c0d40c41431a2706453322f16b553da224b"
+    },
+    {
+      "path": "poses/hair/y-positive.png",
+      "parameters": {
+        "ParamAngleX": 0,
+        "ParamAngleY": 30,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1
+      },
+      "hair": true,
+      "width": 1135,
+      "height": 1287,
+      "sha256": "b1c53802bb79568d923815a24ae5e7c2945be41334ed7f553d67e161f6f962fd"
+    },
+    {
+      "path": "poses/hair/xy-positive-negative.png",
+      "parameters": {
+        "ParamAngleX": 30,
+        "ParamAngleY": -30,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1
+      },
+      "hair": true,
+      "width": 1135,
+      "height": 1287,
+      "sha256": "808363ececc3f451ead70d7d2c3128b4d9bb010d72caed8893c105ab3298e966"
+    },
+    {
+      "path": "poses/hair/x-positive.png",
+      "parameters": {
+        "ParamAngleX": 30,
+        "ParamAngleY": 0,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1
+      },
+      "hair": true,
+      "width": 1135,
+      "height": 1287,
+      "sha256": "bd10ccad9cc78340f9495338c4bca9e39dae532deb8ed393811815abf1af65d1"
+    },
+    {
+      "path": "poses/hair/xy-positive-positive.png",
+      "parameters": {
+        "ParamAngleX": 30,
+        "ParamAngleY": 30,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1
+      },
+      "hair": true,
+      "width": 1135,
+      "height": 1287,
+      "sha256": "aa7439ebd94d6b4fcd6e4638f2cc5ebc96767146eac3ef9132515ada23a1c94d"
+    },
+    {
+      "path": "poses/hair/z-negative.png",
+      "parameters": {
+        "ParamAngleX": 0,
+        "ParamAngleY": 0,
+        "ParamAngleZ": -30,
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1
+      },
+      "hair": true,
+      "width": 1135,
+      "height": 1287,
+      "sha256": "f65fd3172f10bed52bec81acfdc011dd524ea59287889bd1bf7b4f4b59fdf850"
+    },
+    {
+      "path": "poses/hair/z-positive.png",
+      "parameters": {
+        "ParamAngleX": 0,
+        "ParamAngleY": 0,
+        "ParamAngleZ": 30,
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1
+      },
+      "hair": true,
+      "width": 1135,
+      "height": 1287,
+      "sha256": "7c14363f787f7d75f8e7cb9aea01bcdeb790a47073dea8c598e40c6e6be1b3ff"
+    },
+    {
+      "path": "poses/parts/ArtMesh391/xy-negative-negative.png",
+      "parameters": {
+        "ParamAngleX": -30,
+        "ParamAngleY": -30,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1
+      },
+      "partId": "ArtMesh391",
+      "width": 1135,
+      "height": 1287,
+      "sha256": "e56413eaa7161b47d78a3ea58fbe1a4e2257d6bd554beb865acaa29565462a00"
+    },
+    {
+      "path": "poses/parts/ArtMesh391/x-negative.png",
+      "parameters": {
+        "ParamAngleX": -30,
+        "ParamAngleY": 0,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1
+      },
+      "partId": "ArtMesh391",
+      "width": 1135,
+      "height": 1287,
+      "sha256": "6384da4541d340408f5738e35071c1b33b75de783d2c5a9f5a6e7cfafec41d6e"
+    },
+    {
+      "path": "poses/parts/ArtMesh391/xy-negative-positive.png",
+      "parameters": {
+        "ParamAngleX": -30,
+        "ParamAngleY": 30,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1
+      },
+      "partId": "ArtMesh391",
+      "width": 1135,
+      "height": 1287,
+      "sha256": "3f5d656d62ebddf2c5742cce87b2f9d6fb718de5cd77fcc3a9b5964004f02971"
+    },
+    {
+      "path": "poses/parts/ArtMesh391/y-negative.png",
+      "parameters": {
+        "ParamAngleX": 0,
+        "ParamAngleY": -30,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1
+      },
+      "partId": "ArtMesh391",
+      "width": 1135,
+      "height": 1287,
+      "sha256": "815cfb08fa1b5ad205bfa8ca7f8f14d86fa7fddc668d5ef2e3c2730720dc69df"
+    },
+    {
+      "path": "poses/parts/ArtMesh391/neutral.png",
+      "parameters": {
+        "ParamAngleX": 0,
+        "ParamAngleY": 0,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1
+      },
+      "partId": "ArtMesh391",
+      "width": 1135,
+      "height": 1287,
+      "sha256": "47738d8f5451ad32879d108500f93c0284197d9b928d4003fa3afe66671890d0"
+    },
+    {
+      "path": "poses/parts/ArtMesh391/y-positive.png",
+      "parameters": {
+        "ParamAngleX": 0,
+        "ParamAngleY": 30,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1
+      },
+      "partId": "ArtMesh391",
+      "width": 1135,
+      "height": 1287,
+      "sha256": "28ea7a6daca1cfbdd43dd6209b5cec349708b6568155d7af786d80ba6ac2504c"
+    },
+    {
+      "path": "poses/parts/ArtMesh391/xy-positive-negative.png",
+      "parameters": {
+        "ParamAngleX": 30,
+        "ParamAngleY": -30,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1
+      },
+      "partId": "ArtMesh391",
+      "width": 1135,
+      "height": 1287,
+      "sha256": "2cffaed1de4ea9510d5f866cccab3d14aa5057252eabbe53c4995f0510030af2"
+    },
+    {
+      "path": "poses/parts/ArtMesh391/x-positive.png",
+      "parameters": {
+        "ParamAngleX": 30,
+        "ParamAngleY": 0,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1
+      },
+      "partId": "ArtMesh391",
+      "width": 1135,
+      "height": 1287,
+      "sha256": "5519fff6cd26744e9a2764737f8f7876a7f8973c58a1b553a68be2fd4732cb5c"
+    },
+    {
+      "path": "poses/parts/ArtMesh391/xy-positive-positive.png",
+      "parameters": {
+        "ParamAngleX": 30,
+        "ParamAngleY": 30,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1
+      },
+      "partId": "ArtMesh391",
+      "width": 1135,
+      "height": 1287,
+      "sha256": "5da5cf4efa2601748f9c3632ef93a604b7958aff6a349b1b363eb0fd359d6a08"
+    },
+    {
+      "path": "poses/parts/ArtMesh391/z-negative.png",
+      "parameters": {
+        "ParamAngleX": 0,
+        "ParamAngleY": 0,
+        "ParamAngleZ": -30,
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1
+      },
+      "partId": "ArtMesh391",
+      "width": 1135,
+      "height": 1287,
+      "sha256": "39e5b5fbe3560b210e569bb6971331c9982e46956ad1c4935e88c64d3a1351bf"
+    },
+    {
+      "path": "poses/parts/ArtMesh391/z-positive.png",
+      "parameters": {
+        "ParamAngleX": 0,
+        "ParamAngleY": 0,
+        "ParamAngleZ": 30,
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1
+      },
+      "partId": "ArtMesh391",
+      "width": 1135,
+      "height": 1287,
+      "sha256": "a2c337afea79492ac6676768b7a65d03a01ea03d6981aa47c72aa7133985a011"
+    },
+    {
+      "path": "poses/parts/ArtMesh392/xy-negative-negative.png",
+      "parameters": {
+        "ParamAngleX": -30,
+        "ParamAngleY": -30,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1
+      },
+      "partId": "ArtMesh392",
+      "width": 1135,
+      "height": 1287,
+      "sha256": "2a35c0832432989180da3bc793c0473bf9084b59e38a966841ddd0aaa0e7a743"
+    },
+    {
+      "path": "poses/parts/ArtMesh392/x-negative.png",
+      "parameters": {
+        "ParamAngleX": -30,
+        "ParamAngleY": 0,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1
+      },
+      "partId": "ArtMesh392",
+      "width": 1135,
+      "height": 1287,
+      "sha256": "f3c488ac5f25f5071a039b3422d02a1d206da943d8808714323308d056720135"
+    },
+    {
+      "path": "poses/parts/ArtMesh392/xy-negative-positive.png",
+      "parameters": {
+        "ParamAngleX": -30,
+        "ParamAngleY": 30,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1
+      },
+      "partId": "ArtMesh392",
+      "width": 1135,
+      "height": 1287,
+      "sha256": "fd82ee178fb0bcd6dbfdac6a8caa8590b4912ca8bc3327d0e292483c1b065f79"
+    },
+    {
+      "path": "poses/parts/ArtMesh392/y-negative.png",
+      "parameters": {
+        "ParamAngleX": 0,
+        "ParamAngleY": -30,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1
+      },
+      "partId": "ArtMesh392",
+      "width": 1135,
+      "height": 1287,
+      "sha256": "795b0215713496a6048a4303bea658ff1d6d9b8d5557b1cc2cb6f036eac97cda"
+    },
+    {
+      "path": "poses/parts/ArtMesh392/neutral.png",
+      "parameters": {
+        "ParamAngleX": 0,
+        "ParamAngleY": 0,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1
+      },
+      "partId": "ArtMesh392",
+      "width": 1135,
+      "height": 1287,
+      "sha256": "50d00f3fb629ac3e868804b12f45342fc3d833feba490b9f0a0a2a008a1fa176"
+    },
+    {
+      "path": "poses/parts/ArtMesh392/y-positive.png",
+      "parameters": {
+        "ParamAngleX": 0,
+        "ParamAngleY": 30,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1
+      },
+      "partId": "ArtMesh392",
+      "width": 1135,
+      "height": 1287,
+      "sha256": "ea7d120b82af89aef07cb217b5d28bf806fe39944ad9a0724be085f00f3ea3d0"
+    },
+    {
+      "path": "poses/parts/ArtMesh392/xy-positive-negative.png",
+      "parameters": {
+        "ParamAngleX": 30,
+        "ParamAngleY": -30,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1
+      },
+      "partId": "ArtMesh392",
+      "width": 1135,
+      "height": 1287,
+      "sha256": "280b0931e4a52ccf0908c2e16c1858f9bd00e4322b3f2e29a720cee7d1046221"
+    },
+    {
+      "path": "poses/parts/ArtMesh392/x-positive.png",
+      "parameters": {
+        "ParamAngleX": 30,
+        "ParamAngleY": 0,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1
+      },
+      "partId": "ArtMesh392",
+      "width": 1135,
+      "height": 1287,
+      "sha256": "49c4021e7a4c729033bf3438850013a894f0e5f3bf2953a07155530855a84420"
+    },
+    {
+      "path": "poses/parts/ArtMesh392/xy-positive-positive.png",
+      "parameters": {
+        "ParamAngleX": 30,
+        "ParamAngleY": 30,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1
+      },
+      "partId": "ArtMesh392",
+      "width": 1135,
+      "height": 1287,
+      "sha256": "759d7b9cbee29b6baccfa45ec151bbf558fe1b3c57c9749df7a921b3da3e3517"
+    },
+    {
+      "path": "poses/parts/ArtMesh392/z-negative.png",
+      "parameters": {
+        "ParamAngleX": 0,
+        "ParamAngleY": 0,
+        "ParamAngleZ": -30,
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1
+      },
+      "partId": "ArtMesh392",
+      "width": 1135,
+      "height": 1287,
+      "sha256": "7541d0cf7ff96646ea331bb6ef30c225cd9b82720e7b639d981d1eed8bb1a7d3"
+    },
+    {
+      "path": "poses/parts/ArtMesh392/z-positive.png",
+      "parameters": {
+        "ParamAngleX": 0,
+        "ParamAngleY": 0,
+        "ParamAngleZ": 30,
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1
+      },
+      "partId": "ArtMesh392",
+      "width": 1135,
+      "height": 1287,
+      "sha256": "4a5c60f17c4397c4a582e3f4bd09ab233a7fd5c3b927c29a2077187e122b8ef6"
+    }
+  ]
+}

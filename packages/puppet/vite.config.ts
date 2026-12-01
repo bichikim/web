@@ -4,6 +4,7 @@ import UnoCSS from 'unocss/vite'
 import solidPlugin from '@solidjs/vite-plugin'
 import {defineConfig} from 'vite'
 
+import {samplerManifest} from './build/sampler-manifest'
 import unoConfig from './uno.config'
 
 const BUILD_TARGETS = {
@@ -15,6 +16,7 @@ const BUILD_TARGETS = {
     native: './src/native/index.ts',
     player: './src/player/index.ts',
     'prepare-document': './src/player/prepare-puppet-document.ts',
+    sampler: './src/deformation/sample-vertices.ts',
   },
 } as const
 
@@ -75,7 +77,7 @@ export default defineConfig(({command, mode}) => {
             : undefined,
       },
     },
-    plugins,
+    plugins: mode === 'player' ? [...plugins, samplerManifest()] : plugins,
     ...(mode === 'player'
       ? {
           worker: {

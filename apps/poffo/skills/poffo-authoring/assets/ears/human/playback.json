@@ -1,0 +1,25 @@
+{
+  "seconds": 12.09859999999404,
+  "frames": 294,
+  "samples": [
+    {
+      "section": 0,
+      "pose": [1.067915836765755, 0, 0]
+    },
+    {
+      "section": 1,
+      "pose": [0, 0.01884955468054621, 0]
+    },
+    {
+      "section": 2,
+      "pose": [0, 0, 9.776945485841033]
+    },
+    {
+      "section": 3,
+      "pose": [0.4335246962196726, 29.99686744208081, 0]
+    }
+  ],
+  "physics": false,
+  "hair": false,
+  "classification": "human-ear"
+}

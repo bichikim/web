@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ko">
+  <meta charset="utf-8" />
+  <title>화이트캣 · 소매와 입·볼 재제작 비교</title>
+  <main class="mx-auto max-w-1900px p-3 font-sans text-slate-800">
+    <nav class="flex flex-wrap items-center gap-3">
+      <label
+        >부위
+        <select id="view">
+          <option value="sleeve">소매</option>
+          <option value="face">입·볼</option>
+          <option value="full">전체</option>
+        </select></label
+      >
+      <label
+        >입력
+        <select id="control"></select
+      ></label>
+      <input id="value" type="range" class="w-64" aria-label="입력 값" />
+      <output id="value-label" class="w-16 shrink-0 text-right tabular-nums">0</output>
+      <button id="reset" type="button">중립</button>
+      <button id="play" type="button">연속 비교</button>
+      <label><input id="physics" type="checkbox" />실제 물리</label>
+      <label><input id="guides" type="checkbox" />UV 안내선</label>
+      <output id="status">불러오는 중</output>
+    </nav>
+    <canvas
+      id="comparison"
+      width="1800"
+      height="1000"
+      class="block h-auto w-full"
+      aria-label="화이트캣 원본, 이전 dev, 새 LLM 재제작 결과"
+    ></canvas>
+    <p class="text-sm">
+      왼쪽 원본 · 가운데 이전 dev · 오른쪽 재제작. 안내선은 가림·접착을 적용하지 않은 CPU
+      좌표입니다.
+    </p>
+  </main>
+  <script>
+    addEventListener('error', (event) => (globalThis.rebuildError = event.message))
+    addEventListener(
+      'unhandledrejection',
+      (event) => (globalThis.rebuildError = String(event.reason)),
+    )
+  </script>
+  <script type="module" src="./viewer.ts"></script>
+</html>

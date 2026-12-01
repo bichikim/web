@@ -1,0 +1,290 @@
+[
+  {
+    "defaultValue": 0,
+    "id": "ParamBodyAngleY",
+    "maximum": 10,
+    "minimum": -10,
+    "name": "Body Angle Y",
+    "repeat": false,
+    "bindingIds": [
+      "moc3:Warp94@Part79",
+      "moc3:Warp127@Part79",
+      "moc3:Warp94@Part80",
+      "moc3:Warp127@Part80",
+      "moc3:Warp94@Part78",
+      "moc3:Warp127@Part78",
+      "moc3:Warp94@Part82",
+      "moc3:Warp126@Part82",
+      "moc3:Warp94@Part81",
+      "moc3:Warp126@Part81"
+    ],
+    "kind": "shared-body",
+    "physicsOutputs": []
+  },
+  {
+    "defaultValue": 0,
+    "id": "ParamBodyAngleZ",
+    "maximum": 10,
+    "minimum": -10,
+    "name": "Body Angle Z",
+    "repeat": false,
+    "bindingIds": [
+      "moc3:Warp94@Part79",
+      "moc3:Warp94@Part80",
+      "moc3:Warp94@Part78",
+      "moc3:Warp94@Part82",
+      "moc3:Warp94@Part81"
+    ],
+    "kind": "shared-body",
+    "physicsOutputs": []
+  },
+  {
+    "defaultValue": 0,
+    "id": "ParamBodyAngleX",
+    "maximum": 10,
+    "minimum": -10,
+    "name": "Body Angle X",
+    "repeat": false,
+    "bindingIds": [
+      "moc3:Warp54@Part79",
+      "moc3:Warp54@Part80",
+      "moc3:Warp54@Part78",
+      "moc3:Warp54@Part82",
+      "moc3:Warp54@Part81"
+    ],
+    "kind": "shared-body",
+    "physicsOutputs": []
+  },
+  {
+    "defaultValue": 0,
+    "id": "Param95",
+    "maximum": 1,
+    "minimum": 0,
+    "name": "Shrink",
+    "repeat": false,
+    "groupId": "ParamGroup21",
+    "bindingIds": [
+      "moc3:blend:Rotation@Part79:754",
+      "moc3:blend:Warp94@Part79:6",
+      "moc3:blend:Rotation@Part80:754",
+      "moc3:blend:Warp94@Part80:6",
+      "moc3:blend:Rotation@Part78:754",
+      "moc3:blend:Warp94@Part78:6",
+      "moc3:blend:Rotation@Part82:754",
+      "moc3:blend:Warp94@Part82:6",
+      "moc3:blend:Rotation@Part81:754",
+      "moc3:blend:Warp94@Part81:6"
+    ],
+    "kind": "global-expression-reference",
+    "physicsOutputs": []
+  },
+  {
+    "defaultValue": 0,
+    "id": "Param115",
+    "maximum": 1,
+    "minimum": -1,
+    "name": "Walking Body Y",
+    "repeat": false,
+    "groupId": "ParamGroup54",
+    "bindingIds": [
+      "moc3:blend:Warp94@Part79:7",
+      "moc3:blend:Warp127@Part79:248",
+      "moc3:blend:Warp94@Part80:7",
+      "moc3:blend:Warp127@Part80:248",
+      "moc3:blend:Warp218@Part80:251",
+      "moc3:blend:Warp94@Part78:7",
+      "moc3:blend:Warp127@Part78:248",
+      "moc3:blend:Warp218@Part78:251",
+      "moc3:blend:Warp94@Part82:7",
+      "moc3:blend:Warp126@Part82:252",
+      "moc3:blend:Warp219@Part82:255",
+      "moc3:blend:Warp94@Part81:7",
+      "moc3:blend:Warp126@Part81:252",
+      "moc3:blend:Warp219@Part81:255"
+    ],
+    "kind": "authored-walk",
+    "physicsOutputs": []
+  },
+  {
+    "defaultValue": 0,
+    "id": "Param116",
+    "maximum": 1,
+    "minimum": -1,
+    "name": "Walking Body Z",
+    "repeat": false,
+    "groupId": "ParamGroup54",
+    "bindingIds": [
+      "moc3:blend:Warp94@Part79:8",
+      "moc3:blend:Warp94@Part80:8",
+      "moc3:blend:Warp94@Part78:8",
+      "moc3:blend:Warp94@Part82:8",
+      "moc3:blend:Warp94@Part81:8"
+    ],
+    "kind": "authored-walk",
+    "physicsOutputs": []
+  },
+  {
+    "defaultValue": 0,
+    "id": "Param57",
+    "maximum": 1,
+    "minimum": -1,
+    "name": "Body Physics Z 1",
+    "repeat": false,
+    "groupId": "ParamGroup27",
+    "bindingIds": [
+      "moc3:blend:Warp94@Part79:9",
+      "moc3:blend:Warp94@Part80:9",
+      "moc3:blend:Warp94@Part78:9",
+      "moc3:blend:Warp94@Part82:9",
+      "moc3:blend:Warp94@Part81:9"
+    ],
+    "kind": "physics-output-reference",
+    "physicsOutputs": [
+      "PhysicsSetting15"
+    ]
+  },
+  {
+    "defaultValue": 0,
+    "id": "Param58",
+    "maximum": 1,
+    "minimum": -1,
+    "name": "Body Physics Z 2",
+    "repeat": false,
+    "groupId": "ParamGroup27",
+    "bindingIds": [
+      "moc3:blend:Warp94@Part79:10",
+      "moc3:blend:Warp94@Part80:10",
+      "moc3:blend:Warp94@Part78:10",
+      "moc3:blend:Warp94@Part82:10",
+      "moc3:blend:Warp94@Part81:10"
+    ],
+    "kind": "physics-output-reference",
+    "physicsOutputs": [
+      "PhysicsSetting15"
+    ]
+  },
+  {
+    "defaultValue": 0,
+    "id": "Param61",
+    "maximum": 1,
+    "minimum": -1,
+    "name": "Body Physics Z 3",
+    "repeat": false,
+    "groupId": "ParamGroup27",
+    "bindingIds": [
+      "moc3:blend:Warp94@Part79:11",
+      "moc3:blend:Warp94@Part80:11",
+      "moc3:blend:Warp94@Part78:11",
+      "moc3:blend:Warp94@Part82:11",
+      "moc3:blend:Warp94@Part81:11"
+    ],
+    "kind": "physics-output-reference",
+    "physicsOutputs": [
+      "PhysicsSetting15"
+    ]
+  },
+  {
+    "defaultValue": 0,
+    "id": "Param110",
+    "maximum": 1,
+    "minimum": 0,
+    "name": "Enable Walking",
+    "repeat": false,
+    "groupId": "ParamGroup54",
+    "bindingIds": [
+      "moc3:blend:Warp216@Part79:242",
+      "moc3:blend:Warp216@Part80:242",
+      "moc3:blend:Warp216@Part78:242",
+      "moc3:blend:Warp217@Part82:245",
+      "moc3:blend:Warp217@Part81:245"
+    ],
+    "kind": "authored-walk",
+    "physicsOutputs": []
+  },
+  {
+    "defaultValue": 0,
+    "id": "Param111",
+    "maximum": 1,
+    "minimum": -1,
+    "name": "Walk Z 2",
+    "repeat": false,
+    "groupId": "ParamGroup54",
+    "bindingIds": [
+      "moc3:blend:Warp216@Part79:243",
+      "moc3:blend:Warp216@Part80:243",
+      "moc3:blend:Warp218@Part80:250",
+      "moc3:blend:Warp216@Part78:243",
+      "moc3:blend:Warp218@Part78:250"
+    ],
+    "kind": "authored-walk",
+    "physicsOutputs": []
+  },
+  {
+    "defaultValue": 0,
+    "id": "Param112",
+    "maximum": 1,
+    "minimum": -1,
+    "name": "Walk Z 3",
+    "repeat": false,
+    "groupId": "ParamGroup54",
+    "bindingIds": [
+      "moc3:blend:Warp216@Part79:244",
+      "moc3:blend:Warp216@Part80:244",
+      "moc3:blend:Warp216@Part78:244"
+    ],
+    "kind": "authored-walk",
+    "physicsOutputs": []
+  },
+  {
+    "defaultValue": 0,
+    "id": "Param25",
+    "maximum": 1,
+    "minimum": -1,
+    "name": "Hair Physics X 1",
+    "repeat": false,
+    "groupId": "ParamGroup4",
+    "bindingIds": [
+      "moc3:blend:Warp129@Part79:249",
+      "moc3:blend:Warp129@Part80:249",
+      "moc3:blend:Warp129@Part78:249",
+      "moc3:blend:Warp128@Part82:253",
+      "moc3:blend:Warp128@Part81:253"
+    ],
+    "kind": "physics-output-reference",
+    "physicsOutputs": [
+      "PhysicsSetting9"
+    ]
+  },
+  {
+    "defaultValue": 0,
+    "id": "Param113",
+    "maximum": 1,
+    "minimum": -1,
+    "name": "Walk Y 2",
+    "repeat": false,
+    "groupId": "ParamGroup54",
+    "bindingIds": [
+      "moc3:blend:Warp217@Part82:246",
+      "moc3:blend:Warp219@Part82:254",
+      "moc3:blend:Warp217@Part81:246",
+      "moc3:blend:Warp219@Part81:254"
+    ],
+    "kind": "authored-walk",
+    "physicsOutputs": []
+  },
+  {
+    "defaultValue": 0,
+    "id": "Param114",
+    "maximum": 1,
+    "minimum": -1,
+    "name": "Walk Y 3",
+    "repeat": false,
+    "groupId": "ParamGroup54",
+    "bindingIds": [
+      "moc3:blend:Warp217@Part82:247",
+      "moc3:blend:Warp217@Part81:247"
+    ],
+    "kind": "authored-walk",
+    "physicsOutputs": []
+  }
+]

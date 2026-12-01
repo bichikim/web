@@ -1,0 +1,70 @@
+{
+  "source": {
+    "file": "apps/wallpaper-web/public/models/white-cat/model.poffo",
+    "sha256": "b00d31327c226eb9f28cb50675caaa482244dab07b81ce2f5efc1037145bcd9a"
+  },
+  "referenceSha256": "da8622968a8e269d96091293550188c76d93fb63045ad198845776f00e92ae50",
+  "crop": {
+    "x": 1947,
+    "y": 378,
+    "width": 906,
+    "height": 945
+  },
+  "nosePartIds": ["ArtMesh368", "ArtMesh369"],
+  "parts": [
+    {
+      "id": "ArtMesh369",
+      "role": "skin-colored nose shading/highlight",
+      "vertices": 13,
+      "triangles": 12,
+      "texture": {
+        "width": 39,
+        "height": 42
+      },
+      "pngSha256": "676bfd3d4170228b2b172064ff6c2fb3034ef5c5ed35f782c5fb213d29c1de6e"
+    },
+    {
+      "id": "ArtMesh368",
+      "role": "small nose contour mark",
+      "vertices": 25,
+      "triangles": 32,
+      "texture": {
+        "width": 11,
+        "height": 13
+      },
+      "pngSha256": "7248d31da9dba176b22d0148bdb596dd103ba98181f2e57a8f2892e6129dc808"
+    }
+  ],
+  "authoring": "Reuse native nose topology and atlas pixels. Sample the reference deformation fields into two new parent charts using the same fitting method as the accepted mouth. Freeze shared reference ancestors and Z; inherit approved target Z once. This is reference-guided field fitting, not independent topology generation or a whole-rig transplant.",
+  "registration": {
+    "scale": 1.3680405749961286,
+    "origin": {
+      "x": 452.9093780517578,
+      "y": 728.2130126953125
+    },
+    "anchor": {
+      "x": 654,
+      "y": 964
+    }
+  },
+  "headZNodeId": "head-tilt",
+  "existingParts": 40,
+  "addedParts": 2,
+  "addedBindings": 6,
+  "addedParameters": 0,
+  "parameterMapping": {
+    "ParamAngleX": "face-x",
+    "ParamAngleY": "face-y",
+    "ParamMouthOpenY": "mouth-open",
+    "ParamMouthForm": "mouth-form",
+    "Param64": "mouth-offset-x",
+    "Param102": "puffed-cheeks",
+    "Param103": "mouth-shrug",
+    "Param106": "jaw-open"
+  },
+  "frozenInputs": [
+    "ParamAngleZ: reference tilt frozen at default, inherited approved target Head Z once",
+    "Param95 Shrink: retained only in reference; not added to requested head-turn controls",
+    "Body, physics and other reference drivers: default state"
+  ]
+}

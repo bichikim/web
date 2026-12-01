@@ -1,0 +1,374 @@
+{
+  "source": {
+    "path": "../waist-hips/reference.poffo",
+    "sha256": "b00d31327c226eb9f28cb50675caaa482244dab07b81ce2f5efc1037145bcd9a"
+  },
+  "parts": [
+    {
+      "id": "ArtMesh450",
+      "name": "Left Leg Mesh 450",
+      "vertices": 57,
+      "neutralBounds": {
+        "x": 1996.372802734375,
+        "y": 5017.9443359375,
+        "width": 315.097900390625,
+        "height": 264.9228515625
+      }
+    },
+    {
+      "id": "ArtMesh449",
+      "name": "Left Leg Mesh 449",
+      "vertices": 44,
+      "neutralBounds": {
+        "x": 1982.7366943359375,
+        "y": 3770.308837890625,
+        "width": 391.3189697265625,
+        "height": 1534.578857421875
+      }
+    },
+    {
+      "id": "ArtMesh448",
+      "name": "Left Shoe Mesh 448",
+      "vertices": 79,
+      "neutralBounds": {
+        "x": 1965.340576171875,
+        "y": 5076.2705078125,
+        "width": 401.408203125,
+        "height": 799.68359375
+      }
+    },
+    {
+      "id": "ArtMesh447",
+      "name": "Left Shoe Mesh 447",
+      "vertices": 80,
+      "neutralBounds": {
+        "x": 2062.428466796875,
+        "y": 5059.00048828125,
+        "width": 288.000244140625,
+        "height": 517.998046875
+      }
+    },
+    {
+      "id": "ArtMesh446",
+      "name": "Left Shoe Mesh 446",
+      "vertices": 16,
+      "neutralBounds": {
+        "x": 2129.2802734375,
+        "y": 5113.87109375,
+        "width": 109.0009765625,
+        "height": 135.240234375
+      }
+    },
+    {
+      "id": "ArtMesh445",
+      "name": "Left Shoe Mesh 445",
+      "vertices": 29,
+      "neutralBounds": {
+        "x": 1983.3529052734375,
+        "y": 5347.9228515625,
+        "width": 243.1422119140625,
+        "height": 208.98046875
+      }
+    },
+    {
+      "id": "ArtMesh444",
+      "name": "Left Leg Mesh 444",
+      "vertices": 19,
+      "neutralBounds": {
+        "x": 2087.4287109375,
+        "y": 4933.9990234375,
+        "width": 122,
+        "height": 112.00146484375
+      }
+    },
+    {
+      "id": "ArtMesh443",
+      "name": "Left Leg Mesh 443",
+      "vertices": 89,
+      "neutralBounds": {
+        "x": 1865.7113037109375,
+        "y": 2508.28271484375,
+        "width": 565.2008056640625,
+        "height": 1468.291259765625
+      }
+    },
+    {
+      "id": "X",
+      "name": "Left Leg X Control",
+      "vertices": 29,
+      "neutralBounds": {
+        "x": 2061.4287109375,
+        "y": 3109.9990234375,
+        "width": 204.000244140625,
+        "height": 72.000732421875
+      }
+    },
+    {
+      "id": "ArtMesh442",
+      "name": "Right Leg Mesh 442",
+      "vertices": 56,
+      "neutralBounds": {
+        "x": 2486.378662109375,
+        "y": 5017.9453125,
+        "width": 315.098876953125,
+        "height": 264.923828125
+      }
+    },
+    {
+      "id": "ArtMesh441",
+      "name": "Right Leg Mesh 441",
+      "vertices": 45,
+      "neutralBounds": {
+        "x": 2417.73681640625,
+        "y": 3770.307373046875,
+        "width": 391.319091796875,
+        "height": 1526.907470703125
+      }
+    },
+    {
+      "id": "ArtMesh440",
+      "name": "Right Shoe Mesh 440",
+      "vertices": 79,
+      "neutralBounds": {
+        "x": 2431.362548828125,
+        "y": 5076.93359375,
+        "width": 397.932373046875,
+        "height": 799.00048828125
+      }
+    },
+    {
+      "id": "ArtMesh439",
+      "name": "Right Shoe Mesh 439",
+      "vertices": 74,
+      "neutralBounds": {
+        "x": 2447.428466796875,
+        "y": 5058.9990234375,
+        "width": 288.000732421875,
+        "height": 516.00244140625
+      }
+    },
+    {
+      "id": "ArtMesh438",
+      "name": "Right Shoe Mesh 438",
+      "vertices": 18,
+      "neutralBounds": {
+        "x": 2564.31787109375,
+        "y": 5111.8515625,
+        "width": 104.96240234375,
+        "height": 139.27783203125
+      }
+    },
+    {
+      "id": "ArtMesh437",
+      "name": "Right Shoe Mesh 437",
+      "vertices": 31,
+      "neutralBounds": {
+        "x": 2571.353515625,
+        "y": 5347.923828125,
+        "width": 241.132568359375,
+        "height": 208.98193359375
+      }
+    },
+    {
+      "id": "ArtMesh436",
+      "name": "Right Leg Mesh 436",
+      "vertices": 24,
+      "neutralBounds": {
+        "x": 2527.3427734375,
+        "y": 4794.94580078125,
+        "width": 217.16064453125,
+        "height": 106.56884765625
+      }
+    },
+    {
+      "id": "ArtMesh435",
+      "name": "Right Leg Mesh 435",
+      "vertices": 60,
+      "neutralBounds": {
+        "x": 2367.711669921875,
+        "y": 2508.282470703125,
+        "width": 559.05615234375,
+        "height": 1468.291259765625
+      }
+    },
+    {
+      "id": "ArtMesh434",
+      "name": "Right Leg Mesh 434",
+      "vertices": 28,
+      "neutralBounds": {
+        "x": 2572.33740234375,
+        "y": 3094.907958984375,
+        "width": 205.17138671875,
+        "height": 130.7470703125
+      }
+    },
+    {
+      "id": "ArtMesh433",
+      "name": "Right Leg Mesh 433",
+      "vertices": 23,
+      "neutralBounds": {
+        "x": 2601.428466796875,
+        "y": 3078.00048828125,
+        "width": 164.000244140625,
+        "height": 151.99853515625
+      }
+    },
+    {
+      "id": "ArtMesh432",
+      "name": "Knee Bandage Mesh 432",
+      "vertices": 39,
+      "neutralBounds": {
+        "x": 2451.428466796875,
+        "y": 3814.999267578125,
+        "width": 236.000732421875,
+        "height": 242
+      }
+    },
+    {
+      "id": "ArtMesh431",
+      "name": "Knee Bandage Mesh 431",
+      "vertices": 35,
+      "neutralBounds": {
+        "x": 2451.42822265625,
+        "y": 3816.00048828125,
+        "width": 230.0009765625,
+        "height": 219.999267578125
+      }
+    },
+    {
+      "id": "ArtMesh430",
+      "name": "Knee Bandage Mesh 430",
+      "vertices": 37,
+      "neutralBounds": {
+        "x": 2448.428466796875,
+        "y": 3813.999267578125,
+        "width": 238.000244140625,
+        "height": 240.00048828125
+      }
+    }
+  ],
+  "controls": [
+    {
+      "id": "ParamBodyAngleY",
+      "name": "Body Angle Y",
+      "minimum": -10,
+      "maximum": 10,
+      "kind": "shared-body"
+    },
+    {
+      "id": "ParamBodyAngleZ",
+      "name": "Body Angle Z",
+      "minimum": -10,
+      "maximum": 10,
+      "kind": "shared-body"
+    },
+    {
+      "id": "ParamBodyAngleX",
+      "name": "Body Angle X",
+      "minimum": -10,
+      "maximum": 10,
+      "kind": "shared-body"
+    },
+    {
+      "id": "Param95",
+      "name": "Shrink",
+      "minimum": 0,
+      "maximum": 1,
+      "kind": "global-expression-reference"
+    },
+    {
+      "id": "Param115",
+      "name": "Walking Body Y",
+      "minimum": -1,
+      "maximum": 1,
+      "kind": "authored-walk"
+    },
+    {
+      "id": "Param116",
+      "name": "Walking Body Z",
+      "minimum": -1,
+      "maximum": 1,
+      "kind": "authored-walk"
+    },
+    {
+      "id": "Param57",
+      "name": "Body Physics Z 1",
+      "minimum": -1,
+      "maximum": 1,
+      "kind": "physics-output-reference"
+    },
+    {
+      "id": "Param58",
+      "name": "Body Physics Z 2",
+      "minimum": -1,
+      "maximum": 1,
+      "kind": "physics-output-reference"
+    },
+    {
+      "id": "Param61",
+      "name": "Body Physics Z 3",
+      "minimum": -1,
+      "maximum": 1,
+      "kind": "physics-output-reference"
+    },
+    {
+      "id": "Param110",
+      "name": "Enable Walking",
+      "minimum": 0,
+      "maximum": 1,
+      "kind": "authored-walk"
+    },
+    {
+      "id": "Param111",
+      "name": "Walk Z 2",
+      "minimum": -1,
+      "maximum": 1,
+      "kind": "authored-walk"
+    },
+    {
+      "id": "Param112",
+      "name": "Walk Z 3",
+      "minimum": -1,
+      "maximum": 1,
+      "kind": "authored-walk"
+    },
+    {
+      "id": "Param25",
+      "name": "Hair Physics X 1",
+      "minimum": -1,
+      "maximum": 1,
+      "kind": "physics-output-reference"
+    },
+    {
+      "id": "Param113",
+      "name": "Walk Y 2",
+      "minimum": -1,
+      "maximum": 1,
+      "kind": "authored-walk"
+    },
+    {
+      "id": "Param114",
+      "name": "Walk Y 3",
+      "minimum": -1,
+      "maximum": 1,
+      "kind": "authored-walk"
+    }
+  ],
+  "originalMotion": {
+    "id": "Walk:0",
+    "duration": 4.983,
+    "tracks": [
+      "Param110",
+      "Param111",
+      "Param112",
+      "Param113",
+      "Param114",
+      "Param115",
+      "Param116"
+    ]
+  },
+  "prunedReferenceCoordinateError": 0,
+  "poseCount": 65,
+  "sourceOnly": true,
+  "targetSolutionIncluded": false
+}

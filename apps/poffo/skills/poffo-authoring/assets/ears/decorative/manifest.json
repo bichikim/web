@@ -1,0 +1,168 @@
+{
+  "source": {
+    "path": "apps/wallpaper-web/public/models/white-cat/model.poffo",
+    "sha256": "b00d31327c226eb9f28cb50675caaa482244dab07b81ce2f5efc1037145bcd9a"
+  },
+  "referenceSha256": "e81886f38280bf4f06b87a0bed428de3853dd60f629b55071dd246aed88f841c",
+  "unriggedSha256": "d365842ffa761785862ebdc4ddf7b1a672de0e0f5d60561b77f5f09a97c7f8ca",
+  "crop": {
+    "x": 1700,
+    "y": 57,
+    "width": 1398,
+    "height": 1244
+  },
+  "maximumCropPositionError": 0.0001220703125,
+  "classification": {
+    "topMountedEarArt": [
+      "ArtMesh192",
+      "ArtMesh193",
+      "ArtMesh194",
+      "ArtMesh195",
+      "ArtMesh196",
+      "ArtMesh197",
+      "ArtMesh198",
+      "ArtMesh199"
+    ],
+    "earJewelry": ["ArtMesh636", "ArtMesh637", "ArtMesh635", "ArtMesh191"],
+    "humanEar": {
+      "status": "separate-reference",
+      "path": "../human/reference.poffo",
+      "partIds": ["ArtMesh391", "ArtMesh392"]
+    }
+  },
+  "roles": {
+    "ArtMesh192": {
+      "side": "screen-left",
+      "role": "outer-rim"
+    },
+    "ArtMesh193": {
+      "side": "screen-left",
+      "role": "root-tuft"
+    },
+    "ArtMesh194": {
+      "side": "screen-left",
+      "role": "tuft-shadow"
+    },
+    "ArtMesh195": {
+      "side": "screen-left",
+      "role": "inner-plane"
+    },
+    "ArtMesh196": {
+      "side": "screen-right",
+      "role": "outer-rim"
+    },
+    "ArtMesh197": {
+      "side": "screen-right",
+      "role": "root-tuft"
+    },
+    "ArtMesh198": {
+      "side": "screen-right",
+      "role": "tuft-shadow"
+    },
+    "ArtMesh199": {
+      "side": "screen-right",
+      "role": "inner-plane"
+    },
+    "ArtMesh636": {
+      "side": "screen-right",
+      "role": "earring-upper",
+      "duplicateOf": "ArtMesh635"
+    },
+    "ArtMesh637": {
+      "side": "screen-right",
+      "role": "earring-lower",
+      "duplicateOf": "ArtMesh191"
+    },
+    "ArtMesh635": {
+      "side": "screen-right",
+      "role": "earring-upper"
+    },
+    "ArtMesh191": {
+      "side": "screen-right",
+      "role": "earring-lower"
+    }
+  },
+  "headPoseCount": 11,
+  "controlPoseCount": 24,
+  "renderVerification": {
+    "headPoses": 11,
+    "controlPoses": 24,
+    "isolatedPartPoses": 132,
+    "report": "render-verification.json",
+    "targetRigValidation": "not-run; reference package prepared before independent trial",
+    "hairPoses": 11,
+    "hairReport": "context-render-verification.json"
+  },
+  "scope": "Source extraction and skill resources, created before target rig validation.",
+  "hairReferenceSha256": "ff31df428970fb1b879c7cc169b268e94fecb05360d43364b0199268f0eb48c0",
+  "physicsHairReferenceSha256": "1bca5fa5f96a60376f5991b3a859795f6ff1fdcdc6898684a9c783f0eed5d19b",
+  "hairContextPartIds": [
+    "ArtMesh163",
+    "ArtMesh164",
+    "ArtMesh165",
+    "ArtMesh166",
+    "ArtMesh167",
+    "ArtMesh168",
+    "ArtMesh169",
+    "ArtMesh170",
+    "ArtMesh171",
+    "ArtMesh172",
+    "ArtMesh173",
+    "ArtMesh174",
+    "ArtMesh175",
+    "ArtMesh176",
+    "ArtMesh177",
+    "ArtMesh178",
+    "ArtMesh0",
+    "ArtMesh1",
+    "ArtMesh179",
+    "ArtMesh180",
+    "ArtMesh181",
+    "ArtMesh182",
+    "ArtMesh183",
+    "ArtMesh184",
+    "ArtMesh185",
+    "ArtMesh186",
+    "ArtMesh187",
+    "ArtMesh188",
+    "ArtMesh189",
+    "ArtMesh190",
+    "ArtMesh372",
+    "ArtMesh373",
+    "ArtMesh374",
+    "ArtMesh214",
+    "ArtMesh215",
+    "ArtMesh216",
+    "ArtMesh217",
+    "ArtMesh218",
+    "ArtMesh219",
+    "ArtMesh479",
+    "ArtMesh480",
+    "ArtMesh481",
+    "ArtMesh482",
+    "ArtMesh483",
+    "ArtMesh484",
+    "ArtMesh485",
+    "ArtMesh486",
+    "ArtMesh487",
+    "ArtMesh488",
+    "ArtMesh489",
+    "ArtMesh490",
+    "ArtMesh491",
+    "ArtMesh527"
+  ],
+  "contextVerification": {
+    "parts": 111,
+    "poses": 11,
+    "maximumEarVertexDifference": 0
+  },
+  "referencePlayback": {
+    "path": "physics.webm",
+    "report": "playback.json",
+    "seconds": 12.50400000001788,
+    "observations": 857,
+    "physics": true,
+    "hair": true,
+    "scope": "Head XYZ drive for 8 seconds then neutral return for 4 seconds; original three ear-only chains; all 12 outputs observed."
+  }
+}

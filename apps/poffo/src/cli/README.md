@@ -49,3 +49,5 @@ node apps/poffo/bin/poffo.mjs start --workspace /absolute/project --file model.p
 `poffo_call`은 선택적인 `requestId`를 받는다. 응답을 받지 못해 재시도할 때 같은 ID·operation·input을 유지하면 호스트의 최근 요청 결과를 재사용한다. ID를 생략하면 매 호출 새 ID를 생성한다. 같은 ID에 다른 입력을 보내면 `request-id-conflict`로 거절한다. 호스트 재시작과 최근 기록 만료를 넘는 중복 방지는 보장하지 않는다.
 
 연결 파일 `.poffo/connection.json`은 프로세스별 인증 토큰을 담는 비공개 로컬 파일이다. 토큰이나 실행 URL의 인증 fragment를 공유 로그·레시피에 포함하지 않는다. HTTP는 loopback·Bearer·Host·Origin 검사를 사용한다. 원격 호스팅을 위한 서버가 아니다.
+
+`poffo skill`은 동봉한 [Poffo 제작 스킬](../../skills/poffo-authoring/SKILL.md)의 경로를 출력한다. 프로젝트에서는 `.agents/skills/poffo-authoring`으로 찾을 수 있다.

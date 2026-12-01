@@ -1,0 +1,4922 @@
+{
+  "actualGpu": true,
+  "renderer": "WebGL",
+  "resolution": 0.5,
+  "scope": "Original part opacity, masks and stacking retained. Group-isolated views hide other parts; unmasked raw texture cards are separate. Model-world coordinates in geometry/joints are at source units, PNG coordinates are at half resolution.",
+  "poses": 50,
+  "groups": [
+    "left-sleeve",
+    "right-sleeve",
+    "left-skin",
+    "right-skin",
+    "shoulder"
+  ],
+  "files": [
+    {
+      "path": "poses/context/neutral.png",
+      "sha256": "fe4e22302fde15ac6069139539427086106f4878947895065f81ad6a597b69e1",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "neutral-comparison.png",
+      "sha256": "7a280e4904cec5a8220b4cb978dfbb5c3a8c4758d0c7738234c41df6ae8f0363",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/solo/neutral.png",
+      "sha256": "394246f48bcd48c17b499d2c8e2141f3bacad77c10e5260f546024906b8e5be5",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-sleeve/neutral.png",
+      "sha256": "30a3e16475eb471001ef1da13a6454ced571bcb4798df887602eda212bfbc263",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-sleeve/neutral.png",
+      "sha256": "e2816886e034de94b58064a58217b0ab5263c6df0e625a3d190f0ff58b4190ee",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-skin/neutral.png",
+      "sha256": "c3725a80b03b712a7577c396650586b2e81255bc78b5f54ac42ad17ffd68af1d",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-skin/neutral.png",
+      "sha256": "5fb7dd3b7e1e8b04615af1822648dd9cb25c5aa6432101b0792c769b96bfcd1f",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/shoulder/neutral.png",
+      "sha256": "cf140a4f2e38a242e795a2811eee00a8b522b417f9d95412455ecdc84ab98cad",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/context/bare-neutral.png",
+      "sha256": "c1c82ae74493246311170f67ab4846add64b60adc1e5ccdeef46166cf6738a33",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param49": 1
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/solo/bare-neutral.png",
+      "sha256": "b99e02ee127b84f3db5c91b3d6a460980e65b2c2596e07f982d2efa2756078d7",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param49": 1
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-sleeve/bare-neutral.png",
+      "sha256": "b19ea396f314f8946765973890f45307abc5b186e65bf20d7b7adc05fdaa0887",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param49": 1
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-sleeve/bare-neutral.png",
+      "sha256": "b19ea396f314f8946765973890f45307abc5b186e65bf20d7b7adc05fdaa0887",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param49": 1
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-skin/bare-neutral.png",
+      "sha256": "aff54013d5eb5b9a6f3c4ef8cd065620c442df493fc2756e5b3be2782a4b19ed",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param49": 1
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-skin/bare-neutral.png",
+      "sha256": "091b17a2418c09bac29f280f3940aa703ae0bbc626d4ec000078477330372cd8",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param49": 1
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/shoulder/bare-neutral.png",
+      "sha256": "cf140a4f2e38a242e795a2811eee00a8b522b417f9d95412455ecdc84ab98cad",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param49": 1
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/context/body-xy-negative-negative.png",
+      "sha256": "88180f1cccb7e208392fa3c7ff303c91af3321577d40d70abc0ce46accb3c44e",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": -10,
+        "ParamBodyAngleY": -10,
+        "ParamBodyAngleZ": 0
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/solo/body-xy-negative-negative.png",
+      "sha256": "dc4f41047ceb78308f96314184436693a0402e68f73e9820629a4da5f42c9e99",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": -10,
+        "ParamBodyAngleY": -10,
+        "ParamBodyAngleZ": 0
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-sleeve/body-xy-negative-negative.png",
+      "sha256": "221fd392285fe13ed70e9ae959c971113a2b42d6a5d47054a66ee0cd742451e8",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": -10,
+        "ParamBodyAngleY": -10,
+        "ParamBodyAngleZ": 0
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-sleeve/body-xy-negative-negative.png",
+      "sha256": "13af542e7615e195f0816a770c12f01f35dbfb9a3db7fb0232ef817934e4317b",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": -10,
+        "ParamBodyAngleY": -10,
+        "ParamBodyAngleZ": 0
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-skin/body-xy-negative-negative.png",
+      "sha256": "f9c9fc902f7ab09d7ba62b5ac2fd2bbcb7b63638f8e3f303876e6917c6327c56",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": -10,
+        "ParamBodyAngleY": -10,
+        "ParamBodyAngleZ": 0
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-skin/body-xy-negative-negative.png",
+      "sha256": "1b831a903cbd6cec2566444a53da102b85bfa9a338ce0e011a6c1fd52f8209a0",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": -10,
+        "ParamBodyAngleY": -10,
+        "ParamBodyAngleZ": 0
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/shoulder/body-xy-negative-negative.png",
+      "sha256": "35cea01d4f6eae7cb6f34f21c92ece9780f121a088c389a358d278049ffe380a",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": -10,
+        "ParamBodyAngleY": -10,
+        "ParamBodyAngleZ": 0
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/context/body-x-negative.png",
+      "sha256": "63bcdce29405d606064eb5915d67a6d6c1929ee37271b907d2633415a6e78b3a",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": -10,
+        "ParamBodyAngleY": 0,
+        "ParamBodyAngleZ": 0
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/solo/body-x-negative.png",
+      "sha256": "0f8dde482f42ef728bc1ed5ef80a22b30fc2479b1a01eaaf2d797576a342131f",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": -10,
+        "ParamBodyAngleY": 0,
+        "ParamBodyAngleZ": 0
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-sleeve/body-x-negative.png",
+      "sha256": "c6dc444b7aacaf75d6a40827d54df5a5648915245ed41706ec109ab06a0751f0",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": -10,
+        "ParamBodyAngleY": 0,
+        "ParamBodyAngleZ": 0
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-sleeve/body-x-negative.png",
+      "sha256": "85c161b2d8e8fb7b0a33f3fa1b1fdf0ff255ac569e9b31ce07d2901841d20ba7",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": -10,
+        "ParamBodyAngleY": 0,
+        "ParamBodyAngleZ": 0
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-skin/body-x-negative.png",
+      "sha256": "5210003440931277113dae2fc788966befabe04514b266a080c33a6fa8aea8df",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": -10,
+        "ParamBodyAngleY": 0,
+        "ParamBodyAngleZ": 0
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-skin/body-x-negative.png",
+      "sha256": "69feb80cf6a475ff0d7a47d8468fd3d04fff280581d45a68521a284417b265e4",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": -10,
+        "ParamBodyAngleY": 0,
+        "ParamBodyAngleZ": 0
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/shoulder/body-x-negative.png",
+      "sha256": "7fba32759e70b75e6da83b542e7c33ccb39855341d6e4d3c1d250404faa76b35",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": -10,
+        "ParamBodyAngleY": 0,
+        "ParamBodyAngleZ": 0
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/context/body-xy-negative-positive.png",
+      "sha256": "7e77e01e23f58cb33625687da2057f7191c843433566ba2bb2530da02aef6c24",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": -10,
+        "ParamBodyAngleY": 10,
+        "ParamBodyAngleZ": 0
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/solo/body-xy-negative-positive.png",
+      "sha256": "c0977de8fa4a0f53bd12bcbca1f2f6f36dd10f4f88f3d756ad7ef41d5af60a69",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": -10,
+        "ParamBodyAngleY": 10,
+        "ParamBodyAngleZ": 0
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-sleeve/body-xy-negative-positive.png",
+      "sha256": "cc0fd941c90c12a5c62aa492bea7d1af462b4823add7f6485524fff497559ebe",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": -10,
+        "ParamBodyAngleY": 10,
+        "ParamBodyAngleZ": 0
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-sleeve/body-xy-negative-positive.png",
+      "sha256": "c13e0ade002b84e1cdc8bffc9d06018f082bf33c2dfc73dd38414da7fe485924",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": -10,
+        "ParamBodyAngleY": 10,
+        "ParamBodyAngleZ": 0
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-skin/body-xy-negative-positive.png",
+      "sha256": "a94596b0a527955b91995d4674eeaf206d7e74909d26f5c95dd2438540241395",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": -10,
+        "ParamBodyAngleY": 10,
+        "ParamBodyAngleZ": 0
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-skin/body-xy-negative-positive.png",
+      "sha256": "4ee370bf5d5513b34692a50da150d283be8a7e3f99cd536f7fa28c528aa2758d",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": -10,
+        "ParamBodyAngleY": 10,
+        "ParamBodyAngleZ": 0
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/shoulder/body-xy-negative-positive.png",
+      "sha256": "32930f2bd680fa1eb1c2f38549ce9f8ef169d580f38e95e31cc7dcf6a4812786",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": -10,
+        "ParamBodyAngleY": 10,
+        "ParamBodyAngleZ": 0
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/context/body-y-negative.png",
+      "sha256": "d19fc4beb0f6b24f5168c037786cd6965e9258d7829ffb87f9ba1c6731b68e88",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": 0,
+        "ParamBodyAngleY": -10,
+        "ParamBodyAngleZ": 0
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/solo/body-y-negative.png",
+      "sha256": "b46129eb54394db8462543e869b5636a49ef1d00c4cf3dd0bbbbfdb94c353b87",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": 0,
+        "ParamBodyAngleY": -10,
+        "ParamBodyAngleZ": 0
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-sleeve/body-y-negative.png",
+      "sha256": "4a625c7af139949df2620b994daa331cb482e2b1a75e308e4620d0a76bd9221c",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": 0,
+        "ParamBodyAngleY": -10,
+        "ParamBodyAngleZ": 0
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-sleeve/body-y-negative.png",
+      "sha256": "d78224ea81a964bdf1b9ed4752beab8fc9979bdb109ca1b3a5951a24724b21eb",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": 0,
+        "ParamBodyAngleY": -10,
+        "ParamBodyAngleZ": 0
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-skin/body-y-negative.png",
+      "sha256": "1a21f181a462dd7cdaedc28c2a27b433d40f78b7cc189762e9decaf21b7ae869",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": 0,
+        "ParamBodyAngleY": -10,
+        "ParamBodyAngleZ": 0
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-skin/body-y-negative.png",
+      "sha256": "d6efbb71b2f88a651ee1cfa97cf50b520adbd87a3ce39f0e92687ed6dc4c2bd1",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": 0,
+        "ParamBodyAngleY": -10,
+        "ParamBodyAngleZ": 0
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/shoulder/body-y-negative.png",
+      "sha256": "e40687d3846b28eb2a0b511e78b577b15460d8e24a3e8bc12ad80349db495a88",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": 0,
+        "ParamBodyAngleY": -10,
+        "ParamBodyAngleZ": 0
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/context/body-neutral.png",
+      "sha256": "fe4e22302fde15ac6069139539427086106f4878947895065f81ad6a597b69e1",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": 0,
+        "ParamBodyAngleY": 0,
+        "ParamBodyAngleZ": 0
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/solo/body-neutral.png",
+      "sha256": "394246f48bcd48c17b499d2c8e2141f3bacad77c10e5260f546024906b8e5be5",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": 0,
+        "ParamBodyAngleY": 0,
+        "ParamBodyAngleZ": 0
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-sleeve/body-neutral.png",
+      "sha256": "30a3e16475eb471001ef1da13a6454ced571bcb4798df887602eda212bfbc263",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": 0,
+        "ParamBodyAngleY": 0,
+        "ParamBodyAngleZ": 0
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-sleeve/body-neutral.png",
+      "sha256": "e2816886e034de94b58064a58217b0ab5263c6df0e625a3d190f0ff58b4190ee",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": 0,
+        "ParamBodyAngleY": 0,
+        "ParamBodyAngleZ": 0
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-skin/body-neutral.png",
+      "sha256": "c3725a80b03b712a7577c396650586b2e81255bc78b5f54ac42ad17ffd68af1d",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": 0,
+        "ParamBodyAngleY": 0,
+        "ParamBodyAngleZ": 0
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-skin/body-neutral.png",
+      "sha256": "5fb7dd3b7e1e8b04615af1822648dd9cb25c5aa6432101b0792c769b96bfcd1f",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": 0,
+        "ParamBodyAngleY": 0,
+        "ParamBodyAngleZ": 0
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/shoulder/body-neutral.png",
+      "sha256": "cf140a4f2e38a242e795a2811eee00a8b522b417f9d95412455ecdc84ab98cad",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": 0,
+        "ParamBodyAngleY": 0,
+        "ParamBodyAngleZ": 0
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/context/body-y-positive.png",
+      "sha256": "cbb5f3ea7f6c8fe29a1d31aea4331ae9b980ae66dee91be191780e826634e8e1",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": 0,
+        "ParamBodyAngleY": 10,
+        "ParamBodyAngleZ": 0
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/solo/body-y-positive.png",
+      "sha256": "d7924af298783776af79d81f07e413f924d1e01df9b04e8b24d49c74e3455c58",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": 0,
+        "ParamBodyAngleY": 10,
+        "ParamBodyAngleZ": 0
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-sleeve/body-y-positive.png",
+      "sha256": "8b4415fba1cfdf2c8fc3cea11aca89967c9443e0cbc11867a1af3bd2ee6f79c7",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": 0,
+        "ParamBodyAngleY": 10,
+        "ParamBodyAngleZ": 0
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-sleeve/body-y-positive.png",
+      "sha256": "e8e93b81e9ceae37247c5cc8c093e3a1e5b802b113e1d1921ccb52a979b0a742",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": 0,
+        "ParamBodyAngleY": 10,
+        "ParamBodyAngleZ": 0
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-skin/body-y-positive.png",
+      "sha256": "1496b4d59f2c1e6b73004633ecfbe6e180020bdeadd64e2e01486ebcdd6f6690",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": 0,
+        "ParamBodyAngleY": 10,
+        "ParamBodyAngleZ": 0
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-skin/body-y-positive.png",
+      "sha256": "68d3409df61b6af5b0247f24847d31e7b482f326c76e31e3840be10e8433ab05",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": 0,
+        "ParamBodyAngleY": 10,
+        "ParamBodyAngleZ": 0
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/shoulder/body-y-positive.png",
+      "sha256": "ea9c6067e543e17236e9a57185be9d9fd42dcf49f75fd206cf66b3bcfcec4839",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": 0,
+        "ParamBodyAngleY": 10,
+        "ParamBodyAngleZ": 0
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/context/body-xy-positive-negative.png",
+      "sha256": "300c81b2fb5a60b826678a8c892973eae03de960d86276358ef1077b21b20427",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": 10,
+        "ParamBodyAngleY": -10,
+        "ParamBodyAngleZ": 0
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/solo/body-xy-positive-negative.png",
+      "sha256": "836acca878f10f9bc2d81ada23146120cef2557ef5bada4e9a81a76dfa28cf5c",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": 10,
+        "ParamBodyAngleY": -10,
+        "ParamBodyAngleZ": 0
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-sleeve/body-xy-positive-negative.png",
+      "sha256": "3922f5d5bc1aad585c3b8393978959067659faaa84474c797de9deaab279dd31",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": 10,
+        "ParamBodyAngleY": -10,
+        "ParamBodyAngleZ": 0
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-sleeve/body-xy-positive-negative.png",
+      "sha256": "1344525510fa9ba900e38e8163001826f631b6bf867dbefe9093113089bbe8e8",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": 10,
+        "ParamBodyAngleY": -10,
+        "ParamBodyAngleZ": 0
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-skin/body-xy-positive-negative.png",
+      "sha256": "b71478255aec1c31e0cad285796808194a25fe3a6ccd8e6b32747483accae5b0",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": 10,
+        "ParamBodyAngleY": -10,
+        "ParamBodyAngleZ": 0
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-skin/body-xy-positive-negative.png",
+      "sha256": "83a399b31dde6178ba7efa4a7d3a9e3a14d61c1dd678d9e54d63bdcca1e57464",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": 10,
+        "ParamBodyAngleY": -10,
+        "ParamBodyAngleZ": 0
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/shoulder/body-xy-positive-negative.png",
+      "sha256": "46c28ce4c0ff205e5c3c22383557c5056566670b6699c7e76b01da3ddad72d27",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": 10,
+        "ParamBodyAngleY": -10,
+        "ParamBodyAngleZ": 0
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/context/body-x-positive.png",
+      "sha256": "91ab2226088f9bdc15997e6cacb7704b34e33d59f1ed7352cd2432939496939f",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": 10,
+        "ParamBodyAngleY": 0,
+        "ParamBodyAngleZ": 0
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/solo/body-x-positive.png",
+      "sha256": "8c8403d645031dafc4072f1af9011babc4c5dd1fe2a895739aeb8ad5389e3b97",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": 10,
+        "ParamBodyAngleY": 0,
+        "ParamBodyAngleZ": 0
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-sleeve/body-x-positive.png",
+      "sha256": "b606c0d258157779c1e91f4d1392c321a2174f7dfd608e4be2bbfacdd3fb278d",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": 10,
+        "ParamBodyAngleY": 0,
+        "ParamBodyAngleZ": 0
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-sleeve/body-x-positive.png",
+      "sha256": "40ff688981adef208e5776517030c98ecab481ac1fc6912709feff2ee1744bee",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": 10,
+        "ParamBodyAngleY": 0,
+        "ParamBodyAngleZ": 0
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-skin/body-x-positive.png",
+      "sha256": "c904904a89928f11b6289fe026209dd5a51e6032d788e2223dd415d6fa4c1a52",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": 10,
+        "ParamBodyAngleY": 0,
+        "ParamBodyAngleZ": 0
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-skin/body-x-positive.png",
+      "sha256": "8143d8898fb38328a6627a601c2b879f1e7eea9de9b637bb5385259dfc0e9519",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": 10,
+        "ParamBodyAngleY": 0,
+        "ParamBodyAngleZ": 0
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/shoulder/body-x-positive.png",
+      "sha256": "c677dde7670af3bd4231ef500922ae6d2e28c17c5a4b2e67a0af6bb43f923c8a",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": 10,
+        "ParamBodyAngleY": 0,
+        "ParamBodyAngleZ": 0
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/context/body-xy-positive-positive.png",
+      "sha256": "842af40466b07e16adade52edd46e0354ef8fd5fb8dc9931de315b16499c11d5",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": 10,
+        "ParamBodyAngleY": 10,
+        "ParamBodyAngleZ": 0
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/solo/body-xy-positive-positive.png",
+      "sha256": "d74f13061b6b6b5eba7cfae6c2d8b5df0288cbc8cc6538d623895d795355caca",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": 10,
+        "ParamBodyAngleY": 10,
+        "ParamBodyAngleZ": 0
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-sleeve/body-xy-positive-positive.png",
+      "sha256": "8da73257dc77661f958e3feacba21bc8ef743bbb70bedb83bcd5577ad089346a",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": 10,
+        "ParamBodyAngleY": 10,
+        "ParamBodyAngleZ": 0
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-sleeve/body-xy-positive-positive.png",
+      "sha256": "185a749e54ea661339a211b0d75a75c77815915207a9d6e58120127677589819",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": 10,
+        "ParamBodyAngleY": 10,
+        "ParamBodyAngleZ": 0
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-skin/body-xy-positive-positive.png",
+      "sha256": "35c7a9c34b1e1a2c7582774ddbf1cd90f84156007abaaba29c3449323df081e7",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": 10,
+        "ParamBodyAngleY": 10,
+        "ParamBodyAngleZ": 0
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-skin/body-xy-positive-positive.png",
+      "sha256": "ac84aa7eb1d98646151adf56d91ed85ca6fff4e956844248c9342dcd2e76f3db",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": 10,
+        "ParamBodyAngleY": 10,
+        "ParamBodyAngleZ": 0
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/shoulder/body-xy-positive-positive.png",
+      "sha256": "af17d3f124d46f4d729dc0547ce1432a0f724168387dbe204ededb477ad5e8a8",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": 10,
+        "ParamBodyAngleY": 10,
+        "ParamBodyAngleZ": 0
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/context/body-z-negative.png",
+      "sha256": "d4c11c7abbfbba1b27b4dd9f66e9a04561b6d7374c98d1371b982954f2a0edb8",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": 0,
+        "ParamBodyAngleY": 0,
+        "ParamBodyAngleZ": -10
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/solo/body-z-negative.png",
+      "sha256": "342887f908f834f577beafde287fdd9eee395843e93138e786985e09d05c2f98",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": 0,
+        "ParamBodyAngleY": 0,
+        "ParamBodyAngleZ": -10
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-sleeve/body-z-negative.png",
+      "sha256": "2ecccfdfede9cd9f253f343b05e3a6caf285f561ab03c806196e704bbee29c80",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": 0,
+        "ParamBodyAngleY": 0,
+        "ParamBodyAngleZ": -10
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-sleeve/body-z-negative.png",
+      "sha256": "01fd135687280ba4bc2656a211d571c3731fd2ac73f93b439341c0ab08f88444",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": 0,
+        "ParamBodyAngleY": 0,
+        "ParamBodyAngleZ": -10
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-skin/body-z-negative.png",
+      "sha256": "09e1d179b1d1f01b8508b5d1a8fedc8dcb423013e50a9d4369b523b36b0f26bd",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": 0,
+        "ParamBodyAngleY": 0,
+        "ParamBodyAngleZ": -10
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-skin/body-z-negative.png",
+      "sha256": "72e250228a7e96c984f3240b88f6e2c70894f555a82db1857ffd8decd2ad7501",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": 0,
+        "ParamBodyAngleY": 0,
+        "ParamBodyAngleZ": -10
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/shoulder/body-z-negative.png",
+      "sha256": "e7cd46a015f0ef7c607d08c2e101e040609c3eae638bdeaf8a4a4b85dc930ce0",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": 0,
+        "ParamBodyAngleY": 0,
+        "ParamBodyAngleZ": -10
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/context/body-z-positive.png",
+      "sha256": "3bab079ab9aa94d1bf9b503d96adcbd78a87421e47edf07fdb1e16f1ee76f8d6",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": 0,
+        "ParamBodyAngleY": 0,
+        "ParamBodyAngleZ": 10
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/solo/body-z-positive.png",
+      "sha256": "af5ec0ae11dad1bd0dd18dfbdd8c9a0295b87c62b539d2dc59144d1ff34285ef",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": 0,
+        "ParamBodyAngleY": 0,
+        "ParamBodyAngleZ": 10
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-sleeve/body-z-positive.png",
+      "sha256": "bd58e773fec8a5cfbc9a3c9d1c78720a00562af181bf655dd92b517b54af8318",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": 0,
+        "ParamBodyAngleY": 0,
+        "ParamBodyAngleZ": 10
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-sleeve/body-z-positive.png",
+      "sha256": "df4ff0bb98a382fe594d12b70c60a29299e5622fdd88bed437a9f454d3680a64",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": 0,
+        "ParamBodyAngleY": 0,
+        "ParamBodyAngleZ": 10
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-skin/body-z-positive.png",
+      "sha256": "c25580fadc7565d907ef02025900f81c9aba222464490b2f2c1cb255f9ad0679",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": 0,
+        "ParamBodyAngleY": 0,
+        "ParamBodyAngleZ": 10
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-skin/body-z-positive.png",
+      "sha256": "c9f69644bf761aabf075a237ba12d5ae4947623e7308c51b82b7f64c09a37b55",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": 0,
+        "ParamBodyAngleY": 0,
+        "ParamBodyAngleZ": 10
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/shoulder/body-z-positive.png",
+      "sha256": "8e6fd710746e9f3fbc6b31d53feb46e8936ea21240965888c1873cca77a05210",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBodyAngleX": 0,
+        "ParamBodyAngleY": 0,
+        "ParamBodyAngleZ": 10
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/context/left-shoulder-negative.png",
+      "sha256": "4a413d2a1deab694b14b6ef8e9217c52cedbd2b539bbcf823bfe99b6da8f515e",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation24": -30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/solo/left-shoulder-negative.png",
+      "sha256": "dc6d0a25b40dce56232019c6cc7bb4b13e9249dbc3fb6bd4cd2d28c4c561ff10",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation24": -30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-sleeve/left-shoulder-negative.png",
+      "sha256": "9d4d2afbc5040466222cc89f3dcab18acb05c072462971775dd1d9b95910d79a",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation24": -30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-sleeve/left-shoulder-negative.png",
+      "sha256": "6146a653a04b02f4cffb67cccb3dee667a6bbd3ceedebbd953d28f1f30b5948b",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation24": -30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-skin/left-shoulder-negative.png",
+      "sha256": "b79ac6895d4ce5eadd70333098ef0faef4c388d1b25c9c0302f570cdaeb1d7e8",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation24": -30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-skin/left-shoulder-negative.png",
+      "sha256": "5fb7dd3b7e1e8b04615af1822648dd9cb25c5aa6432101b0792c769b96bfcd1f",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation24": -30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/shoulder/left-shoulder-negative.png",
+      "sha256": "cf140a4f2e38a242e795a2811eee00a8b522b417f9d95412455ecdc84ab98cad",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation24": -30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/context/left-elbow-negative.png",
+      "sha256": "325cb542afe03eefaf848e5a51b029bb059e0b1780996eefd5ea7e85cf8a41e8",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation25": -30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/solo/left-elbow-negative.png",
+      "sha256": "875fe8f762a931c2a6b44e73e9cedd157c464004f0a11f836a8bdea6f92f076b",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation25": -30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-sleeve/left-elbow-negative.png",
+      "sha256": "33d3fe7e5169d68d7f77351fd70d5966f11bad617b41a2f12c26ac12cd4035ee",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation25": -30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-sleeve/left-elbow-negative.png",
+      "sha256": "e2816886e034de94b58064a58217b0ab5263c6df0e625a3d190f0ff58b4190ee",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation25": -30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-skin/left-elbow-negative.png",
+      "sha256": "b6cef39b5142830d60d75bb124105b4257f4089f301102074b6f0f556048cce8",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation25": -30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-skin/left-elbow-negative.png",
+      "sha256": "5fb7dd3b7e1e8b04615af1822648dd9cb25c5aa6432101b0792c769b96bfcd1f",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation25": -30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/shoulder/left-elbow-negative.png",
+      "sha256": "cf140a4f2e38a242e795a2811eee00a8b522b417f9d95412455ecdc84ab98cad",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation25": -30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/context/left-wrist-negative.png",
+      "sha256": "dd6dd4d125e670033de2f33a9e9f4a726a339beaffa98c5f4246293d44e8502f",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation26": -30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/solo/left-wrist-negative.png",
+      "sha256": "62c8388ddbf9e1141fae7483511a38897e89a34f8b84f09981f6a747ec91eeb8",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation26": -30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-sleeve/left-wrist-negative.png",
+      "sha256": "2b148ebadc5f0d4df21271053a0947b33b158e0202204db4c0202d779bdcb6dc",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation26": -30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-sleeve/left-wrist-negative.png",
+      "sha256": "e2816886e034de94b58064a58217b0ab5263c6df0e625a3d190f0ff58b4190ee",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation26": -30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-skin/left-wrist-negative.png",
+      "sha256": "d032b4760d8f45d3d1baca899bc3d849fd99d1ef8fe0c358e35957ba4eab242f",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation26": -30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-skin/left-wrist-negative.png",
+      "sha256": "5fb7dd3b7e1e8b04615af1822648dd9cb25c5aa6432101b0792c769b96bfcd1f",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation26": -30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/shoulder/left-wrist-negative.png",
+      "sha256": "cf140a4f2e38a242e795a2811eee00a8b522b417f9d95412455ecdc84ab98cad",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation26": -30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/context/right-shoulder-negative.png",
+      "sha256": "21dc40708e0aa32e47019f7a65972dd838a62a89d1081dfb68443932caceae0d",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation21": -30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/solo/right-shoulder-negative.png",
+      "sha256": "ac50f02b86ff4f9a6de9879c874ab5e8b662a862a0e5896a05ff796e51cebe07",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation21": -30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-sleeve/right-shoulder-negative.png",
+      "sha256": "255045260dcf3fd3c0a7c8ea0fd8975af0abab16d01cc11ed4b87f84f4b9a85c",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation21": -30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-sleeve/right-shoulder-negative.png",
+      "sha256": "f63911943c745496ac76a7d85afcedabe0c899b69b768c5cca0f738cce4a4168",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation21": -30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-skin/right-shoulder-negative.png",
+      "sha256": "c3725a80b03b712a7577c396650586b2e81255bc78b5f54ac42ad17ffd68af1d",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation21": -30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-skin/right-shoulder-negative.png",
+      "sha256": "28f0c365991c5e59c99e00449de9b59373b6bd8717893d6e9bf2dbfe966b0125",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation21": -30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/shoulder/right-shoulder-negative.png",
+      "sha256": "cf140a4f2e38a242e795a2811eee00a8b522b417f9d95412455ecdc84ab98cad",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation21": -30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/context/right-elbow-negative.png",
+      "sha256": "59053158daa9f1e44ca5926683727b8c4d9205052ad55dff948c8e062dd633f4",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation22": -30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/solo/right-elbow-negative.png",
+      "sha256": "f270501ea007d6b27892dc86ce40d530505df096fd986bee9974ad9cc02b6dbc",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation22": -30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-sleeve/right-elbow-negative.png",
+      "sha256": "30a3e16475eb471001ef1da13a6454ced571bcb4798df887602eda212bfbc263",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation22": -30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-sleeve/right-elbow-negative.png",
+      "sha256": "e2a0739d6de387067b9624078a98bc676ad7eb740115d217909599bf9c22d3c8",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation22": -30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-skin/right-elbow-negative.png",
+      "sha256": "c3725a80b03b712a7577c396650586b2e81255bc78b5f54ac42ad17ffd68af1d",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation22": -30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-skin/right-elbow-negative.png",
+      "sha256": "5b821281347ec04475dfe5b9f85024f11d7001c795c184e48605ed2beeca2511",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation22": -30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/shoulder/right-elbow-negative.png",
+      "sha256": "cf140a4f2e38a242e795a2811eee00a8b522b417f9d95412455ecdc84ab98cad",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation22": -30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/context/right-wrist-negative.png",
+      "sha256": "124cf6d5e0c9e931c600592d208586e4b98bd8dc1dbbf8e1489aff2f8a2d63a0",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation23": -30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/solo/right-wrist-negative.png",
+      "sha256": "a679d6b9c632ee76856968d7e7c905b3776e0502cfeefad9d8ef8cc3364147b0",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation23": -30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-sleeve/right-wrist-negative.png",
+      "sha256": "30a3e16475eb471001ef1da13a6454ced571bcb4798df887602eda212bfbc263",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation23": -30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-sleeve/right-wrist-negative.png",
+      "sha256": "267d84ba42433f6c2d4450dad5bb4361c2319ab01c18442a780372999ee61bb6",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation23": -30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-skin/right-wrist-negative.png",
+      "sha256": "c3725a80b03b712a7577c396650586b2e81255bc78b5f54ac42ad17ffd68af1d",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation23": -30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-skin/right-wrist-negative.png",
+      "sha256": "55ce3da0509b68b7d2128921da5788dca5177dc0c34f7af389a89107e38c7a23",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation23": -30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/shoulder/right-wrist-negative.png",
+      "sha256": "cf140a4f2e38a242e795a2811eee00a8b522b417f9d95412455ecdc84ab98cad",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation23": -30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/context/left-shoulder-positive.png",
+      "sha256": "342faeea24c7f47932ae36d9d2a97c8cf732bdbfb870272b9dd08c5e23ee3006",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation24": 30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/solo/left-shoulder-positive.png",
+      "sha256": "ba96ff70bde4d7d3604b3a022c338c2e1868e02ff93181d128be25777de41177",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation24": 30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-sleeve/left-shoulder-positive.png",
+      "sha256": "0c08089d26eeca5516528bbe5c5801a488bc03c6ec568f56e2b17b10ea6da03e",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation24": 30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-sleeve/left-shoulder-positive.png",
+      "sha256": "cd2f73a6e9acf1bad80f810d6078cad0e71ea77396b812d66f65f9e1e5db958a",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation24": 30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-skin/left-shoulder-positive.png",
+      "sha256": "1c7397aa0a18d8e260e84cdc549ee7242c24a3283f8035cbf352a6f0e7a6c66a",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation24": 30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-skin/left-shoulder-positive.png",
+      "sha256": "5fb7dd3b7e1e8b04615af1822648dd9cb25c5aa6432101b0792c769b96bfcd1f",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation24": 30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/shoulder/left-shoulder-positive.png",
+      "sha256": "cf140a4f2e38a242e795a2811eee00a8b522b417f9d95412455ecdc84ab98cad",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation24": 30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/context/left-elbow-positive.png",
+      "sha256": "fe30ab553856740590063f681727fe02fc15af08772190327cbcf1eb29d7b006",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation25": 30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/solo/left-elbow-positive.png",
+      "sha256": "842a81ddfceafa8eb9c90fade4290e515a52bc56fffceae69a834a2e4ece2acd",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation25": 30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-sleeve/left-elbow-positive.png",
+      "sha256": "f3d867300d37cbe98b85dce715f6bdd3ad7f7c0d7cb9a5c381fcc3ec32070b9b",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation25": 30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-sleeve/left-elbow-positive.png",
+      "sha256": "e2816886e034de94b58064a58217b0ab5263c6df0e625a3d190f0ff58b4190ee",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation25": 30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-skin/left-elbow-positive.png",
+      "sha256": "d75a2a589e888b4bc3cd84ac3ff7193e6816c79ef780150756aadaa19470529b",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation25": 30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-skin/left-elbow-positive.png",
+      "sha256": "5fb7dd3b7e1e8b04615af1822648dd9cb25c5aa6432101b0792c769b96bfcd1f",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation25": 30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/shoulder/left-elbow-positive.png",
+      "sha256": "cf140a4f2e38a242e795a2811eee00a8b522b417f9d95412455ecdc84ab98cad",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation25": 30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/context/left-wrist-positive.png",
+      "sha256": "bff5e6d669e4e1b69a7402a9904f1ebf4e020da1e098045389d4bbcaeb4fb9c7",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation26": 30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/solo/left-wrist-positive.png",
+      "sha256": "d7fbd1b9bcfb3aad18290b98a2a06ec16db36e8279721bb17c5e537eb9f00433",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation26": 30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-sleeve/left-wrist-positive.png",
+      "sha256": "91ef93b45bf70ff42c8c2f4e1299e4493cd70430c9c45235bfd55cf128aedd70",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation26": 30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-sleeve/left-wrist-positive.png",
+      "sha256": "e2816886e034de94b58064a58217b0ab5263c6df0e625a3d190f0ff58b4190ee",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation26": 30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-skin/left-wrist-positive.png",
+      "sha256": "cc3a606939a605291886d168a712e55c91932a6dc9f2e0dc303ae7eb57fa0d6a",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation26": 30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-skin/left-wrist-positive.png",
+      "sha256": "5fb7dd3b7e1e8b04615af1822648dd9cb25c5aa6432101b0792c769b96bfcd1f",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation26": 30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/shoulder/left-wrist-positive.png",
+      "sha256": "cf140a4f2e38a242e795a2811eee00a8b522b417f9d95412455ecdc84ab98cad",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation26": 30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/context/right-shoulder-positive.png",
+      "sha256": "3671c3aa292e9253dabe7a704babddaa85959da846b3b7d72ac9383a69af0c9f",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation21": 30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/solo/right-shoulder-positive.png",
+      "sha256": "544c0f4058828880d7b5deccf11e980648834b572065666cc073c2e3a0cc84c9",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation21": 30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-sleeve/right-shoulder-positive.png",
+      "sha256": "b58d4e6152e4b4fb9fdf3f679acfe28c1a1dc9cfb7d1d2e4d496b295aa70e944",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation21": 30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-sleeve/right-shoulder-positive.png",
+      "sha256": "969d012efe0e7d0050466e921c05a30a8b13db703cd3bdfdf9a86df2e336b40d",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation21": 30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-skin/right-shoulder-positive.png",
+      "sha256": "c3725a80b03b712a7577c396650586b2e81255bc78b5f54ac42ad17ffd68af1d",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation21": 30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-skin/right-shoulder-positive.png",
+      "sha256": "12962784b665a181239870826df12880960027c1f1e4dfac300396a8f75b0e1d",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation21": 30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/shoulder/right-shoulder-positive.png",
+      "sha256": "cf140a4f2e38a242e795a2811eee00a8b522b417f9d95412455ecdc84ab98cad",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation21": 30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/context/right-elbow-positive.png",
+      "sha256": "d8077995b859ef3d8a3aeb5c9ec382a06d9adc39c2ee8d32a0ba1fef03f8bc3f",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation22": 30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/solo/right-elbow-positive.png",
+      "sha256": "da6e85031bf00a03b45b7184646931689348c2f535203de28a21932344e77426",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation22": 30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-sleeve/right-elbow-positive.png",
+      "sha256": "30a3e16475eb471001ef1da13a6454ced571bcb4798df887602eda212bfbc263",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation22": 30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-sleeve/right-elbow-positive.png",
+      "sha256": "8331fc063ec76636615370f7ba6d899de42de8aa74a6052d14108db3ee76037f",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation22": 30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-skin/right-elbow-positive.png",
+      "sha256": "c3725a80b03b712a7577c396650586b2e81255bc78b5f54ac42ad17ffd68af1d",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation22": 30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-skin/right-elbow-positive.png",
+      "sha256": "aad6f51bcd339b1253e0f8005c950b0840c8af8005daf1de54335b2c4d0fcca8",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation22": 30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/shoulder/right-elbow-positive.png",
+      "sha256": "cf140a4f2e38a242e795a2811eee00a8b522b417f9d95412455ecdc84ab98cad",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation22": 30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/context/right-wrist-positive.png",
+      "sha256": "a75aa5da973b81f0b4d2d0c130bd252c654f9c0e0ce77aaaca85aeef8434967d",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation23": 30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/solo/right-wrist-positive.png",
+      "sha256": "f5ce0f721d444916d2585c4f66aea8d9e73464caf6241dba22817fabfd390891",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation23": 30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-sleeve/right-wrist-positive.png",
+      "sha256": "30a3e16475eb471001ef1da13a6454ced571bcb4798df887602eda212bfbc263",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation23": 30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-sleeve/right-wrist-positive.png",
+      "sha256": "d37b7598cbf84045932bfba78b1a829bbab54fcab59b72fb161f62d034a34b58",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation23": 30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-skin/right-wrist-positive.png",
+      "sha256": "c3725a80b03b712a7577c396650586b2e81255bc78b5f54ac42ad17ffd68af1d",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation23": 30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-skin/right-wrist-positive.png",
+      "sha256": "de44b65d9f510d79a4d4733059b356b8465a1f008452b6d824e1f3e91a391a2d",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation23": 30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/shoulder/right-wrist-positive.png",
+      "sha256": "cf140a4f2e38a242e795a2811eee00a8b522b417f9d95412455ecdc84ab98cad",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation23": 30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/context/left-elbow-step--30.png",
+      "sha256": "325cb542afe03eefaf848e5a51b029bb059e0b1780996eefd5ea7e85cf8a41e8",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation25": -30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/solo/left-elbow-step--30.png",
+      "sha256": "875fe8f762a931c2a6b44e73e9cedd157c464004f0a11f836a8bdea6f92f076b",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation25": -30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-sleeve/left-elbow-step--30.png",
+      "sha256": "33d3fe7e5169d68d7f77351fd70d5966f11bad617b41a2f12c26ac12cd4035ee",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation25": -30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-sleeve/left-elbow-step--30.png",
+      "sha256": "e2816886e034de94b58064a58217b0ab5263c6df0e625a3d190f0ff58b4190ee",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation25": -30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-skin/left-elbow-step--30.png",
+      "sha256": "b6cef39b5142830d60d75bb124105b4257f4089f301102074b6f0f556048cce8",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation25": -30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-skin/left-elbow-step--30.png",
+      "sha256": "5fb7dd3b7e1e8b04615af1822648dd9cb25c5aa6432101b0792c769b96bfcd1f",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation25": -30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/shoulder/left-elbow-step--30.png",
+      "sha256": "cf140a4f2e38a242e795a2811eee00a8b522b417f9d95412455ecdc84ab98cad",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation25": -30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/context/left-elbow-step--15.png",
+      "sha256": "b27471558f94f228ce589affc08d6f0c5d603a771fb42081492e7cd5f01c9572",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation25": -15
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/solo/left-elbow-step--15.png",
+      "sha256": "da32f89d271b304bed6137fa5ff80b6f9b26543bbba770602ed9a7c3ed1d69d5",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation25": -15
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-sleeve/left-elbow-step--15.png",
+      "sha256": "a0c5fd1e2146f10ddf250960b2ecc609846a6a37fa853b21e2b0755e5186ff57",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation25": -15
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-sleeve/left-elbow-step--15.png",
+      "sha256": "e2816886e034de94b58064a58217b0ab5263c6df0e625a3d190f0ff58b4190ee",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation25": -15
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-skin/left-elbow-step--15.png",
+      "sha256": "458e08714dee2e78c0930b4c5efc284106c4cdff27e2f7067313398ea12d47a4",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation25": -15
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-skin/left-elbow-step--15.png",
+      "sha256": "5fb7dd3b7e1e8b04615af1822648dd9cb25c5aa6432101b0792c769b96bfcd1f",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation25": -15
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/shoulder/left-elbow-step--15.png",
+      "sha256": "cf140a4f2e38a242e795a2811eee00a8b522b417f9d95412455ecdc84ab98cad",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation25": -15
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/context/left-elbow-step-0.png",
+      "sha256": "fe4e22302fde15ac6069139539427086106f4878947895065f81ad6a597b69e1",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation25": 0
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/solo/left-elbow-step-0.png",
+      "sha256": "394246f48bcd48c17b499d2c8e2141f3bacad77c10e5260f546024906b8e5be5",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation25": 0
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-sleeve/left-elbow-step-0.png",
+      "sha256": "30a3e16475eb471001ef1da13a6454ced571bcb4798df887602eda212bfbc263",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation25": 0
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-sleeve/left-elbow-step-0.png",
+      "sha256": "e2816886e034de94b58064a58217b0ab5263c6df0e625a3d190f0ff58b4190ee",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation25": 0
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-skin/left-elbow-step-0.png",
+      "sha256": "c3725a80b03b712a7577c396650586b2e81255bc78b5f54ac42ad17ffd68af1d",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation25": 0
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-skin/left-elbow-step-0.png",
+      "sha256": "5fb7dd3b7e1e8b04615af1822648dd9cb25c5aa6432101b0792c769b96bfcd1f",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation25": 0
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/shoulder/left-elbow-step-0.png",
+      "sha256": "cf140a4f2e38a242e795a2811eee00a8b522b417f9d95412455ecdc84ab98cad",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation25": 0
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/context/left-elbow-step-15.png",
+      "sha256": "fc64eb5bc74134faca224a74ae62f4f9c280c01a5b6b967c90ded6820b607563",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation25": 15
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/solo/left-elbow-step-15.png",
+      "sha256": "a32e4a17f0fee9ffd8000519ef9b467a75e02c9b39f205512cb3ab50867b199a",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation25": 15
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-sleeve/left-elbow-step-15.png",
+      "sha256": "310677935f68b1313b364f4bd9a15273ab8c162c00e527950f0b4b3103dd0392",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation25": 15
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-sleeve/left-elbow-step-15.png",
+      "sha256": "e2816886e034de94b58064a58217b0ab5263c6df0e625a3d190f0ff58b4190ee",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation25": 15
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-skin/left-elbow-step-15.png",
+      "sha256": "68ac7d6417890cfae0cdbf4942fdd658c115f14c47036b22718090b89dbf0090",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation25": 15
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-skin/left-elbow-step-15.png",
+      "sha256": "5fb7dd3b7e1e8b04615af1822648dd9cb25c5aa6432101b0792c769b96bfcd1f",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation25": 15
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/shoulder/left-elbow-step-15.png",
+      "sha256": "cf140a4f2e38a242e795a2811eee00a8b522b417f9d95412455ecdc84ab98cad",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation25": 15
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/context/left-elbow-step-30.png",
+      "sha256": "fe30ab553856740590063f681727fe02fc15af08772190327cbcf1eb29d7b006",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation25": 30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/solo/left-elbow-step-30.png",
+      "sha256": "842a81ddfceafa8eb9c90fade4290e515a52bc56fffceae69a834a2e4ece2acd",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation25": 30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-sleeve/left-elbow-step-30.png",
+      "sha256": "f3d867300d37cbe98b85dce715f6bdd3ad7f7c0d7cb9a5c381fcc3ec32070b9b",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation25": 30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-sleeve/left-elbow-step-30.png",
+      "sha256": "e2816886e034de94b58064a58217b0ab5263c6df0e625a3d190f0ff58b4190ee",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation25": 30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-skin/left-elbow-step-30.png",
+      "sha256": "d75a2a589e888b4bc3cd84ac3ff7193e6816c79ef780150756aadaa19470529b",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation25": 30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-skin/left-elbow-step-30.png",
+      "sha256": "5fb7dd3b7e1e8b04615af1822648dd9cb25c5aa6432101b0792c769b96bfcd1f",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation25": 30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/shoulder/left-elbow-step-30.png",
+      "sha256": "cf140a4f2e38a242e795a2811eee00a8b522b417f9d95412455ecdc84ab98cad",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation25": 30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/context/right-elbow-step--30.png",
+      "sha256": "59053158daa9f1e44ca5926683727b8c4d9205052ad55dff948c8e062dd633f4",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation22": -30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/solo/right-elbow-step--30.png",
+      "sha256": "f270501ea007d6b27892dc86ce40d530505df096fd986bee9974ad9cc02b6dbc",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation22": -30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-sleeve/right-elbow-step--30.png",
+      "sha256": "30a3e16475eb471001ef1da13a6454ced571bcb4798df887602eda212bfbc263",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation22": -30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-sleeve/right-elbow-step--30.png",
+      "sha256": "e2a0739d6de387067b9624078a98bc676ad7eb740115d217909599bf9c22d3c8",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation22": -30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-skin/right-elbow-step--30.png",
+      "sha256": "c3725a80b03b712a7577c396650586b2e81255bc78b5f54ac42ad17ffd68af1d",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation22": -30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-skin/right-elbow-step--30.png",
+      "sha256": "5b821281347ec04475dfe5b9f85024f11d7001c795c184e48605ed2beeca2511",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation22": -30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/shoulder/right-elbow-step--30.png",
+      "sha256": "cf140a4f2e38a242e795a2811eee00a8b522b417f9d95412455ecdc84ab98cad",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation22": -30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/context/right-elbow-step--15.png",
+      "sha256": "3ec3ee0b5653d20243fdfa5bb4e577c859e380b714b19cbca045028911439c87",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation22": -15
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/solo/right-elbow-step--15.png",
+      "sha256": "679eb424c626020ef4b5c58872029b1f785388418605ae8fc9704e9974187972",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation22": -15
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-sleeve/right-elbow-step--15.png",
+      "sha256": "30a3e16475eb471001ef1da13a6454ced571bcb4798df887602eda212bfbc263",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation22": -15
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-sleeve/right-elbow-step--15.png",
+      "sha256": "27bf560665032fd3f3906e68cb124d97913dc4411aa3611048c170a1e48b9c89",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation22": -15
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-skin/right-elbow-step--15.png",
+      "sha256": "c3725a80b03b712a7577c396650586b2e81255bc78b5f54ac42ad17ffd68af1d",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation22": -15
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-skin/right-elbow-step--15.png",
+      "sha256": "e3923cf4d58b635c2bdc06ebb0f6872764297a155951ccc32ead35bf7e966587",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation22": -15
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/shoulder/right-elbow-step--15.png",
+      "sha256": "cf140a4f2e38a242e795a2811eee00a8b522b417f9d95412455ecdc84ab98cad",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation22": -15
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/context/right-elbow-step-0.png",
+      "sha256": "fe4e22302fde15ac6069139539427086106f4878947895065f81ad6a597b69e1",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation22": 0
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/solo/right-elbow-step-0.png",
+      "sha256": "394246f48bcd48c17b499d2c8e2141f3bacad77c10e5260f546024906b8e5be5",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation22": 0
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-sleeve/right-elbow-step-0.png",
+      "sha256": "30a3e16475eb471001ef1da13a6454ced571bcb4798df887602eda212bfbc263",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation22": 0
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-sleeve/right-elbow-step-0.png",
+      "sha256": "e2816886e034de94b58064a58217b0ab5263c6df0e625a3d190f0ff58b4190ee",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation22": 0
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-skin/right-elbow-step-0.png",
+      "sha256": "c3725a80b03b712a7577c396650586b2e81255bc78b5f54ac42ad17ffd68af1d",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation22": 0
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-skin/right-elbow-step-0.png",
+      "sha256": "5fb7dd3b7e1e8b04615af1822648dd9cb25c5aa6432101b0792c769b96bfcd1f",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation22": 0
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/shoulder/right-elbow-step-0.png",
+      "sha256": "cf140a4f2e38a242e795a2811eee00a8b522b417f9d95412455ecdc84ab98cad",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation22": 0
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/context/right-elbow-step-15.png",
+      "sha256": "ce82db6f64c486535cbbd4eed81750224a8c8e6a55697c6ed6ee28192d707e89",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation22": 15
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/solo/right-elbow-step-15.png",
+      "sha256": "ec1a282a3f579eb6449812f613764c5ed2bc2929a2459b8cba98fd9b16748592",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation22": 15
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-sleeve/right-elbow-step-15.png",
+      "sha256": "30a3e16475eb471001ef1da13a6454ced571bcb4798df887602eda212bfbc263",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation22": 15
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-sleeve/right-elbow-step-15.png",
+      "sha256": "360b5339df60f3f206724b6ee058fbb89efc4b535bd9876515cd738334429743",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation22": 15
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-skin/right-elbow-step-15.png",
+      "sha256": "c3725a80b03b712a7577c396650586b2e81255bc78b5f54ac42ad17ffd68af1d",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation22": 15
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-skin/right-elbow-step-15.png",
+      "sha256": "f30530e8e1d62dd0e3cd884d82bb64545be45d6578739e3d1049fd8edc0d0094",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation22": 15
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/shoulder/right-elbow-step-15.png",
+      "sha256": "cf140a4f2e38a242e795a2811eee00a8b522b417f9d95412455ecdc84ab98cad",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation22": 15
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/context/right-elbow-step-30.png",
+      "sha256": "d8077995b859ef3d8a3aeb5c9ec382a06d9adc39c2ee8d32a0ba1fef03f8bc3f",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation22": 30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/solo/right-elbow-step-30.png",
+      "sha256": "da6e85031bf00a03b45b7184646931689348c2f535203de28a21932344e77426",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation22": 30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-sleeve/right-elbow-step-30.png",
+      "sha256": "30a3e16475eb471001ef1da13a6454ced571bcb4798df887602eda212bfbc263",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation22": 30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-sleeve/right-elbow-step-30.png",
+      "sha256": "8331fc063ec76636615370f7ba6d899de42de8aa74a6052d14108db3ee76037f",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation22": 30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-skin/right-elbow-step-30.png",
+      "sha256": "c3725a80b03b712a7577c396650586b2e81255bc78b5f54ac42ad17ffd68af1d",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation22": 30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-skin/right-elbow-step-30.png",
+      "sha256": "aad6f51bcd339b1253e0f8005c950b0840c8af8005daf1de54335b2c4d0fcca8",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation22": 30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/shoulder/right-elbow-step-30.png",
+      "sha256": "cf140a4f2e38a242e795a2811eee00a8b522b417f9d95412455ecdc84ab98cad",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation22": 30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/context/left-coupled--1--1.png",
+      "sha256": "a349b132c9cc09349142be5e82e2ce655f94be1965bf4c7924e65ad357c61790",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation24": -30,
+        "Param_Angle_Rotation25": -30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/solo/left-coupled--1--1.png",
+      "sha256": "b330e28161ef3d252c5792dd2a0b6b8b40a0f95a93f00bd0da3be51d04df81a8",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation24": -30,
+        "Param_Angle_Rotation25": -30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-sleeve/left-coupled--1--1.png",
+      "sha256": "32c40a2052c4484ea4ee186ef7605bf4e274d1d30e1e231fa9d54b4335fa7a13",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation24": -30,
+        "Param_Angle_Rotation25": -30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-sleeve/left-coupled--1--1.png",
+      "sha256": "6146a653a04b02f4cffb67cccb3dee667a6bbd3ceedebbd953d28f1f30b5948b",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation24": -30,
+        "Param_Angle_Rotation25": -30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-skin/left-coupled--1--1.png",
+      "sha256": "fca7573c967de8e0352e18b6d718e2920c54e9d863e6d92aebbe414f30f0e3f1",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation24": -30,
+        "Param_Angle_Rotation25": -30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-skin/left-coupled--1--1.png",
+      "sha256": "5fb7dd3b7e1e8b04615af1822648dd9cb25c5aa6432101b0792c769b96bfcd1f",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation24": -30,
+        "Param_Angle_Rotation25": -30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/shoulder/left-coupled--1--1.png",
+      "sha256": "cf140a4f2e38a242e795a2811eee00a8b522b417f9d95412455ecdc84ab98cad",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation24": -30,
+        "Param_Angle_Rotation25": -30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/context/left-coupled--1-1.png",
+      "sha256": "d2d0db714b50377042a76cca1b5b7c4ce46249408234f8931811533ba3434ae7",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation24": -30,
+        "Param_Angle_Rotation25": 30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/solo/left-coupled--1-1.png",
+      "sha256": "6b7d716c1bcbb0fa840c3f24d478993426f72c50969eebf4023ebbba2e53cb71",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation24": -30,
+        "Param_Angle_Rotation25": 30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-sleeve/left-coupled--1-1.png",
+      "sha256": "3583b1eeb8e1985177b262e450aaa17b3f014a2c74e1059842f1256a2ba7fc27",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation24": -30,
+        "Param_Angle_Rotation25": 30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-sleeve/left-coupled--1-1.png",
+      "sha256": "6146a653a04b02f4cffb67cccb3dee667a6bbd3ceedebbd953d28f1f30b5948b",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation24": -30,
+        "Param_Angle_Rotation25": 30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-skin/left-coupled--1-1.png",
+      "sha256": "5eae455db7d18378fd6b152b6860abfd9026d118a3dfbd6bc328267b14f2855a",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation24": -30,
+        "Param_Angle_Rotation25": 30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-skin/left-coupled--1-1.png",
+      "sha256": "5fb7dd3b7e1e8b04615af1822648dd9cb25c5aa6432101b0792c769b96bfcd1f",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation24": -30,
+        "Param_Angle_Rotation25": 30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/shoulder/left-coupled--1-1.png",
+      "sha256": "cf140a4f2e38a242e795a2811eee00a8b522b417f9d95412455ecdc84ab98cad",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation24": -30,
+        "Param_Angle_Rotation25": 30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/context/left-coupled-1--1.png",
+      "sha256": "47aa4c618d794d625096fc86ae2c948182be39f7ce06a3cf18661a7c56895138",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation24": 30,
+        "Param_Angle_Rotation25": -30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/solo/left-coupled-1--1.png",
+      "sha256": "55d656642558f362fe6136296ca89244d64a8f9dc9e4dc34bce063ff54d176d2",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation24": 30,
+        "Param_Angle_Rotation25": -30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-sleeve/left-coupled-1--1.png",
+      "sha256": "0a16669825f7f9cbfa9bf813eb2d20b93ea10555e59bdbaa0a4791593900261f",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation24": 30,
+        "Param_Angle_Rotation25": -30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-sleeve/left-coupled-1--1.png",
+      "sha256": "cd2f73a6e9acf1bad80f810d6078cad0e71ea77396b812d66f65f9e1e5db958a",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation24": 30,
+        "Param_Angle_Rotation25": -30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-skin/left-coupled-1--1.png",
+      "sha256": "a1bba63adeb147f653a01c43f40b0b86a0b733baf76c0280106e4600cb74e4af",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation24": 30,
+        "Param_Angle_Rotation25": -30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-skin/left-coupled-1--1.png",
+      "sha256": "5fb7dd3b7e1e8b04615af1822648dd9cb25c5aa6432101b0792c769b96bfcd1f",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation24": 30,
+        "Param_Angle_Rotation25": -30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/shoulder/left-coupled-1--1.png",
+      "sha256": "cf140a4f2e38a242e795a2811eee00a8b522b417f9d95412455ecdc84ab98cad",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation24": 30,
+        "Param_Angle_Rotation25": -30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/context/left-coupled-1-1.png",
+      "sha256": "761d8bff8a9474c51c3dc5690eeb4b8132f02cd5001abb133952409380a00035",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation24": 30,
+        "Param_Angle_Rotation25": 30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/solo/left-coupled-1-1.png",
+      "sha256": "d263cdde8cc89e2555ae74da8fc6027538a254badf0e8873337cbf33636c050f",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation24": 30,
+        "Param_Angle_Rotation25": 30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-sleeve/left-coupled-1-1.png",
+      "sha256": "54318f19ab11ce0a7d2f3ffaaf4de5cd75a49cc903b0bf959b467b7aa1a4988f",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation24": 30,
+        "Param_Angle_Rotation25": 30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-sleeve/left-coupled-1-1.png",
+      "sha256": "cd2f73a6e9acf1bad80f810d6078cad0e71ea77396b812d66f65f9e1e5db958a",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation24": 30,
+        "Param_Angle_Rotation25": 30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-skin/left-coupled-1-1.png",
+      "sha256": "a72f995461e1ac6ca08e3d8560a689aa9fbcd59cb93ec1cc6d2138496ba36d43",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation24": 30,
+        "Param_Angle_Rotation25": 30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-skin/left-coupled-1-1.png",
+      "sha256": "5fb7dd3b7e1e8b04615af1822648dd9cb25c5aa6432101b0792c769b96bfcd1f",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation24": 30,
+        "Param_Angle_Rotation25": 30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/shoulder/left-coupled-1-1.png",
+      "sha256": "cf140a4f2e38a242e795a2811eee00a8b522b417f9d95412455ecdc84ab98cad",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation24": 30,
+        "Param_Angle_Rotation25": 30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/context/right-coupled--1--1.png",
+      "sha256": "d1a906df48eaec70b2968f3798bde55a2f1e26e2bceaff624385e4aa38423290",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation21": -30,
+        "Param_Angle_Rotation22": -30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/solo/right-coupled--1--1.png",
+      "sha256": "dc49900aeac4f7dc80b9719bde0d56c1f51f548240db1f9eaa4db351d0d27627",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation21": -30,
+        "Param_Angle_Rotation22": -30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-sleeve/right-coupled--1--1.png",
+      "sha256": "255045260dcf3fd3c0a7c8ea0fd8975af0abab16d01cc11ed4b87f84f4b9a85c",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation21": -30,
+        "Param_Angle_Rotation22": -30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-sleeve/right-coupled--1--1.png",
+      "sha256": "6fa9ae2bfa97eeb444ed48217c1665cd0213f6105a808c1b897c3859b644b7eb",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation21": -30,
+        "Param_Angle_Rotation22": -30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-skin/right-coupled--1--1.png",
+      "sha256": "c3725a80b03b712a7577c396650586b2e81255bc78b5f54ac42ad17ffd68af1d",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation21": -30,
+        "Param_Angle_Rotation22": -30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-skin/right-coupled--1--1.png",
+      "sha256": "61bf78bcbaf8d7d9621abf52947d10c08c8891c31852accae0a21759c41e5c45",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation21": -30,
+        "Param_Angle_Rotation22": -30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/shoulder/right-coupled--1--1.png",
+      "sha256": "cf140a4f2e38a242e795a2811eee00a8b522b417f9d95412455ecdc84ab98cad",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation21": -30,
+        "Param_Angle_Rotation22": -30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/context/right-coupled--1-1.png",
+      "sha256": "d1e9c00f0490215ea3324d9d8cb94fa3fe199333baf27e8b9f25e309c9fdc6eb",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation21": -30,
+        "Param_Angle_Rotation22": 30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/solo/right-coupled--1-1.png",
+      "sha256": "1096a0bd42e8695d4cc09afb7621531ce80c69169486e9d4f41edc4b1fbcc257",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation21": -30,
+        "Param_Angle_Rotation22": 30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-sleeve/right-coupled--1-1.png",
+      "sha256": "255045260dcf3fd3c0a7c8ea0fd8975af0abab16d01cc11ed4b87f84f4b9a85c",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation21": -30,
+        "Param_Angle_Rotation22": 30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-sleeve/right-coupled--1-1.png",
+      "sha256": "60ec51681d2e787270450ee9f80745756ec33133dec57722ef3019d41ad7d7d0",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation21": -30,
+        "Param_Angle_Rotation22": 30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-skin/right-coupled--1-1.png",
+      "sha256": "c3725a80b03b712a7577c396650586b2e81255bc78b5f54ac42ad17ffd68af1d",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation21": -30,
+        "Param_Angle_Rotation22": 30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-skin/right-coupled--1-1.png",
+      "sha256": "66584adf4ba72ce7077e20782e55c347778500d99e0865718c24064a9f077f4b",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation21": -30,
+        "Param_Angle_Rotation22": 30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/shoulder/right-coupled--1-1.png",
+      "sha256": "cf140a4f2e38a242e795a2811eee00a8b522b417f9d95412455ecdc84ab98cad",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation21": -30,
+        "Param_Angle_Rotation22": 30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/context/right-coupled-1--1.png",
+      "sha256": "00a9910a1cddc5eb23f95d0f4a265d85ee9bd80f7ffc8bf82a384bb67bc452bd",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation21": 30,
+        "Param_Angle_Rotation22": -30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/solo/right-coupled-1--1.png",
+      "sha256": "8955bcd2d57b0114e8543d73ecebe19c55507ee6c3d36611d11fa05e14b28355",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation21": 30,
+        "Param_Angle_Rotation22": -30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-sleeve/right-coupled-1--1.png",
+      "sha256": "b58d4e6152e4b4fb9fdf3f679acfe28c1a1dc9cfb7d1d2e4d496b295aa70e944",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation21": 30,
+        "Param_Angle_Rotation22": -30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-sleeve/right-coupled-1--1.png",
+      "sha256": "28d483b00abb638569fa0b56e7cd6a1c453d8247e7e5f89c65ce254747cd969e",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation21": 30,
+        "Param_Angle_Rotation22": -30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-skin/right-coupled-1--1.png",
+      "sha256": "c3725a80b03b712a7577c396650586b2e81255bc78b5f54ac42ad17ffd68af1d",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation21": 30,
+        "Param_Angle_Rotation22": -30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-skin/right-coupled-1--1.png",
+      "sha256": "808bae8ce120603437ebb418b69d76f90d8d16f594f4e3db23765b6c769b0853",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation21": 30,
+        "Param_Angle_Rotation22": -30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/shoulder/right-coupled-1--1.png",
+      "sha256": "cf140a4f2e38a242e795a2811eee00a8b522b417f9d95412455ecdc84ab98cad",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation21": 30,
+        "Param_Angle_Rotation22": -30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/context/right-coupled-1-1.png",
+      "sha256": "c03c39e509e49473548752df6c72b60a2b62e6401b16d7b92f7bcd5b6d3f4f24",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation21": 30,
+        "Param_Angle_Rotation22": 30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/solo/right-coupled-1-1.png",
+      "sha256": "d57fa00b87b980251530659a630e4ac3e44cc197ca17d75f4a6c2bdffc1e160b",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation21": 30,
+        "Param_Angle_Rotation22": 30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-sleeve/right-coupled-1-1.png",
+      "sha256": "b58d4e6152e4b4fb9fdf3f679acfe28c1a1dc9cfb7d1d2e4d496b295aa70e944",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation21": 30,
+        "Param_Angle_Rotation22": 30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-sleeve/right-coupled-1-1.png",
+      "sha256": "77957fee3573f8c1dccac908fc880fc71f682c531e942ac4a07f161a95df82d7",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation21": 30,
+        "Param_Angle_Rotation22": 30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-skin/right-coupled-1-1.png",
+      "sha256": "c3725a80b03b712a7577c396650586b2e81255bc78b5f54ac42ad17ffd68af1d",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation21": 30,
+        "Param_Angle_Rotation22": 30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-skin/right-coupled-1-1.png",
+      "sha256": "d3488a95ffd282466c9eb088909bb7075a8dd6dcdb3d0ea47d4029cc6c4dfe71",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation21": 30,
+        "Param_Angle_Rotation22": 30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/shoulder/right-coupled-1-1.png",
+      "sha256": "cf140a4f2e38a242e795a2811eee00a8b522b417f9d95412455ecdc84ab98cad",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation21": 30,
+        "Param_Angle_Rotation22": 30
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/context/both-arms--1--1.png",
+      "sha256": "508bf66eef1d1b46cf4336b5118bddf398169fb296f1b1a2a06cb26960693703",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation24": -30,
+        "Param_Angle_Rotation21": 30,
+        "Param_Angle_Rotation25": -30,
+        "Param_Angle_Rotation22": 30,
+        "ParamBodyAngleX": 10,
+        "ParamBodyAngleZ": -10
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/solo/both-arms--1--1.png",
+      "sha256": "0a67c95e8da9f5ce0396a525e9bd48682d9f75aca92324ce29f67312be9179d3",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation24": -30,
+        "Param_Angle_Rotation21": 30,
+        "Param_Angle_Rotation25": -30,
+        "Param_Angle_Rotation22": 30,
+        "ParamBodyAngleX": 10,
+        "ParamBodyAngleZ": -10
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-sleeve/both-arms--1--1.png",
+      "sha256": "630398d85bdc2f03a8558265bb1153e8165d287dfff55392cac5cfc250f4fa4a",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation24": -30,
+        "Param_Angle_Rotation21": 30,
+        "Param_Angle_Rotation25": -30,
+        "Param_Angle_Rotation22": 30,
+        "ParamBodyAngleX": 10,
+        "ParamBodyAngleZ": -10
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-sleeve/both-arms--1--1.png",
+      "sha256": "53955e799ef7c362e242fee6c06ae9d3f070ac7b53ca9c26a5db064dc437e843",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation24": -30,
+        "Param_Angle_Rotation21": 30,
+        "Param_Angle_Rotation25": -30,
+        "Param_Angle_Rotation22": 30,
+        "ParamBodyAngleX": 10,
+        "ParamBodyAngleZ": -10
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-skin/both-arms--1--1.png",
+      "sha256": "140ad357dd5e0b4ac2c18413276d30db98bb64acfb62722e10e6e55ce03626ab",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation24": -30,
+        "Param_Angle_Rotation21": 30,
+        "Param_Angle_Rotation25": -30,
+        "Param_Angle_Rotation22": 30,
+        "ParamBodyAngleX": 10,
+        "ParamBodyAngleZ": -10
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-skin/both-arms--1--1.png",
+      "sha256": "b51b349353f1fed9e369e74eb48056663b3fd6e6e61e9f8e7841e50dd4936e8e",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation24": -30,
+        "Param_Angle_Rotation21": 30,
+        "Param_Angle_Rotation25": -30,
+        "Param_Angle_Rotation22": 30,
+        "ParamBodyAngleX": 10,
+        "ParamBodyAngleZ": -10
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/shoulder/both-arms--1--1.png",
+      "sha256": "4ef672ca5e8e6648ee57bcac4e16e17c1188d1d143c2129d11b329868e406bf2",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation24": -30,
+        "Param_Angle_Rotation21": 30,
+        "Param_Angle_Rotation25": -30,
+        "Param_Angle_Rotation22": 30,
+        "ParamBodyAngleX": 10,
+        "ParamBodyAngleZ": -10
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/context/both-arms--1-1.png",
+      "sha256": "f37f375d18447639d796d82e49c39ecbde204319b6727c5aafd3b5babf89fe28",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation24": -30,
+        "Param_Angle_Rotation21": 30,
+        "Param_Angle_Rotation25": 30,
+        "Param_Angle_Rotation22": -30,
+        "ParamBodyAngleX": 10,
+        "ParamBodyAngleZ": -10
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/solo/both-arms--1-1.png",
+      "sha256": "d6f1be4554e7fd44caee8b91e45a0c25feb5fdb27670d3414d30de1341d8de0d",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation24": -30,
+        "Param_Angle_Rotation21": 30,
+        "Param_Angle_Rotation25": 30,
+        "Param_Angle_Rotation22": -30,
+        "ParamBodyAngleX": 10,
+        "ParamBodyAngleZ": -10
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-sleeve/both-arms--1-1.png",
+      "sha256": "930d9705fea7b51600aa83dbc035116bb880e9de80eda6bf1c58d48cf6511fc8",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation24": -30,
+        "Param_Angle_Rotation21": 30,
+        "Param_Angle_Rotation25": 30,
+        "Param_Angle_Rotation22": -30,
+        "ParamBodyAngleX": 10,
+        "ParamBodyAngleZ": -10
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-sleeve/both-arms--1-1.png",
+      "sha256": "8ac0a7220324e6f77dde57163e6d11d9780193c12dffe9a07dcb093853b72817",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation24": -30,
+        "Param_Angle_Rotation21": 30,
+        "Param_Angle_Rotation25": 30,
+        "Param_Angle_Rotation22": -30,
+        "ParamBodyAngleX": 10,
+        "ParamBodyAngleZ": -10
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-skin/both-arms--1-1.png",
+      "sha256": "d3393ea2135ee253a19163b49d9fdc66081068f1211cf8b942bfa2018ea33559",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation24": -30,
+        "Param_Angle_Rotation21": 30,
+        "Param_Angle_Rotation25": 30,
+        "Param_Angle_Rotation22": -30,
+        "ParamBodyAngleX": 10,
+        "ParamBodyAngleZ": -10
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-skin/both-arms--1-1.png",
+      "sha256": "79b3c827b87fcce892d623b29de0d396156f030e92591b31e1b0704ba80056ca",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation24": -30,
+        "Param_Angle_Rotation21": 30,
+        "Param_Angle_Rotation25": 30,
+        "Param_Angle_Rotation22": -30,
+        "ParamBodyAngleX": 10,
+        "ParamBodyAngleZ": -10
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/shoulder/both-arms--1-1.png",
+      "sha256": "4ef672ca5e8e6648ee57bcac4e16e17c1188d1d143c2129d11b329868e406bf2",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation24": -30,
+        "Param_Angle_Rotation21": 30,
+        "Param_Angle_Rotation25": 30,
+        "Param_Angle_Rotation22": -30,
+        "ParamBodyAngleX": 10,
+        "ParamBodyAngleZ": -10
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/context/both-arms-1--1.png",
+      "sha256": "f36d3295ee962ad441d3bc9de4d24232a4b905bf4de595ec3e4c8249ad1b82bf",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation24": 30,
+        "Param_Angle_Rotation21": -30,
+        "Param_Angle_Rotation25": -30,
+        "Param_Angle_Rotation22": 30,
+        "ParamBodyAngleX": -10,
+        "ParamBodyAngleZ": 10
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/solo/both-arms-1--1.png",
+      "sha256": "ba14499bf99be010338c655397378ae415dd6968c5c24a5c25eebd8c599e5f99",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation24": 30,
+        "Param_Angle_Rotation21": -30,
+        "Param_Angle_Rotation25": -30,
+        "Param_Angle_Rotation22": 30,
+        "ParamBodyAngleX": -10,
+        "ParamBodyAngleZ": 10
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-sleeve/both-arms-1--1.png",
+      "sha256": "402c19e40a65f9487bd3deed8c04d484f9ad9dd00caeb15fd91047723155d6e4",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation24": 30,
+        "Param_Angle_Rotation21": -30,
+        "Param_Angle_Rotation25": -30,
+        "Param_Angle_Rotation22": 30,
+        "ParamBodyAngleX": -10,
+        "ParamBodyAngleZ": 10
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-sleeve/both-arms-1--1.png",
+      "sha256": "d85e4754b63d48524bcf2d217f4518759ec4817183b5605d7fa39577fa5232ae",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation24": 30,
+        "Param_Angle_Rotation21": -30,
+        "Param_Angle_Rotation25": -30,
+        "Param_Angle_Rotation22": 30,
+        "ParamBodyAngleX": -10,
+        "ParamBodyAngleZ": 10
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-skin/both-arms-1--1.png",
+      "sha256": "e8fa7e60aed0a249e1d8c5f0492f3aa3b3c6334bbfc4aa53462fa614ed372627",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation24": 30,
+        "Param_Angle_Rotation21": -30,
+        "Param_Angle_Rotation25": -30,
+        "Param_Angle_Rotation22": 30,
+        "ParamBodyAngleX": -10,
+        "ParamBodyAngleZ": 10
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-skin/both-arms-1--1.png",
+      "sha256": "e26505d13d9ef35615a3b347814c0c947bde040c9ada53d554ef73596ef45aa0",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation24": 30,
+        "Param_Angle_Rotation21": -30,
+        "Param_Angle_Rotation25": -30,
+        "Param_Angle_Rotation22": 30,
+        "ParamBodyAngleX": -10,
+        "ParamBodyAngleZ": 10
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/shoulder/both-arms-1--1.png",
+      "sha256": "eeabbef264e86e5e21cc8c6358b55fa0a0185f96c4915f24bdc1cfdeffb8c1f1",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation24": 30,
+        "Param_Angle_Rotation21": -30,
+        "Param_Angle_Rotation25": -30,
+        "Param_Angle_Rotation22": 30,
+        "ParamBodyAngleX": -10,
+        "ParamBodyAngleZ": 10
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/context/both-arms-1-1.png",
+      "sha256": "8feffd8633c62bdd85a3d4eaa3ecc9d6f3a8e2410359d6d7de3d84e341f4f043",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation24": 30,
+        "Param_Angle_Rotation21": -30,
+        "Param_Angle_Rotation25": 30,
+        "Param_Angle_Rotation22": -30,
+        "ParamBodyAngleX": -10,
+        "ParamBodyAngleZ": 10
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/solo/both-arms-1-1.png",
+      "sha256": "c75961ca526bdf5e172c23ac554aa0b2a9155b9dd16de6e8e4403591168cfcc1",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation24": 30,
+        "Param_Angle_Rotation21": -30,
+        "Param_Angle_Rotation25": 30,
+        "Param_Angle_Rotation22": -30,
+        "ParamBodyAngleX": -10,
+        "ParamBodyAngleZ": 10
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-sleeve/both-arms-1-1.png",
+      "sha256": "031ec97ca714b645b2954a5889b43929d2897e1904bc20771fe3398b0da930c5",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation24": 30,
+        "Param_Angle_Rotation21": -30,
+        "Param_Angle_Rotation25": 30,
+        "Param_Angle_Rotation22": -30,
+        "ParamBodyAngleX": -10,
+        "ParamBodyAngleZ": 10
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-sleeve/both-arms-1-1.png",
+      "sha256": "1d7a6c0a99797688474017866967b7266a95047e578ae0bac42f7ca2906f5b18",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation24": 30,
+        "Param_Angle_Rotation21": -30,
+        "Param_Angle_Rotation25": 30,
+        "Param_Angle_Rotation22": -30,
+        "ParamBodyAngleX": -10,
+        "ParamBodyAngleZ": 10
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-skin/both-arms-1-1.png",
+      "sha256": "072373da9afb8cfc2de3e62b1051403b4a2d33ed528f07d71b34b806755d16c7",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation24": 30,
+        "Param_Angle_Rotation21": -30,
+        "Param_Angle_Rotation25": 30,
+        "Param_Angle_Rotation22": -30,
+        "ParamBodyAngleX": -10,
+        "ParamBodyAngleZ": 10
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-skin/both-arms-1-1.png",
+      "sha256": "9d1767e506800a444ff92c0fdb492c1a75952227559428cede71b39f50314697",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation24": 30,
+        "Param_Angle_Rotation21": -30,
+        "Param_Angle_Rotation25": 30,
+        "Param_Angle_Rotation22": -30,
+        "ParamBodyAngleX": -10,
+        "ParamBodyAngleZ": 10
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/shoulder/both-arms-1-1.png",
+      "sha256": "eeabbef264e86e5e21cc8c6358b55fa0a0185f96c4915f24bdc1cfdeffb8c1f1",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "Param_Angle_Rotation24": 30,
+        "Param_Angle_Rotation21": -30,
+        "Param_Angle_Rotation25": 30,
+        "Param_Angle_Rotation22": -30,
+        "ParamBodyAngleX": -10,
+        "ParamBodyAngleZ": 10
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/context/breath-0.png",
+      "sha256": "fe4e22302fde15ac6069139539427086106f4878947895065f81ad6a597b69e1",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBreath": 0
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/solo/breath-0.png",
+      "sha256": "394246f48bcd48c17b499d2c8e2141f3bacad77c10e5260f546024906b8e5be5",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBreath": 0
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-sleeve/breath-0.png",
+      "sha256": "30a3e16475eb471001ef1da13a6454ced571bcb4798df887602eda212bfbc263",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBreath": 0
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-sleeve/breath-0.png",
+      "sha256": "e2816886e034de94b58064a58217b0ab5263c6df0e625a3d190f0ff58b4190ee",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBreath": 0
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-skin/breath-0.png",
+      "sha256": "c3725a80b03b712a7577c396650586b2e81255bc78b5f54ac42ad17ffd68af1d",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBreath": 0
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-skin/breath-0.png",
+      "sha256": "5fb7dd3b7e1e8b04615af1822648dd9cb25c5aa6432101b0792c769b96bfcd1f",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBreath": 0
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/shoulder/breath-0.png",
+      "sha256": "cf140a4f2e38a242e795a2811eee00a8b522b417f9d95412455ecdc84ab98cad",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBreath": 0
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/context/breath-0.5.png",
+      "sha256": "cc819a31ec55b04826ef783f19cea5d649a92bc572aeb0597454101eb5a49ee2",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBreath": 0.5
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/solo/breath-0.5.png",
+      "sha256": "ee687445e90a008d93fd4c10c63f627a05dc595ed1de691f55a27aca1e23bbb7",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBreath": 0.5
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-sleeve/breath-0.5.png",
+      "sha256": "c1dcf48931fc926c95c5a7d18244d122f210d55e87736bf73abbe37b6cf6c813",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBreath": 0.5
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-sleeve/breath-0.5.png",
+      "sha256": "1e5fc009872ddb63fd1a83c1cdf7e4711538ed64a97f0e78decba243b3d1a478",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBreath": 0.5
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-skin/breath-0.5.png",
+      "sha256": "1dcfb7d1899e3dab2849907df2ddc4ce1cb1230726a142e7c11e399c50245a3c",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBreath": 0.5
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-skin/breath-0.5.png",
+      "sha256": "52c86ee26c664997d1f5685d07fe37f7fe8200b33f53c28bd86a0fdbe0308a83",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBreath": 0.5
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/shoulder/breath-0.5.png",
+      "sha256": "e7ce9750fabf1d0024c3bb8d2c5afe0d623d7b1139170119d68898ca8ca91fe8",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBreath": 0.5
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/context/breath-1.png",
+      "sha256": "9e63b001d0fe6856aaa3880b280af19522e7eaf83ad0b6b5cba294502f3a48ef",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBreath": 1
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/solo/breath-1.png",
+      "sha256": "5439feafd0eeb692785f8887ec4fd56653677fcc9b744c89c724c46805b72c1a",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBreath": 1
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-sleeve/breath-1.png",
+      "sha256": "d5aec96a2c3739c3f1fd4bbbad96bb9fc927d1f66a604b8fc96da9cb39867eff",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBreath": 1
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-sleeve/breath-1.png",
+      "sha256": "f93bf18c4f444944aa97aef196c612962fbdfda8d25bd2ea4b2ff05cdbfb8c82",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBreath": 1
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/left-skin/breath-1.png",
+      "sha256": "ed29b8f656d67d6c575aa469ba97c4069aab9ebc323af136f58b66f715772cb3",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBreath": 1
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/right-skin/breath-1.png",
+      "sha256": "09c2d32b7b3efcec0ead2585aff9842b13ffe55a06b9a1c9431975682964d9b5",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBreath": 1
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    },
+    {
+      "path": "poses/shoulder/breath-1.png",
+      "sha256": "ebe4ebcabaf790cb812ba96d83eae68e7529d5af9275ecaa026f583b797e1c95",
+      "sourceValues": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBreath": 1
+      },
+      "canvas": [
+        2132,
+        1878
+      ]
+    }
+  ],
+  "pngCount": 351
+}

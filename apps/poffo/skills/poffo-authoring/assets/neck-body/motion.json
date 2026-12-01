@@ -1,0 +1,136 @@
+{
+  "id": "Idle:0",
+  "duration": 4.983,
+  "tracks": [
+    {
+      "parameterId": "ParamBreath",
+      "keyframes": [
+        {
+          "time": 0,
+          "value": 0.2,
+          "easing": "bezier"
+        },
+        {
+          "time": 1.25,
+          "value": 0.55,
+          "easing": "bezier"
+        },
+        {
+          "time": 2.5,
+          "value": 0.8,
+          "easing": "bezier"
+        },
+        {
+          "time": 3.75,
+          "value": 0.45,
+          "easing": "bezier"
+        },
+        {
+          "time": 4.983,
+          "value": 0.2,
+          "easing": "bezier"
+        }
+      ],
+      "kind": "parameter"
+    },
+    {
+      "parameterId": "ParamBodyAngleX",
+      "keyframes": [
+        {
+          "time": 0,
+          "value": 0,
+          "easing": "bezier"
+        },
+        {
+          "time": 1.25,
+          "value": 0.3,
+          "easing": "bezier"
+        },
+        {
+          "time": 2.5,
+          "value": 0,
+          "easing": "bezier"
+        },
+        {
+          "time": 3.75,
+          "value": -0.25,
+          "easing": "bezier"
+        },
+        {
+          "time": 4.983,
+          "value": 0,
+          "easing": "bezier"
+        }
+      ],
+      "kind": "parameter"
+    },
+    {
+      "parameterId": "ParamBodyAngleY",
+      "keyframes": [
+        {
+          "time": 0,
+          "value": 0,
+          "easing": "bezier"
+        },
+        {
+          "time": 1.25,
+          "value": -0.3,
+          "easing": "bezier"
+        },
+        {
+          "time": 2.5,
+          "value": 0.25,
+          "easing": "bezier"
+        },
+        {
+          "time": 3.75,
+          "value": -0.2,
+          "easing": "bezier"
+        },
+        {
+          "time": 4.983,
+          "value": 0,
+          "easing": "bezier"
+        }
+      ],
+      "kind": "parameter"
+    },
+    {
+      "parameterId": "ParamBodyAngleZ",
+      "keyframes": [
+        {
+          "time": 0,
+          "value": 0,
+          "easing": "bezier"
+        },
+        {
+          "time": 1.25,
+          "value": 0.45,
+          "easing": "bezier"
+        },
+        {
+          "time": 2.5,
+          "value": -0.35,
+          "easing": "bezier"
+        },
+        {
+          "time": 3.75,
+          "value": 0.25,
+          "easing": "bezier"
+        },
+        {
+          "time": 4.983,
+          "value": 0,
+          "easing": "bezier"
+        }
+      ],
+      "kind": "parameter"
+    }
+  ],
+  "name": "Source Idle body and breath",
+  "loop": true,
+  "framesPerSecond": 60,
+  "events": [],
+  "fadeInTime": 0,
+  "fadeOutTime": 0
+}

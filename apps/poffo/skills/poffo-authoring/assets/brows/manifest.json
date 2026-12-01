@@ -1,0 +1,17 @@
+{
+  "source": {
+    "file": "apps/wallpaper-web/public/models/white-cat/model.poffo",
+    "sha256": "b00d31327c226eb9f28cb50675caaa482244dab07b81ce2f5efc1037145bcd9a"
+  },
+  "referenceSha256": "d96fe2a535ff70dc968c9198e4dd66051bd4890922d4fb32cf319c69bae6e1df",
+  "crop": {
+    "x": 1947,
+    "y": 378,
+    "width": 906,
+    "height": 945
+  },
+  "primaryParts": ["ArtMesh332", "ArtMesh498"],
+  "duplicateParts": ["ArtMesh753", "ArtMesh752"],
+  "duplicateNeutralInheritedOpacity": 0.29999998211860657,
+  "note": "The original contains two primary eyebrow meshes and two nearly coincident auxiliary copies. Four render meshes do not imply four independent eyebrows. Native topology is retained in the reference, not mandated for different artwork."
+}

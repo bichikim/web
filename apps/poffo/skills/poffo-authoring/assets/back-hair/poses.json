@@ -1,0 +1,339 @@
+[
+  {
+    "name": "xy-negative-negative",
+    "kind": "head",
+    "parameters": {
+      "ParamAngleX": -30,
+      "ParamAngleY": -30,
+      "ParamAngleZ": 0,
+      "ParamEyeLOpen": 1,
+      "ParamEyeROpen": 1
+    }
+  },
+  {
+    "name": "x-negative",
+    "kind": "head",
+    "parameters": {
+      "ParamAngleX": -30,
+      "ParamAngleY": 0,
+      "ParamAngleZ": 0,
+      "ParamEyeLOpen": 1,
+      "ParamEyeROpen": 1
+    }
+  },
+  {
+    "name": "xy-negative-positive",
+    "kind": "head",
+    "parameters": {
+      "ParamAngleX": -30,
+      "ParamAngleY": 30,
+      "ParamAngleZ": 0,
+      "ParamEyeLOpen": 1,
+      "ParamEyeROpen": 1
+    }
+  },
+  {
+    "name": "y-negative",
+    "kind": "head",
+    "parameters": {
+      "ParamAngleX": 0,
+      "ParamAngleY": -30,
+      "ParamAngleZ": 0,
+      "ParamEyeLOpen": 1,
+      "ParamEyeROpen": 1
+    }
+  },
+  {
+    "name": "neutral",
+    "kind": "head",
+    "parameters": {
+      "ParamAngleX": 0,
+      "ParamAngleY": 0,
+      "ParamAngleZ": 0,
+      "ParamEyeLOpen": 1,
+      "ParamEyeROpen": 1
+    }
+  },
+  {
+    "name": "y-positive",
+    "kind": "head",
+    "parameters": {
+      "ParamAngleX": 0,
+      "ParamAngleY": 30,
+      "ParamAngleZ": 0,
+      "ParamEyeLOpen": 1,
+      "ParamEyeROpen": 1
+    }
+  },
+  {
+    "name": "xy-positive-negative",
+    "kind": "head",
+    "parameters": {
+      "ParamAngleX": 30,
+      "ParamAngleY": -30,
+      "ParamAngleZ": 0,
+      "ParamEyeLOpen": 1,
+      "ParamEyeROpen": 1
+    }
+  },
+  {
+    "name": "x-positive",
+    "kind": "head",
+    "parameters": {
+      "ParamAngleX": 30,
+      "ParamAngleY": 0,
+      "ParamAngleZ": 0,
+      "ParamEyeLOpen": 1,
+      "ParamEyeROpen": 1
+    }
+  },
+  {
+    "name": "xy-positive-positive",
+    "kind": "head",
+    "parameters": {
+      "ParamAngleX": 30,
+      "ParamAngleY": 30,
+      "ParamAngleZ": 0,
+      "ParamEyeLOpen": 1,
+      "ParamEyeROpen": 1
+    }
+  },
+  {
+    "name": "z-negative",
+    "kind": "head",
+    "parameters": {
+      "ParamAngleX": 0,
+      "ParamAngleY": 0,
+      "ParamAngleZ": -30,
+      "ParamEyeLOpen": 1,
+      "ParamEyeROpen": 1
+    }
+  },
+  {
+    "name": "z-positive",
+    "kind": "head",
+    "parameters": {
+      "ParamAngleX": 0,
+      "ParamAngleY": 0,
+      "ParamAngleZ": 30,
+      "ParamEyeLOpen": 1,
+      "ParamEyeROpen": 1
+    }
+  },
+  {
+    "name": "Param19-negative",
+    "kind": "control",
+    "parameters": {
+      "ParamEyeLOpen": 1,
+      "ParamEyeROpen": 1,
+      "Param19": -1
+    }
+  },
+  {
+    "name": "Param19-positive",
+    "kind": "control",
+    "parameters": {
+      "ParamEyeLOpen": 1,
+      "ParamEyeROpen": 1,
+      "Param19": 1
+    }
+  },
+  {
+    "name": "Param20-negative",
+    "kind": "control",
+    "parameters": {
+      "ParamEyeLOpen": 1,
+      "ParamEyeROpen": 1,
+      "Param20": -1
+    }
+  },
+  {
+    "name": "Param20-positive",
+    "kind": "control",
+    "parameters": {
+      "ParamEyeLOpen": 1,
+      "ParamEyeROpen": 1,
+      "Param20": 1
+    }
+  },
+  {
+    "name": "Param21-negative",
+    "kind": "control",
+    "parameters": {
+      "ParamEyeLOpen": 1,
+      "ParamEyeROpen": 1,
+      "Param21": -1
+    }
+  },
+  {
+    "name": "Param21-positive",
+    "kind": "control",
+    "parameters": {
+      "ParamEyeLOpen": 1,
+      "ParamEyeROpen": 1,
+      "Param21": 1
+    }
+  },
+  {
+    "name": "Param22-negative",
+    "kind": "control",
+    "parameters": {
+      "ParamEyeLOpen": 1,
+      "ParamEyeROpen": 1,
+      "Param22": -1
+    }
+  },
+  {
+    "name": "Param22-positive",
+    "kind": "control",
+    "parameters": {
+      "ParamEyeLOpen": 1,
+      "ParamEyeROpen": 1,
+      "Param22": 1
+    }
+  },
+  {
+    "name": "Param24-negative",
+    "kind": "control",
+    "parameters": {
+      "ParamEyeLOpen": 1,
+      "ParamEyeROpen": 1,
+      "Param24": -1
+    }
+  },
+  {
+    "name": "Param24-positive",
+    "kind": "control",
+    "parameters": {
+      "ParamEyeLOpen": 1,
+      "ParamEyeROpen": 1,
+      "Param24": 1
+    }
+  },
+  {
+    "name": "Param23-negative",
+    "kind": "control",
+    "parameters": {
+      "ParamEyeLOpen": 1,
+      "ParamEyeROpen": 1,
+      "Param23": -1
+    }
+  },
+  {
+    "name": "Param23-positive",
+    "kind": "control",
+    "parameters": {
+      "ParamEyeLOpen": 1,
+      "ParamEyeROpen": 1,
+      "Param23": 1
+    }
+  },
+  {
+    "name": "Param25-negative",
+    "kind": "control",
+    "parameters": {
+      "ParamEyeLOpen": 1,
+      "ParamEyeROpen": 1,
+      "Param25": -1
+    }
+  },
+  {
+    "name": "Param25-positive",
+    "kind": "control",
+    "parameters": {
+      "ParamEyeLOpen": 1,
+      "ParamEyeROpen": 1,
+      "Param25": 1
+    }
+  },
+  {
+    "name": "Param26-negative",
+    "kind": "control",
+    "parameters": {
+      "ParamEyeLOpen": 1,
+      "ParamEyeROpen": 1,
+      "Param26": -1
+    }
+  },
+  {
+    "name": "Param26-positive",
+    "kind": "control",
+    "parameters": {
+      "ParamEyeLOpen": 1,
+      "ParamEyeROpen": 1,
+      "Param26": 1
+    }
+  },
+  {
+    "name": "Param27-negative",
+    "kind": "control",
+    "parameters": {
+      "ParamEyeLOpen": 1,
+      "ParamEyeROpen": 1,
+      "Param27": -1
+    }
+  },
+  {
+    "name": "Param27-positive",
+    "kind": "control",
+    "parameters": {
+      "ParamEyeLOpen": 1,
+      "ParamEyeROpen": 1,
+      "Param27": 1
+    }
+  },
+  {
+    "name": "Param28-negative",
+    "kind": "control",
+    "parameters": {
+      "ParamEyeLOpen": 1,
+      "ParamEyeROpen": 1,
+      "Param28": -1
+    }
+  },
+  {
+    "name": "Param28-positive",
+    "kind": "control",
+    "parameters": {
+      "ParamEyeLOpen": 1,
+      "ParamEyeROpen": 1,
+      "Param28": 1
+    }
+  },
+  {
+    "name": "Param29-negative",
+    "kind": "control",
+    "parameters": {
+      "ParamEyeLOpen": 1,
+      "ParamEyeROpen": 1,
+      "Param29": -1
+    }
+  },
+  {
+    "name": "Param29-positive",
+    "kind": "control",
+    "parameters": {
+      "ParamEyeLOpen": 1,
+      "ParamEyeROpen": 1,
+      "Param29": 1
+    }
+  },
+  {
+    "name": "Param30-negative",
+    "kind": "control",
+    "parameters": {
+      "ParamEyeLOpen": 1,
+      "ParamEyeROpen": 1,
+      "Param30": -1
+    }
+  },
+  {
+    "name": "Param30-positive",
+    "kind": "control",
+    "parameters": {
+      "ParamEyeLOpen": 1,
+      "ParamEyeROpen": 1,
+      "Param30": 1
+    }
+  }
+]

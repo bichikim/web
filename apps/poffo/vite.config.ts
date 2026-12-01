@@ -1,3 +1,4 @@
+import {prepareAuthoringSkill} from './bin/prepare-authoring-skill.mjs'
 import {readFile, readFileSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
 import {build, defineConfig, type Plugin} from 'vite'
@@ -7,6 +8,7 @@ import UnoCSS from 'unocss/vite'
 const cliBundle = (): Plugin => ({
   apply: 'build',
   async closeBundle() {
+    await prepareAuthoringSkill()
     await build({
       build: {
         emptyOutDir: false,

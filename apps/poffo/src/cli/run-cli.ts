@@ -1,6 +1,7 @@
 import {z} from 'zod'
 import {recipeSchema} from './recipe-types'
 import {resolve} from 'node:path'
+import {fileURLToPath} from 'node:url'
 import {parseCliArguments} from './parse-cli-arguments'
 import {readConnection, sendCommand} from './connection'
 import {runMcp} from './run-mcp'
@@ -15,7 +16,7 @@ import {runRecipe} from './run-recipe'
 const HELP = `Poffo — one model session for GUI, CLI and agents
   poffo dev [--cli] [--workspace DIR] [--file PATH]
   poffo start [--cli] [--workspace DIR] [--file PATH]
-  poffo status | inspect | operations | doctor
+  poffo status | inspect | operations | skill | doctor
   poffo install-cli [--directory DIR]
   poffo open PATH | save PATH [--format json|poffo] [--overwrite]
   poffo preview PATCH.json
@@ -46,6 +47,10 @@ export const runCli = async (args: ReadonlyArray<string>): Promise<void> => {
   }
   if (command === 'recipe-schema') {
     print(z.toJSONSchema(recipeSchema, {io: 'input'}))
+    return
+  }
+  if (command === 'skill') {
+    print({path: fileURLToPath(new URL('../skills/poffo-authoring/SKILL.md', import.meta.url))})
     return
   }
   const workspace = resolve(values.workspace ?? process.cwd())

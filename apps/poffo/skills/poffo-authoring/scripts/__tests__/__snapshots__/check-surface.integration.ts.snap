@@ -1,0 +1,315 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`should preserve the surface report contract for unchanged input > complete surface report 1`] = `
+{
+  "checks": {
+    "authoredResponse": true,
+    "maximumProfileStepPer20UnitsPercentagePoints": true,
+    "positiveBodyOrientation": true,
+    "preserved": true,
+  },
+  "counts": {
+    "contactPoses": 4,
+    "contacts": 12,
+    "geometry": 4,
+    "reference": 4,
+  },
+  "limits": "CPU triangle/deformer evaluation. Source motion is computed from original native and neutral correspondence; no authored target answer poses are loaded. This does not replace actual WebGL, continuous playback or user acceptance.",
+  "metrics": {
+    "maximumNonXCoordinateError": 0,
+    "maximumOverlapDifferenceModelUnits": 64,
+    "maximumProfileStepPer20UnitsPercentagePoints": 0.8333333333333337,
+    "maximumProtectedCoordinateError": 0,
+    "maximumSharedAttachmentDifference": 64,
+    "maximumSourceRelativeErrorPercentagePoints": 0,
+    "maximumUnderbustRelativePercentage": 0.8333333333333337,
+    "maximumXResponse": 64,
+    "minimumBodyAreaRatio": 0.8,
+    "newTriangleFlips": 0,
+  },
+  "pass": true,
+  "preserved": {
+    "format": true,
+    "motions": true,
+    "parameters": true,
+    "parts": true,
+    "scene": true,
+    "version": true,
+    "viewport": true,
+  },
+  "profiles": [
+    {
+      "maximumStepPercentagePoints": 0,
+      "maximumUnderbustRelativePercentage": 0,
+      "rows": [
+        {
+          "relativePercentage": 0,
+          "y": 0,
+        },
+        {
+          "relativePercentage": 0,
+          "y": 20,
+        },
+        {
+          "relativePercentage": 0,
+          "y": 240,
+        },
+      ],
+      "values": {
+        "angle-x": 0,
+      },
+    },
+    {
+      "maximumStepPercentagePoints": 0.41666666666666685,
+      "maximumUnderbustRelativePercentage": 0.41666666666666685,
+      "rows": [
+        {
+          "relativePercentage": 0,
+          "y": 0,
+        },
+        {
+          "relativePercentage": 0.41666666666666685,
+          "y": 20,
+        },
+        {
+          "relativePercentage": 5,
+          "y": 240,
+        },
+      ],
+      "values": {
+        "angle-x": 15,
+      },
+    },
+    {
+      "maximumStepPercentagePoints": 0.8333333333333337,
+      "maximumUnderbustRelativePercentage": 0.8333333333333337,
+      "rows": [
+        {
+          "relativePercentage": 0,
+          "y": 0,
+        },
+        {
+          "relativePercentage": 0.8333333333333337,
+          "y": 20,
+        },
+        {
+          "relativePercentage": 10,
+          "y": 240,
+        },
+      ],
+      "values": {
+        "angle-x": 30,
+      },
+    },
+    {
+      "maximumStepPercentagePoints": 0.8333333333333333,
+      "maximumUnderbustRelativePercentage": 0.8333333333333331,
+      "rows": [
+        {
+          "relativePercentage": 0,
+          "y": 0,
+        },
+        {
+          "relativePercentage": -0.8333333333333331,
+          "y": 20,
+        },
+        {
+          "relativePercentage": -10,
+          "y": 240,
+        },
+      ],
+      "values": {
+        "angle-x": -30,
+      },
+    },
+  ],
+  "worstContacts": [
+    {
+      "difference": 64,
+      "ids": [
+        "mesh-preview",
+        "mesh-preview",
+      ],
+      "point": [
+        0,
+        0,
+      ],
+      "values": {
+        "angle-x": 30,
+      },
+    },
+    {
+      "difference": 64,
+      "ids": [
+        "mesh-preview",
+        "mesh-preview",
+      ],
+      "point": [
+        1,
+        0,
+      ],
+      "values": {
+        "angle-x": 30,
+      },
+    },
+    {
+      "difference": 64,
+      "ids": [
+        "mesh-preview",
+        "mesh-preview",
+      ],
+      "point": [
+        2,
+        0,
+      ],
+      "values": {
+        "angle-x": 30,
+      },
+    },
+    {
+      "difference": 64,
+      "ids": [
+        "mesh-preview",
+        "mesh-preview",
+      ],
+      "point": [
+        3,
+        0,
+      ],
+      "values": {
+        "angle-x": 30,
+      },
+    },
+    {
+      "difference": 64,
+      "ids": [
+        "mesh-preview",
+        "mesh-preview",
+      ],
+      "point": [
+        4,
+        0,
+      ],
+      "values": {
+        "angle-x": 30,
+      },
+    },
+    {
+      "difference": 64,
+      "ids": [
+        "mesh-preview",
+        "mesh-preview",
+      ],
+      "point": [
+        5,
+        0,
+      ],
+      "values": {
+        "angle-x": 30,
+      },
+    },
+    {
+      "difference": 64,
+      "ids": [
+        "mesh-preview",
+        "mesh-preview",
+      ],
+      "point": [
+        6,
+        0,
+      ],
+      "values": {
+        "angle-x": 30,
+      },
+    },
+    {
+      "difference": 64,
+      "ids": [
+        "mesh-preview",
+        "mesh-preview",
+      ],
+      "point": [
+        7,
+        0,
+      ],
+      "values": {
+        "angle-x": 30,
+      },
+    },
+  ],
+  "worstSource": [
+    {
+      "candidate": [
+        [
+          0,
+          0,
+        ],
+      ],
+      "maximumErrorPercentagePoints": 0,
+      "source": [
+        [
+          0,
+          0,
+        ],
+      ],
+      "values": {
+        "angle-x": 0,
+      },
+    },
+    {
+      "candidate": [
+        [
+          5,
+          0,
+        ],
+      ],
+      "maximumErrorPercentagePoints": 0,
+      "source": [
+        [
+          5,
+          0,
+        ],
+      ],
+      "values": {
+        "angle-x": 15,
+      },
+    },
+    {
+      "candidate": [
+        [
+          10,
+          0,
+        ],
+      ],
+      "maximumErrorPercentagePoints": 0,
+      "source": [
+        [
+          10,
+          0,
+        ],
+      ],
+      "values": {
+        "angle-x": 30,
+      },
+    },
+    {
+      "candidate": [
+        [
+          -10,
+          0,
+        ],
+      ],
+      "maximumErrorPercentagePoints": 0,
+      "source": [
+        [
+          -10,
+          0,
+        ],
+      ],
+      "values": {
+        "angle-x": -30,
+      },
+    },
+  ],
+}
+`;

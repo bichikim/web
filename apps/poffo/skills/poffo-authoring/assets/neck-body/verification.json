@@ -1,0 +1,42 @@
+{
+  "sourceParts": 23,
+  "contextParts": 136,
+  "poses": 29,
+  "breathFrames": 357,
+  "breathSeconds": 12.038199999998884,
+  "breathStates": 121,
+  "actualBreathRange": {
+    "min": 0.2000494748353958,
+    "max": 0.7998720407485962,
+    "last": 0.7543121576309204
+  },
+  "minimumAreaRatio": 0.5604817814435764,
+  "flippedOrDegenerate": 0,
+  "maximumCropPositionError": 0.0001220703125,
+  "originalAtlasVsCropGpu": [
+    {
+      "name": "neutral",
+      "maxAlpha": 1,
+      "maxPremul": 6,
+      "different": 180943
+    },
+    {
+      "name": "body-x-positive",
+      "maxAlpha": 1,
+      "maxPremul": 5,
+      "different": 182241
+    },
+    {
+      "name": "breath-full",
+      "maxAlpha": 2,
+      "maxPremul": 4,
+      "different": 181745
+    },
+    {
+      "name": "combined-1-1",
+      "maxAlpha": 1,
+      "maxPremul": 21,
+      "different": 178407
+    }
+  ]
+}

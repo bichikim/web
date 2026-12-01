@@ -1,0 +1,241 @@
+{
+  "version": 1,
+  "otherParameters": "document defaults; no motion or physics",
+  "groups": {
+    "openness": ["open-center", "half-center", "closed-center"],
+    "gaze": [
+      "open-up-left",
+      "open-up",
+      "open-up-right",
+      "open-left",
+      "open-center",
+      "open-right",
+      "open-down-left",
+      "open-down",
+      "open-down-right"
+    ],
+    "supplementary": ["wide-center", "left-input-closed", "right-input-closed"]
+  },
+  "poses": [
+    {
+      "name": "open-up-left",
+      "openness": 1,
+      "direction": "up-left",
+      "parameters": {
+        "ParamAngleX": 0,
+        "ParamAngleY": 0,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamEyeLSmile": 0,
+        "ParamEyeRSmile": 0,
+        "ParamEyeBallX": -1,
+        "ParamEyeBallY": 1
+      }
+    },
+    {
+      "name": "open-up",
+      "openness": 1,
+      "direction": "up",
+      "parameters": {
+        "ParamAngleX": 0,
+        "ParamAngleY": 0,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamEyeLSmile": 0,
+        "ParamEyeRSmile": 0,
+        "ParamEyeBallX": 0,
+        "ParamEyeBallY": 1
+      }
+    },
+    {
+      "name": "open-up-right",
+      "openness": 1,
+      "direction": "up-right",
+      "parameters": {
+        "ParamAngleX": 0,
+        "ParamAngleY": 0,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamEyeLSmile": 0,
+        "ParamEyeRSmile": 0,
+        "ParamEyeBallX": 1,
+        "ParamEyeBallY": 1
+      }
+    },
+    {
+      "name": "open-left",
+      "openness": 1,
+      "direction": "left",
+      "parameters": {
+        "ParamAngleX": 0,
+        "ParamAngleY": 0,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamEyeLSmile": 0,
+        "ParamEyeRSmile": 0,
+        "ParamEyeBallX": -1,
+        "ParamEyeBallY": 0
+      }
+    },
+    {
+      "name": "open-center",
+      "openness": 1,
+      "direction": "center",
+      "parameters": {
+        "ParamAngleX": 0,
+        "ParamAngleY": 0,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamEyeLSmile": 0,
+        "ParamEyeRSmile": 0,
+        "ParamEyeBallX": 0,
+        "ParamEyeBallY": 0
+      }
+    },
+    {
+      "name": "open-right",
+      "openness": 1,
+      "direction": "right",
+      "parameters": {
+        "ParamAngleX": 0,
+        "ParamAngleY": 0,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamEyeLSmile": 0,
+        "ParamEyeRSmile": 0,
+        "ParamEyeBallX": 1,
+        "ParamEyeBallY": 0
+      }
+    },
+    {
+      "name": "open-down-left",
+      "openness": 1,
+      "direction": "down-left",
+      "parameters": {
+        "ParamAngleX": 0,
+        "ParamAngleY": 0,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamEyeLSmile": 0,
+        "ParamEyeRSmile": 0,
+        "ParamEyeBallX": -1,
+        "ParamEyeBallY": -1
+      }
+    },
+    {
+      "name": "open-down",
+      "openness": 1,
+      "direction": "down",
+      "parameters": {
+        "ParamAngleX": 0,
+        "ParamAngleY": 0,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamEyeLSmile": 0,
+        "ParamEyeRSmile": 0,
+        "ParamEyeBallX": 0,
+        "ParamEyeBallY": -1
+      }
+    },
+    {
+      "name": "open-down-right",
+      "openness": 1,
+      "direction": "down-right",
+      "parameters": {
+        "ParamAngleX": 0,
+        "ParamAngleY": 0,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamEyeLSmile": 0,
+        "ParamEyeRSmile": 0,
+        "ParamEyeBallX": 1,
+        "ParamEyeBallY": -1
+      }
+    },
+    {
+      "name": "half-center",
+      "openness": 0.5,
+      "direction": "center",
+      "parameters": {
+        "ParamAngleX": 0,
+        "ParamAngleY": 0,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 0.5,
+        "ParamEyeROpen": 0.5,
+        "ParamEyeLSmile": 0,
+        "ParamEyeRSmile": 0,
+        "ParamEyeBallX": 0,
+        "ParamEyeBallY": 0
+      }
+    },
+    {
+      "name": "closed-center",
+      "openness": 0,
+      "direction": "center",
+      "parameters": {
+        "ParamAngleX": 0,
+        "ParamAngleY": 0,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 0,
+        "ParamEyeROpen": 0,
+        "ParamEyeLSmile": 0,
+        "ParamEyeRSmile": 0,
+        "ParamEyeBallX": 0,
+        "ParamEyeBallY": 0
+      }
+    },
+    {
+      "name": "wide-center",
+      "openness": 2,
+      "direction": "center",
+      "parameters": {
+        "ParamAngleX": 0,
+        "ParamAngleY": 0,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 2,
+        "ParamEyeROpen": 2,
+        "ParamEyeLSmile": 0,
+        "ParamEyeRSmile": 0,
+        "ParamEyeBallX": 0,
+        "ParamEyeBallY": 0
+      }
+    },
+    {
+      "name": "left-input-closed",
+      "parameters": {
+        "ParamAngleX": 0,
+        "ParamAngleY": 0,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 0,
+        "ParamEyeROpen": 1,
+        "ParamEyeLSmile": 0,
+        "ParamEyeRSmile": 0,
+        "ParamEyeBallX": 0,
+        "ParamEyeBallY": 0
+      }
+    },
+    {
+      "name": "right-input-closed",
+      "parameters": {
+        "ParamAngleX": 0,
+        "ParamAngleY": 0,
+        "ParamAngleZ": 0,
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 0,
+        "ParamEyeLSmile": 0,
+        "ParamEyeRSmile": 0,
+        "ParamEyeBallX": 0,
+        "ParamEyeBallY": 0
+      }
+    }
+  ]
+}

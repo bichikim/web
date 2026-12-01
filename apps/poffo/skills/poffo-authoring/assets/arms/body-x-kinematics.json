@@ -1,0 +1,2660 @@
+{
+  "sourceDocumentSha256": "8914da92f1e8b721fd5c652ace8fa32a8fb611e5d7d4fc37c40dc99dbac710a2",
+  "crop": {
+    "x": 268,
+    "y": -61,
+    "width": 4264,
+    "height": 3756
+  },
+  "coordinateSpace": "Reference document world coordinates, after the recorded source crop translation; point [0,0] of each original rotation deformer bone rest frame.",
+  "method": "Original joint origins evaluated at every sample, without endpoint interpolation.",
+  "conditions": "Arm joints, head XYZ, breath and body Z neutral. Body Y listed per sample.",
+  "samples": [
+    {
+      "x": -10,
+      "y": -10,
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBreath": 0,
+        "ParamBodyAngleX": -10,
+        "ParamBodyAngleY": -10,
+        "ParamBodyAngleZ": 0
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1757.919677734375,
+            1939.521240234375
+          ],
+          "elbow": [
+            1489.059326171875,
+            2599.52587890625
+          ],
+          "wrist": [
+            1194.15234375,
+            3321.46630859375
+          ]
+        },
+        "right": {
+          "shoulder": [
+            2331.461181640625,
+            1942.4578857421875
+          ],
+          "elbow": [
+            2622.9287109375,
+            2592.795166015625
+          ],
+          "wrist": [
+            2942.563720703125,
+            3304.133056640625
+          ]
+        }
+      }
+    },
+    {
+      "x": -9,
+      "y": -10,
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBreath": 0,
+        "ParamBodyAngleX": -9,
+        "ParamBodyAngleY": -10,
+        "ParamBodyAngleZ": 0
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1764.7833251953125,
+            1939.656494140625
+          ],
+          "elbow": [
+            1494.9068603515625,
+            2599.24609375
+          ],
+          "wrist": [
+            1198.8883056640625,
+            3320.731689453125
+          ]
+        },
+        "right": {
+          "shoulder": [
+            2342.045166015625,
+            1942.3231201171875
+          ],
+          "elbow": [
+            2632.269775390625,
+            2593.2158203125
+          ],
+          "wrist": [
+            2950.545654296875,
+            3305.1630859375
+          ]
+        }
+      }
+    },
+    {
+      "x": -8,
+      "y": -10,
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBreath": 0,
+        "ParamBodyAngleX": -8,
+        "ParamBodyAngleY": -10,
+        "ParamBodyAngleZ": 0
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1771.64697265625,
+            1939.7884521484375
+          ],
+          "elbow": [
+            1500.754638671875,
+            2598.96142578125
+          ],
+          "wrist": [
+            1203.625,
+            3319.990234375
+          ]
+        },
+        "right": {
+          "shoulder": [
+            2352.62890625,
+            1942.1883544921875
+          ],
+          "elbow": [
+            2641.60986328125,
+            2593.63427734375
+          ],
+          "wrist": [
+            2958.525390625,
+            3306.18798828125
+          ]
+        }
+      }
+    },
+    {
+      "x": -7,
+      "y": -10,
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBreath": 0,
+        "ParamBodyAngleX": -7,
+        "ParamBodyAngleY": -10,
+        "ParamBodyAngleZ": 0
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1778.5106201171875,
+            1939.9202880859375
+          ],
+          "elbow": [
+            1506.60302734375,
+            2598.67529296875
+          ],
+          "wrist": [
+            1208.36279296875,
+            3319.2451171875
+          ]
+        },
+        "right": {
+          "shoulder": [
+            2363.212890625,
+            1942.0535888671875
+          ],
+          "elbow": [
+            2650.948974609375,
+            2594.05029296875
+          ],
+          "wrist": [
+            2966.502685546875,
+            3307.2080078125
+          ]
+        }
+      }
+    },
+    {
+      "x": -6,
+      "y": -10,
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBreath": 0,
+        "ParamBodyAngleX": -6,
+        "ParamBodyAngleY": -10,
+        "ParamBodyAngleZ": 0
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1785.3743896484375,
+            1940.05224609375
+          ],
+          "elbow": [
+            1512.451904296875,
+            2598.387451171875
+          ],
+          "wrist": [
+            1213.1016845703125,
+            3318.496826171875
+          ]
+        },
+        "right": {
+          "shoulder": [
+            2373.796630859375,
+            1941.91064453125
+          ],
+          "elbow": [
+            2660.287109375,
+            2594.45556640625
+          ],
+          "wrist": [
+            2974.478271484375,
+            3308.21484375
+          ]
+        }
+      }
+    },
+    {
+      "x": -5,
+      "y": -10,
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBreath": 0,
+        "ParamBodyAngleX": -5,
+        "ParamBodyAngleY": -10,
+        "ParamBodyAngleZ": 0
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1792.238037109375,
+            1940.1842041015625
+          ],
+          "elbow": [
+            1518.3013916015625,
+            2598.097900390625
+          ],
+          "wrist": [
+            1217.8416748046875,
+            3317.745361328125
+          ]
+        },
+        "right": {
+          "shoulder": [
+            2384.380615234375,
+            1941.7578125
+          ],
+          "elbow": [
+            2669.6240234375,
+            2594.848876953125
+          ],
+          "wrist": [
+            2982.451416015625,
+            3309.20703125
+          ]
+        }
+      }
+    },
+    {
+      "x": -4,
+      "y": -10,
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBreath": 0,
+        "ParamBodyAngleX": -4,
+        "ParamBodyAngleY": -10,
+        "ParamBodyAngleZ": 0
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1799.1016845703125,
+            1940.3160400390625
+          ],
+          "elbow": [
+            1524.1513671875,
+            2597.806884765625
+          ],
+          "wrist": [
+            1222.5830078125,
+            3316.990234375
+          ]
+        },
+        "right": {
+          "shoulder": [
+            2394.96435546875,
+            1941.6051025390625
+          ],
+          "elbow": [
+            2678.960205078125,
+            2595.23974609375
+          ],
+          "wrist": [
+            2990.422607421875,
+            3310.194091796875
+          ]
+        }
+      }
+    },
+    {
+      "x": -3,
+      "y": -10,
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBreath": 0,
+        "ParamBodyAngleX": -3,
+        "ParamBodyAngleY": -10,
+        "ParamBodyAngleZ": 0
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1805.96533203125,
+            1940.447998046875
+          ],
+          "elbow": [
+            1530.001953125,
+            2597.51416015625
+          ],
+          "wrist": [
+            1227.325439453125,
+            3316.23193359375
+          ]
+        },
+        "right": {
+          "shoulder": [
+            2405.54833984375,
+            1941.45166015625
+          ],
+          "elbow": [
+            2688.295166015625,
+            2595.62744140625
+          ],
+          "wrist": [
+            2998.3916015625,
+            3311.17529296875
+          ]
+        }
+      }
+    },
+    {
+      "x": -2,
+      "y": -10,
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBreath": 0,
+        "ParamBodyAngleX": -2,
+        "ParamBodyAngleY": -10,
+        "ParamBodyAngleZ": 0
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1812.8289794921875,
+            1940.579833984375
+          ],
+          "elbow": [
+            1535.8531494140625,
+            2597.219970703125
+          ],
+          "wrist": [
+            1232.069091796875,
+            3315.470458984375
+          ]
+        },
+        "right": {
+          "shoulder": [
+            2416.132080078125,
+            1941.2498779296875
+          ],
+          "elbow": [
+            2697.62939453125,
+            2595.96435546875
+          ],
+          "wrist": [
+            3006.35888671875,
+            3312.10302734375
+          ]
+        }
+      }
+    },
+    {
+      "x": -1,
+      "y": -10,
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBreath": 0,
+        "ParamBodyAngleX": -1,
+        "ParamBodyAngleY": -10,
+        "ParamBodyAngleZ": 0
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1819.6925048828125,
+            1940.711669921875
+          ],
+          "elbow": [
+            1541.704833984375,
+            2596.924072265625
+          ],
+          "wrist": [
+            1236.8140869140625,
+            3314.705322265625
+          ]
+        },
+        "right": {
+          "shoulder": [
+            2426.716064453125,
+            1941.0479736328125
+          ],
+          "elbow": [
+            2706.962646484375,
+            2596.298828125
+          ],
+          "wrist": [
+            3014.32421875,
+            3313.025634765625
+          ]
+        }
+      }
+    },
+    {
+      "x": 0,
+      "y": -10,
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBreath": 0,
+        "ParamBodyAngleX": 0,
+        "ParamBodyAngleY": -10,
+        "ParamBodyAngleZ": 0
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1826.55615234375,
+            1940.8436279296875
+          ],
+          "elbow": [
+            1547.5572509765625,
+            2596.626708984375
+          ],
+          "wrist": [
+            1241.5601806640625,
+            3313.93701171875
+          ]
+        },
+        "right": {
+          "shoulder": [
+            2437.2998046875,
+            1940.8460693359375
+          ],
+          "elbow": [
+            2716.294921875,
+            2596.630859375
+          ],
+          "wrist": [
+            3022.287353515625,
+            3313.943115234375
+          ]
+        }
+      }
+    },
+    {
+      "x": 1,
+      "y": -10,
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBreath": 0,
+        "ParamBodyAngleX": 1,
+        "ParamBodyAngleY": -10,
+        "ParamBodyAngleZ": 0
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1837.14013671875,
+            1941.0455322265625
+          ],
+          "elbow": [
+            1556.8897705078125,
+            2596.294677734375
+          ],
+          "wrist": [
+            1249.52392578125,
+            3313.01953125
+          ]
+        },
+        "right": {
+          "shoulder": [
+            2444.163330078125,
+            1940.7142333984375
+          ],
+          "elbow": [
+            2722.1474609375,
+            2596.92822265625
+          ],
+          "wrist": [
+            3027.034423828125,
+            3314.711181640625
+          ]
+        }
+      }
+    },
+    {
+      "x": 2,
+      "y": -10,
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBreath": 0,
+        "ParamBodyAngleX": 2,
+        "ParamBodyAngleY": -10,
+        "ParamBodyAngleZ": 0
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1847.7239990234375,
+            1941.247314453125
+          ],
+          "elbow": [
+            1566.22314453125,
+            2595.96044921875
+          ],
+          "wrist": [
+            1257.4896240234375,
+            3312.09716796875
+          ]
+        },
+        "right": {
+          "shoulder": [
+            2451.027099609375,
+            1940.5823974609375
+          ],
+          "elbow": [
+            2727.999755859375,
+            2597.223876953125
+          ],
+          "wrist": [
+            3031.7802734375,
+            3315.4755859375
+          ]
+        }
+      }
+    },
+    {
+      "x": 3,
+      "y": -10,
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBreath": 0,
+        "ParamBodyAngleX": 3,
+        "ParamBodyAngleY": -10,
+        "ParamBodyAngleZ": 0
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1858.307861328125,
+            1941.44921875
+          ],
+          "elbow": [
+            1575.5576171875,
+            2595.62353515625
+          ],
+          "wrist": [
+            1265.457275390625,
+            3311.169677734375
+          ]
+        },
+        "right": {
+          "shoulder": [
+            2457.890625,
+            1940.450439453125
+          ],
+          "elbow": [
+            2733.851318359375,
+            2597.517822265625
+          ],
+          "wrist": [
+            3036.524658203125,
+            3316.237060546875
+          ]
+        }
+      }
+    },
+    {
+      "x": 4,
+      "y": -10,
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBreath": 0,
+        "ParamBodyAngleX": 4,
+        "ParamBodyAngleY": -10,
+        "ParamBodyAngleZ": 0
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1868.8917236328125,
+            1941.603271484375
+          ],
+          "elbow": [
+            1584.89306640625,
+            2595.236572265625
+          ],
+          "wrist": [
+            1273.4273681640625,
+            3310.189453125
+          ]
+        },
+        "right": {
+          "shoulder": [
+            2464.75439453125,
+            1940.318603515625
+          ],
+          "elbow": [
+            2739.7021484375,
+            2597.810302734375
+          ],
+          "wrist": [
+            3041.26806640625,
+            3316.994873046875
+          ]
+        }
+      }
+    },
+    {
+      "x": 5,
+      "y": -10,
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBreath": 0,
+        "ParamBodyAngleX": 5,
+        "ParamBodyAngleY": -10,
+        "ParamBodyAngleZ": 0
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1879.4755859375,
+            1941.7559814453125
+          ],
+          "elbow": [
+            1594.2294921875,
+            2594.845947265625
+          ],
+          "wrist": [
+            1281.399169921875,
+            3309.20263671875
+          ]
+        },
+        "right": {
+          "shoulder": [
+            2471.617919921875,
+            1940.1866455078125
+          ],
+          "elbow": [
+            2745.552734375,
+            2598.101318359375
+          ],
+          "wrist": [
+            3046.01025390625,
+            3317.74951171875
+          ]
+        }
+      }
+    },
+    {
+      "x": 6,
+      "y": -10,
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBreath": 0,
+        "ParamBodyAngleX": 6,
+        "ParamBodyAngleY": -10,
+        "ParamBodyAngleZ": 0
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1890.0594482421875,
+            1941.9088134765625
+          ],
+          "elbow": [
+            1603.56689453125,
+            2594.452880859375
+          ],
+          "wrist": [
+            1289.373291015625,
+            3308.2109375
+          ]
+        },
+        "right": {
+          "shoulder": [
+            2478.4814453125,
+            1940.0548095703125
+          ],
+          "elbow": [
+            2751.402587890625,
+            2598.390625
+          ],
+          "wrist": [
+            3050.751220703125,
+            3318.500732421875
+          ]
+        }
+      }
+    },
+    {
+      "x": 7,
+      "y": -10,
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBreath": 0,
+        "ParamBodyAngleX": 7,
+        "ParamBodyAngleY": -10,
+        "ParamBodyAngleZ": 0
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1900.643310546875,
+            1942.0518798828125
+          ],
+          "elbow": [
+            1612.905517578125,
+            2594.0478515625
+          ],
+          "wrist": [
+            1297.3497314453125,
+            3307.204833984375
+          ]
+        },
+        "right": {
+          "shoulder": [
+            2485.34521484375,
+            1939.9228515625
+          ],
+          "elbow": [
+            2757.251708984375,
+            2598.67822265625
+          ],
+          "wrist": [
+            3055.490966796875,
+            3319.248779296875
+          ]
+        }
+      }
+    },
+    {
+      "x": 8,
+      "y": -10,
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBreath": 0,
+        "ParamBodyAngleX": 8,
+        "ParamBodyAngleY": -10,
+        "ParamBodyAngleZ": 0
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1911.2271728515625,
+            1942.186767578125
+          ],
+          "elbow": [
+            1622.2449951171875,
+            2593.632080078125
+          ],
+          "wrist": [
+            1305.3282470703125,
+            3306.185302734375
+          ]
+        },
+        "right": {
+          "shoulder": [
+            2492.208740234375,
+            1939.791015625
+          ],
+          "elbow": [
+            2763.1005859375,
+            2598.96435546875
+          ],
+          "wrist": [
+            3060.2294921875,
+            3319.9931640625
+          ]
+        }
+      }
+    },
+    {
+      "x": 9,
+      "y": -10,
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBreath": 0,
+        "ParamBodyAngleX": 9,
+        "ParamBodyAngleY": -10,
+        "ParamBodyAngleZ": 0
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1921.81103515625,
+            1942.321533203125
+          ],
+          "elbow": [
+            1631.5855712890625,
+            2593.2138671875
+          ],
+          "wrist": [
+            1313.308837890625,
+            3305.160888671875
+          ]
+        },
+        "right": {
+          "shoulder": [
+            2499.072509765625,
+            1939.6590576171875
+          ],
+          "elbow": [
+            2768.94873046875,
+            2599.248779296875
+          ],
+          "wrist": [
+            3064.967041015625,
+            3320.734375
+          ]
+        }
+      }
+    },
+    {
+      "x": 10,
+      "y": -10,
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBreath": 0,
+        "ParamBodyAngleX": 10,
+        "ParamBodyAngleY": -10,
+        "ParamBodyAngleZ": 0
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1932.3948974609375,
+            1942.456298828125
+          ],
+          "elbow": [
+            1640.92724609375,
+            2592.79345703125
+          ],
+          "wrist": [
+            1321.291748046875,
+            3304.13134765625
+          ]
+        },
+        "right": {
+          "shoulder": [
+            2505.936279296875,
+            1939.5240478515625
+          ],
+          "elbow": [
+            2774.796630859375,
+            2599.528564453125
+          ],
+          "wrist": [
+            3069.703857421875,
+            3321.468994140625
+          ]
+        }
+      }
+    },
+    {
+      "x": -10,
+      "y": 0,
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBreath": 0,
+        "ParamBodyAngleX": -10,
+        "ParamBodyAngleY": 0,
+        "ParamBodyAngleZ": 0
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1757.924072265625,
+            1449.3963623046875
+          ],
+          "elbow": [
+            1489.0655517578125,
+            2109.401611328125
+          ],
+          "wrist": [
+            1194.160400390625,
+            2831.343017578125
+          ]
+        },
+        "right": {
+          "shoulder": [
+            2331.459228515625,
+            1449.5030517578125
+          ],
+          "elbow": [
+            2622.923583984375,
+            2099.841796875
+          ],
+          "wrist": [
+            2942.555419921875,
+            2811.181396484375
+          ]
+        }
+      }
+    },
+    {
+      "x": -9,
+      "y": 0,
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBreath": 0,
+        "ParamBodyAngleX": -9,
+        "ParamBodyAngleY": 0,
+        "ParamBodyAngleZ": 0
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1764.7877197265625,
+            1449.4012451171875
+          ],
+          "elbow": [
+            1494.9122314453125,
+            2108.9912109375
+          ],
+          "wrist": [
+            1198.8948974609375,
+            2830.477294921875
+          ]
+        },
+        "right": {
+          "shoulder": [
+            2342.04296875,
+            1449.4971923828125
+          ],
+          "elbow": [
+            2632.265380859375,
+            2100.39111328125
+          ],
+          "wrist": [
+            2950.538818359375,
+            2812.33935546875
+          ]
+        }
+      }
+    },
+    {
+      "x": -8,
+      "y": 0,
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBreath": 0,
+        "ParamBodyAngleX": -8,
+        "ParamBodyAngleY": 0,
+        "ParamBodyAngleZ": 0
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1771.6513671875,
+            1449.406005859375
+          ],
+          "elbow": [
+            1500.759521484375,
+            2108.579345703125
+          ],
+          "wrist": [
+            1203.6304931640625,
+            2829.608154296875
+          ]
+        },
+        "right": {
+          "shoulder": [
+            2352.626953125,
+            1449.491455078125
+          ],
+          "elbow": [
+            2641.606201171875,
+            2100.93798828125
+          ],
+          "wrist": [
+            2958.519775390625,
+            2813.49267578125
+          ]
+        }
+      }
+    },
+    {
+      "x": -7,
+      "y": 0,
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBreath": 0,
+        "ParamBodyAngleX": -7,
+        "ParamBodyAngleY": 0,
+        "ParamBodyAngleZ": 0
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1778.5150146484375,
+            1449.410888671875
+          ],
+          "elbow": [
+            1506.6075439453125,
+            2108.165771484375
+          ],
+          "wrist": [
+            1208.3673095703125,
+            2828.73583984375
+          ]
+        },
+        "right": {
+          "shoulder": [
+            2363.210693359375,
+            1449.485595703125
+          ],
+          "elbow": [
+            2650.94580078125,
+            2101.482666015625
+          ],
+          "wrist": [
+            2966.49853515625,
+            2814.64111328125
+          ]
+        }
+      }
+    },
+    {
+      "x": -6,
+      "y": 0,
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBreath": 0,
+        "ParamBodyAngleX": -6,
+        "ParamBodyAngleY": 0,
+        "ParamBodyAngleZ": 0
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1785.378662109375,
+            1449.4156494140625
+          ],
+          "elbow": [
+            1512.4560546875,
+            2107.750732421875
+          ],
+          "wrist": [
+            1213.10546875,
+            2827.860107421875
+          ]
+        },
+        "right": {
+          "shoulder": [
+            2373.79443359375,
+            1449.479736328125
+          ],
+          "elbow": [
+            2660.2841796875,
+            2102.02490234375
+          ],
+          "wrist": [
+            2974.474853515625,
+            2815.784423828125
+          ]
+        }
+      }
+    },
+    {
+      "x": -5,
+      "y": 0,
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBreath": 0,
+        "ParamBodyAngleX": -5,
+        "ParamBodyAngleY": 0,
+        "ParamBodyAngleZ": 0
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1792.2423095703125,
+            1449.4205322265625
+          ],
+          "elbow": [
+            1518.30517578125,
+            2107.333984375
+          ],
+          "wrist": [
+            1217.844970703125,
+            2826.981201171875
+          ]
+        },
+        "right": {
+          "shoulder": [
+            2384.378173828125,
+            1449.4737548828125
+          ],
+          "elbow": [
+            2669.62158203125,
+            2102.56494140625
+          ],
+          "wrist": [
+            2982.448974609375,
+            2816.9228515625
+          ]
+        }
+      }
+    },
+    {
+      "x": -4,
+      "y": 0,
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBreath": 0,
+        "ParamBodyAngleX": -4,
+        "ParamBodyAngleY": 0,
+        "ParamBodyAngleZ": 0
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1799.1058349609375,
+            1449.42529296875
+          ],
+          "elbow": [
+            1524.1549072265625,
+            2106.915771484375
+          ],
+          "wrist": [
+            1222.585693359375,
+            2826.098876953125
+          ]
+        },
+        "right": {
+          "shoulder": [
+            2394.9619140625,
+            1449.4678955078125
+          ],
+          "elbow": [
+            2678.9580078125,
+            2103.1025390625
+          ],
+          "wrist": [
+            2990.4208984375,
+            2818.056396484375
+          ]
+        }
+      }
+    },
+    {
+      "x": -3,
+      "y": 0,
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBreath": 0,
+        "ParamBodyAngleX": -3,
+        "ParamBodyAngleY": 0,
+        "ParamBodyAngleZ": 0
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1805.969482421875,
+            1449.43017578125
+          ],
+          "elbow": [
+            1530.0052490234375,
+            2106.49609375
+          ],
+          "wrist": [
+            1227.327880859375,
+            2825.21337890625
+          ]
+        },
+        "right": {
+          "shoulder": [
+            2405.5458984375,
+            1449.4620361328125
+          ],
+          "elbow": [
+            2688.293212890625,
+            2103.6376953125
+          ],
+          "wrist": [
+            2998.390625,
+            2819.18505859375
+          ]
+        }
+      }
+    },
+    {
+      "x": -2,
+      "y": 0,
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBreath": 0,
+        "ParamBodyAngleX": -2,
+        "ParamBodyAngleY": 0,
+        "ParamBodyAngleZ": 0
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1812.8331298828125,
+            1449.4349365234375
+          ],
+          "elbow": [
+            1535.8563232421875,
+            2106.07470703125
+          ],
+          "wrist": [
+            1232.0712890625,
+            2824.324462890625
+          ]
+        },
+        "right": {
+          "shoulder": [
+            2416.129638671875,
+            1449.4561767578125
+          ],
+          "elbow": [
+            2697.62744140625,
+            2104.17041015625
+          ],
+          "wrist": [
+            3006.35791015625,
+            2820.30859375
+          ]
+        }
+      }
+    },
+    {
+      "x": -1,
+      "y": 0,
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBreath": 0,
+        "ParamBodyAngleX": -1,
+        "ParamBodyAngleY": 0,
+        "ParamBodyAngleZ": 0
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1819.6966552734375,
+            1449.439697265625
+          ],
+          "elbow": [
+            1541.7080078125,
+            2105.651611328125
+          ],
+          "wrist": [
+            1236.8160400390625,
+            2823.432373046875
+          ]
+        },
+        "right": {
+          "shoulder": [
+            2426.71337890625,
+            1449.4503173828125
+          ],
+          "elbow": [
+            2706.960693359375,
+            2104.70068359375
+          ],
+          "wrist": [
+            3014.3232421875,
+            2821.427001953125
+          ]
+        }
+      }
+    },
+    {
+      "x": 0,
+      "y": 0,
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBreath": 0,
+        "ParamBodyAngleX": 0,
+        "ParamBodyAngleY": 0,
+        "ParamBodyAngleZ": 0
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1826.560302734375,
+            1449.4444580078125
+          ],
+          "elbow": [
+            1547.560302734375,
+            2105.22705078125
+          ],
+          "wrist": [
+            1241.5621337890625,
+            2822.537109375
+          ]
+        },
+        "right": {
+          "shoulder": [
+            2437.297119140625,
+            1449.4443359375
+          ],
+          "elbow": [
+            2716.29296875,
+            2105.228759765625
+          ],
+          "wrist": [
+            3022.286376953125,
+            2822.540771484375
+          ]
+        }
+      }
+    },
+    {
+      "x": 1,
+      "y": 0,
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBreath": 0,
+        "ParamBodyAngleX": 1,
+        "ParamBodyAngleY": 0,
+        "ParamBodyAngleZ": 0
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1837.14404296875,
+            1449.450439453125
+          ],
+          "elbow": [
+            1556.892822265625,
+            2104.69921875
+          ],
+          "wrist": [
+            1249.5260009765625,
+            2821.423828125
+          ]
+        },
+        "right": {
+          "shoulder": [
+            2444.16064453125,
+            1449.4395751953125
+          ],
+          "elbow": [
+            2722.1455078125,
+            2105.653076171875
+          ],
+          "wrist": [
+            3027.033203125,
+            2823.435791015625
+          ]
+        }
+      }
+    },
+    {
+      "x": 2,
+      "y": 0,
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBreath": 0,
+        "ParamBodyAngleX": 2,
+        "ParamBodyAngleY": 0,
+        "ParamBodyAngleZ": 0
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1847.7279052734375,
+            1449.456298828125
+          ],
+          "elbow": [
+            1566.2264404296875,
+            2104.1689453125
+          ],
+          "wrist": [
+            1257.4920654296875,
+            2820.305419921875
+          ]
+        },
+        "right": {
+          "shoulder": [
+            2451.0244140625,
+            1449.434814453125
+          ],
+          "elbow": [
+            2727.99755859375,
+            2106.075927734375
+          ],
+          "wrist": [
+            3031.778564453125,
+            2824.32763671875
+          ]
+        }
+      }
+    },
+    {
+      "x": 3,
+      "y": 0,
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBreath": 0,
+        "ParamBodyAngleX": 3,
+        "ParamBodyAngleY": 0,
+        "ParamBodyAngleZ": 0
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1858.311767578125,
+            1449.462158203125
+          ],
+          "elbow": [
+            1575.56103515625,
+            2103.63623046875
+          ],
+          "wrist": [
+            1265.460205078125,
+            2819.18212890625
+          ]
+        },
+        "right": {
+          "shoulder": [
+            2457.887939453125,
+            1449.429931640625
+          ],
+          "elbow": [
+            2733.848876953125,
+            2106.497314453125
+          ],
+          "wrist": [
+            3036.522705078125,
+            2825.216064453125
+          ]
+        }
+      }
+    },
+    {
+      "x": 4,
+      "y": 0,
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBreath": 0,
+        "ParamBodyAngleX": 4,
+        "ParamBodyAngleY": 0,
+        "ParamBodyAngleZ": 0
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1868.8955078125,
+            1449.4681396484375
+          ],
+          "elbow": [
+            1584.8966064453125,
+            2103.101318359375
+          ],
+          "wrist": [
+            1273.4306640625,
+            2818.053955078125
+          ]
+        },
+        "right": {
+          "shoulder": [
+            2464.75146484375,
+            1449.4251708984375
+          ],
+          "elbow": [
+            2739.699462890625,
+            2106.9169921875
+          ],
+          "wrist": [
+            3041.265380859375,
+            2826.1015625
+          ]
+        }
+      }
+    },
+    {
+      "x": 5,
+      "y": 0,
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBreath": 0,
+        "ParamBodyAngleX": 5,
+        "ParamBodyAngleY": 0,
+        "ParamBodyAngleZ": 0
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1879.4793701171875,
+            1449.4739990234375
+          ],
+          "elbow": [
+            1594.2332763671875,
+            2102.56396484375
+          ],
+          "wrist": [
+            1281.4031982421875,
+            2816.920654296875
+          ]
+        },
+        "right": {
+          "shoulder": [
+            2471.615234375,
+            1449.42041015625
+          ],
+          "elbow": [
+            2745.549560546875,
+            2107.3349609375
+          ],
+          "wrist": [
+            3046.0068359375,
+            2826.9833984375
+          ]
+        }
+      }
+    },
+    {
+      "x": 6,
+      "y": 0,
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBreath": 0,
+        "ParamBodyAngleX": 6,
+        "ParamBodyAngleY": 0,
+        "ParamBodyAngleZ": 0
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1890.0631103515625,
+            1449.4798583984375
+          ],
+          "elbow": [
+            1603.571044921875,
+            2102.024169921875
+          ],
+          "wrist": [
+            1289.3780517578125,
+            2815.782470703125
+          ]
+        },
+        "right": {
+          "shoulder": [
+            2478.478759765625,
+            1449.41552734375
+          ],
+          "elbow": [
+            2751.39892578125,
+            2107.751708984375
+          ],
+          "wrist": [
+            3050.746826171875,
+            2827.862060546875
+          ]
+        }
+      }
+    },
+    {
+      "x": 7,
+      "y": 0,
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBreath": 0,
+        "ParamBodyAngleX": 7,
+        "ParamBodyAngleY": 0,
+        "ParamBodyAngleZ": 0
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1900.64697265625,
+            1449.4857177734375
+          ],
+          "elbow": [
+            1612.909912109375,
+            2101.48193359375
+          ],
+          "wrist": [
+            1297.355224609375,
+            2814.639404296875
+          ]
+        },
+        "right": {
+          "shoulder": [
+            2485.34228515625,
+            1449.4107666015625
+          ],
+          "elbow": [
+            2757.247802734375,
+            2108.16650390625
+          ],
+          "wrist": [
+            3055.48583984375,
+            2828.737548828125
+          ]
+        }
+      }
+    },
+    {
+      "x": 8,
+      "y": 0,
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBreath": 0,
+        "ParamBodyAngleX": 8,
+        "ParamBodyAngleY": 0,
+        "ParamBodyAngleZ": 0
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1911.230712890625,
+            1449.4915771484375
+          ],
+          "elbow": [
+            1622.2498779296875,
+            2100.9375
+          ],
+          "wrist": [
+            1305.3345947265625,
+            2813.491455078125
+          ]
+        },
+        "right": {
+          "shoulder": [
+            2492.2060546875,
+            1449.406005859375
+          ],
+          "elbow": [
+            2763.095947265625,
+            2108.579833984375
+          ],
+          "wrist": [
+            3060.223388671875,
+            2829.609619140625
+          ]
+        }
+      }
+    },
+    {
+      "x": 9,
+      "y": 0,
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBreath": 0,
+        "ParamBodyAngleX": 9,
+        "ParamBodyAngleY": 0,
+        "ParamBodyAngleZ": 0
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1921.814453125,
+            1449.4974365234375
+          ],
+          "elbow": [
+            1631.5909423828125,
+            2100.390625
+          ],
+          "wrist": [
+            1313.31640625,
+            2812.338623046875
+          ]
+        },
+        "right": {
+          "shoulder": [
+            2499.069580078125,
+            1449.401123046875
+          ],
+          "elbow": [
+            2768.943603515625,
+            2108.99169921875
+          ],
+          "wrist": [
+            3064.95947265625,
+            2830.478271484375
+          ]
+        }
+      }
+    },
+    {
+      "x": 10,
+      "y": 0,
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBreath": 0,
+        "ParamBodyAngleX": 10,
+        "ParamBodyAngleY": 0,
+        "ParamBodyAngleZ": 0
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1932.398193359375,
+            1449.503173828125
+          ],
+          "elbow": [
+            1640.93310546875,
+            2099.841552734375
+          ],
+          "wrist": [
+            1321.300537109375,
+            2811.1806640625
+          ]
+        },
+        "right": {
+          "shoulder": [
+            2505.933349609375,
+            1449.3963623046875
+          ],
+          "elbow": [
+            2774.790771484375,
+            2109.40185546875
+          ],
+          "wrist": [
+            3069.694580078125,
+            2831.34375
+          ]
+        }
+      }
+    },
+    {
+      "x": -10,
+      "y": 10,
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBreath": 0,
+        "ParamBodyAngleX": -10,
+        "ParamBodyAngleY": 10,
+        "ParamBodyAngleZ": 0
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1757.91943359375,
+            1299.757080078125
+          ],
+          "elbow": [
+            1489.403076171875,
+            1959.901611328125
+          ],
+          "wrist": [
+            1194.8721923828125,
+            2681.995849609375
+          ]
+        },
+        "right": {
+          "shoulder": [
+            2331.463623046875,
+            1296.81201171875
+          ],
+          "elbow": [
+            2623.40771484375,
+            1946.9354248046875
+          ],
+          "wrist": [
+            2943.564208984375,
+            2658.038818359375
+          ]
+        }
+      }
+    },
+    {
+      "x": -9,
+      "y": 10,
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBreath": 0,
+        "ParamBodyAngleX": -9,
+        "ParamBodyAngleY": 10,
+        "ParamBodyAngleZ": 0
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1764.782958984375,
+            1299.6197509765625
+          ],
+          "elbow": [
+            1495.216552734375,
+            1959.336181640625
+          ],
+          "wrist": [
+            1199.537109375,
+            2680.960693359375
+          ]
+        },
+        "right": {
+          "shoulder": [
+            2342.04736328125,
+            1296.94189453125
+          ],
+          "elbow": [
+            2632.698486328125,
+            1947.6444091796875
+          ],
+          "wrist": [
+            2951.440673828125,
+            2659.3828125
+          ]
+        }
+      }
+    },
+    {
+      "x": -8,
+      "y": 10,
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBreath": 0,
+        "ParamBodyAngleX": -8,
+        "ParamBodyAngleY": 10,
+        "ParamBodyAngleZ": 0
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1771.6466064453125,
+            1299.486328125
+          ],
+          "elbow": [
+            1501.030517578125,
+            1958.77294921875
+          ],
+          "wrist": [
+            1204.2030029296875,
+            2679.926025390625
+          ]
+        },
+        "right": {
+          "shoulder": [
+            2352.631103515625,
+            1297.07177734375
+          ],
+          "elbow": [
+            2641.98876953125,
+            1948.3504638671875
+          ],
+          "wrist": [
+            2959.316162109375,
+            2660.720947265625
+          ]
+        }
+      }
+    },
+    {
+      "x": -7,
+      "y": 10,
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBreath": 0,
+        "ParamBodyAngleX": -7,
+        "ParamBodyAngleY": 10,
+        "ParamBodyAngleZ": 0
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1778.5101318359375,
+            1299.3529052734375
+          ],
+          "elbow": [
+            1506.8447265625,
+            1958.207763671875
+          ],
+          "wrist": [
+            1208.8695068359375,
+            2678.887451171875
+          ]
+        },
+        "right": {
+          "shoulder": [
+            2363.21484375,
+            1297.20166015625
+          ],
+          "elbow": [
+            2651.278564453125,
+            1949.0537109375
+          ],
+          "wrist": [
+            2967.190673828125,
+            2662.052978515625
+          ]
+        }
+      }
+    },
+    {
+      "x": -6,
+      "y": 10,
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBreath": 0,
+        "ParamBodyAngleX": -6,
+        "ParamBodyAngleY": 10,
+        "ParamBodyAngleZ": 0
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1785.3736572265625,
+            1299.219482421875
+          ],
+          "elbow": [
+            1512.6593017578125,
+            1957.6407470703125
+          ],
+          "wrist": [
+            1213.5364990234375,
+            2677.844970703125
+          ]
+        },
+        "right": {
+          "shoulder": [
+            2373.798583984375,
+            1297.3409423828125
+          ],
+          "elbow": [
+            2660.567626953125,
+            1949.7635498046875
+          ],
+          "wrist": [
+            2975.063720703125,
+            2663.388671875
+          ]
+        }
+      }
+    },
+    {
+      "x": -5,
+      "y": 10,
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBreath": 0,
+        "ParamBodyAngleX": -5,
+        "ParamBodyAngleY": 10,
+        "ParamBodyAngleZ": 0
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1792.2371826171875,
+            1299.0860595703125
+          ],
+          "elbow": [
+            1518.4739990234375,
+            1957.072021484375
+          ],
+          "wrist": [
+            1218.2041015625,
+            2676.798583984375
+          ]
+        },
+        "right": {
+          "shoulder": [
+            2384.38232421875,
+            1297.4915771484375
+          ],
+          "elbow": [
+            2669.8564453125,
+            1950.4818115234375
+          ],
+          "wrist": [
+            2982.93603515625,
+            2664.729248046875
+          ]
+        }
+      }
+    },
+    {
+      "x": -4,
+      "y": 10,
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBreath": 0,
+        "ParamBodyAngleX": -4,
+        "ParamBodyAngleY": 10,
+        "ParamBodyAngleZ": 0
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1799.100830078125,
+            1298.95263671875
+          ],
+          "elbow": [
+            1524.2890625,
+            1956.5013427734375
+          ],
+          "wrist": [
+            1222.872314453125,
+            2675.748291015625
+          ]
+        },
+        "right": {
+          "shoulder": [
+            2394.966064453125,
+            1297.64208984375
+          ],
+          "elbow": [
+            2679.144775390625,
+            1951.1971435546875
+          ],
+          "wrist": [
+            2990.8076171875,
+            2666.06396484375
+          ]
+        }
+      }
+    },
+    {
+      "x": -3,
+      "y": 10,
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBreath": 0,
+        "ParamBodyAngleX": -3,
+        "ParamBodyAngleY": 10,
+        "ParamBodyAngleZ": 0
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1805.96435546875,
+            1298.819091796875
+          ],
+          "elbow": [
+            1530.1044921875,
+            1955.9288330078125
+          ],
+          "wrist": [
+            1227.5411376953125,
+            2674.6943359375
+          ]
+        },
+        "right": {
+          "shoulder": [
+            2405.5498046875,
+            1297.79345703125
+          ],
+          "elbow": [
+            2688.432861328125,
+            1951.910400390625
+          ],
+          "wrist": [
+            2998.67822265625,
+            2667.3935546875
+          ]
+        }
+      }
+    },
+    {
+      "x": -2,
+      "y": 10,
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBreath": 0,
+        "ParamBodyAngleX": -2,
+        "ParamBodyAngleY": 10,
+        "ParamBodyAngleZ": 0
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1812.827880859375,
+            1298.6856689453125
+          ],
+          "elbow": [
+            1535.9200439453125,
+            1955.3544921875
+          ],
+          "wrist": [
+            1232.2105712890625,
+            2673.636474609375
+          ]
+        },
+        "right": {
+          "shoulder": [
+            2416.133544921875,
+            1298.000732421875
+          ],
+          "elbow": [
+            2697.720458984375,
+            1952.6767578125
+          ],
+          "wrist": [
+            3006.548095703125,
+            2668.77294921875
+          ]
+        }
+      }
+    },
+    {
+      "x": -1,
+      "y": 10,
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBreath": 0,
+        "ParamBodyAngleX": -1,
+        "ParamBodyAngleY": 10,
+        "ParamBodyAngleZ": 0
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1819.6912841796875,
+            1298.55224609375
+          ],
+          "elbow": [
+            1541.736083984375,
+            1954.7783203125
+          ],
+          "wrist": [
+            1236.880615234375,
+            2672.57470703125
+          ]
+        },
+        "right": {
+          "shoulder": [
+            2426.71728515625,
+            1298.2080078125
+          ],
+          "elbow": [
+            2707.0078125,
+            1953.4400634765625
+          ],
+          "wrist": [
+            3014.41748046875,
+            2670.146240234375
+          ]
+        }
+      }
+    },
+    {
+      "x": 0,
+      "y": 10,
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBreath": 0,
+        "ParamBodyAngleX": 0,
+        "ParamBodyAngleY": 10,
+        "ParamBodyAngleZ": 0
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1826.5548095703125,
+            1298.4188232421875
+          ],
+          "elbow": [
+            1547.55224609375,
+            1954.2003173828125
+          ],
+          "wrist": [
+            1241.5513916015625,
+            2671.509033203125
+          ]
+        },
+        "right": {
+          "shoulder": [
+            2437.301025390625,
+            1298.415283203125
+          ],
+          "elbow": [
+            2716.294677734375,
+            1954.2005615234375
+          ],
+          "wrist": [
+            3022.285888671875,
+            2671.513427734375
+          ]
+        }
+      }
+    },
+    {
+      "x": 1,
+      "y": 10,
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBreath": 0,
+        "ParamBodyAngleX": 1,
+        "ParamBodyAngleY": 10,
+        "ParamBodyAngleZ": 0
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1837.1385498046875,
+            1298.2115478515625
+          ],
+          "elbow": [
+            1556.8397216796875,
+            1953.43994140625
+          ],
+          "wrist": [
+            1249.4208984375,
+            2670.14208984375
+          ]
+        },
+        "right": {
+          "shoulder": [
+            2444.16455078125,
+            1298.548828125
+          ],
+          "elbow": [
+            2722.111328125,
+            1954.7784423828125
+          ],
+          "wrist": [
+            3026.957275390625,
+            2672.578857421875
+          ]
+        }
+      }
+    },
+    {
+      "x": 2,
+      "y": 10,
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBreath": 0,
+        "ParamBodyAngleX": 2,
+        "ParamBodyAngleY": 10,
+        "ParamBodyAngleZ": 0
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1847.7222900390625,
+            1298.004150390625
+          ],
+          "elbow": [
+            1566.12744140625,
+            1952.6767578125
+          ],
+          "wrist": [
+            1257.291015625,
+            2668.769287109375
+          ]
+        },
+        "right": {
+          "shoulder": [
+            2451.028076171875,
+            1298.6822509765625
+          ],
+          "elbow": [
+            2727.927490234375,
+            1955.3544921875
+          ],
+          "wrist": [
+            3031.6279296875,
+            2673.64013671875
+          ]
+        }
+      }
+    },
+    {
+      "x": 3,
+      "y": 10,
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBreath": 0,
+        "ParamBodyAngleX": 3,
+        "ParamBodyAngleY": 10,
+        "ParamBodyAngleZ": 0
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1858.3060302734375,
+            1297.796875
+          ],
+          "elbow": [
+            1575.41552734375,
+            1951.91064453125
+          ],
+          "wrist": [
+            1265.1619873046875,
+            2667.39013671875
+          ]
+        },
+        "right": {
+          "shoulder": [
+            2457.8916015625,
+            1298.815673828125
+          ],
+          "elbow": [
+            2733.743408203125,
+            1955.9287109375
+          ],
+          "wrist": [
+            3036.298095703125,
+            2674.69775390625
+          ]
+        }
+      }
+    },
+    {
+      "x": 4,
+      "y": 10,
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBreath": 0,
+        "ParamBodyAngleX": 4,
+        "ParamBodyAngleY": 10,
+        "ParamBodyAngleZ": 0
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1868.8897705078125,
+            1297.644775390625
+          ],
+          "elbow": [
+            1584.7039794921875,
+            1951.1966552734375
+          ],
+          "wrist": [
+            1273.0333251953125,
+            2666.060302734375
+          ]
+        },
+        "right": {
+          "shoulder": [
+            2464.755126953125,
+            1298.9490966796875
+          ],
+          "elbow": [
+            2739.55908203125,
+            1956.5010986328125
+          ],
+          "wrist": [
+            3040.96728515625,
+            2675.751708984375
+          ]
+        }
+      }
+    },
+    {
+      "x": 5,
+      "y": 10,
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBreath": 0,
+        "ParamBodyAngleX": 5,
+        "ParamBodyAngleY": 10,
+        "ParamBodyAngleZ": 0
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1879.4736328125,
+            1297.494140625
+          ],
+          "elbow": [
+            1593.9927978515625,
+            1950.4815673828125
+          ],
+          "wrist": [
+            1280.906005859375,
+            2664.725830078125
+          ]
+        },
+        "right": {
+          "shoulder": [
+            2471.61865234375,
+            1299.0826416015625
+          ],
+          "elbow": [
+            2745.374267578125,
+            1957.0716552734375
+          ],
+          "wrist": [
+            3045.63623046875,
+            2676.801513671875
+          ]
+        }
+      }
+    },
+    {
+      "x": 6,
+      "y": 10,
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBreath": 0,
+        "ParamBodyAngleX": 6,
+        "ParamBodyAngleY": 10,
+        "ParamBodyAngleZ": 0
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1890.057373046875,
+            1297.343505859375
+          ],
+          "elbow": [
+            1603.2822265625,
+            1949.7635498046875
+          ],
+          "wrist": [
+            1288.779541015625,
+            2663.385498046875
+          ]
+        },
+        "right": {
+          "shoulder": [
+            2478.482177734375,
+            1299.216064453125
+          ],
+          "elbow": [
+            2751.189453125,
+            1957.6402587890625
+          ],
+          "wrist": [
+            3050.304443359375,
+            2677.84765625
+          ]
+        }
+      }
+    },
+    {
+      "x": 7,
+      "y": 10,
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBreath": 0,
+        "ParamBodyAngleX": 7,
+        "ParamBodyAngleY": 10,
+        "ParamBodyAngleZ": 0
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1900.64111328125,
+            1297.2039794921875
+          ],
+          "elbow": [
+            1612.57177734375,
+            1949.0535888671875
+          ],
+          "wrist": [
+            1296.653564453125,
+            2662.050048828125
+          ]
+        },
+        "right": {
+          "shoulder": [
+            2485.345703125,
+            1299.3494873046875
+          ],
+          "elbow": [
+            2757.004150390625,
+            1958.2071533203125
+          ],
+          "wrist": [
+            3054.971923828125,
+            2678.889892578125
+          ]
+        }
+      }
+    },
+    {
+      "x": 8,
+      "y": 10,
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBreath": 0,
+        "ParamBodyAngleX": 8,
+        "ParamBodyAngleY": 10,
+        "ParamBodyAngleZ": 0
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1911.224853515625,
+            1297.0740966796875
+          ],
+          "elbow": [
+            1621.862060546875,
+            1948.3504638671875
+          ],
+          "wrist": [
+            1304.529052734375,
+            2660.718505859375
+          ]
+        },
+        "right": {
+          "shoulder": [
+            2492.209228515625,
+            1299.48291015625
+          ],
+          "elbow": [
+            2762.81884765625,
+            1958.7720947265625
+          ],
+          "wrist": [
+            3059.638916015625,
+            2679.92822265625
+          ]
+        }
+      }
+    },
+    {
+      "x": 9,
+      "y": 10,
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBreath": 0,
+        "ParamBodyAngleX": 9,
+        "ParamBodyAngleY": 10,
+        "ParamBodyAngleZ": 0
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1921.8084716796875,
+            1296.944091796875
+          ],
+          "elbow": [
+            1631.15283203125,
+            1947.64453125
+          ],
+          "wrist": [
+            1312.405517578125,
+            2659.380859375
+          ]
+        },
+        "right": {
+          "shoulder": [
+            2499.072998046875,
+            1299.6163330078125
+          ],
+          "elbow": [
+            2768.633056640625,
+            1959.3353271484375
+          ],
+          "wrist": [
+            3064.305419921875,
+            2680.962646484375
+          ]
+        }
+      }
+    },
+    {
+      "x": 10,
+      "y": 10,
+      "parameters": {
+        "ParamEyeLOpen": 1,
+        "ParamEyeROpen": 1,
+        "ParamBreath": 0,
+        "ParamBodyAngleX": 10,
+        "ParamBodyAngleY": 10,
+        "ParamBodyAngleZ": 0
+      },
+      "sides": {
+        "left": {
+          "shoulder": [
+            1932.3922119140625,
+            1296.814208984375
+          ],
+          "elbow": [
+            1640.444091796875,
+            1946.935791015625
+          ],
+          "wrist": [
+            1320.2830810546875,
+            2658.037353515625
+          ]
+        },
+        "right": {
+          "shoulder": [
+            2505.9365234375,
+            1299.75341796875
+          ],
+          "elbow": [
+            2774.44677734375,
+            1959.900390625
+          ],
+          "wrist": [
+            3068.970947265625,
+            2681.997314453125
+          ]
+        }
+      }
+    }
+  ]
+}

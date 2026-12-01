@@ -1,0 +1,567 @@
+{
+  "sourceReferenceSha256": "3c80737089c2ab687780c8476d19ffbe7fa8e4bc3f012051c5365e7a39664af0",
+  "completed": true,
+  "poses": [
+    {
+      "name": "Param64--1-open-0",
+      "control": "Param64",
+      "parameters": {
+        "ParamMouthOpenY": 0,
+        "ParamMouthForm": 0,
+        "Param64": -1
+      }
+    },
+    {
+      "name": "Param64--1-open-0.5",
+      "control": "Param64",
+      "parameters": {
+        "ParamMouthOpenY": 0.5,
+        "ParamMouthForm": 0,
+        "Param64": -1
+      }
+    },
+    {
+      "name": "Param64--1-open-1",
+      "control": "Param64",
+      "parameters": {
+        "ParamMouthOpenY": 1,
+        "ParamMouthForm": 0,
+        "Param64": -1
+      }
+    },
+    {
+      "name": "Param64-0-open-0",
+      "control": "Param64",
+      "parameters": {
+        "ParamMouthOpenY": 0,
+        "ParamMouthForm": 0,
+        "Param64": 0
+      }
+    },
+    {
+      "name": "Param64-0-open-0.5",
+      "control": "Param64",
+      "parameters": {
+        "ParamMouthOpenY": 0.5,
+        "ParamMouthForm": 0,
+        "Param64": 0
+      }
+    },
+    {
+      "name": "Param64-0-open-1",
+      "control": "Param64",
+      "parameters": {
+        "ParamMouthOpenY": 1,
+        "ParamMouthForm": 0,
+        "Param64": 0
+      }
+    },
+    {
+      "name": "Param64-1-open-0",
+      "control": "Param64",
+      "parameters": {
+        "ParamMouthOpenY": 0,
+        "ParamMouthForm": 0,
+        "Param64": 1
+      }
+    },
+    {
+      "name": "Param64-1-open-0.5",
+      "control": "Param64",
+      "parameters": {
+        "ParamMouthOpenY": 0.5,
+        "ParamMouthForm": 0,
+        "Param64": 1
+      }
+    },
+    {
+      "name": "Param64-1-open-1",
+      "control": "Param64",
+      "parameters": {
+        "ParamMouthOpenY": 1,
+        "ParamMouthForm": 0,
+        "Param64": 1
+      }
+    },
+    {
+      "name": "Param102-0-open-0",
+      "control": "Param102",
+      "parameters": {
+        "ParamMouthOpenY": 0,
+        "ParamMouthForm": 0,
+        "Param102": 0
+      }
+    },
+    {
+      "name": "Param102-0-open-0.5",
+      "control": "Param102",
+      "parameters": {
+        "ParamMouthOpenY": 0.5,
+        "ParamMouthForm": 0,
+        "Param102": 0
+      }
+    },
+    {
+      "name": "Param102-0-open-1",
+      "control": "Param102",
+      "parameters": {
+        "ParamMouthOpenY": 1,
+        "ParamMouthForm": 0,
+        "Param102": 0
+      }
+    },
+    {
+      "name": "Param102-0.09-open-0",
+      "control": "Param102",
+      "parameters": {
+        "ParamMouthOpenY": 0,
+        "ParamMouthForm": 0,
+        "Param102": 0.09
+      }
+    },
+    {
+      "name": "Param102-0.09-open-0.5",
+      "control": "Param102",
+      "parameters": {
+        "ParamMouthOpenY": 0.5,
+        "ParamMouthForm": 0,
+        "Param102": 0.09
+      }
+    },
+    {
+      "name": "Param102-0.09-open-1",
+      "control": "Param102",
+      "parameters": {
+        "ParamMouthOpenY": 1,
+        "ParamMouthForm": 0,
+        "Param102": 0.09
+      }
+    },
+    {
+      "name": "Param102-0.1-open-0",
+      "control": "Param102",
+      "parameters": {
+        "ParamMouthOpenY": 0,
+        "ParamMouthForm": 0,
+        "Param102": 0.1
+      }
+    },
+    {
+      "name": "Param102-0.1-open-0.5",
+      "control": "Param102",
+      "parameters": {
+        "ParamMouthOpenY": 0.5,
+        "ParamMouthForm": 0,
+        "Param102": 0.1
+      }
+    },
+    {
+      "name": "Param102-0.1-open-1",
+      "control": "Param102",
+      "parameters": {
+        "ParamMouthOpenY": 1,
+        "ParamMouthForm": 0,
+        "Param102": 0.1
+      }
+    },
+    {
+      "name": "Param102-0.5-open-0",
+      "control": "Param102",
+      "parameters": {
+        "ParamMouthOpenY": 0,
+        "ParamMouthForm": 0,
+        "Param102": 0.5
+      }
+    },
+    {
+      "name": "Param102-0.5-open-0.5",
+      "control": "Param102",
+      "parameters": {
+        "ParamMouthOpenY": 0.5,
+        "ParamMouthForm": 0,
+        "Param102": 0.5
+      }
+    },
+    {
+      "name": "Param102-0.5-open-1",
+      "control": "Param102",
+      "parameters": {
+        "ParamMouthOpenY": 1,
+        "ParamMouthForm": 0,
+        "Param102": 0.5
+      }
+    },
+    {
+      "name": "Param102-1-open-0",
+      "control": "Param102",
+      "parameters": {
+        "ParamMouthOpenY": 0,
+        "ParamMouthForm": 0,
+        "Param102": 1
+      }
+    },
+    {
+      "name": "Param102-1-open-0.5",
+      "control": "Param102",
+      "parameters": {
+        "ParamMouthOpenY": 0.5,
+        "ParamMouthForm": 0,
+        "Param102": 1
+      }
+    },
+    {
+      "name": "Param102-1-open-1",
+      "control": "Param102",
+      "parameters": {
+        "ParamMouthOpenY": 1,
+        "ParamMouthForm": 0,
+        "Param102": 1
+      }
+    },
+    {
+      "name": "Param103-0-open-0",
+      "control": "Param103",
+      "parameters": {
+        "ParamMouthOpenY": 0,
+        "ParamMouthForm": 0,
+        "Param103": 0
+      }
+    },
+    {
+      "name": "Param103-0-open-0.5",
+      "control": "Param103",
+      "parameters": {
+        "ParamMouthOpenY": 0.5,
+        "ParamMouthForm": 0,
+        "Param103": 0
+      }
+    },
+    {
+      "name": "Param103-0-open-1",
+      "control": "Param103",
+      "parameters": {
+        "ParamMouthOpenY": 1,
+        "ParamMouthForm": 0,
+        "Param103": 0
+      }
+    },
+    {
+      "name": "Param103-0.5-open-0",
+      "control": "Param103",
+      "parameters": {
+        "ParamMouthOpenY": 0,
+        "ParamMouthForm": 0,
+        "Param103": 0.5
+      }
+    },
+    {
+      "name": "Param103-0.5-open-0.5",
+      "control": "Param103",
+      "parameters": {
+        "ParamMouthOpenY": 0.5,
+        "ParamMouthForm": 0,
+        "Param103": 0.5
+      }
+    },
+    {
+      "name": "Param103-0.5-open-1",
+      "control": "Param103",
+      "parameters": {
+        "ParamMouthOpenY": 1,
+        "ParamMouthForm": 0,
+        "Param103": 0.5
+      }
+    },
+    {
+      "name": "Param103-1-open-0",
+      "control": "Param103",
+      "parameters": {
+        "ParamMouthOpenY": 0,
+        "ParamMouthForm": 0,
+        "Param103": 1
+      }
+    },
+    {
+      "name": "Param103-1-open-0.5",
+      "control": "Param103",
+      "parameters": {
+        "ParamMouthOpenY": 0.5,
+        "ParamMouthForm": 0,
+        "Param103": 1
+      }
+    },
+    {
+      "name": "Param103-1-open-1",
+      "control": "Param103",
+      "parameters": {
+        "ParamMouthOpenY": 1,
+        "ParamMouthForm": 0,
+        "Param103": 1
+      }
+    },
+    {
+      "name": "Param106-0-open-0",
+      "control": "Param106",
+      "parameters": {
+        "ParamMouthOpenY": 0,
+        "ParamMouthForm": 0,
+        "Param106": 0
+      }
+    },
+    {
+      "name": "Param106-0-open-0.5",
+      "control": "Param106",
+      "parameters": {
+        "ParamMouthOpenY": 0.5,
+        "ParamMouthForm": 0,
+        "Param106": 0
+      }
+    },
+    {
+      "name": "Param106-0-open-1",
+      "control": "Param106",
+      "parameters": {
+        "ParamMouthOpenY": 1,
+        "ParamMouthForm": 0,
+        "Param106": 0
+      }
+    },
+    {
+      "name": "Param106-0.5-open-0",
+      "control": "Param106",
+      "parameters": {
+        "ParamMouthOpenY": 0,
+        "ParamMouthForm": 0,
+        "Param106": 0.5
+      }
+    },
+    {
+      "name": "Param106-0.5-open-0.5",
+      "control": "Param106",
+      "parameters": {
+        "ParamMouthOpenY": 0.5,
+        "ParamMouthForm": 0,
+        "Param106": 0.5
+      }
+    },
+    {
+      "name": "Param106-0.5-open-1",
+      "control": "Param106",
+      "parameters": {
+        "ParamMouthOpenY": 1,
+        "ParamMouthForm": 0,
+        "Param106": 0.5
+      }
+    },
+    {
+      "name": "Param106-1-open-0",
+      "control": "Param106",
+      "parameters": {
+        "ParamMouthOpenY": 0,
+        "ParamMouthForm": 0,
+        "Param106": 1
+      }
+    },
+    {
+      "name": "Param106-1-open-0.5",
+      "control": "Param106",
+      "parameters": {
+        "ParamMouthOpenY": 0.5,
+        "ParamMouthForm": 0,
+        "Param106": 1
+      }
+    },
+    {
+      "name": "Param106-1-open-1",
+      "control": "Param106",
+      "parameters": {
+        "ParamMouthOpenY": 1,
+        "ParamMouthForm": 0,
+        "Param106": 1
+      }
+    }
+  ],
+  "captures": [
+    {
+      "path": "reference/renders/Param64--1-open-0.png",
+      "hash": "1a73512ff22ffc7f6a20cd906947b72b368588c5be89e43e0f319c57f876d048"
+    },
+    {
+      "path": "reference/renders/Param64--1-open-0.5.png",
+      "hash": "214840af0ffee7eb1ca2506ad1f3c50b17c8b45b6bbc542234d2b379210e4e15"
+    },
+    {
+      "path": "reference/renders/Param64--1-open-1.png",
+      "hash": "4abde34ceabe99fcd50cc7f5245ceeb9e910ce09694b4419eb604dde38948f55"
+    },
+    {
+      "path": "reference/renders/Param64-0-open-0.png",
+      "hash": "b6abf1904a57cad75c6f10220377b0c8d1126d390da23fdfd555960e2d8d0150"
+    },
+    {
+      "path": "reference/renders/Param64-0-open-0.5.png",
+      "hash": "01ea0399604436a066fb42c4465101401bb5c0d4f64dbbcf4374467f9b45cd67"
+    },
+    {
+      "path": "reference/renders/Param64-0-open-1.png",
+      "hash": "f8435defddca80a673855c24df8c59b1c0debef0ff0ff43852a1a8162e8aac2e"
+    },
+    {
+      "path": "reference/renders/Param64-1-open-0.png",
+      "hash": "2cffca0bba85f679d1e0c9319fc76e4153ea840af0849de58f807b28ca14b5bf"
+    },
+    {
+      "path": "reference/renders/Param64-1-open-0.5.png",
+      "hash": "3b90e45101936158ab41b43d6c4fe5d9d298e34bfa63a0b4a0ca3bf182c62ac5"
+    },
+    {
+      "path": "reference/renders/Param64-1-open-1.png",
+      "hash": "62b0179483dcb37e0e6a6423bc0c52df8c95a3457175696faa6eabb541580790"
+    },
+    {
+      "path": "reference/renders/Param102-0-open-0.png",
+      "hash": "b6abf1904a57cad75c6f10220377b0c8d1126d390da23fdfd555960e2d8d0150"
+    },
+    {
+      "path": "reference/renders/Param102-0-open-0.5.png",
+      "hash": "01ea0399604436a066fb42c4465101401bb5c0d4f64dbbcf4374467f9b45cd67"
+    },
+    {
+      "path": "reference/renders/Param102-0-open-1.png",
+      "hash": "f8435defddca80a673855c24df8c59b1c0debef0ff0ff43852a1a8162e8aac2e"
+    },
+    {
+      "path": "reference/renders/Param102-0.09-open-0.png",
+      "hash": "d67bd30167c16bb661dc3a0f09950397078184dd223d48ef1c992439b4fed0e0"
+    },
+    {
+      "path": "reference/renders/Param102-0.09-open-0.5.png",
+      "hash": "01ea0399604436a066fb42c4465101401bb5c0d4f64dbbcf4374467f9b45cd67"
+    },
+    {
+      "path": "reference/renders/Param102-0.09-open-1.png",
+      "hash": "f8435defddca80a673855c24df8c59b1c0debef0ff0ff43852a1a8162e8aac2e"
+    },
+    {
+      "path": "reference/renders/Param102-0.1-open-0.png",
+      "hash": "fa5d9478f0c6d2af4b89043d1cc8d595da6e6aa1b8f43ff97acac92aaf8c79af"
+    },
+    {
+      "path": "reference/renders/Param102-0.1-open-0.5.png",
+      "hash": "01ea0399604436a066fb42c4465101401bb5c0d4f64dbbcf4374467f9b45cd67"
+    },
+    {
+      "path": "reference/renders/Param102-0.1-open-1.png",
+      "hash": "f8435defddca80a673855c24df8c59b1c0debef0ff0ff43852a1a8162e8aac2e"
+    },
+    {
+      "path": "reference/renders/Param102-0.5-open-0.png",
+      "hash": "8322dab30b6c234d7fc6b36c1f2b0e31c65c8428389d65b3a1e78abce6b934d4"
+    },
+    {
+      "path": "reference/renders/Param102-0.5-open-0.5.png",
+      "hash": "01ea0399604436a066fb42c4465101401bb5c0d4f64dbbcf4374467f9b45cd67"
+    },
+    {
+      "path": "reference/renders/Param102-0.5-open-1.png",
+      "hash": "f8435defddca80a673855c24df8c59b1c0debef0ff0ff43852a1a8162e8aac2e"
+    },
+    {
+      "path": "reference/renders/Param102-1-open-0.png",
+      "hash": "70d0029973b190538d2812d166db503a6acbd66fa9cac8bc69565a2e7e7ae3c6"
+    },
+    {
+      "path": "reference/renders/Param102-1-open-0.5.png",
+      "hash": "01ea0399604436a066fb42c4465101401bb5c0d4f64dbbcf4374467f9b45cd67"
+    },
+    {
+      "path": "reference/renders/Param102-1-open-1.png",
+      "hash": "f8435defddca80a673855c24df8c59b1c0debef0ff0ff43852a1a8162e8aac2e"
+    },
+    {
+      "path": "reference/renders/Param103-0-open-0.png",
+      "hash": "b6abf1904a57cad75c6f10220377b0c8d1126d390da23fdfd555960e2d8d0150"
+    },
+    {
+      "path": "reference/renders/Param103-0-open-0.5.png",
+      "hash": "01ea0399604436a066fb42c4465101401bb5c0d4f64dbbcf4374467f9b45cd67"
+    },
+    {
+      "path": "reference/renders/Param103-0-open-1.png",
+      "hash": "f8435defddca80a673855c24df8c59b1c0debef0ff0ff43852a1a8162e8aac2e"
+    },
+    {
+      "path": "reference/renders/Param103-0.5-open-0.png",
+      "hash": "3cceec03697ec5488188730ae6bf5f7ef85657af44ccf54b326a80143944a77b"
+    },
+    {
+      "path": "reference/renders/Param103-0.5-open-0.5.png",
+      "hash": "4ca71c104dbbc19d7cf7e1f0d960056b9cbffaf938c76f47be257113fa06639f"
+    },
+    {
+      "path": "reference/renders/Param103-0.5-open-1.png",
+      "hash": "df8a42d7b581ec1260ae801fdbf02ddcbb79d84d6f84430731e6c7679e069dfa"
+    },
+    {
+      "path": "reference/renders/Param103-1-open-0.png",
+      "hash": "fc3e5839c972a1f01c6670dedf4da0d984485c24c50df7cf3d8120ad27eb3c3e"
+    },
+    {
+      "path": "reference/renders/Param103-1-open-0.5.png",
+      "hash": "e3f03646acb66f14bfb8d707e939e8fa3e6b3c50d53e97ee7e3ec69321f2d23f"
+    },
+    {
+      "path": "reference/renders/Param103-1-open-1.png",
+      "hash": "8bccd33462316a7b5525be861857879100d646ce243a37098b6220f1bc0a8cdc"
+    },
+    {
+      "path": "reference/renders/Param106-0-open-0.png",
+      "hash": "b6abf1904a57cad75c6f10220377b0c8d1126d390da23fdfd555960e2d8d0150"
+    },
+    {
+      "path": "reference/renders/Param106-0-open-0.5.png",
+      "hash": "01ea0399604436a066fb42c4465101401bb5c0d4f64dbbcf4374467f9b45cd67"
+    },
+    {
+      "path": "reference/renders/Param106-0-open-1.png",
+      "hash": "f8435defddca80a673855c24df8c59b1c0debef0ff0ff43852a1a8162e8aac2e"
+    },
+    {
+      "path": "reference/renders/Param106-0.5-open-0.png",
+      "hash": "c3713ac1f216b644b7bd9d5d29fb9cce45f29539cb3ea2b9fe055f08ea9138d5"
+    },
+    {
+      "path": "reference/renders/Param106-0.5-open-0.5.png",
+      "hash": "ee10c859781dc017a82dbfaae7c6d9b0ff7dcf939541bccc29a4cfb95c177aba"
+    },
+    {
+      "path": "reference/renders/Param106-0.5-open-1.png",
+      "hash": "f8435defddca80a673855c24df8c59b1c0debef0ff0ff43852a1a8162e8aac2e"
+    },
+    {
+      "path": "reference/renders/Param106-1-open-0.png",
+      "hash": "9d84c84a5bb7858cbef869a9ff8059593505418a23f93409acd2196f2bb8927a"
+    },
+    {
+      "path": "reference/renders/Param106-1-open-0.5.png",
+      "hash": "f33c20ff019aaea73f1994ccd235bdeca4167e0e0c6fda6f7f9a0df1d4196d85"
+    },
+    {
+      "path": "reference/renders/Param106-1-open-1.png",
+      "hash": "f8435defddca80a673855c24df8c59b1c0debef0ff0ff43852a1a8162e8aac2e"
+    }
+  ],
+  "comparison": {
+    "path": "details.png",
+    "sha256": "0b06c65144941916b6254f442e64b32e73c7586661853c815fb6f01b3ea3f719",
+    "crop": {
+      "x": 292,
+      "y": 620,
+      "width": 320,
+      "height": 265
+    },
+    "displayScale": 1,
+    "poseSpecificNormalization": false
+  },
+  "scope": "Actual reference-only Poffo GUI captures. Does not verify a newly authored candidate."
+}
