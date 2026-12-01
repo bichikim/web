@@ -3,7 +3,6 @@ import {POMO_R2_ASSET_HOST} from '../product-assets'
 
 export type TextModelId =
   | 'cloud'
-  | (typeof COMPANION_TEXT_MODELS)[number]['id']
   | (typeof DEVELOPMENT_TEXT_MODELS)[number]['id']
   | (typeof PRODUCTION_TEXT_MODELS)[number]['id']
 
@@ -26,14 +25,8 @@ export interface GgufTextModelImplementation extends TextModelDefinition {
   readonly assetSource: TextModelAssetSource
   readonly quantization: 'q4_0'
   readonly repositoryId: string
-  /** Context capacity for a constrained device. Omission retains the standard GGUF context. */
-  readonly contextTokens?: number
-  /** GPU layer limit; zero selects CPU inference and omission preserves automatic placement. */
-  readonly gpuLayers?: number
   readonly tokenizerSubfolder: string
   readonly weightFile: string
-  /** Optional pinned size for bounded, disk-backed downloads. */
-  readonly weightBytes?: number
 }
 
 export type TextModelImplementation =
@@ -95,24 +88,6 @@ const PRODUCTION_TEXT_MODELS = [
   },
 ] as const
 
-const COMPANION_TEXT_MODELS = [
-  {
-    architecture: 'lfm-2-gguf',
-    assetSource: {...HUGGING_FACE_MODEL_SOURCE, revision: '8ed2880'},
-    contextTokens: 2048,
-    description: 'Android에서 실행하는 경량 대화 모델',
-    downloadSize: '약 700MB',
-    gpuLayers: 0,
-    id: 'lfm-1.2b-qad',
-    label: 'LFM2.5-1.2B QAD',
-    quantization: 'q4_0',
-    repositoryId: 'LiquidAI/LFM2.5-1.2B-Instruct-GGUF',
-    tokenizerSubfolder: 'qad',
-    weightBytes: 695_755_488,
-    weightFile: 'LFM2.5-1.2B-Instruct-QAD-Q4_0.gguf',
-  },
-] as const
-
 const DEVELOPMENT_TEXT_MODELS = [
   {
     architecture: 'qwen-3.5',
@@ -156,16 +131,14 @@ const DEVELOPMENT_TEXT_MODELS = [
   },
 ] as const
 
-const availableModels = [
-  ...(import.meta.env.DEV ? DEVELOPMENT_TEXT_MODELS : []),
-  ...PRODUCTION_TEXT_MODELS,
-  ...(import.meta.env.VITE_POFFO_COMPANION === 'true' ? COMPANION_TEXT_MODELS : []),
-]
-
-export const TEXT_MODEL_IDS: ReadonlyArray<TextModelId> = availableModels.map((model) => model.id)
+export const TEXT_MODEL_IDS: ReadonlyArray<TextModelId> = (
+  import.meta.env.DEV
+    ? [...DEVELOPMENT_TEXT_MODELS, ...PRODUCTION_TEXT_MODELS]
+    : PRODUCTION_TEXT_MODELS
+).map((model) => model.id)
 
 const TEXT_MODEL_IMPLEMENTATIONS: Partial<Record<TextModelId, TextModelImplementation>> = keyBy(
-  availableModels,
+  [...PRODUCTION_TEXT_MODELS, ...(import.meta.env.DEV ? DEVELOPMENT_TEXT_MODELS : [])],
   (model) => model.id,
 )
 

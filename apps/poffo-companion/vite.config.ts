@@ -16,8 +16,6 @@ import UnoCSS from 'unocss/vite'
 import {viteStaticCopy} from 'vite-plugin-static-copy'
 import {PUPPET_THREAD_WORKERS} from '@winter-love/puppet/vite/thread-workers'
 
-const pomoDirectory = fileURLToPath(new URL('../pomo/src', import.meta.url))
-
 export default defineConfig(async (): Promise<UserConfig> => {
   await Promise.all([prepareTrackingAssets(), prepareVoiceAssets()])
   return {
@@ -45,7 +43,6 @@ export default defineConfig(async (): Promise<UserConfig> => {
       }),
     ],
     resolve: {
-      alias: {'@pomo': pomoDirectory, src: pomoDirectory},
       dedupe: ['solid-js'],
     },
     server: {

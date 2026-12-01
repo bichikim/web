@@ -5,9 +5,11 @@
   "type": "module",
   "dependencies": {
     "@apps/wallpaper": "workspace:*",
+    "@huggingface/transformers": "4.3.1",
     "@tauri-apps/api": "2.12.4",
     "@winter-love/puppet": "workspace:*",
     "@winter-love/wallpaper": "workspace:*",
+    "@wllama/wllama": "3.6.1",
     "solid-js": "catalog:"
   },
   "devDependencies": {

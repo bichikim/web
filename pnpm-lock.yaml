@@ -783,6 +783,9 @@ importers:
       '@apps/wallpaper':
         specifier: workspace:*
         version: link:../wallpaper
+      '@huggingface/transformers':
+        specifier: 4.3.1
+        version: 4.3.1(@types/node@25.6.0)
       '@tauri-apps/api':
         specifier: 2.12.4
         version: 2.12.4
@@ -792,6 +795,9 @@ importers:
       '@winter-love/wallpaper':
         specifier: workspace:*
         version: link:../../packages/wallpaper
+      '@wllama/wllama':
+        specifier: 3.6.1
+        version: 3.6.1
       solid-js:
         specifier: 'catalog:'
         version: 1.9.14
@@ -17212,6 +17218,16 @@ snapshots:
       onnxruntime-node: 1.30.0
       onnxruntime-web: 1.27.0
       sharp: 0.35.5(@types/node@24.13.6)
+    transitivePeerDependencies:
+      - '@types/node'
+
+  '@huggingface/transformers@4.3.1(@types/node@25.6.0)':
+    dependencies:
+      '@huggingface/jinja': 0.5.11
+      '@huggingface/tokenizers': 0.2.0
+      onnxruntime-node: 1.30.0
+      onnxruntime-web: 1.27.0
+      sharp: 0.35.5(@types/node@25.6.0)
     transitivePeerDependencies:
       - '@types/node'
 

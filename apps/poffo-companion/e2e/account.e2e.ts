@@ -149,15 +149,12 @@ test('should terminate pending recognition when changing accounts', async ({page
       return stream
     }
     class RecognitionWorker extends EventTarget {
-      postMessage(request: {type: string; requestId: number}) {
+      postMessage() {
         const complete = () =>
           this.dispatchEvent(
             new MessageEvent('message', {
               data: {
-                backend: 'wasm',
-                requestId: request.requestId,
                 text: '이전 계정의 음성',
-                type: 'complete',
               },
             }),
           )
@@ -171,7 +168,7 @@ test('should terminate pending recognition when changing accounts', async ({page
     }
     globalThis.Worker = new Proxy(globalThis.Worker, {
       construct: (Worker, args) =>
-        args[1]?.name === 'pomo-speech-to-text'
+        args[1]?.name === 'companion-speech-to-text'
           ? new RecognitionWorker()
           : Reflect.construct(Worker, args),
     })
