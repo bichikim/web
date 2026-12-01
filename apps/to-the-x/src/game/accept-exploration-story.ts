@@ -7,9 +7,12 @@ export const acceptExplorationStory = (
   id: string,
   value: unknown,
 ): GameState | null => {
-  const parsed = storySchema.safeParse(value)
   const event = state.explorations?.find((entry) => entry.id === id)
-  if (!parsed.success || event?.state.kind !== 'pending') {
+  if (event?.state.kind !== 'pending') {
+    return null
+  }
+  const parsed = storySchema.safeParse(value)
+  if (!parsed.success) {
     return null
   }
   const story: EventStory = parsed.data

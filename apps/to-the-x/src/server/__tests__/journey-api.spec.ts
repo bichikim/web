@@ -16,10 +16,13 @@ const options = {cause: 'flare', galaxy: 'spiral', seed: 731, startSystem: 'sing
 let directory: string
 let server: Server
 let url: string
-const start = () =>
+const start = (source?: string) =>
   fetch(url, {
     body: JSON.stringify(options),
-    headers: {'Content-Type': 'application/json'},
+    headers: {
+      'Content-Type': 'application/json',
+      ...(source === undefined ? {} : {'X-Real-IP': source}),
+    },
     method: 'POST',
   })
 
@@ -75,6 +78,7 @@ it('should reject a new journey at capacity before generation and leave the exis
 it('should keep active journeys at capacity after restart and reclaim expired saves on startup admission', async () => {
   const initial = await start()
   const {token} = (await initial.json()) as JourneyReply
+  expect((await fetch(url, {headers: {Authorization: `Bearer ${token}`}})).status).toBe(200)
   const [firstSave] = readdirSync(directory)
   const unrelated = 'paid-story-budget.json'
   writeFileSync(join(directory, unrelated), '{}')
@@ -132,4 +136,80 @@ it('should accept a schema-valid Korean story whose UTF-8 JSON exceeds the ordin
   expect(accepted.status).toBe(200)
   const reply = (await accepted.json()) as JourneyReply
   expect(reply.snapshot.state.explorations?.[0].state).toEqual({kind: 'ready', story})
+})
+
+it('should keep a second client eligible when one client is already at its saved journey limit', async () => {
+  await stop()
+  vi.stubEnv('TO_THE_X_MAX_JOURNEYS', '2')
+  vi.stubEnv('TO_THE_X_TRUST_PROXY', 'true')
+  await listen()
+  expect((await start()).status).toBe(400)
+  expect((await start('192.0.2.1')).status).toBe(200)
+  await stop()
+  await listen()
+  expect((await start('::ffff:192.0.2.1')).status).toBe(429)
+  expect((await start('192.0.2.2')).status).toBe(200)
+})
+
+it('should reclaim an unopened journey sooner than one opened by its owner', async () => {
+  const initial = await start()
+  const {token} = (await initial.json()) as JourneyReply
+  const [pending] = readdirSync(directory)
+  const unused = new Date(Date.now() - 16 * 60_000)
+  utimesSync(join(directory, pending), unused, unused)
+  await stop()
+  await listen()
+  expect((await start()).status).toBe(200)
+  expect((await fetch(url, {headers: {Authorization: `Bearer ${token}`}})).status).toBe(404)
+})
+
+it('should return a capacity result without losing the current journey if a change exceeds storage', async () => {
+  await stop()
+  await listen(true)
+  const fixture = explorationFixture()
+  const initial = await fetch(url, {
+    body: JSON.stringify({legacy: encodeSave(fixture.state)}),
+    headers: {'Content-Type': 'application/json'},
+    method: 'POST',
+  })
+  const {token, snapshot} = (await initial.json()) as JourneyReply
+  const [name] = readdirSync(directory)
+  const record = {
+    clockAt: snapshot.clock.serverNow,
+    cruise: {},
+    dayMinutes: 1,
+    developmentSpeed: false,
+    monthAt: snapshot.clock.monthAt,
+    paused: true,
+    revision: snapshot.revision,
+    state: {...fixture.state, log: [{text: '', tone: 'info', turn: fixture.state.turn}]},
+    workAt: null,
+  }
+  const available = 1_999_500 - Buffer.byteLength(JSON.stringify(record))
+  record.state.log[0].text = 'x'.repeat(available)
+  writeFileSync(join(directory, name), JSON.stringify(record))
+  const headers = {Authorization: `Bearer ${token}`, 'Content-Type': 'application/json'}
+  const response = await fetch(url, {
+    body: JSON.stringify({
+      action: {event: fixture.event.id, kind: 'story', story: fixture.story},
+      revision: snapshot.revision,
+    }),
+    headers,
+    method: 'POST',
+  })
+  expect(response.status).toBe(409)
+  const reply = (await response.json()) as JourneyReply
+  expect(reply.reason).toBe('capacity')
+  expect(reply.snapshot.state.explorations?.[0].state.kind).toBe('pending')
+  expect((await fetch(url, {headers})).status).toBe(200)
+})
+
+it('should group rotating IPv6 addresses within the same prefix for admission', async () => {
+  await stop()
+  vi.stubEnv('TO_THE_X_MAX_JOURNEYS', '2')
+  vi.stubEnv('TO_THE_X_TRUST_PROXY', 'true')
+  await listen()
+  expect((await start('2001:db8:1:1::1')).status).toBe(200)
+  expect((await start('2001:db8:1:1::2')).status).toBe(429)
+  expect((await start('2001:db8:1:2::1')).status).toBe(200)
 })

@@ -1,54 +1,124 @@
-import {existsSync, readdirSync, type Stats, statSync, unlinkSync} from 'node:fs'
+import {createHash} from 'node:crypto'
+import {existsSync, readdirSync, renameSync, type Stats, statSync, unlinkSync} from 'node:fs'
 import {join} from 'node:path'
 
-const HOUR_MILLISECONDS = 3_600_000
+const MINUTE_MILLISECONDS = 60_000
 const DAY_MILLISECONDS = 86_400_000
 const RETENTION_DAYS = 90
-const RETENTION_MILLISECONDS = RETENTION_DAYS * DAY_MILLISECONDS
+const PROVISIONAL_MINUTES = 15
+const PROVISIONAL_MILLISECONDS = PROVISIONAL_MINUTES * MINUTE_MILLISECONDS
 const DEFAULT_LIMIT = 512
-const SAVE_NAME = /^[0-9a-f]{64}\.json(?:\.tmp)?$/u
+const PER_CALLER_LIMIT = 8
+const STARTS_PER_WINDOW = 4
+const SAVE_NAME = /^(?:(?<caller>[0-9a-f]{64})-)?(?<id>[0-9a-f]{64})(?<provisional>\.new)?\.json$/u
+
+interface JourneyFile {
+  readonly caller?: string
+  readonly name: string
+  readonly provisional: boolean
+}
 
 export const journeyLastAccess = (file: Stats): number => Math.max(file.atimeMs, file.mtimeMs)
 
-const retainedJourneys = (directory: string, cutoff: number): number => {
-  if (!existsSync(directory)) {
-    return 0
+const indexFiles = (directory: string): Map<string, JourneyFile> => {
+  const files = new Map<string, JourneyFile>()
+  if (existsSync(directory)) {
+    readdirSync(directory, {withFileTypes: true}).forEach((entry) => {
+      const name = entry.name.replace(/\.tmp$/u, '')
+      const match = SAVE_NAME.exec(name)?.groups
+      if (match === undefined || !entry.isFile()) {
+        return
+      }
+      if (name === entry.name) {
+        files.set(match.id, {
+          caller: match.caller,
+          name,
+          provisional: match.provisional !== undefined,
+        })
+      } else {
+        unlinkSync(join(directory, entry.name))
+      }
+    })
   }
-  return readdirSync(directory, {withFileTypes: true}).reduce((count, entry) => {
-    if (!entry.isFile() || !SAVE_NAME.test(entry.name)) {
-      return count
-    }
-    const file = join(directory, entry.name)
-    if (entry.name.endsWith('.tmp') || journeyLastAccess(statSync(file)) <= cutoff) {
-      unlinkSync(file)
-      return count
-    }
-    return count + 1
-  }, 0)
+  return files
 }
 
+const expired = (file: JourneyFile, metadata: Stats, now: number): boolean =>
+  file.provisional
+    ? now - metadata.mtimeMs >= PROVISIONAL_MILLISECONDS
+    : now - journeyLastAccess(metadata) >= RETENTION_DAYS * DAY_MILLISECONDS
+
 export const createJourneyRetention = (directory: string, development: boolean) => {
-  const configured = Number(process.env.TO_THE_X_MAX_JOURNEYS ?? DEFAULT_LIMIT)
-  if (!Number.isSafeInteger(configured) || configured <= 0) {
+  const maximum = Number(process.env.TO_THE_X_MAX_JOURNEYS ?? DEFAULT_LIMIT)
+  if (!Number.isSafeInteger(maximum) || maximum <= 0) {
     throw new Error('TO_THE_X_MAX_JOURNEYS must be a positive integer')
   }
-  let count = 0
-  let sweepAt = 0
+  const callerLimit = Math.min(PER_CALLER_LIMIT, Math.ceil(maximum / 2))
+  let retained: Map<string, JourneyFile> | undefined
+  const files = () => (retained ??= indexFiles(directory))
+  const starts = new Map<string, number>()
+  let nextSweep = 0
+  let nextWindow = 0
+
+  const canCreate = (caller: string) => {
+    const now = Date.now()
+    const index = files()
+    if (!development && now >= nextSweep) {
+      index.forEach((file, id) => {
+        const path = join(directory, file.name)
+        if (expired(file, statSync(path), now)) {
+          unlinkSync(path)
+          index.delete(id)
+        }
+      })
+      nextSweep = now + MINUTE_MILLISECONDS
+    }
+    if (now >= nextWindow) {
+      starts.clear()
+      nextWindow = now + PROVISIONAL_MILLISECONDS
+    }
+    if (index.size >= maximum) {
+      return false
+    }
+    if (development) {
+      return true
+    }
+    const digest = createHash('sha256').update(caller).digest('hex')
+    const reserved = [...index.values()].filter((file) => file.caller === digest).length
+    return reserved < callerLimit && (starts.get(digest) ?? 0) < STARTS_PER_WINDOW
+  }
+
+  const create = (caller: string, id: string, write: (file: string) => boolean) => {
+    const digest = createHash('sha256').update(caller).digest('hex')
+    const name = `${digest}-${id}.new.json`
+    if (!write(join(directory, name))) {
+      return false
+    }
+    files().set(id, {caller: digest, name, provisional: true})
+    starts.set(digest, (starts.get(digest) ?? 0) + 1)
+    return true
+  }
+
+  const open = (id: string, file: string) => {
+    const entry = files().get(id)
+    if (entry?.provisional !== true) {
+      return file
+    }
+    const name = entry.name.replace(/\.new\.json$/u, '.json')
+    const opened = join(directory, name)
+    renameSync(file, opened)
+    files().set(id, {...entry, name, provisional: false})
+    return opened
+  }
+
   return {
-    canCreate: () => {
-      const now = Date.now()
-      if (now >= sweepAt) {
-        count = retainedJourneys(
-          directory,
-          development ? Number.NEGATIVE_INFINITY : now - RETENTION_MILLISECONDS,
-        )
-        sweepAt = now + HOUR_MILLISECONDS
-      }
-      return count < configured
+    canCreate,
+    create,
+    file: (id: string) => {
+      const entry = files().get(id)
+      return entry === undefined ? undefined : join(directory, entry.name)
     },
-    created: () => {
-      count += 1
-    },
+    open,
     shouldTouch: (lastAccess: number, now: number) =>
       !development && now - lastAccess >= DAY_MILLISECONDS,
   }

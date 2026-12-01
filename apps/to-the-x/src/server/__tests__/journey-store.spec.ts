@@ -16,7 +16,7 @@ it('should restore a paused journey with immediate staffing and only valid saved
   try {
     const store = createJourneyStore(true)
     const timeline = createJourneyTimeline(initial, 0)
-    const created = store.create(() => timeline)
+    const created = store.create('127.0.0.1', () => timeline)
     if (created.kind !== 'created') {
       throw new Error('Expected initial journey')
     }
@@ -81,7 +81,7 @@ it('should refresh access without advancing the clock of a save that predates cl
     const store = createJourneyStore(false)
     const originalTime = Date.now() - 3 * 86_400_000
     const timeline = createJourneyTimeline(initial, originalTime)
-    const created = store.create(() => timeline)
+    const created = store.create('127.0.0.1', () => timeline)
     if (created.kind !== 'created') {
       throw new Error('Expected initial journey')
     }
@@ -104,7 +104,7 @@ it('should restore only the bounded prefix of an older pending queue and preserv
   try {
     const store = createJourneyStore(false)
     const timeline = createJourneyTimeline(initial, 0)
-    const created = store.create(() => timeline)
+    const created = store.create('127.0.0.1', () => timeline)
     if (created.kind !== 'created') {
       throw new Error('Expected initial journey')
     }

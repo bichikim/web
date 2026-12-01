@@ -1,4 +1,4 @@
-import {describe, expect, it} from 'vitest'
+import {describe, expect, it, vi} from 'vitest'
 import {acceptExplorationStory} from '../accept-exploration-story'
 import {explorationFixture} from './fixtures/exploration'
 import {decodeSave, encodeSave} from '../save'
@@ -26,4 +26,13 @@ describe('acceptExplorationStory', () => {
     expect(acceptExplorationStory(state, event.id, stale)).toBeNull()
     expect(state.explorations![0].state.kind).toBe('pending')
   })
+})
+
+it('should discard an unknown event before reading the supplied story', () => {
+  const {state, story} = explorationFixture()
+  const read = vi.fn(() => story.story)
+  const submission = {...story}
+  Object.defineProperty(submission, 'story', {get: read})
+  expect(acceptExplorationStory(state, 'missing-event', submission)).toBeNull()
+  expect(read).not.toHaveBeenCalled()
 })

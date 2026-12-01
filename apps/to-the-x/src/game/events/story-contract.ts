@@ -14,27 +14,37 @@ const MAXIMUM_CHOICE = 240
 const MAXIMUM_STORY = 4000
 const MAXIMUM_TITLE = 80
 const MAXIMUM_OUTCOMES = 3
-const STORY_CHARACTERS = '[^\\u3040-\\u30ff\\u3400-\\u9fff\\uf900-\\ufaff\\uff66-\\uff9f]'
-const HANGUL_CHARACTER = '[\\u1100-\\u11ff\\u3130-\\u318f\\uac00-\\ud7af]'
-const prose = z
-  .string()
-  .min(1)
-  .regex(new RegExp(`^${STORY_CHARACTERS}*${HANGUL_CHARACTER}${STORY_CHARACTERS}*$`, 'u'))
-export const MINIMUM_ACTION_CHOICES = 1
-export const ACTION_CHOICE_IDS = ['resolve-1', 'resolve-2', 'resolve-3', 'resolve-4'] as const
-export const createChoiceTextSchema = (commitment?: string) =>
+const FORBIDDEN_CHARACTERS = '\\u3040-\\u30ff\\u3400-\\u9fff\\uf900-\\ufaff\\uff66-\\uff9f'
+const HANGUL_CHARACTERS = '\\u1100-\\u11ff\\u3130-\\u318f\\uac00-\\ud7af'
+const prose = (maximum: number) =>
   z
     .string()
     .min(1)
-    .max(MAXIMUM_CHOICE)
+    .max(maximum)
     .regex(
+      // Stop at the first Hangul character. The prefix cannot consume it.
       new RegExp(
-        commitment === undefined
-          ? `^${STORY_CHARACTERS}*${HANGUL_CHARACTER}${STORY_CHARACTERS}*$`
-          : `^${RegExp.escape(commitment)}${STORY_CHARACTERS}*$`,
+        `^[^${FORBIDDEN_CHARACTERS}${HANGUL_CHARACTERS}]{0,${maximum - 1}}` +
+          `[${HANGUL_CHARACTERS}][^${FORBIDDEN_CHARACTERS}]{0,${maximum - 1}}$`,
         'u',
       ),
     )
+
+export const MINIMUM_ACTION_CHOICES = 1
+export const ACTION_CHOICE_IDS = ['resolve-1', 'resolve-2', 'resolve-3', 'resolve-4'] as const
+export const createChoiceTextSchema = (commitment?: string) =>
+  commitment === undefined
+    ? prose(MAXIMUM_CHOICE)
+    : z
+        .string()
+        .min(1)
+        .max(MAXIMUM_CHOICE)
+        .regex(
+          new RegExp(
+            `^${RegExp.escape(commitment)}[^${FORBIDDEN_CHARACTERS}]{0,${MAXIMUM_CHOICE}}$`,
+            'u',
+          ),
+        )
 const actionChoiceSchema = z.strictObject({
   id: z.enum(ACTION_CHOICE_IDS),
   text: createChoiceTextSchema(),
@@ -61,20 +71,20 @@ export const createChoicesSchema = (
     )
 export const situationSchema = z.strictObject({
   choices: createChoicesSchema(eventChoiceSchema),
-  story: prose.max(MAXIMUM_STORY),
-  title: prose.max(MAXIMUM_TITLE),
+  story: prose(MAXIMUM_STORY),
+  title: prose(MAXIMUM_TITLE),
 })
 export type SituationStory = z.infer<typeof situationSchema>
 const MAXIMUM_FLOW = 600
 export const outcomeFlowSchema = z.strictObject({
   action: createChoiceTextSchema(),
-  attempt: prose.max(MAXIMUM_FLOW),
-  change: prose.max(MAXIMUM_FLOW),
+  attempt: prose(MAXIMUM_FLOW),
+  change: prose(MAXIMUM_FLOW),
   impacts: z
     .array(
       z.strictObject({
-        cause: prose.max(MAXIMUM_FLOW),
-        incident: prose.max(MAXIMUM_FLOW).optional(),
+        cause: prose(MAXIMUM_FLOW),
+        incident: prose(MAXIMUM_FLOW).optional(),
         target: eventEffectSchema.options[0].shape.target,
       }),
     )
@@ -84,7 +94,7 @@ export type OutcomeFlow = z.infer<typeof outcomeFlowSchema>
 const storedFlowSchema = z.union([
   outcomeFlowSchema,
   outcomeFlowSchema.omit({attempt: true}),
-  outcomeFlowSchema.pick({action: true, change: true}).extend({result: prose.max(MAXIMUM_FLOW)}),
+  outcomeFlowSchema.pick({action: true, change: true}).extend({result: prose(MAXIMUM_FLOW)}),
 ])
 interface FlowOutcome {
   readonly choiceId: string
@@ -126,8 +136,8 @@ export const matchesOutcomeFlow = (
   )
 }
 export const outcomeTextSchema = z.strictObject({
-  story: prose.max(MAXIMUM_STORY),
-  title: prose.max(MAXIMUM_TITLE),
+  story: prose(MAXIMUM_STORY),
+  title: prose(MAXIMUM_TITLE),
 })
 const outcomeSchema = outcomeTextSchema.extend({
   choiceId: z.enum(ACTION_CHOICE_IDS),

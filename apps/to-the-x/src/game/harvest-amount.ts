@@ -1,4 +1,4 @@
-import {naturalFoodChange} from './natural-food-change'
+import {sustainableFoodYield} from './natural-food-change'
 import {BALANCE} from './balance'
 import {type Craft, type Planet, RESOURCE_IDS} from './types'
 import {type Conversion, CONVERSIONS} from './core/resources'
@@ -22,7 +22,7 @@ export const harvestFlow = (craft: Craft, planet: Planet): ProductionFlow | null
   const energy = conversion.inputs.energy ?? BALANCE.energyPerResource
   const capacity = Math.floor(Math.min(craft.allocation, craft.energy) / energy)
   const sustainable =
-    resource === 'food' && craft.sustainable ? Math.max(0, naturalFoodChange(planet)) : capacity
+    resource === 'food' && craft.sustainable ? sustainableFoodYield(planet) : capacity
   const room = Math.max(
     0,
     BALANCE.vesselHold - RESOURCE_IDS.reduce((sum, id) => sum + craft.hold[id], 0),

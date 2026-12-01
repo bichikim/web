@@ -146,3 +146,24 @@ it('should cap combined sustainable food harvesting at one planet regeneration p
   })
   expect(next.planets.find((planet) => planet.id === site.id)?.deposits.food).toBe(100)
 })
+
+it('should leave enough food to keep regeneration active when a sustained source nears its minimum', () => {
+  const state = copyGame(initial)
+  const site = state.planets.find((planet) => planet.id === state.origin.planet)!
+  site.colony = false
+  site.naturalFood = {capacity: 150, minimum: 90}
+  site.regeneration = 8
+  site.deposits.food = 91
+  state.energy = 24
+  state.crafts = [
+    {
+      ...createCraft('first', 'first', 'miner'),
+      allocation: 12,
+      job: 'food',
+      planet: site.id,
+      status: 'working',
+    },
+  ]
+  const next = advanceTurn(state)
+  expect(next.planets.find((planet) => planet.id === site.id)?.deposits.food).toBe(99)
+})

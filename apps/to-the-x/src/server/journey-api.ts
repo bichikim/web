@@ -13,6 +13,7 @@ import {JOURNEY_DAY_MINUTES, LEGACY_JOURNEY_DAY} from '../game/journey-time'
 import {decodeSave} from '../game/save'
 import {type Failure, GALAXY_KINDS, type GameState} from '../game/types'
 import {createJourneyPresence} from './journey-presence'
+import {journeyCaller} from './journey-caller'
 import {createJourneyStore, journeyToken} from './journey-store'
 import {
   advanceObservedJourney,
@@ -198,12 +199,18 @@ const createJourney = async (
   request: IncomingMessage,
   response: ServerResponse,
 ) => {
+  const caller = journeyCaller(request, !development && process.env.TO_THE_X_TRUST_PROXY === 'true')
+  if (caller === undefined) {
+    request.resume()
+    send(response, HTTP_STATUS.badRequest, null)
+    return
+  }
   const body = await readJson(request, development ? SAVE_BYTES : undefined)
   const parsed = startRequest.safeParse(body.ok ? body.data : null)
   if (!parsed.success) {
     send(response, HTTP_STATUS.badRequest, null)
   } else if (!request.aborted && !response.destroyed) {
-    const result = store.create(() => startJourney(parsed.data, development))
+    const result = store.create(caller, () => startJourney(parsed.data, development))
     switch (result.kind) {
       case 'capacity':
         send(response, HTTP_STATUS.tooManyRequests, null)
@@ -229,13 +236,17 @@ export const createJourneyHandler = (development: boolean) => {
       return undefined
     }
     const advanced = advanceObservedJourney(previous, presence.elapsed(token, Date.now()))
-    if (advanced !== previous) {
-      store.save(token, advanced)
-      if (advanced.revision !== previous.revision) {
-        presence.notify(token)
-      }
+    if (advanced === previous) {
+      return previous
     }
-    return advanced
+    const current = store.save(token, advanced) ? advanced : setJourneyPaused(previous, true)
+    if (current !== advanced) {
+      store.save(token, current)
+    }
+    if (current.revision !== previous.revision) {
+      presence.notify(token)
+    }
+    return current
   }
   const watch = async (
     token: string,
@@ -264,10 +275,18 @@ export const createJourneyHandler = (development: boolean) => {
       presence.leave(token, wait)
     }
   }
-  const commit = (token: string, timeline: JourneyTimeline, response: ServerResponse) => {
-    store.save(token, timeline)
+  const commit = (
+    token: string,
+    current: JourneyTimeline,
+    next: JourneyTimeline,
+    response: ServerResponse,
+  ) => {
+    if (!store.save(token, next)) {
+      send(response, HTTP_STATUS.busy, reply(current, undefined, 'capacity'))
+      return
+    }
     presence.notify(token)
-    send(response, HTTP_STATUS.ok, reply(timeline))
+    send(response, HTTP_STATUS.ok, reply(next))
   }
   const mutate = async (request: IncomingMessage, response: ServerResponse, token: string) => {
     if (!store.has(token)) {
@@ -293,7 +312,7 @@ export const createJourneyHandler = (development: boolean) => {
     } else {
       const result = applyJourneyChange(timeline, change.data.action, development)
       if (result.ok) {
-        commit(token, result.timeline, response)
+        commit(token, timeline, result.timeline, response)
       } else {
         send(response, HTTP_STATUS.busy, reply(timeline, undefined, result.reason))
       }

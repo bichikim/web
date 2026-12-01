@@ -16,3 +16,9 @@ export const naturalFoodChange = (planet: FoodSource): number => {
     minimum: planet.naturalFood?.minimum ?? 0,
   })
 }
+
+export const sustainableFoodYield = (planet: FoodSource): number => {
+  const surplus = planet.deposits.food - (planet.naturalFood?.minimum ?? 0)
+  // At the exact threshold growth stops, so leave some of the surplus intact.
+  return Math.max(0, Math.min(naturalFoodChange(planet), Math.ceil(surplus) - 1))
+}

@@ -7,7 +7,7 @@ import {
   craftSharingPoint,
   supplyCraft,
 } from './craft-supply'
-import {naturalFoodChange} from './natural-food-change'
+import {sustainableFoodYield} from './natural-food-change'
 import {BALANCE} from './balance'
 import {SETTINGS} from './settings/current'
 import {harvestFlow} from './harvest-amount'
@@ -209,7 +209,7 @@ export const advanceCrafts = (
           planet.deposits.food,
           selected.some((craft) => craft.job === 'food' && !craft.sustainable)
             ? planet.deposits.food
-            : Math.max(0, naturalFoodChange(planet) - (harvested.get(planet.id) ?? 0)),
+            : Math.max(0, sustainableFoodYield(planet) - (harvested.get(planet.id) ?? 0)),
         ),
         'metal-ore': planet.deposits.metal,
       },

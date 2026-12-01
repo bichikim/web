@@ -1,6 +1,5 @@
 import {createHash, randomUUID} from 'node:crypto'
 import {
-  existsSync,
   mkdirSync,
   readFileSync,
   renameSync,
@@ -106,14 +105,16 @@ export const journeyToken = (authorization: string | undefined): string | undefi
 export const journeyDirectory = (development: boolean) =>
   process.env.TO_THE_X_SESSION_DIR ?? join(homedir(), '.to-the-x', development ? 'dev' : 'game')
 
+const key = (token: string) => createHash('sha256').update(token).digest('hex')
+
 export const createJourneyStore = (development: boolean) => {
   const directory = journeyDirectory(development)
   const retention = createJourneyRetention(directory, development)
-  const path = (token: string) =>
-    join(directory, `${createHash('sha256').update(token).digest('hex')}.json`)
+  const path = (token: string) => retention.file(key(token))
   const load = (token: string): JourneyTimeline | undefined => {
-    const file = path(token)
-    if (!existsSync(file)) {
+    const id = key(token)
+    const file = retention.file(id)
+    if (file === undefined) {
       return undefined
     }
     const metadata = statSync(file)
@@ -145,31 +146,32 @@ export const createJourneyStore = (development: boolean) => {
       },
       isLegacy ? LEGACY_MONTH_MILLISECONDS : (savedMonth ?? monthMilliseconds(dayMinutes)),
     )
+    const opened = retention.open(id, file)
     const now = Date.now()
     if (retention.shouldTouch(journeyLastAccess(metadata), now)) {
       const accessed = new Date(now)
-      utimesSync(file, accessed, metadata.mtime)
+      utimesSync(opened, accessed, metadata.mtime)
     }
     return setDevelopmentSpeed(timeline, development && saved.developmentSpeed === true)
   }
-  const save = (token: string, record: JourneyTimeline): void => {
+  const write = (file: string, record: JourneyTimeline): boolean => {
     const serialized = JSON.stringify(record)
     if (Buffer.byteLength(serialized) > MAX_SAVE_BYTES) {
-      throw new Error('Journey save exceeds the storage limit')
+      return false
     }
     mkdirSync(directory, {mode: 0o700, recursive: true})
-    const file = path(token)
     const temporary = `${file}.tmp`
     try {
       writeFileSync(temporary, serialized, {mode: 0o600})
       renameSync(temporary, file)
+      return true
     } catch (error) {
       rmSync(temporary, {force: true})
       throw error
     }
   }
-  const create = (prepare: () => JourneyTimeline | null) => {
-    if (!retention.canCreate()) {
+  const create = (caller: string, prepare: () => JourneyTimeline | null) => {
+    if (!retention.canCreate(caller)) {
       return {kind: 'capacity'} as const
     }
     const record = prepare()
@@ -177,9 +179,17 @@ export const createJourneyStore = (development: boolean) => {
       return {kind: 'invalid'} as const
     }
     const token = randomUUID()
-    save(token, record)
-    retention.created()
+    if (!retention.create(caller, key(token), (file) => write(file, record))) {
+      return {kind: 'capacity'} as const
+    }
     return {kind: 'created', record, token} as const
   }
-  return {create, has: (token: string) => existsSync(path(token)), load, save}
+  const save = (token: string, record: JourneyTimeline): boolean => {
+    const file = path(token)
+    if (file === undefined) {
+      throw new Error('Journey is missing')
+    }
+    return write(file, record)
+  }
+  return {create, has: (token: string) => path(token) !== undefined, load, save}
 }
