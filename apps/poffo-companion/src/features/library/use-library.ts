@@ -10,6 +10,7 @@ const modelName = (file: File) => file.name.replace(/\.(?:poffo|json)$/iu, '').t
 const importErrors = {
   'invalid-document': '올바른 Poffo 파일을 선택해 주세요.',
   'invalid-json': '올바른 Poffo 파일을 선택해 주세요.',
+  'invalid-mask': '캐릭터의 클리핑 마스크 연결이 너무 복잡해요.',
   'invalid-sound': '캐릭터 소리는 크기 제한 안의 내장 WAV 파일이어야 해요.',
   'invalid-texture': '캐릭터 이미지가 너무 크거나 지원하지 않는 형식이에요.',
 } satisfies Record<ParseDocumentErrorCode, string>

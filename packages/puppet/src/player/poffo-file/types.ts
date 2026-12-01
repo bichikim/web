@@ -6,10 +6,17 @@ export interface PoffoAsset {
 export interface PoffoDecodeLimits {
   readonly sectionBytes: number
   readonly totalBytes: number
+  readonly masks?: PoffoMaskLimits
   /** When set, Blob imports require embedded WAV motion sounds. */
   readonly sound?: PoffoSoundLimits
   /** When set, Blob imports require embedded PNG or static WebP textures. */
   readonly texture?: PoffoTextureLimits
+}
+
+export interface PoffoMaskLimits {
+  readonly depth: number
+  /** Expanded mask source references across all parts and offscreen groups. */
+  readonly sources: number
 }
 
 export interface PoffoSoundLimits {

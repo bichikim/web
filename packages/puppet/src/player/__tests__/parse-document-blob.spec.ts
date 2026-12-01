@@ -115,6 +115,47 @@ test('should require an embedded texture with readable dimensions when pixels ar
   })
 })
 
+test('should bound nested mask sources across part and offscreen group plans', async () => {
+  const document = createDemoDocument()
+  const [shape, middle, leaf] = document.parts
+  const source = new Blob([
+    serializeDocument({
+      ...document,
+      parts: [
+        {...shape!, properties: {clippingMaskIds: [middle!.id, leaf!.id]}},
+        {...middle!, properties: {clippingMaskIds: [leaf!.id]}},
+        {...leaf!, properties: {...leaf!.properties, clippingMaskIds: []}},
+      ],
+      scene: {
+        roots: [
+          {
+            children: document.scene!.roots,
+            id: 'mask-group',
+            kind: 'group',
+            locked: false,
+            name: 'Masked group',
+            properties: {clippingMaskIds: [shape!.id], offscreen: true},
+            visible: true,
+          },
+        ],
+      },
+    }),
+  ])
+  const limits = {masks: {depth: 3, sources: 8}, sectionBytes: 100_000, totalBytes: 200_000}
+
+  expect(await parseDocumentBlob({limits, source})).toMatchObject({ok: true})
+  const tooDeep = {depth: 2, sources: 8}
+  const tooMany = {depth: 3, sources: 7}
+  const results = await Promise.all([
+    parseDocumentBlob({limits: {...limits, masks: tooDeep}, source}),
+    parseDocumentBlob({limits: {...limits, masks: tooMany}, source}),
+  ])
+  expect(results).toEqual([
+    {error: {code: 'invalid-mask'}, ok: false},
+    {error: {code: 'invalid-mask'}, ok: false},
+  ])
+})
+
 vi.mock('brotli-wasm', () => ({
   default: Promise.resolve(createRequire(import.meta.url)('brotli-wasm')),
 }))

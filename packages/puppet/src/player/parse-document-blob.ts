@@ -8,13 +8,14 @@ import {PUPPET_DOCUMENT_FORMAT} from './document'
 import type {PoffoDecodeLimits} from './poffo-file/types'
 import {texturesFit} from './internal/textures-fit'
 import {soundsFit} from './internal/sounds-fit'
+import {masksFit} from './internal/masks-fit'
 
 export interface ParseDocumentBlobOptions {
   /** JSON or native .poffo file content; large JSON files are parsed as streams. */
   readonly source: Blob
   /** Cancels validation and pending waits. Native reads may finish after the wait is cancelled. */
   readonly signal?: AbortSignal
-  /** Bounds file bytes, decoded sections and optionally texture pixels and motion sounds. */
+  /** Bounds file bytes, decoded sections and optional render resources. */
   readonly limits?: PoffoDecodeLimits | undefined
 }
 
@@ -91,9 +92,12 @@ export const parseDocumentBlob = async (
   options: ParseDocumentBlobOptions,
 ): Promise<ParseDocumentResult> => {
   const result = await readDocumentBlob(options)
-  const {sound, texture} = options.limits ?? {}
+  const {masks, sound, texture} = options.limits ?? {}
   if (!result.ok) {
     return result
+  }
+  if (masks !== undefined && !masksFit(result.document, masks)) {
+    return {error: {code: 'invalid-mask'}, ok: false}
   }
   if (texture !== undefined && !texturesFit(result.document.parts, texture)) {
     return {error: {code: 'invalid-texture'}, ok: false}
