@@ -17,13 +17,13 @@ const companionPresentation = {
   documentLimits: COMPANION_DOCUMENT_LIMITS,
 } as const
 
-const useConversationSession = (reset: () => void) => {
+const useConversationSession = (characterId: () => string, reset: () => void) => {
   const [key, setKey] = createSignal(1)
   const resetSession = () => {
     setKey((value) => value + 1)
     reset()
   }
-  return {key, reset: resetSession}
+  return {key: () => `${key()}:${characterId()}`, reset: resetSession}
 }
 
 const usesCamera = (tracking?: string) => tracking === 'camera' || tracking === 'camera-pose'
@@ -48,7 +48,7 @@ export const SCompanion = () => {
     widgetId: id,
   })
   const speech = () => widget.settings().speech
-  const session = useConversationSession(chat.reset)
+  const session = useConversationSession(id, chat.reset)
   const lipsync = useSpeechLipSync({message: chat.message, speech, widgetId: id})
   const voice = useVoice(
     {message: chat.message, onShape: lipsync.audioShape, speech},

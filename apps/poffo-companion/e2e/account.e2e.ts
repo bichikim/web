@@ -1,4 +1,5 @@
 import {expect, type Page, test} from 'playwright/test'
+import {fileURLToPath} from 'node:url'
 
 const mockCloud = async (page: Page, mode: 'echo' | 'bounded' = 'echo') => {
   await page.addInitScript((mode) => {
@@ -133,71 +134,88 @@ test('should send another message after the Korean conversation fills the cloud 
   await sendMessage('hi', `${'답'.repeat(85)} 완료`)
 })
 
-test('should terminate pending recognition when changing accounts', async ({page}) => {
-  await mockCloud(page)
-  await page.route(/\/assets\/dist-[\w-]+\.js$/u, (route) =>
-    route.fulfill({
-      body: `export default {MicVAD: {async new({onSpeechEnd}) {
+for (const scope of ['accounts', 'characters'] as const) {
+  test(`should terminate pending recognition when changing ${scope}`, async ({page}) => {
+    await mockCloud(page)
+    await page.route(/\/assets\/dist-[\w-]+\.js$/u, (route) =>
+      route.fulfill({
+        body: `export default {MicVAD: {async new({onSpeechEnd}) {
           const finish = () => onSpeechEnd(new Float32Array([0.25]))
           return {
             start: () => globalThis.addEventListener('fixture-utterance', finish),
             destroy: () => globalThis.removeEventListener('fixture-utterance', finish),
           }
         }}}`,
-      contentType: 'application/javascript',
-    }),
-  )
-  await page.addInitScript(() => {
-    navigator.mediaDevices.getUserMedia = async () => {
-      const context = new AudioContext()
-      const {stream} = context.createMediaStreamDestination()
-      const [track] = stream.getAudioTracks()
-      if (track !== undefined) {
-        const stop = track.stop.bind(track)
-        track.stop = () => {
-          stop()
-          if (context.state !== 'closed') {
-            void context.close()
+        contentType: 'application/javascript',
+      }),
+    )
+    await page.addInitScript(() => {
+      navigator.mediaDevices.getUserMedia = async () => {
+        const context = new AudioContext()
+        const {stream} = context.createMediaStreamDestination()
+        const [track] = stream.getAudioTracks()
+        if (track !== undefined) {
+          const stop = track.stop.bind(track)
+          track.stop = () => {
+            stop()
+            if (context.state !== 'closed') {
+              void context.close()
+            }
           }
         }
+        return stream
       }
-      return stream
-    }
-    class RecognitionWorker extends EventTarget {
-      postMessage() {
-        const complete = () =>
-          this.dispatchEvent(
-            new MessageEvent('message', {
-              data: {
-                text: '이전 계정의 음성',
-              },
-            }),
-          )
-        document.documentElement.dataset.recognition = 'pending'
-        globalThis.addEventListener('fixture-transcript', complete, {once: true})
-      }
+      class RecognitionWorker extends EventTarget {
+        postMessage() {
+          const complete = () =>
+            this.dispatchEvent(
+              new MessageEvent('message', {
+                data: {
+                  text: '이전 계정의 음성',
+                },
+              }),
+            )
+          document.documentElement.dataset.recognition = 'pending'
+          globalThis.addEventListener('fixture-transcript', complete, {once: true})
+        }
 
-      terminate() {
-        document.documentElement.dataset.recognition = 'terminated'
+        terminate() {
+          document.documentElement.dataset.recognition = 'terminated'
+        }
       }
-    }
-    globalThis.Worker = new Proxy(globalThis.Worker, {
-      construct: (Worker, args) =>
-        args[1]?.name === 'companion-speech-to-text'
-          ? new RecognitionWorker()
-          : Reflect.construct(Worker, args),
+      globalThis.Worker = new Proxy(globalThis.Worker, {
+        construct: (Worker, args) =>
+          args[1]?.name === 'companion-speech-to-text'
+            ? new RecognitionWorker()
+            : Reflect.construct(Worker, args),
+      })
     })
-  })
 
-  await page.goto('/')
-  const button = (name: string) => page.getByRole('button', {exact: true, name})
-  await button('연속 대화 시작').click()
-  await expect(button('연속 대화 종료')).toHaveAttribute('title', /^듣는 중/u)
-  await page.evaluate(() => globalThis.dispatchEvent(new Event('fixture-utterance')))
-  await expect(page.locator('html')).toHaveAttribute('data-recognition', 'pending')
-  await switchAccount(page)
-  await page.evaluate(() => globalThis.dispatchEvent(new Event('fixture-transcript')))
-  await expect(page.locator('html')).toHaveAttribute('data-recognition', 'terminated')
-  await expect(button('연속 대화 시작')).toBeVisible()
-  await expect(page.getByRole('region', {name: '캐릭터 응답'})).toHaveCount(0)
-})
+    await page.goto('/')
+    const button = (name: string) => page.getByRole('button', {exact: true, name})
+    await button('연속 대화 시작').click()
+    await expect(button('연속 대화 종료')).toHaveAttribute('title', /^듣는 중/u)
+    await page.evaluate(() => globalThis.dispatchEvent(new Event('fixture-utterance')))
+    await expect(page.locator('html')).toHaveAttribute('data-recognition', 'pending')
+    if (scope === 'accounts') {
+      await switchAccount(page)
+    } else {
+      await button('설정').click()
+      await page
+        .getByLabel('Poffo 파일 추가')
+        .setInputFiles(
+          fileURLToPath(
+            new URL('../../wallpaper-web/public/models/profile/model.poffo', import.meta.url),
+          ),
+        )
+      await expect(
+        page.getByRole('button', {exact: true, name: 'model', pressed: true}),
+      ).toBeVisible()
+      await button('닫기').click()
+    }
+    await page.evaluate(() => globalThis.dispatchEvent(new Event('fixture-transcript')))
+    await expect(page.locator('html')).toHaveAttribute('data-recognition', 'terminated')
+    await expect(button('연속 대화 시작')).toBeVisible()
+    await expect(page.getByRole('region', {name: '캐릭터 응답'})).toHaveCount(0)
+  })
+}

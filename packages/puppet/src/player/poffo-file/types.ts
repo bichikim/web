@@ -6,6 +6,14 @@ export interface PoffoAsset {
 export interface PoffoDecodeLimits {
   readonly sectionBytes: number
   readonly totalBytes: number
+  /** When set, Blob imports require embedded PNG or static WebP textures. */
+  readonly texture?: PoffoTextureLimits
+}
+
+export interface PoffoTextureLimits {
+  readonly edge: number
+  /** Total decoded pixels for distinct texture sources. */
+  readonly pixels: number
 }
 
 export interface EncodedValue {

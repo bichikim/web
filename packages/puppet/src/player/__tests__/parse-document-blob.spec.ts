@@ -1,7 +1,55 @@
 /** @vitest-environment node */
 import {createRequire} from 'node:module'
 import {afterEach, expect, test, vi} from 'vitest'
-import {createEmptyDocument, parseDocumentBlob, serializeDocument} from '..'
+import {createDemoDocument, createEmptyDocument, parseDocumentBlob, serializeDocument} from '..'
+
+const png =
+  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAACXBIWXMAAAABAAAAAQBPJcTW' +
+  'AAAAEElEQVR4nGP8wwACLGCSAQANBAECv1AVswAAAABJRU5ErkJggg=='
+const webp = 'data:image/webp;base64,UklGRhwAAABXRUJQVlA4TA8AAAAvAUAAAAcQ5Y/+ByKi/wEA'
+const textureDocument = (first: string, next = first) => {
+  const document = createDemoDocument()
+  return {
+    ...document,
+    parts: document.parts.map((part, index) => ({
+      ...part,
+      texture: {height: 1, src: index === 0 ? first : next, width: 1},
+    })),
+  }
+}
+const textureLimits = {sectionBytes: 100_000, texture: {edge: 2, pixels: 4}, totalBytes: 200_000}
+
+test.each([png, webp])(
+  'should use the embedded image edge rather than document metadata',
+  async (image) => {
+    const limits = {...textureLimits, texture: {...textureLimits.texture, edge: 1}}
+    const source = new Blob([serializeDocument(textureDocument(image))], {type: 'application/json'})
+    expect(await parseDocumentBlob({limits, source})).toEqual({
+      error: {code: 'invalid-texture'},
+      ok: false,
+    })
+  },
+)
+
+test('should bound unique decoded textures when reading a native model', async () => {
+  const {serializePoffoDocument} = await import('../serialize-poffo-document')
+  const shared = await serializePoffoDocument(textureDocument(png))
+  const separate = await serializePoffoDocument(textureDocument(png, webp))
+  expect(await parseDocumentBlob({limits: textureLimits, source: shared})).toMatchObject({ok: true})
+  expect(await parseDocumentBlob({limits: textureLimits, source: separate})).toEqual({
+    error: {code: 'invalid-texture'},
+    ok: false,
+  })
+})
+
+test('should require an embedded texture with readable dimensions when pixels are limited', async () => {
+  const document = textureDocument('https://assets.example/character.png')
+  const source = new Blob([serializeDocument(document)], {type: 'application/json'})
+  expect(await parseDocumentBlob({limits: textureLimits, source})).toEqual({
+    error: {code: 'invalid-texture'},
+    ok: false,
+  })
+})
 
 vi.mock('brotli-wasm', () => ({
   default: Promise.resolve(createRequire(import.meta.url)('brotli-wasm')),

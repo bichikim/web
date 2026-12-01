@@ -47,7 +47,11 @@ export const useLibrary = () => {
       const {preparePuppetDocument} = await import('@winter-love/puppet/player')
       const result = await preparePuppetDocument({limits: COMPANION_DOCUMENT_LIMITS, source: file})
       if (!result.ok) {
-        setError('올바른 Poffo 파일을 선택해 주세요.')
+        setError(
+          result.error.code === 'invalid-texture'
+            ? '캐릭터 이미지가 너무 크거나 지원하지 않는 형식이에요.'
+            : '올바른 Poffo 파일을 선택해 주세요.',
+        )
         return
       }
       const character = {id: crypto.randomUUID(), name: modelName(file), source: file}

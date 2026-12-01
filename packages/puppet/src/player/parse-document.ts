@@ -67,7 +67,7 @@ import {
 } from './internal/parse-parameter-visibility'
 import {isFiniteNumber, isFiniteNumberArray, isRecord} from './internal/parse-primitives'
 
-export type ParseDocumentErrorCode = 'invalid-document' | 'invalid-json'
+export type ParseDocumentErrorCode = 'invalid-document' | 'invalid-json' | 'invalid-texture'
 
 export interface ParseDocumentError {
   readonly code: ParseDocumentErrorCode

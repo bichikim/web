@@ -123,6 +123,16 @@ test('should check a submitted OTP independently using the submitted address', a
   expect(rateLimit).toHaveBeenCalledWith(expect.stringContaining('auth:email:'), 5)
 })
 
+test('should skip recipient and upstream checks when the OTP source is limited', async () => {
+  const {rateLimit, send, upstream} = setup()
+  rateLimit.mockResolvedValueOnce(false)
+  const response = await send('/api/v1/auth/sign-in', {email: 'user@example.com', otp: '123456'})
+
+  expect(response.status).toBe(429)
+  expect(rateLimit).toHaveBeenCalledExactlyOnceWith('auth:ip:127.0.0.1', 5)
+  expect(upstream).not.toHaveBeenCalled()
+})
+
 test('should publish only the login cookie after successful code sign-in', async () => {
   const {send, upstream} = setup()
   upstream.mockResolvedValueOnce(

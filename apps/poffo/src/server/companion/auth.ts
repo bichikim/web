@@ -144,12 +144,12 @@ const allowCodeVerification = async (
   options: CompanionOptions,
   email: string,
 ): Promise<boolean> => {
+  const {clientAddress, rateLimit} = options
+  if (!(await rateLimit(`auth:ip:${clientAddress}`, AUTH_RATE_LIMIT))) {
+    return false
+  }
   const recipient = await recipientDigest(email)
-  const [address, account] = await Promise.all([
-    options.rateLimit(`auth:ip:${options.clientAddress}`, AUTH_RATE_LIMIT),
-    options.rateLimit(`auth:email:${recipient}`, AUTH_RATE_LIMIT),
-  ])
-  return address && account
+  return rateLimit(`auth:email:${recipient}`, AUTH_RATE_LIMIT)
 }
 
 const authError = (status: number, verifying: boolean): Response => {

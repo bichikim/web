@@ -6,13 +6,14 @@ import {parseDocumentStream} from './parse-document-stream'
 import {markPreparedPuppetDocument} from './internal/prepared-document'
 import {PUPPET_DOCUMENT_FORMAT} from './document'
 import type {PoffoDecodeLimits} from './poffo-file/types'
+import {texturesFit} from './internal/textures-fit'
 
 export interface ParseDocumentBlobOptions {
   /** JSON or native .poffo file content; large JSON files are parsed as streams. */
   readonly source: Blob
   /** Cancels validation and pending waits. Native reads may finish after the wait is cancelled. */
   readonly signal?: AbortSignal
-  /** Bounds file bytes, each decoded section and the combined native index and decoded sections. */
+  /** Bounds file bytes, decoded sections and, when configured, decoded texture pixels. */
   readonly limits?: PoffoDecodeLimits | undefined
 }
 
@@ -54,7 +55,7 @@ const parseNativeDocument = async ({
   }
 }
 
-export const parseDocumentBlob = async (
+const readDocumentBlob = async (
   options: ParseDocumentBlobOptions,
 ): Promise<ParseDocumentResult> => {
   const {limits, source, signal} = options
@@ -83,4 +84,14 @@ export const parseDocumentBlob = async (
     return parseDocument(text.replace(/^\uFEFF/u, ''))
   }
   return parseDocumentStream({signal, source: source.stream()})
+}
+
+export const parseDocumentBlob = async (
+  options: ParseDocumentBlobOptions,
+): Promise<ParseDocumentResult> => {
+  const result = await readDocumentBlob(options)
+  const limits = options.limits?.texture
+  return result.ok && limits !== undefined && !texturesFit(result.document.parts, limits)
+    ? {error: {code: 'invalid-texture'}, ok: false}
+    : result
 }
