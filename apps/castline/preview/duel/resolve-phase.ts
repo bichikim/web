@@ -321,13 +321,24 @@ function resolveCounters(combat: Combat, casts: Cast[]): void {
   }
 }
 
+function recordMatchingTraps(combat: Combat, side: Side, id: string): number {
+  let activated = 0
+  for (const trap of combat.duel.fighters[side].traps.slice()) {
+    if (trap.id === id && recordTrap(combat, side, trap)) {
+      activated += 1
+    }
+  }
+  return activated
+}
+
 function launchVolleyCopies(combat: Combat, casts: Cast[]): Cast[] {
   const additions: Cast[] = []
   for (const side of SIDES) {
     const bolts = casts.filter((cast) => cast.source === side && cast.bolt && !cast.trapCopy)
     const last = bolts.at(-1)
-    if (bolts.length === 7 && last && recordTrap(combat, side, 'sevenfold-volley')) {
-      for (const index of [1, 2]) {
+    if (bolts.length === 7 && last) {
+      const copies = 2 * recordMatchingTraps(combat, side, 'sevenfold-volley')
+      for (let index = 1; index <= copies; index += 1) {
         const copy = {...last, trapCopy: true, uid: `${last.uid}-${index}`}
         additions.push(copy)
         launch(combat, copy)
@@ -342,11 +353,7 @@ function impactBatch(combat: Combat, flights: Cast[], quick: boolean): void {
   for (const cast of flights) {
     if (cast.source !== cast.target.side && canBlockProjectile(cast)) {
       const defender = duel.fighters[cast.target.side]
-      for (const trap of defender.traps.slice()) {
-        if (trap.id === 'enemy-projectile' && recordTrap(combat, defender.id, trap)) {
-          defender.guard += 3
-        }
-      }
+      defender.guard += 3 * recordMatchingTraps(combat, defender.id, 'enemy-projectile')
     }
     combat.events.push({
       cast,

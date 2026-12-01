@@ -1,4 +1,4 @@
-import {otherSide} from '../duel/board'
+import {canBlockProjectile, otherSide} from '../duel/board'
 import {TRAPS} from '../duel/catalog'
 import {findSpell} from '../duel/prepare'
 import {type Duel, type Side} from '../duel/types'
@@ -57,7 +57,7 @@ export function tacticContext(duel: Duel, side: Side) {
     incoming: duel.flying
       .filter((spell) => spell.target.side === side)
       .map((spell) => ({
-        blockable: spell.reachable,
+        blockable: canBlockProjectile(spell),
         damage: spell.damage,
         direction: spell.direction,
         element: spell.element,

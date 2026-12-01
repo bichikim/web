@@ -407,26 +407,39 @@ describe('reviewed duel rules', () => {
 })
 
 describe('projectile reviews', () => {
-  it('should launch volley copies before a reaction redirects the original bolt', () => {
-    const setup = step(createDuel(), [
-      cast('arm', 'sevenfold-volley'),
-      cast('fire-mana-spirit', 'self', 'left', 'large'),
-    ])
-    const ready = step(setup, cast('consume', setup.summons[0].id))
-    const bolts = Array.from({length: 7}, () => cast('fire-bolt', 'enemy'))
-    const fired = resolvePhase(ready, bolts, null)
-    if (!fired.ok) {
-      throw new Error(fired.message)
-    }
+  it.each([
+    [1, 9, 2],
+    [2, 11, 0],
+  ])(
+    'should launch copies from %i volley traps before a redirect',
+    (trapCount, shots, defenderHp) => {
+      const traps = Array.from({length: trapCount}, () => cast('arm', 'sevenfold-volley'))
+      const setup = step(createDuel(), [
+        ...traps,
+        cast('fire-mana-spirit', 'self', 'left', 'large'),
+        cast('fire-mana-spirit', 'self', 'right', 'small'),
+      ])
+      const ready = step(
+        setup,
+        setup.summons.map(({id}) => cast('consume', id)),
+      )
+      const bolts = Array.from({length: 7}, () => cast('fire-bolt', 'enemy'))
+      const fired = resolvePhase(ready, bolts, null)
+      if (!fired.ok) {
+        throw new Error(fired.message)
+      }
 
-    expect(fired.duel.flying).toHaveLength(9)
-    expect(fired.duel.fighters.wizard.traps).toEqual([])
-    expect(fired.events.filter(({kind}) => kind === 'launch')).toHaveLength(9)
-    const original = fired.duel.flying.filter(({trapCopy}) => !trapCopy).at(-1)
-    const resolved = step(fired.duel, null, cast('wind-redirect', original?.uid, 'enemy'))
-    expect(resolved.fighters.wizard.hp).toBe(16)
-    expect(resolved.fighters.opponent.hp).toBe(2)
-  })
+      expect(fired.duel.flying).toHaveLength(shots)
+      expect(new Set(fired.duel.flying.map(({uid}) => uid)).size).toBe(shots)
+      expect(fired.duel.fighters.wizard.traps).toEqual([])
+      expect(fired.events.filter(({kind}) => kind === 'trap')).toHaveLength(trapCount)
+      expect(fired.events.filter(({kind}) => kind === 'launch')).toHaveLength(shots)
+      const original = fired.duel.flying.filter(({trapCopy}) => !trapCopy).at(-1)
+      const resolved = step(fired.duel, null, cast('wind-redirect', original?.uid, 'enemy'))
+      expect(resolved.fighters.wizard.hp).toBe(16)
+      expect(resolved.fighters.opponent.hp).toBe(defenderHp)
+    },
+  )
 
   it('should preserve a sequence that targets an opponent before an allied summon', () => {
     const meteor = cast('meteor', 'enemy', 'front', 'overhead', 'small')
