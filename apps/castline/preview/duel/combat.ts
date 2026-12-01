@@ -378,7 +378,7 @@ export function landProjectile(combat: Combat, cast: Cast, quick: boolean): void
   }
   const damage = cast.unit ? damageUnit(combat, cast.unit, result.damage, cast) : 0
   if (cast.id === 'water-ball') {
-    for (const slot of [position, ...nearby(position)]) {
+    for (const slot of nearby(position)) {
       combat.fields.push({duration: 2, position: slot, side, status: 'water'})
     }
   }

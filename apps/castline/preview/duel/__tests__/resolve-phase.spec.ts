@@ -157,10 +157,11 @@ describe('field and mana interactions', () => {
     if (!reaction.ok) {
       throw new Error(reaction.message)
     }
-    const terrain = reaction.events
-      .filter(({kind, target}) => kind === 'terrain' && target?.position === 'center')
-      .map(({text}) => text)
-    expect(terrain).toEqual(['주황 가운데 칸 · 물 2턴', '청록 가운데 칸 · 물 2턴'])
+    const terrain = reaction.events.filter(({kind}) => kind === 'terrain')
+    expect(terrain).toHaveLength(8)
+    expect(
+      terrain.filter(({target}) => target?.position === 'front').map(({text}) => text),
+    ).toEqual(['주황 앞 칸 · 물 2턴', '청록 앞 칸 · 물 2턴'])
   })
 
   it('should explain combined flight damage bonuses before applying a guard', () => {
@@ -217,12 +218,21 @@ describe('field and mana interactions', () => {
     const initial = createDuel()
     const main = step(initial, cast('water-ball', 'enemy'), cast('summon-boulder', 'self', 'front'))
     const after = step(main)
-    expect(after.terrain.opponent.center).toEqual({duration: 2, status: 'water'})
-    expect(Object.keys(after.terrain.opponent)).toHaveLength(5)
+    expect(after.terrain.opponent.center).toBeUndefined()
+    expect(Object.keys(after.terrain.opponent)).toHaveLength(4)
     const next = step(after)
     const chain = step(step(next, cast('chain-lightning', 'enemy')))
     expect(next.summons[0]?.hp).toBe(1)
     expect(chain.summons).toHaveLength(0)
+  })
+
+  it('should leave the Water Ball impact tile dry for a later terrain spell', () => {
+    const waterBall = cast('water-ball', 'enemy')
+    const nextTurn = step(step(step(createDuel(), waterBall)))
+    const veil = step(nextTurn, cast('dark-veil', 'enemy', 'center'))
+
+    expect(veil.terrain.opponent.center).toEqual({duration: 1, status: 'dark-smoke'})
+    expect(step(veil).fighters.opponent.hp).toBe(nextTurn.fighters.opponent.hp)
   })
 
   it('should pay for consume from current summon health and reward elemental mana to the zone', () => {
