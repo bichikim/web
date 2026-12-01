@@ -5,12 +5,13 @@ import {createDuel} from '../duel/resolve-phase'
 import {serveGuide} from './agent-guide'
 import {AGENT_IDLE_MS, hasActiveAgent} from './agent-presence'
 import {agentLog, agentState} from './agent-state'
-import {claimHandoff, issueHandoff} from './handoff'
+import {issueHandoff} from './handoff'
 import {HostResourceBudget} from './host-resource-budget'
 import {type AgentAccess, type AgentReplayAccess, type AgentRooms, serveMcp} from './mcp'
 import {type RoomTicket} from './protocol'
 import {recordedLog} from './replay'
 import {createOrderPlacement, type PlaceOrder, type SubmissionResult} from './room-orders'
+import {ControlTransferLimit, resumeTicket, transferControl} from './room-control'
 import {broadcast, connect, roomLinks, snapshot, watch, watchPath} from './room-stream'
 import {RoomStreamLimits} from './room-stream-limits'
 import {RoomWaits} from './room-waits'
@@ -96,13 +97,6 @@ function guest(room: Room, response: ServerResponse): void {
   broadcast(room)
 }
 
-function resumeTicket(room: Room, key: unknown): RoomTicket | null {
-  const side = typeof key === 'string' ? claimHandoff(room.handoffs, key, Date.now()) : undefined
-  return side === undefined || !room.seats.claimed(side) || room.duel.phase === 'ended'
-    ? null
-    : room.seats.handoff(side)
-}
-
 async function resume(
   room: Room,
   request: IncomingMessage,
@@ -117,7 +111,6 @@ async function resume(
     return
   }
   json(response, 200, recovered)
-  broadcast(room)
 }
 
 const seatRequired = '이 대결방의 자리 토큰이 필요합니다.'
@@ -126,7 +119,7 @@ function readAgent(room: Room, seat: RoomTicket) {
   if (!room.seats.authorize(seat.token)) {
     throw new Error(seatRequired)
   }
-  return agentState(snapshot(room, seat), room.changes.cursor)
+  return agentState(snapshot(room, seat, room.history.slice(-1)), room.changes.cursor)
 }
 
 function attachAgent({room, seat}: {room: Room; seat: RoomTicket}): void {
@@ -196,7 +189,7 @@ function agentRooms(
         playerKey === undefined
           ? handoffCode === undefined
             ? room.seats.join('opponent')
-            : resumeTicket(room, handoffCode)
+            : resumeTicket(room, handoffCode, true)
           : room.seats.recover(playerKey)
       if (!seat) {
         throw new Error(
@@ -254,8 +247,12 @@ function agentRooms(
       }
     },
     takeControl: (access) => {
-      const {room, seat} = authorizeAgent(access)
-      transferControl(room, seat)
+      const {room, seat} = authorizeAgent(access, false)
+      if (room.seats.canControl(seat)) {
+        attachAgent({room, seat})
+      } else {
+        transferControl(room, seat, true)
+      }
       return readAgent(room, seat)
     },
     wait: async (access, cursor, signal, caller) => {
@@ -265,13 +262,6 @@ function agentRooms(
       }
       return readAgent(room, seat)
     },
-  }
-}
-
-function transferControl(room: Room, seat: RoomTicket): void {
-  if (room.seats.takeControl(seat)) {
-    room.lastActiveAt = Date.now()
-    broadcast(room)
   }
 }
 
@@ -532,7 +522,7 @@ export function createRoomHandler(workerEntry: URL, resources = new HostResource
       if (response.headersSent) {
         response.destroy()
       } else {
-        json(response, 400, {message})
+        json(response, error instanceof ControlTransferLimit ? 429 : 400, {message})
       }
     }
     return true

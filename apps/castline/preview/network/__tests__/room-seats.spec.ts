@@ -62,4 +62,15 @@ describe('RoomSeats', () => {
     expect(seats.canControl(controller)).toBe(true)
     expect(seats.authorize(opponent.token)).toEqual(opponent)
   })
+
+  it('should limit transfers independently for each seat', () => {
+    const seats = new RoomSeats('ABCDEF')
+
+    expect(seats.reserveTransfer('wizard', 1_000)).toBe(true)
+    expect(seats.reserveTransfer('wizard', 1_001)).toBe(true)
+    expect(seats.reserveTransfer('wizard', 5_999)).toBe(false)
+    expect(seats.reserveTransfer('opponent', 5_999)).toBe(true)
+    expect(seats.reserveTransfer('wizard', 6_000)).toBe(true)
+    expect(seats.reserveTransfer('wizard', 6_000)).toBe(false)
+  })
 })

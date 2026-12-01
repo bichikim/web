@@ -17,12 +17,21 @@ export function issueHandoff(handoffs: Handoffs, side: Side, now: number): strin
   return key
 }
 
-export function claimHandoff(handoffs: Handoffs, key: string, now: number): Side | undefined {
+export function claimHandoff(
+  handoffs: Handoffs,
+  key: string,
+  now: number,
+  beforeClaim?: (side: Side) => void,
+): Side | undefined {
   const side = SIDES.find((candidate) => handoffs[candidate]?.key === key)
   if (side === undefined) {
     return undefined
   }
   const handoff = handoffs[side]
+  const valid = handoff !== undefined && handoff.expires > now
+  if (valid) {
+    beforeClaim?.(side)
+  }
   delete handoffs[side]
-  return handoff && handoff.expires > now ? side : undefined
+  return valid ? side : undefined
 }

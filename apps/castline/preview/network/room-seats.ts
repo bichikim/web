@@ -4,6 +4,8 @@ import {type RoomTicket} from './protocol'
 
 const KEY_BYTES = 24
 const MAX_SESSIONS_PER_SIDE = 8
+const MAX_TRANSFERS_PER_WINDOW = 2
+const TRANSFER_WINDOW_MS = 5_000
 const key = (): string => randomBytes(KEY_BYTES).toString('base64url')
 
 export class RoomSeats {
@@ -11,6 +13,7 @@ export class RoomSeats {
   private readonly recoveryKeys: Partial<Record<Side, string>> = {}
   private readonly readers = new Map<string, RoomTicket>()
   private readonly controllers: Partial<Record<Side, string>> = {}
+  private readonly transfers: Partial<Record<Side, readonly number[]>> = {}
 
   constructor(private readonly code: string) {}
 
@@ -48,6 +51,15 @@ export class RoomSeats {
       return false
     }
     this.controllers[side] = token
+    return true
+  }
+
+  reserveTransfer(side: Side, now: number): boolean {
+    const recent = (this.transfers[side] ?? []).filter((time) => time > now - TRANSFER_WINDOW_MS)
+    if (recent.length >= MAX_TRANSFERS_PER_WINDOW) {
+      return false
+    }
+    this.transfers[side] = [...recent, now]
     return true
   }
 

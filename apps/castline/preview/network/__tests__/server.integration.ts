@@ -220,6 +220,90 @@ it('rejects MCP event streams while allowing stateless tool calls', async () => 
   expect((await agent.callTool({name: 'get_rules'})).isError).toBeFalsy()
 })
 
+it('shares the controller transfer window across browser, agent, and single-use links', async () => {
+  const origin = await startServer()
+  const created = await fetch(`${origin}/api/rooms`, {method: 'POST'})
+  expect(created.status).toBe(201)
+  const host: RoomTicket = await created.json()
+  const url = `${origin}/api/rooms/${host.code}`
+  const linksResponse = await fetch(`${url}/links`, {
+    headers: {authorization: `Bearer ${host.token}`},
+  })
+  const links: RoomLinks = await linksResponse.json()
+  const path = new URL(links.playerPath, origin)
+  const playerKey = new URLSearchParams(path.hash.slice(1)).get('player')
+  const claimed = await fetch(`${url}/claim`, {
+    body: JSON.stringify({key: playerKey}),
+    method: 'POST',
+  })
+  expect(claimed.status).toBe(200)
+  const viewer: RoomTicket = await claimed.json()
+  const agent = new Client({name: 'castline-integration', version: '1.0.0'})
+  await agent.connect(new StreamableHTTPClientTransport(new URL('/mcp', origin)))
+  onTestFinished(() => agent.close())
+
+  const post = (action: string, seat: RoomTicket) =>
+    fetch(`${url}/${action}`, {
+      headers: {authorization: `Bearer ${seat.token}`},
+      method: 'POST',
+    })
+  const call = (name: string, seat: RoomTicket) =>
+    agent.callTool({arguments: {roomCode: seat.code, seatToken: seat.token}, name})
+
+  const now = Date.now()
+  const clock = vi.spyOn(Date, 'now').mockReturnValue(now)
+  try {
+    const first = await post('control', viewer)
+    expect(first.status).toBe(200)
+    await first.body?.cancel()
+    const second = await call('take_control', host)
+    expect(second.isError).toBeFalsy()
+    expect(second.structuredContent).toMatchObject({canControl: true})
+    const data = second.structuredContent
+    const cursor =
+      typeof data === 'object' && data !== null && 'cursor' in data ? data.cursor : undefined
+    expect(cursor).toEqual(expect.any(Number))
+
+    const current = await post('control', host)
+    expect(current.status).toBe(200)
+    await current.body?.cancel()
+    const limited = await post('control', viewer)
+    expect(limited.status).toBe(429)
+    await limited.body?.cancel()
+    const denied = await call('take_control', viewer)
+    expect(denied.isError).toBe(true)
+    expect(denied.content).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({text: expect.stringContaining('조작권을 너무 자주')}),
+      ]),
+    )
+    expect((await call('get_state', host)).structuredContent).toMatchObject({
+      canControl: true,
+      cursor,
+    })
+
+    const link = await post('handoff', host)
+    expect(link.status).toBe(201)
+    const {key} = (await link.json()) as {key: string}
+    const resume = () => fetch(`${url}/resume`, {body: JSON.stringify({key}), method: 'POST'})
+    const delayed = await resume()
+    expect(delayed.status).toBe(429)
+    await delayed.body?.cancel()
+    clock.mockReturnValue(now + 5_000)
+    const recovered = await resume()
+    expect(recovered.status).toBe(200)
+    const newController: RoomTicket = await recovered.json()
+    expect((await call('get_state', newController)).structuredContent).toMatchObject({
+      canControl: true,
+    })
+    const consumed = await resume()
+    expect(consumed.status).toBe(410)
+    await consumed.body?.cancel()
+  } finally {
+    clock.mockRestore()
+  }
+})
+
 it('returns an MCP tool error for an extra wait on the same seat and admits a later wait', async () => {
   const origin = await startServer()
   const created = await fetch(`${origin}/api/rooms`, {method: 'POST'})
