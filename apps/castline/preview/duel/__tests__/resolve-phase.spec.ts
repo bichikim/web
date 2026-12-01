@@ -265,6 +265,23 @@ describe('field and mana interactions', () => {
     expect(main.flying[1]?.target.side).toBe('opponent')
   })
 
+  it('should intercept a redirected meteor consistently for equivalent ground destinations', () => {
+    const boulder = cast('summon-boulder', 'self', 'front')
+    const ready = step(step(createDuel(), null, boulder))
+    const meteor = cast('meteor', 'enemy', 'left', 'diagonal', 'small')
+    const flight = step(ready, meteor)
+    const summonId = ready.summons[0].id
+    const react = (target: string) =>
+      step(flight, null, [
+        cast('wind-redirect', flight.flying[0].uid, {position: 'center', target}),
+        cast('quick-guard'),
+      ])
+
+    const bySide = react('self')
+    expect(bySide.fighters.opponent.hp).toBe(ready.fighters.opponent.hp)
+    expect(react(summonId)).toEqual(bySide)
+  })
+
   it('should identify the meteor and its original target when redirect orders conflict', () => {
     const main = step(createDuel(), cast('meteor', 'enemy', 'center', 'overhead', 'small'))
     const projectile = main.flying[0]?.uid
@@ -390,6 +407,27 @@ describe('reviewed duel rules', () => {
 })
 
 describe('projectile reviews', () => {
+  it('should launch volley copies before a reaction redirects the original bolt', () => {
+    const setup = step(createDuel(), [
+      cast('arm', 'sevenfold-volley'),
+      cast('fire-mana-spirit', 'self', 'left', 'large'),
+    ])
+    const ready = step(setup, cast('consume', setup.summons[0].id))
+    const bolts = Array.from({length: 7}, () => cast('fire-bolt', 'enemy'))
+    const fired = resolvePhase(ready, bolts, null)
+    if (!fired.ok) {
+      throw new Error(fired.message)
+    }
+
+    expect(fired.duel.flying).toHaveLength(9)
+    expect(fired.duel.fighters.wizard.traps).toEqual([])
+    expect(fired.events.filter(({kind}) => kind === 'launch')).toHaveLength(9)
+    const original = fired.duel.flying.filter(({trapCopy}) => !trapCopy).at(-1)
+    const resolved = step(fired.duel, null, cast('wind-redirect', original?.uid, 'enemy'))
+    expect(resolved.fighters.wizard.hp).toBe(16)
+    expect(resolved.fighters.opponent.hp).toBe(2)
+  })
+
   it('should preserve a sequence that targets an opponent before an allied summon', () => {
     const meteor = cast('meteor', 'enemy', 'front', 'overhead', 'small')
     const boulder = cast('summon-boulder', 'self', 'front')

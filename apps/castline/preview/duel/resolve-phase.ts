@@ -191,6 +191,7 @@ const castGroupPriority = ([first]: Cast[]) => Number(first.target.side !== firs
 
 function resolveInstants(combat: Combat, casts: Cast[]): void {
   const {duel} = combat
+  const firstLaunch = duel.flying.length
   const groups = Map.groupBy(casts, (cast) => cast.sequence ?? cast.uid)
   const ordered = [...groups.values()]
     .toSorted((first, second) => castGroupPriority(first) - castGroupPriority(second))
@@ -218,6 +219,7 @@ function resolveInstants(combat: Combat, casts: Cast[]): void {
       applyDirect(combat, cast)
     }
   }
+  duel.flying.push(...launchVolleyCopies(combat, duel.flying.slice(firstLaunch)))
 }
 
 function spendMana(combat: Combat, side: Side, costs: Fighter['mana']): void {
@@ -319,7 +321,7 @@ function resolveCounters(combat: Combat, casts: Cast[]): void {
   }
 }
 
-function augmentFlights(combat: Combat, casts: Cast[]): Cast[] {
+function launchVolleyCopies(combat: Combat, casts: Cast[]): Cast[] {
   const additions: Cast[] = []
   for (const side of SIDES) {
     const bolts = casts.filter((cast) => cast.source === side && cast.bolt && !cast.trapCopy)
@@ -360,14 +362,18 @@ function impactBatch(combat: Combat, flights: Cast[], quick: boolean): void {
 
 function impacts(combat: Combat, flights: Cast[], quick: boolean): void {
   const batches: Cast[][] = [[]]
-  const sequences = Map.groupBy(flights, (cast) => cast.sequence ?? cast.uid)
+  const sequences = Map.groupBy(flights, (cast) =>
+    cast.trapCopy ? null : (cast.sequence ?? cast.uid),
+  )
+  const copies = sequences.get(null) ?? []
+  sequences.delete(null)
   for (const sequence of sequences.values()) {
     for (const [index, cast] of sequence.entries()) {
       const batch = (batches[index] ??= [])
       batch.push(cast)
     }
   }
-  batches.at(-1)?.push(...augmentFlights(combat, flights))
+  batches.at(-1)?.push(...copies)
   for (const [index, batch] of batches.entries()) {
     if (index > 0) {
       settleGround(combat)
@@ -395,6 +401,7 @@ function resolveReactions(combat: Combat, casts: Cast[]): void {
       applyDirect(combat, cast)
     }
   }
+  delivered.push(...launchVolleyCopies(combat, delivered))
   impacts(combat, delivered, false)
   if (!settle(combat)) {
     duel.phase = 'followUp'

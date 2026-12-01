@@ -122,6 +122,7 @@ function redirectTarget(duel: Duel, side: Side, order: Order): Selection | Rejec
     ...chosen,
     position: aimedAtGround && 'position' in target ? target.position : undefined,
     reference: projectile.uid,
+    unit: aimedAtGround ? chosen.location.side : chosen.unit,
   }
 }
 

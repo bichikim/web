@@ -455,8 +455,11 @@ export function createRoomHandler(workerEntry: URL) {
   const rooms = new Rooms()
   const placeOrder = createOrderPlacement(rooms, workerEntry)
   const agents = agentRooms(rooms, placeOrder)
-  return async (request: IncomingMessage, response: ServerResponse): Promise<boolean> => {
-    const url = new URL(request.url ?? '/', 'http://room.invalid')
+  async function route(
+    request: IncomingMessage,
+    response: ServerResponse,
+    url: URL,
+  ): Promise<boolean> {
     if (needsHttps(url.pathname, request)) {
       json(response, 403, {message: '외부 연결에는 HTTPS가 필요합니다.'})
       return true
@@ -510,13 +513,29 @@ export function createRoomHandler(workerEntry: URL) {
     }
     return true
   }
+
+  return async (request: IncomingMessage, response: ServerResponse): Promise<boolean> => {
+    const url = URL.parse(request.url ?? '/', 'http://room.invalid')
+    if (url === null) {
+      json(response, 400, {message: '올바른 요청 URL을 입력하세요.'})
+      return true
+    }
+    return route(request, response, url)
+  }
 }
 
 export function roomPlugin(workerEntry: URL): Plugin {
   const handle = createRoomHandler(workerEntry)
   function install(server: ViteDevServer | PreviewServer): void {
     server.middlewares.use(async (request, response, next) => {
-      if (!(await handle(request, response))) {
+      let handled: boolean
+      try {
+        handled = await handle(request, response)
+      } catch (error) {
+        next(error)
+        return
+      }
+      if (!handled) {
         next()
       }
     })
