@@ -130,3 +130,26 @@ it('should restore only the bounded prefix of an older pending queue and preserv
     rmSync(directory, {force: true, recursive: true})
   }
 })
+
+it('should count failed journey preparation against its caller before writing a save', () => {
+  const directory = mkdtempSync(join(tmpdir(), 'to-the-x-admission-'))
+  vi.stubEnv('TO_THE_X_SESSION_DIR', directory)
+  try {
+    const store = createJourneyStore(false)
+    const fail = vi.fn(() => {
+      throw new Error('Generation failed')
+    })
+    const invalid = vi.fn(() => null)
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      expect(() => store.create('127.0.0.1', fail)).toThrow('Generation failed')
+    }
+    expect(store.create('127.0.0.1', invalid)).toEqual({kind: 'invalid'})
+    expect(store.create('127.0.0.1', fail)).toEqual({kind: 'capacity'})
+    expect(fail).toHaveBeenCalledTimes(3)
+    expect(readdirSync(directory)).toEqual([])
+    expect(store.create('127.0.0.2', () => createJourneyTimeline(initial, 0)).kind).toBe('created')
+  } finally {
+    vi.unstubAllEnvs()
+    rmSync(directory, {force: true, recursive: true})
+  }
+})

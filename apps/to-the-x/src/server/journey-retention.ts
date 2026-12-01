@@ -57,10 +57,11 @@ export const createJourneyRetention = (directory: string, development: boolean) 
   let retained: Map<string, JourneyFile> | undefined
   const files = () => (retained ??= indexFiles(directory))
   const starts = new Map<string, number>()
+  const trackedCallers = Math.max(DEFAULT_LIMIT, maximum)
   let nextSweep = 0
   let nextWindow = 0
 
-  const canCreate = (caller: string) => {
+  const reserveStart = (caller: string) => {
     const now = Date.now()
     const index = files()
     if (!development && now >= nextSweep) {
@@ -85,7 +86,16 @@ export const createJourneyRetention = (directory: string, development: boolean) 
     }
     const digest = createHash('sha256').update(caller).digest('hex')
     const reserved = [...index.values()].filter((file) => file.caller === digest).length
-    return reserved < callerLimit && (starts.get(digest) ?? 0) < STARTS_PER_WINDOW
+    const attempts = starts.get(digest)
+    if (
+      reserved >= callerLimit ||
+      (attempts ?? 0) >= STARTS_PER_WINDOW ||
+      (attempts === undefined && starts.size >= trackedCallers)
+    ) {
+      return false
+    }
+    starts.set(digest, (attempts ?? 0) + 1)
+    return true
   }
 
   const create = (caller: string, id: string, write: (file: string) => boolean) => {
@@ -95,7 +105,6 @@ export const createJourneyRetention = (directory: string, development: boolean) 
       return false
     }
     files().set(id, {caller: digest, name, provisional: true})
-    starts.set(digest, (starts.get(digest) ?? 0) + 1)
     return true
   }
 
@@ -112,13 +121,13 @@ export const createJourneyRetention = (directory: string, development: boolean) 
   }
 
   return {
-    canCreate,
     create,
     file: (id: string) => {
       const entry = files().get(id)
       return entry === undefined ? undefined : join(directory, entry.name)
     },
     open,
+    reserveStart,
     shouldTouch: (lastAccess: number, now: number) =>
       !development && now - lastAccess >= DAY_MILLISECONDS,
   }

@@ -125,7 +125,7 @@ export const shipProduction = (state: GameState): ProductionResult => {
   return ratio < 1
     ? resolveProduction(
         inventory,
-        requests.map((entry) => ({...entry, work: entry.work * ratio})),
+        requests.map((request, index) => ({...request, work: planned.flows[index].work * ratio})),
       )
     : planned
 }

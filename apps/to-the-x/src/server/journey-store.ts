@@ -171,7 +171,7 @@ export const createJourneyStore = (development: boolean) => {
     }
   }
   const create = (caller: string, prepare: () => JourneyTimeline | null) => {
-    if (!retention.canCreate(caller)) {
+    if (!retention.reserveStart(caller)) {
       return {kind: 'capacity'} as const
     }
     const record = prepare()
