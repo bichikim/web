@@ -100,6 +100,7 @@ export interface Cast {
   bolt: boolean
   reachable: boolean
   pierce: boolean
+  airborneBonus?: number
   reference?: string
   sequence?: string
   trapCopy?: boolean

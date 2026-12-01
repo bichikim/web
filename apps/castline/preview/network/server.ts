@@ -6,6 +6,7 @@ import {serveGuide} from './agent-guide'
 import {AGENT_IDLE_MS, hasActiveAgent} from './agent-presence'
 import {agentLog, agentState} from './agent-state'
 import {claimHandoff, issueHandoff} from './handoff'
+import {HostResourceBudget} from './host-resource-budget'
 import {type AgentAccess, type AgentReplayAccess, type AgentRooms, serveMcp} from './mcp'
 import {type RoomTicket} from './protocol'
 import {recordedLog} from './replay'
@@ -138,8 +139,12 @@ function attachAgent({room, seat}: {room: Room; seat: RoomTicket}): void {
   }
 }
 
-function agentRooms(rooms: Rooms, placeOrder: PlaceOrder): AgentRooms {
-  const waits = new RoomWaits()
+function agentRooms(
+  rooms: Rooms,
+  placeOrder: PlaceOrder,
+  resources: HostResourceBudget,
+): AgentRooms {
+  const waits = new RoomWaits(resources)
   function findRoom(code: string): Room {
     const room = rooms.get(code)
     if (!room) {
@@ -458,11 +463,14 @@ function needsHttps(path: string, request: IncomingMessage): boolean {
   )
 }
 
-export function createRoomHandler(workerEntry: URL) {
+export function createRoomHandler(workerEntry: URL, resources = new HostResourceBudget()) {
   const rooms = new Rooms()
   const placeOrder = createOrderPlacement(rooms, workerEntry)
-  const agents = agentRooms(rooms, placeOrder)
-  const streams = {players: new RoomStreamLimits(), spectators: new RoomStreamLimits()}
+  const agents = agentRooms(rooms, placeOrder, resources)
+  const streams = {
+    players: new RoomStreamLimits(resources),
+    spectators: new RoomStreamLimits(resources),
+  }
   async function route(
     request: IncomingMessage,
     response: ServerResponse,

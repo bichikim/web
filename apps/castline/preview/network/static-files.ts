@@ -4,6 +4,7 @@ import {stat} from 'node:fs/promises'
 import {type IncomingMessage, type ServerResponse} from 'node:http'
 import {extname, isAbsolute, relative, resolve} from 'node:path'
 import {pipeline} from 'node:stream/promises'
+import {HostResourceBudget} from './host-resource-budget'
 
 const CONTENT_TYPES: Readonly<Record<string, string>> = {
   '.css': 'text/css; charset=utf-8',
@@ -53,7 +54,7 @@ async function serveFile(
   })
 }
 
-export function createStaticFiles(root: string) {
+export function createStaticFiles(root: string, resources = new HostResourceBudget()) {
   const callers = new Map<string, number>()
   let downloads = 0
 
@@ -72,16 +73,22 @@ export function createStaticFiles(root: string) {
     }
     const caller = request.socket.remoteAddress ?? ''
     const occupied = callers.get(caller) ?? 0
-    if (occupied >= MAX_CALLER_DOWNLOADS || downloads >= MAX_TOTAL_DOWNLOADS) {
+    const headOnly = request.method === 'HEAD'
+    const full = occupied >= MAX_CALLER_DOWNLOADS || downloads >= MAX_TOTAL_DOWNLOADS
+    const releaseResource = full
+      ? null
+      : resources.reserve(caller, headOnly ? 'connection' : 'download')
+    if (releaseResource === null) {
       message(response, 503, '파일 전송이 많습니다. 잠시 뒤 다시 시도하세요.')
       return
     }
     callers.set(caller, occupied + 1)
     downloads += 1
     try {
-      await serveFile(file, local.startsWith('assets/'), request.method === 'HEAD', response)
+      await serveFile(file, local.startsWith('assets/'), headOnly, response)
     } finally {
       downloads -= 1
+      releaseResource()
       const remaining = (callers.get(caller) ?? 1) - 1
       if (remaining === 0) {
         callers.delete(caller)

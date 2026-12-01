@@ -5,6 +5,7 @@ import {IncomingMessage, type ServerResponse} from 'node:http'
 import {Socket} from 'node:net'
 import {PassThrough, Writable} from 'node:stream'
 import {beforeEach, describe, expect, it, vi} from 'vitest'
+import {HostResourceBudget} from '../host-resource-budget'
 import {createStaticFiles} from '../static-files'
 
 vi.mock('node:fs', () => ({createReadStream: vi.fn()}))
@@ -87,6 +88,25 @@ describe('createStaticFiles', () => {
     }
     await Promise.all(waiting)
     expect(sources.every((source) => source.destroyed)).toBe(true)
+  })
+
+  it('should account for the extra file handle before opening a download', async () => {
+    const budget = new HostResourceBudget()
+    const existing = Array.from({length: 63}, (_, index) =>
+      budget.reserve(`peer-${index}`, 'download'),
+    )
+    expect(existing.every(Boolean)).toBe(true)
+    expect(budget.reserve('stream-peer', 'connection')).toBeTypeOf('function')
+    const serve = createStaticFiles('/public', budget)
+    const get = requestPair('requester')
+    await serve(get.request, get.response)
+    expect(get.writeHead).toHaveBeenCalledWith(503, expect.anything())
+    expect(stat).not.toHaveBeenCalled()
+
+    const head = requestPair('requester', 'HEAD')
+    await serve(head.request, head.response)
+    expect(head.writeHead).toHaveBeenCalledWith(200, expect.anything())
+    expect(createReadStream).not.toHaveBeenCalled()
   })
 
   it('should reject new file work at the server-wide cap', async () => {

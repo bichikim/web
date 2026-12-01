@@ -235,8 +235,7 @@ function flightBonus(duel: Duel, cast: Cast) {
   if (!cast.bolt) {
     return {airborne: 0, burning: 0}
   }
-  const airborne =
-    duel.fighters[cast.source].airborne > 0 ? Math.round(cast.damage * 1.3) - cast.damage : 0
+  const airborne = cast.airborneBonus ?? 0
   const path = [
     {position: 'front', side: cast.source} as const,
     {position: 'front', side: cast.target.side} as const,

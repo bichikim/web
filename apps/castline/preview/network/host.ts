@@ -4,6 +4,7 @@ import {createServer, type RequestListener} from 'node:http'
 import {createServer as createTlsServer} from 'node:https'
 import {resolve} from 'node:path'
 import {isMainThread} from 'node:worker_threads'
+import {HostResourceBudget, MAX_HOST_CONNECTIONS} from './host-resource-budget'
 import {createRoomHandler} from './server'
 import {createStaticFiles} from './static-files'
 import {requireTlsForBind} from './transport'
@@ -11,8 +12,9 @@ import {requireTlsForBind} from './transport'
 const root = resolve(process.argv[2] ?? 'apps/castline/preview/dist/web')
 const host = process.env.CASTLINE_HOST ?? '127.0.0.1'
 const port = Number(process.env.CASTLINE_PORT ?? 4197)
-const rooms = createRoomHandler(new URL(import.meta.url))
-const staticFiles = createStaticFiles(root)
+const resources = new HostResourceBudget()
+const rooms = createRoomHandler(new URL(import.meta.url), resources)
+const staticFiles = createStaticFiles(root, resources)
 
 if (isMainThread) {
   const certFile = process.env.CASTLINE_TLS_CERT
@@ -44,6 +46,7 @@ if (isMainThread) {
     certFile && keyFile
       ? createTlsServer({cert: await readFile(certFile), key: await readFile(keyFile)}, listener)
       : createServer(listener)
+  server.maxConnections = MAX_HOST_CONNECTIONS
   const address = host.includes(':') ? `[${host}]` : host
   const scheme = secure ? 'https' : 'http'
   server.listen(port, host, () => console.log(`Castline · ${scheme}://${address}:${port}/`))

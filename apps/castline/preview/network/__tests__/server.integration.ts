@@ -3,13 +3,17 @@ import {StreamableHTTPClientTransport} from '@modelcontextprotocol/sdk/client/st
 import {once} from 'node:events'
 import {createServer} from 'node:http'
 import {expect, it, onTestFinished, vi} from 'vitest'
+import {HostResourceBudget} from '../host-resource-budget'
 import {type RoomLinks, type RoomTicket} from '../protocol'
 import {RoomChanges} from '../room-changes'
 import {createRoomHandler} from '../server'
 import {TacticFailures} from '../tactic-failures'
 
-async function startServer(): Promise<string> {
-  const handle = createRoomHandler(new URL('../../tactics/server-thread.ts', import.meta.url))
+async function startServer(resources?: HostResourceBudget): Promise<string> {
+  const handle = createRoomHandler(
+    new URL('../../tactics/server-thread.ts', import.meta.url),
+    resources,
+  )
   const server = createServer((request, response) => {
     void handle(request, response)
   })
@@ -29,6 +33,34 @@ async function startServer(): Promise<string> {
 
   return `http://127.0.0.1:${address.port}`
 }
+
+it('continues serving ordinary requests while retained resource slots are full', async () => {
+  const budget = new HostResourceBudget()
+  const existing = Array.from({length: 64}, (_, index) =>
+    budget.reserve(`peer-${index}`, 'download'),
+  )
+  expect(existing.every(Boolean)).toBe(true)
+  const origin = await startServer(budget)
+  const signal = AbortSignal.timeout(3_000)
+  const guide = await fetch(`${origin}/agent.md`, {signal})
+  expect(guide.status).toBe(200)
+  await guide.body?.cancel()
+
+  const created = await fetch(`${origin}/api/rooms`, {method: 'POST', signal})
+  expect(created.status).toBe(201)
+  const host: RoomTicket = await created.json()
+  const url = `${origin}/api/rooms/${host.code}/events`
+  const options = {headers: {authorization: `Bearer ${host.token}`}, signal}
+  const limited = await fetch(url, options)
+  expect(limited.status).toBe(429)
+  expect(limited.headers.get('content-type')).toContain('application/json')
+  await limited.body?.cancel()
+  existing[0]?.()
+  const events = await fetch(url, options)
+  expect(events.status).toBe(200)
+  expect(events.headers.get('content-type')).toContain('text/event-stream')
+  await events.body?.cancel()
+})
 
 it('ends the live spectator stream when an idle room expires', async () => {
   const origin = await startServer()

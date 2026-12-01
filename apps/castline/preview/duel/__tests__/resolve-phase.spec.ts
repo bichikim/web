@@ -431,6 +431,18 @@ describe('reviewed duel rules', () => {
 })
 
 describe('projectile reviews', () => {
+  it('should use caster altitude from launch even when Wind Surf activates in flight', () => {
+    const ready = step(step(createDuel(), cast('arm', 'wind-surf')))
+    const fired = resolvePhase(ready, cast('fire-bolt', 'enemy'), cast('wind-cut', 'enemy', 'left'))
+    if (!fired.ok) {
+      throw new Error(fired.message)
+    }
+    const moments = fired.events.filter(({kind}) => kind === 'launch' || kind === 'trap')
+    expect(moments.map(({kind}) => kind)).toEqual(['launch', 'trap'])
+    expect(fired.duel.fighters.wizard.airborne).toBe(3)
+    expect(step(fired.duel).fighters.opponent.hp).toBe(16)
+  })
+
   it.each([
     [1, 9, 2],
     [2, 11, 0],

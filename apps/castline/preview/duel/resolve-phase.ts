@@ -153,6 +153,12 @@ function settle(combat: Combat): boolean {
 }
 
 function launch(combat: Combat, cast: Cast): void {
+  if (cast.bolt) {
+    cast.airborneBonus =
+      combat.duel.fighters[cast.source].airborne > 0
+        ? Math.round(cast.damage * 1.3) - cast.damage
+        : 0
+  }
   const from = sideName(cast.source)
   const to = sideName(cast.target.side)
   const position = POS_NAMES[cast.target.position]
