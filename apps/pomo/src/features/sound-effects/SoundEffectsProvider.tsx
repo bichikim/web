@@ -55,9 +55,10 @@ export const SoundEffectsProvider = (props: SoundEffectsProviderProps) => {
   const controller = new AbortController()
   let hasActivationRequest = false
   let isTemporarilyStopped = false
+  const isPlaybackBlocked = () => isStopped() || isTemporarilyStopped
 
   const registerPlayback = (effectId: string, playback: SoundEffectPlayback) => {
-    const stopped = isStopped() || isTemporarilyStopped
+    const stopped = isPlaybackBlocked()
     if (stopped) {
       playback.stop()
     }
@@ -108,7 +109,7 @@ export const SoundEffectsProvider = (props: SoundEffectsProviderProps) => {
   }
 
   const handleUserActivation = () => {
-    if (isStopped() || isTemporarilyStopped) {
+    if (isPlaybackBlocked()) {
       return
     }
 
@@ -148,6 +149,11 @@ export const SoundEffectsProvider = (props: SoundEffectsProviderProps) => {
 
   const value: SoundEffectsController = {
     activate,
+    activatePlayback: (effectId) => {
+      if (!isPlaybackBlocked()) {
+        playbacks().get(effectId)?.activate()
+      }
+    },
     effects,
     getPlayback: (effectId) => playbacks().get(effectId),
     isStopped,

@@ -1,7 +1,5 @@
-import {uniq} from 'es-toolkit/array'
 import {isMemoryMemoDeletionPending} from '../memory-assist'
 import {createMemoryMemo, editMemoryMemo} from '../memory-assist/schedule'
-import {isMemoryMemoOwnedDialogue} from '../memory-assist/dialogue-id'
 import type {MemoryMemo} from '../memory-assist/schema'
 
 export interface CalendarAlarmSaveOptions {
@@ -48,37 +46,20 @@ export const createCalendarAlarmSaver =
               text: options.text,
             })
           : editMemoryMemo({
+              exactReminderAdvanceMinutes: existingMemo.exactReminderAdvanceMinutes,
               exactReminderAt: options.alarmAt.toISOString(),
+              exactReminderRepeatIntervalMinutes: existingMemo.exactReminderRepeatIntervalMinutes,
+              exactReminderRepeatUntilMinutes: existingMemo.exactReminderRepeatUntilMinutes,
               memo: existingMemo,
               now: options.now,
               random: options.random,
               recallMode: 'none',
-              text: options.text,
+              text: existingMemo.text,
             })
       const pendingLegacyMemo =
         legacyMemo === undefined || isMemoryMemoDeletionPending(legacyMemo)
           ? legacyMemo
           : {...legacyMemo, deletionPending: true as const}
-      if (
-        existingMemo?.dialogueId !== null &&
-        existingMemo?.dialogueId !== undefined &&
-        alarm.dialogueId !== existingMemo.dialogueId &&
-        isMemoryMemoOwnedDialogue(existingMemo.dialogueId, existingMemo.id)
-      ) {
-        return [
-          {
-            ...alarm,
-            retiredDialogueIds: uniq([
-              ...(existingMemo.retiredDialogueIds ?? []),
-              existingMemo.dialogueId,
-            ]),
-          },
-          ...(pendingLegacyMemo === undefined ? [] : [pendingLegacyMemo]),
-          ...currentMemos.filter(
-            (memo) => memo.id !== options.memoId && memo.id !== options.legacyMemoId,
-          ),
-        ]
-      }
       return [
         alarm,
         ...(pendingLegacyMemo === undefined ? [] : [pendingLegacyMemo]),

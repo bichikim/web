@@ -115,10 +115,16 @@ export const useFeatureRequests = (): FeatureRequestsController => {
     const pending: Promise<VoteFeatureRequestResult> = Promise.resolve().then(async () => {
       try {
         const result = await voteFeatureRequest(requestId)
-        if (result.status === 'voted' || result.status === 'already-voted') {
+        const successfulVote = result.status === 'voted' || result.status === 'already-voted'
+        const missingRequest = result.status === 'not-found'
+        if (successfulVote || (missingRequest && isCurrent())) {
           await invalidateFeatureRequestPages()
-          if (isCurrent()) {
+        }
+        if (isCurrent()) {
+          if (successfulVote) {
             updateRequestVote(requestId, result.status === 'voted')
+          } else if (missingRequest) {
+            await list.refreshAfterMutation()
           }
         }
         return result

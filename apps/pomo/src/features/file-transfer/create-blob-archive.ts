@@ -40,7 +40,8 @@ export const createBlobArchive = async (files: readonly NamedBlob[]): Promise<Bl
   })
   const names = new Set<string>()
   for (const file of files) {
-    const normalizedName = file.name.replaceAll(/[<>:"|?*]/gu, '_')
+    // oxlint-disable-next-line no-control-regex -- ZIP entry names must exclude control characters.
+    const normalizedName = file.name.replaceAll(/[<>:"|?*\p{Cc}]/gu, '_')
     let name = normalizedName
     let suffix = 1
     while (names.has(name)) {

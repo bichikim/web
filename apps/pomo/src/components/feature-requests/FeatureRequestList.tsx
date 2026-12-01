@@ -26,7 +26,6 @@ export const FeatureRequestList = (props: FeatureRequestListProps) => {
     switch (result.status) {
       case 'voted':
       case 'already-voted':
-      case 'not-found':
         return
       case 'closed':
         setVoteMessage('closed')
@@ -34,6 +33,7 @@ export const FeatureRequestList = (props: FeatureRequestListProps) => {
       case 'unauthorized':
         setVoteMessage('unauthorized')
         return
+      case 'not-found':
       case 'unavailable':
         setVoteMessage('failed')
         return

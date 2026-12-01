@@ -4,11 +4,13 @@ import {afterEach, beforeEach, expect, it, vi} from 'vitest'
 
 const apiMocks = vi.hoisted(() => ({
   apiJsonRequest: vi.fn(),
-  parseJsonResponse: vi.fn(),
 }))
 const sessionMocks = vi.hoisted(() => ({readStoredAppSession: vi.fn()}))
 
-vi.mock('../../api-json', () => apiMocks)
+vi.mock('../../api-json', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../api-json')>()),
+  apiJsonRequest: apiMocks.apiJsonRequest,
+}))
 vi.mock('../../user-auth/app-session', () => sessionMocks)
 
 import {aiJobClient} from '../client'
@@ -17,8 +19,9 @@ beforeEach(() => {
   vi.clearAllMocks()
   vi.stubEnv('VITE_POMO_IS_APPS_IN_TOSS', '')
   sessionMocks.readStoredAppSession.mockResolvedValue(null)
-  apiMocks.apiJsonRequest.mockResolvedValue(new Response(null, {status: 200}))
-  apiMocks.parseJsonResponse.mockResolvedValue({available: true, modelId: 'gpt-5.6-luna'})
+  apiMocks.apiJsonRequest.mockImplementation(async () =>
+    Response.json({available: true, modelId: 'gpt-5.6-luna'}),
+  )
 })
 
 afterEach(() => {
@@ -60,3 +63,23 @@ it('should preserve a stable server error code from an AI response', async () =>
 
 // Exercise the retained implementation without changing the production release decision.
 vi.mock('src/features/ai-job/release', () => ({SERVER_AI_RELEASED: true}))
+
+it('should return the text result carried by the job response', async () => {
+  const result = {text: 'Server-generated dialogue'}
+  apiMocks.apiJsonRequest.mockResolvedValueOnce(Response.json({result}))
+
+  await expect(aiJobClient.getJobResult('job-1')).resolves.toEqual(result)
+})
+
+it('should return the saved artifact result carried by the save response', async () => {
+  const result = {
+    artifact: {
+      contentType: 'audio/mpeg',
+      expiresAt: '2026-09-20T00:10:00.000Z',
+      url: 'https://private.example.test/signed.mp3',
+    },
+  }
+  apiMocks.apiJsonRequest.mockResolvedValueOnce(Response.json({result, saved: true}))
+
+  await expect(aiJobClient.saveJobArtifact('job-1')).resolves.toEqual(result)
+})

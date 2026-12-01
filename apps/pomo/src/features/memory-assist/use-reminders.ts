@@ -22,7 +22,12 @@ import {memoryMemoDeletion} from './deletion-runtime'
 import {createMemoryMemoDialogue} from './dialogue'
 import {isMemoryMemoDeletionPending} from './is-memory-memo-deletion-pending'
 import {updateMemoryMemos} from './repository'
-import {advanceMemoryMemo, getDueMemoryReminder, type MemoryReminderKind} from './schedule'
+import {
+  advanceMemoryMemo,
+  getDueMemoryReminder,
+  getNextMemoryReminderTime,
+  type MemoryReminderKind,
+} from './schedule'
 import type {MemoryMemo} from './schema'
 import {type DeliveryState, transitionDeliveryState} from './delivery-state'
 import {useMemoryMemos} from './use-memos'
@@ -35,13 +40,6 @@ export interface UseMemoryRemindersProps {
   readonly loadSettings?: () => Promise<AutomaticDialogueSettings>
   readonly onBeforePlayback?: () => void
   readonly random?: () => number
-}
-
-const getReminderTime = (memo: MemoryMemo) => {
-  const timestamps = [memo.nextExactReminderAt, memo.nextRecallAt].flatMap((value) =>
-    value === null ? [] : [Date.parse(value)],
-  )
-  return timestamps.length === 0 ? null : Math.min(...timestamps)
 }
 
 const getScheduledReminderTime = (memo: MemoryMemo, kind: MemoryReminderKind) => {
@@ -309,21 +307,22 @@ export const useMemoryReminders = (props: UseMemoryRemindersProps): MemoryRemind
   }
 
   const setRetryAfter = (memo: MemoryMemo) => {
+    const nowTime = Date.now()
     retryAfter.set(memo.id, {
-      availableAt: Date.now() + RETRY_DELAY,
-      reminderTime: getReminderTime(memo),
+      availableAt: nowTime + RETRY_DELAY,
+      reminderTime: getNextMemoryReminderTime(memo, nowTime),
     })
   }
 
-  const getMemoRetryAfter = (memo: MemoryMemo) => {
-    const retry = retryAfter.get(memo.id)
+  const getMemoRetryAfter = (memoId: string, reminderTime: number) => {
+    const retry = retryAfter.get(memoId)
 
     if (retry === undefined) {
       return 0
     }
 
-    if (getReminderTime(memo) !== retry.reminderTime) {
-      retryAfter.delete(memo.id)
+    if (reminderTime !== retry.reminderTime) {
+      retryAfter.delete(memoId)
       return 0
     }
 
@@ -541,6 +540,7 @@ export const useMemoryReminders = (props: UseMemoryRemindersProps): MemoryRemind
       return
     }
 
+    const nowTime = Date.now()
     const scheduledMemos = currentMemos
       .flatMap((memo) => {
         if (isMemoryMemoDeletionPending(memo)) {
@@ -562,13 +562,14 @@ export const useMemoryReminders = (props: UseMemoryRemindersProps): MemoryRemind
           }
         }
 
-        const reminderTime = getReminderTime(scheduledMemo)
-
+        const reminderTime = getNextMemoryReminderTime(scheduledMemo, nowTime)
         if (reminderTime === null) {
           return []
         }
-
-        const availableAt = Math.max(reminderTime, getMemoRetryAfter(scheduledMemo))
+        const availableAt = Math.max(
+          reminderTime,
+          getMemoRetryAfter(scheduledMemo.id, reminderTime),
+        )
         return Number.isFinite(availableAt) ? [{availableAt, memo: scheduledMemo}] : []
       })
       .sort((left, right) => left.availableAt - right.availableAt)

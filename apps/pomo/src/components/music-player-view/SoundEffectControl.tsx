@@ -1,6 +1,6 @@
 import {getLocale} from '@paraglide/runtime'
 import {cx} from 'class-variance-authority'
-import {type Accessor, onMount, Show} from 'solid-js'
+import {onMount, Show} from 'solid-js'
 import * as m from '@paraglide/message'
 import {releaseCapturedPointer} from 'src/utils/release-captured-pointer'
 
@@ -19,7 +19,7 @@ interface SoundEffectControlProps {
 }
 
 interface SoundEffectControlViewProps extends SoundEffectControlProps {
-  readonly isStopped: Accessor<boolean>
+  readonly onActivate: () => void
   readonly playback: SoundEffectPlayback
 }
 
@@ -32,11 +32,7 @@ const SoundEffectControlView = (props: SoundEffectControlViewProps) => {
   const title = () => getTitle(props.effect)
   let dragStart: {readonly clientY: number; readonly volume: number} | undefined
 
-  onMount(() => {
-    if (!props.isStopped()) {
-      props.playback.activate()
-    }
-  })
+  onMount(() => props.onActivate())
 
   const updateVolume = (event: PointerEvent & {currentTarget: HTMLButtonElement}) => {
     const start = dragStart
@@ -142,7 +138,7 @@ export const SoundEffectControl = (props: SoundEffectControlProps) => {
       {(currentPlayback) => (
         <SoundEffectControlView
           effect={props.effect}
-          isStopped={soundEffects.isStopped}
+          onActivate={() => soundEffects.activatePlayback(props.effect.id)}
           playback={currentPlayback()}
         />
       )}

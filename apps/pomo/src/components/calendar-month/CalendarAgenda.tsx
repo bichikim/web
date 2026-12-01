@@ -1,4 +1,6 @@
 import {KeyedList} from '../keyed-list'
+import {dayjs} from 'src/utils/zoned-dayjs'
+import {formatLocalDate} from 'src/utils/format-local-date'
 import {Show} from 'solid-js'
 import * as m from '@paraglide/message'
 import {getLocale} from '@paraglide/runtime'
@@ -7,14 +9,28 @@ import {useMemoryMemos} from '../../features/memory-assist'
 import {CalendarAlarmControl} from '../calendar-alarm-control/CalendarAlarmControl'
 import {formatDate} from './dates'
 
-const formatEventTime = (event: CalendarEvent, timeZone: string) =>
-  event.allDay
-    ? m.calendar_event_all_day()
-    : new Intl.DateTimeFormat(getLocale(), {
-        hour: 'numeric',
-        minute: '2-digit',
-        timeZone,
-      }).format(new Date(event.start.trim()))
+const formatEventTime = (event: CalendarEvent, day: Date, timeZone: string) => {
+  if (event.allDay) {
+    return m.calendar_event_all_day()
+  }
+
+  const formatter = new Intl.DateTimeFormat(getLocale(), {
+    hour: 'numeric',
+    minute: '2-digit',
+    timeZone,
+  })
+  const start = Date.parse(event.start.trim())
+  const end = Date.parse(event.end.trim())
+  const dayStart = dayjs.tz(formatLocalDate(day), timeZone).valueOf()
+  const dayEnd = dayjs.tz(formatLocalDate(dayjs(day).add(1, 'day').toDate()), timeZone).valueOf()
+  const segmentStart = Math.max(start, dayStart)
+  const segmentEnd = Math.min(end, dayEnd)
+  const overlapsDay = segmentStart < segmentEnd
+  const crossesMidnight = start < dayStart || end > dayEnd
+  return overlapsDay && crossesMidnight
+    ? formatter.formatRange(segmentStart, segmentEnd)
+    : formatter.format(start)
+}
 
 interface CalendarAgendaProps {
   readonly calendar: CalendarEvents | null
@@ -64,7 +80,11 @@ export const CalendarAgenda = (props: CalendarAgendaProps) => (
                       }
                     >
                       <span class="text-sm leading-5 font-750 text-highlight">
-                        {formatEventTime(event(), props.calendar?.timeZone ?? 'UTC')}
+                        {formatEventTime(
+                          event(),
+                          props.selectedDate,
+                          props.calendar?.timeZone ?? 'UTC',
+                        )}
                       </span>
                       <div class="min-w-0">
                         <p class="m-0 truncate text-sm font-750">{event().title}</p>

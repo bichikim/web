@@ -85,12 +85,15 @@ interface GetNextRepeatedExactReminderAtOptions {
   readonly scheduledAt: string
 }
 
+const getExactRepeatEndTime = (exactReminderAt: string, repeatUntilMinutes: number) =>
+  Date.parse(exactReminderAt) + repeatUntilMinutes * MINUTE
+
 const getNextRepeatedExactReminderAt = (options: GetNextRepeatedExactReminderAtOptions) => {
   const interval = options.intervalMinutes * MINUTE
   const scheduledTime = Date.parse(options.scheduledAt)
   const elapsedIntervals = Math.floor(Math.max(0, options.now.getTime() - scheduledTime) / interval)
   const nextTime = scheduledTime + (elapsedIntervals + 1) * interval
-  const endTime = Date.parse(options.exactReminderAt) + options.repeatUntilMinutes * MINUTE
+  const endTime = getExactRepeatEndTime(options.exactReminderAt, options.repeatUntilMinutes)
   return nextTime <= endTime ? new Date(nextTime).toISOString() : null
 }
 
@@ -355,14 +358,34 @@ export const editMemoryMemo = (options: EditMemoryMemoOptions): MemoryMemo => {
   }
 }
 
+const getActiveExactReminderTime = (memo: MemoryMemo, nowTime: number): number | null => {
+  if (memo.nextExactReminderAt === null) {
+    return null
+  }
+
+  const exactRepeatEnded =
+    memo.exactReminderAt !== null &&
+    memo.exactReminderRepeatIntervalMinutes !== null &&
+    nowTime > getExactRepeatEndTime(memo.exactReminderAt, memo.exactReminderRepeatUntilMinutes)
+  return exactRepeatEnded ? null : Date.parse(memo.nextExactReminderAt)
+}
+
+export const getNextMemoryReminderTime = (memo: MemoryMemo, nowTime: number): number | null => {
+  const exactTime = getActiveExactReminderTime(memo, nowTime)
+  const recallTime = memo.nextRecallAt === null ? null : Date.parse(memo.nextRecallAt)
+  return exactTime === null || recallTime === null
+    ? (exactTime ?? recallTime)
+    : Math.min(exactTime, recallTime)
+}
+
 export const getDueMemoryReminder = (memo: MemoryMemo, now: Date): MemoryReminderKind | null => {
   if (isMemoryMemoDeletionPending(memo)) {
     return null
   }
 
   const nowTime = now.getTime()
-
-  if (memo.nextExactReminderAt !== null && Date.parse(memo.nextExactReminderAt) <= nowTime) {
+  const exactReminderTime = getActiveExactReminderTime(memo, nowTime)
+  if (exactReminderTime !== null && exactReminderTime <= nowTime) {
     return 'exact'
   }
 

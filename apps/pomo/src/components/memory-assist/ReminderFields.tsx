@@ -1,6 +1,7 @@
 import {PInput} from 'src/components/p-input/PInput'
 import {normalizePasteNumericInput} from '@winter-love/supertonic/normalize-paste-numeric-input'
 import {normalizeClockInput, readFormattedPaste} from 'src/utils/formatted-input-paste'
+import {parseDecimalInteger} from 'src/utils/parse-decimal-integer'
 import {cx} from 'class-variance-authority'
 import {Show} from 'solid-js'
 
@@ -47,17 +48,56 @@ const getRecallOptions = (): ReadonlyArray<PSelectOption<MemoryRecallMode>> => [
   {label: m.memory_memo_recall_reinforcement(), value: 'reinforcement'},
 ]
 
-const getWholeMinutes = (value: number, minimum: number) =>
-  Number.isFinite(value) ? Math.max(minimum, Math.trunc(value)) : minimum
-
-type ReminderMinuteField =
-  | 'exactReminderAdvanceMinutes'
-  | 'exactReminderRepeatIntervalMinutes'
-  | 'exactReminderRepeatUntilMinutes'
-
 const normalizeMinutesInput = (value: string): string | null => {
   const normalized = normalizePasteNumericInput(value).trim()
   return /^\d+$/u.test(normalized) && Number.isSafeInteger(Number(normalized)) ? normalized : null
+}
+
+interface ReminderMinutesInputProps {
+  readonly label: string
+  readonly minimum: number
+  readonly onChange: (value: number) => void
+  readonly value: number
+}
+
+const ReminderMinutesInput = (props: ReminderMinutesInputProps) => {
+  const updateMinutes = (minutes: number | undefined) => {
+    if (minutes !== undefined) {
+      props.onChange(Math.max(props.minimum, minutes))
+    }
+  }
+  const handleInput = (input: HTMLInputElement) => {
+    const minutes =
+      input.value === '' && !input.validity.badInput
+        ? props.minimum
+        : parseDecimalInteger(input.value)
+    updateMinutes(minutes)
+  }
+  const handlePaste = (event: ClipboardEvent) => {
+    const minutes = readFormattedPaste(event, normalizeMinutesInput)
+    if (minutes !== null) {
+      updateMinutes(Number(minutes))
+    }
+  }
+  const restoreValue = (event: FocusEvent & {currentTarget: HTMLInputElement}) => {
+    event.currentTarget.value = String(props.value)
+  }
+
+  return (
+    <label class="grid gap-1.5 text-sm font-650 text-foreground">
+      <span>{props.label}</span>
+      <PInput
+        unstyled
+        class={INPUT_CLASSES}
+        min={props.minimum}
+        onBlur={restoreValue}
+        onInput={(event) => handleInput(event.currentTarget)}
+        onPaste={handlePaste}
+        type="number"
+        value={props.value}
+      />
+    </label>
+  )
 }
 
 export const ReminderFields = (props: ReminderFieldsProps) => {
@@ -71,17 +111,6 @@ export const ReminderFields = (props: ReminderFieldsProps) => {
       updateDraft({reminderTime})
     }
   }
-  const handleMinutesPaste = (
-    event: ClipboardEvent,
-    field: ReminderMinuteField,
-    minimum: number,
-  ) => {
-    const minutes = readFormattedPaste(event, normalizeMinutesInput)
-    if (minutes !== null) {
-      updateDraft({[field]: getWholeMinutes(Number(minutes), minimum)})
-    }
-  }
-
   const handleExactEnabledChange = (exactEnabled: boolean) => {
     const currentDraft = props.draft()
 
@@ -134,22 +163,12 @@ export const ReminderFields = (props: ReminderFieldsProps) => {
           </label>
         </Show>
 
-        <label class="grid gap-1.5 text-sm font-650 text-foreground">
-          <span>{m.memory_memo_exact_advance()}</span>
-          <PInput
-            unstyled
-            class={INPUT_CLASSES}
-            min="0"
-            onInput={(event) =>
-              updateDraft({
-                exactReminderAdvanceMinutes: getWholeMinutes(event.currentTarget.valueAsNumber, 0),
-              })
-            }
-            onPaste={(event) => handleMinutesPaste(event, 'exactReminderAdvanceMinutes', 0)}
-            type="number"
-            value={props.draft().exactReminderAdvanceMinutes}
-          />
-        </label>
+        <ReminderMinutesInput
+          label={m.memory_memo_exact_advance()}
+          minimum={0}
+          onChange={(minutes) => updateDraft({exactReminderAdvanceMinutes: minutes})}
+          value={props.draft().exactReminderAdvanceMinutes}
+        />
 
         <PSwitch
           checked={props.draft().exactReminderRepeatEnabled}
@@ -160,46 +179,18 @@ export const ReminderFields = (props: ReminderFieldsProps) => {
 
         <Show when={props.draft().exactReminderRepeatEnabled}>
           <div class="grid grid-cols-2 gap-3 max-xs:grid-cols-1">
-            <label class="grid gap-1.5 text-sm font-650 text-foreground">
-              <span>{m.memory_memo_exact_repeat_interval()}</span>
-              <PInput
-                unstyled
-                class={INPUT_CLASSES}
-                min="1"
-                onInput={(event) =>
-                  updateDraft({
-                    exactReminderRepeatIntervalMinutes: getWholeMinutes(
-                      event.currentTarget.valueAsNumber,
-                      1,
-                    ),
-                  })
-                }
-                onPaste={(event) =>
-                  handleMinutesPaste(event, 'exactReminderRepeatIntervalMinutes', 1)
-                }
-                type="number"
-                value={props.draft().exactReminderRepeatIntervalMinutes}
-              />
-            </label>
-            <label class="grid gap-1.5 text-sm font-650 text-foreground">
-              <span>{m.memory_memo_exact_repeat_until()}</span>
-              <PInput
-                unstyled
-                class={INPUT_CLASSES}
-                min="0"
-                onInput={(event) =>
-                  updateDraft({
-                    exactReminderRepeatUntilMinutes: getWholeMinutes(
-                      event.currentTarget.valueAsNumber,
-                      0,
-                    ),
-                  })
-                }
-                onPaste={(event) => handleMinutesPaste(event, 'exactReminderRepeatUntilMinutes', 0)}
-                type="number"
-                value={props.draft().exactReminderRepeatUntilMinutes}
-              />
-            </label>
+            <ReminderMinutesInput
+              label={m.memory_memo_exact_repeat_interval()}
+              minimum={1}
+              onChange={(minutes) => updateDraft({exactReminderRepeatIntervalMinutes: minutes})}
+              value={props.draft().exactReminderRepeatIntervalMinutes}
+            />
+            <ReminderMinutesInput
+              label={m.memory_memo_exact_repeat_until()}
+              minimum={0}
+              onChange={(minutes) => updateDraft({exactReminderRepeatUntilMinutes: minutes})}
+              value={props.draft().exactReminderRepeatUntilMinutes}
+            />
           </div>
         </Show>
       </Show>

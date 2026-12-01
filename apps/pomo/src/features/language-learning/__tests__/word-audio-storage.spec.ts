@@ -242,3 +242,23 @@ it('should share coordination across default repositories for the same cache nam
     vi.unstubAllGlobals()
   }
 })
+
+it('should reuse cached pronunciation only for matching model and voice settings', async () => {
+  const storage = createStorage()
+  const repository = createLanguageLearningWordAudioRepository(storage)
+  const speech = {modelId: 'int8', voiceId: 'Hana'} as const
+  const audio = new Blob(['opus'])
+  await repository.save(word, audio, 'request-1', speech)
+  const response = vi.mocked(storage.set).mock.calls[0]?.[1]
+  if (response === undefined) {
+    throw new Error('Expected a stored pronunciation')
+  }
+
+  vi.mocked(storage.get).mockImplementation(async () => ({ok: true, value: response.clone()}))
+  await expect(repository.get(word, speech)).resolves.not.toBeNull()
+  await expect(repository.get(word, {...speech, voiceId: 'Yuna'})).resolves.toBeNull()
+  await expect(repository.get(word, {...speech, modelId: 'full'})).resolves.toBeNull()
+
+  vi.mocked(storage.get).mockResolvedValueOnce({ok: true, value: new Response(audio)})
+  await expect(repository.get(word, speech)).resolves.toBeNull()
+})

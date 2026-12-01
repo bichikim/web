@@ -75,8 +75,9 @@ it('should rearm a consumed calendar alarm when saving the same schedule', async
   })
 })
 
-it('should persist retirement before cleanup and report cleanup failure without rejecting the save', async () => {
-  let stored: ReadonlyArray<MemoryMemo> = [memo]
+it('should persist the rescheduled alarm before retrying previously retired dialogue cleanup', async () => {
+  const retiredDialogueIds = ['memory-memo-calendar-alarm:event:retired']
+  let stored: ReadonlyArray<MemoryMemo> = [{...memo, retiredDialogueIds}]
   let snapshot: ReadonlyArray<MemoryMemo> = []
   const error = new Error('cleanup failed')
   const reportError = vi.fn()
@@ -92,19 +93,26 @@ it('should persist retirement before cleanup and report cleanup failure without 
       return stored
     },
   })
-  await expect(save(options)).resolves.toBeUndefined()
+  const alarmAt = new Date('2026-09-15T10:00:00Z')
+  await expect(save({...options, alarmAt})).resolves.toBeUndefined()
   expect(snapshot[0]).toMatchObject({
-    dialogueId: null,
-    retiredDialogueIds: [memo.dialogueId],
-    text: options.text,
+    dialogueId: memo.dialogueId,
+    exactReminderAt: alarmAt.toISOString(),
+    retiredDialogueIds,
+    text: memo.text,
   })
   expect(reportError).toHaveBeenCalledExactlyOnceWith(error)
 })
 
 it.each([memo.dialogueId, 'external-dialogue'])(
-  'should preserve unchanged dialogue and retire only owned resources (%s)',
+  'should preserve memo text, dialogue and repeat settings when rescheduling (%s)',
   async (dialogueId) => {
-    let stored: ReadonlyArray<MemoryMemo> = [{...memo, dialogueId}]
+    const schedule = {
+      exactReminderAdvanceMinutes: 15,
+      exactReminderRepeatIntervalMinutes: 10,
+      exactReminderRepeatUntilMinutes: 60,
+    }
+    let stored: ReadonlyArray<MemoryMemo> = [{...memo, ...schedule, dialogueId}]
     const cleanup = vi.fn().mockResolvedValue(undefined)
     const save = createCalendarAlarmSaver({
       cleanup,
@@ -115,13 +123,16 @@ it.each([memo.dialogueId, 'external-dialogue'])(
         return stored
       },
     })
-    await save({...options, text: memo.text})
-    expect(stored[0]?.dialogueId).toBe(dialogueId)
+    const alarmAt = new Date('2026-09-15T10:30:00Z')
+    await save({...options, alarmAt})
+    expect(stored[0]).toMatchObject({
+      ...schedule,
+      dialogueId,
+      exactReminderAt: alarmAt.toISOString(),
+      nextExactReminderAt: '2026-09-15T10:15:00.000Z',
+      text: memo.text,
+    })
     expect(stored[0]?.retiredDialogueIds).toBeUndefined()
-    await save(options)
-    expect(stored[0]?.retiredDialogueIds).toEqual(
-      dialogueId === memo.dialogueId ? [dialogueId] : undefined,
-    )
   },
 )
 
