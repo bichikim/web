@@ -167,3 +167,59 @@ it('should leave enough food to keep regeneration active when a sustained source
   const next = advanceTurn(state)
   expect(next.planets.find((planet) => planet.id === site.id)?.deposits.food).toBe(99)
 })
+
+it('should share the remaining sustainable yield near the ecological threshold across both ships', () => {
+  const state = copyGame(initial)
+  const site = state.planets.find((planet) => planet.id === state.origin.planet)!
+  site.colony = false
+  site.naturalFood = {capacity: 150, minimum: 90}
+  site.regeneration = 8
+  site.deposits.food = 95
+  state.energy = 24
+  state.crafts = [
+    {
+      ...createCraft('first', 'first', 'miner'),
+      allocation: 4,
+      job: 'food',
+      planet: site.id,
+      status: 'working',
+    },
+  ]
+  const next = advanceTurn({
+    ...state,
+    fleet: [
+      {
+        ...captureMothership(state),
+        crafts: [{...state.crafts[0], allocation: 12, id: 'second'}],
+        shipId: 'second',
+      },
+    ],
+  })
+  expect(next.planets.find((planet) => planet.id === site.id)?.deposits.food).toBe(99)
+})
+
+it('should keep sustainable miners within their remaining allowance when sharing with unrestricted miners', () => {
+  const state = copyGame(initial)
+  const site = state.planets.find((planet) => planet.id === state.origin.planet)!
+  site.colony = false
+  site.naturalFood = {capacity: 150, minimum: 90}
+  site.regeneration = 8
+  site.deposits.food = 95
+  state.energy = 24
+  state.crafts = (
+    [
+      ['first', true],
+      ['second', true],
+      ['unrestricted', false],
+    ] as const
+  ).map(([id, sustainable]) => ({
+    ...createCraft(id, id, 'miner'),
+    allocation: sustainable ? 12 : 2,
+    job: 'food',
+    planet: site.id,
+    status: 'working',
+    sustainable,
+  }))
+  const next = advanceTurn(state)
+  expect(next.planets.find((planet) => planet.id === site.id)?.deposits.food).toBe(99)
+})

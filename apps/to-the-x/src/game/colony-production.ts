@@ -8,7 +8,7 @@ import {
 import {type ResourceAmounts} from './core/resources'
 import {facilityCapacity, facilityOperation} from './facility-potential'
 import {facilityEfficiency} from './facility-efficiency'
-import {naturalFoodChange} from './natural-food-change'
+import {sustainableFoodYield} from './natural-food-change'
 import type {Building, Planet} from './types'
 const EQUILIBRIUM_REFERENCE = 255
 const SOLAR_EXPONENT = 4
@@ -90,12 +90,11 @@ export const colonyProduction = (planet: Planet, harvestedFood = 0): ColonyProdu
   )
   const minimum = populationMinimum(habitat)
   const active = lifeSupported && planet.population >= minimum
-  const growth = Math.max(0, naturalFoodChange(planet))
+  const naturalFood = sustainableFoodYield(planet, harvestedFood)
   const production = resolveProduction(
     {
       ...utility.inventory,
-      'food-source':
-        planet.sources.food + Math.min(planet.deposits.food, Math.max(0, growth - harvestedFood)),
+      'food-source': planet.sources.food + naturalFood,
     },
     requests
       .filter(

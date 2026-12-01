@@ -201,29 +201,40 @@ export const advanceCrafts = (
         craft.job !== 'survey' &&
         craft.job !== null,
     )
+    const requests = selected.map((craft) => ({
+      conversion:
+        CONVERSIONS[
+          craft.job === 'metal'
+            ? 'portable-metal'
+            : craft.job === 'food'
+              ? 'portable-food'
+              : 'portable-energy-source'
+        ],
+      id: craft.id,
+      sustainable: craft.job === 'food' && craft.sustainable,
+      work: harvestFlow(craft, planet)?.work ?? 0,
+    }))
+    const demand = requests.reduce(
+      ({managed, unrestricted}, {conversion, sustainable, work}) => {
+        const food = (conversion.inputs['food-source'] ?? 0) * work
+        return sustainable
+          ? {managed: managed + food, unrestricted}
+          : {managed, unrestricted: unrestricted + food}
+      },
+      {managed: 0, unrestricted: 0},
+    )
+    const budget = sustainableFoodYield(planet, harvested.get(planet.id) ?? 0, demand.unrestricted)
+    const sustainableShare = demand.managed > budget ? budget / demand.managed : 1
     const result = resolveProduction(
       {
         energy: selected.reduce((sum, craft) => sum + craft.energy, 0),
         'energy-source': planet.deposits['energy-source'],
-        'food-source': Math.min(
-          planet.deposits.food,
-          selected.some((craft) => craft.job === 'food' && !craft.sustainable)
-            ? planet.deposits.food
-            : Math.max(0, sustainableFoodYield(planet) - (harvested.get(planet.id) ?? 0)),
-        ),
+        'food-source': planet.deposits.food,
         'metal-ore': planet.deposits.metal,
       },
-      selected.map((craft) => ({
-        conversion:
-          CONVERSIONS[
-            craft.job === 'metal'
-              ? 'portable-metal'
-              : craft.job === 'food'
-                ? 'portable-food'
-                : 'portable-energy-source'
-          ],
-        id: craft.id,
-        work: harvestFlow(craft, planet)?.work ?? 0,
+      requests.map(({sustainable, ...request}) => ({
+        ...request,
+        work: request.work * (sustainable ? sustainableShare : 1),
       })),
     )
     const activity = result.flows.reduce((sum, flow) => sum + (flow.consumed.energy ?? 0), 0)

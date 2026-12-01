@@ -23,6 +23,18 @@ describe('colonyProduction', () => {
     expect(output.produced.food).toBe(6)
     expect(output.consumed.consumables ?? 0).toBe(0)
   })
+  it('should use recovered food source while preserving the natural regeneration threshold', () => {
+    const base = developed(1, 0)
+    const planet = {
+      ...base,
+      deposits: {...base.deposits, food: 91},
+      naturalFood: {capacity: 150, minimum: 90},
+      regeneration: 8,
+      sources: {...base.sources, food: 2},
+    }
+    expect(colonyProduction(planet).produced.food).toBe(2)
+    expect(advanceBase(planet).planet.deposits.food).toBe(99)
+  })
   it('should grow power and consumable demand faster than advanced food output', () => {
     const output = colonyProduction(developed(3, 10))
     expect(output.produced.food).toBe(18)
