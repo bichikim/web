@@ -82,6 +82,7 @@ function submit(
     room.orders = {}
     room.scripts = {}
   }
+  room.lastActiveAt = Date.now()
   broadcast(room)
   return {status: 200, value: {ok: true}}
 }

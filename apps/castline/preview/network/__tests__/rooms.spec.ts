@@ -1,9 +1,15 @@
+import {IncomingMessage, ServerResponse} from 'node:http'
+import {Socket} from 'node:net'
 import {describe, expect, it, vi} from 'vitest'
+import {resolvePhase} from '../../duel/resolve-phase'
+import {connect} from '../room-stream'
 import {Rooms} from '../rooms'
+import {type Room} from '../types'
 
 const started = Date.UTC(2026, 0, 1)
 const lifetime = 12 * 60 * 60 * 1000
 const expires = started + lifetime
+const waitingLifetime = 5 * 60 * 1000
 
 function createRoom() {
   const rooms = new Rooms()
@@ -15,6 +21,16 @@ function createRoom() {
   return {host, room, rooms}
 }
 
+function recordPhase(room: Room): void {
+  const before = room.duel
+  const result = resolvePhase(before, null, null)
+  if (!result.ok) {
+    throw new Error(result.message)
+  }
+  room.history.push({packet: {after: result.duel, before, events: result.events}, scripts: {}})
+  room.duel = result.duel
+}
+
 describe('Rooms', () => {
   it('should create a room with a controlling host and resolve its public watch key', () => {
     const {host, room, rooms} = createRoom()
@@ -23,11 +39,10 @@ describe('Rooms', () => {
     expect(rooms.findByWatchKey(room.watchKey)).toBe(room)
   })
 
-  it('should prune an idle room only after the lifetime boundary', () => {
+  it('should preserve played rooms until the full inactivity boundary', () => {
     const {room, rooms} = createRoom()
     room.seats.join('opponent')
-    room.connectedSeats.add('wizard')
-    room.connectedSeats.add('opponent')
+    recordPhase(room)
     expect(rooms.create(expires)).not.toBeNull()
     expect(rooms.get(room.code)).toBe(room)
 
@@ -35,16 +50,52 @@ describe('Rooms', () => {
     expect(rooms.findByWatchKey(room.watchKey)).toBeUndefined()
   })
 
-  it('should keep a connected room and prune it after the last player disconnects', () => {
+  it('should keep a connected room and give it recovery time after its players disconnect', () => {
     const {host, room, rooms} = createRoom()
-    const stream = {close: vi.fn(), send: vi.fn()}
-    room.peers.wizard.set(stream, host.token)
-    rooms.create(expires + 1)
-    expect(rooms.findByWatchKey(room.watchKey)).toBe(room)
+    const guest = room.seats.join('opponent')
+    if (guest === null) {
+      throw new Error('Expected the opponent to join.')
+    }
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(started)
+    try {
+      const connections = [host, guest].map((seat) => {
+        const response = new ServerResponse(new IncomingMessage(new Socket()))
+        expect(connect(response, room, seat)).toBe(true)
+        return response
+      })
+      const disconnected = started + waitingLifetime + 1
+      rooms.create(disconnected)
+      expect(rooms.findByWatchKey(room.watchKey)).toBe(room)
+      clock.mockReturnValue(disconnected)
+      for (const response of connections) {
+        response.emit('close')
+      }
+      expect(rooms.create(disconnected + waitingLifetime)).not.toBeNull()
+      expect(rooms.findByWatchKey(room.watchKey)).toBe(room)
+      expect(rooms.create(disconnected + waitingLifetime + 1)).not.toBeNull()
+      expect(rooms.findByWatchKey(room.watchKey)).toBeUndefined()
+    } finally {
+      clock.mockRestore()
+    }
+  })
 
-    room.peers.wizard.delete(stream)
-    rooms.create(expires + 2)
-    expect(rooms.findByWatchKey(room.watchKey)).toBeUndefined()
+  it('should reclaim the oldest idle room at capacity while preserving an active room', () => {
+    const {room: idle, rooms} = createRoom()
+    recordPhase(idle)
+    const activeTicket = rooms.create(started)
+    const activeRoom = activeTicket === null ? undefined : rooms.get(activeTicket.code)
+    if (!activeTicket || !activeRoom) {
+      throw new Error('Expected another room for an active player.')
+    }
+    activeRoom.peers.wizard.set({close: vi.fn(), send: vi.fn()}, activeTicket.token)
+    const now = started + waitingLifetime + 1
+    const fresh = Array.from({length: 254}, () => rooms.create(now))
+    expect(fresh).not.toContain(null)
+    expect(rooms.get(idle.code)).toBe(idle)
+    expect(rooms.create(now)).not.toBeNull()
+    expect(rooms.findByWatchKey(idle.watchKey)).toBeUndefined()
+    expect(rooms.get(activeRoom.code)).toBe(activeRoom)
+    expect(rooms.create(now)).toBeNull()
   })
 
   it('should reject creation at capacity and admit a room after pruning', () => {

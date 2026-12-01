@@ -133,7 +133,9 @@ function attachAgent({room, seat}: {room: Room; seat: RoomTicket}): void {
   const now = Date.now()
   const active = hasActiveAgent(room, seat.token, now)
   room.agents.set(seat.token, now + AGENT_IDLE_MS)
-  room.connectedSeats.add(seat.side)
+  if (room.seats.canControl(seat)) {
+    room.lastActiveAt = now
+  }
   if (!active) {
     broadcast(room)
   }
@@ -213,6 +215,9 @@ function agentRooms(
     leave: (access) => {
       const {room, seat} = authorizeAgent(access, false)
       if (room.agents.delete(seat.token)) {
+        if (room.seats.canControl(seat)) {
+          room.lastActiveAt = Date.now()
+        }
         broadcast(room)
       }
     },
@@ -265,6 +270,7 @@ function agentRooms(
 
 function transferControl(room: Room, seat: RoomTicket): void {
   if (room.seats.takeControl(seat)) {
+    room.lastActiveAt = Date.now()
     broadcast(room)
   }
 }
@@ -302,6 +308,7 @@ function resetMatch(room: Room, seat: RoomTicket, response: ServerResponse): voi
     duel: createDuel(),
     handoffs: {},
     history: [],
+    lastActiveAt: Date.now(),
     match: room.match + 1,
     orders: {},
     scripts: {},

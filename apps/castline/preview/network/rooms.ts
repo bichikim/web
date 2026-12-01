@@ -17,15 +17,19 @@ const WAITING_ROOM_LIFETIME_MS = 300_000
 const MAX_WAITING_PER_CALLER = 8
 const MAX_ROOMS_PER_CALLER = 24
 
-function expired(room: Room, now: number): boolean {
-  const lifetime =
-    room.connectedSeats.size === SIDES.length ? ROOM_LIFETIME_MS : WAITING_ROOM_LIFETIME_MS
+function idleFor(room: Room, now: number, duration: number): boolean {
   return (
-    now - room.created > lifetime &&
+    now - room.lastActiveAt > duration &&
     SIDES.every(
-      (side) => !room.peers[side].size && !hasActiveAgent(room, room.seats.controller(side), now),
+      (side) =>
+        room.peers[side].size === 0 && !hasActiveAgent(room, room.seats.controller(side), now),
     )
   )
+}
+
+function expired(room: Room, now: number): boolean {
+  const played = room.history.length > 0 || room.replays.available
+  return idleFor(room, now, played ? ROOM_LIFETIME_MS : WAITING_ROOM_LIFETIME_MS)
 }
 
 const makeCode = (): string =>
@@ -61,7 +65,7 @@ export class Rooms {
 
   create(now: number, creator = ''): RoomTicket | null {
     this.prune(now)
-    if (this.rooms.size >= MAX_ROOMS) {
+    if (this.rooms.size >= MAX_ROOMS && !this.reclaimInactiveRoom(now)) {
       return null
     }
 
@@ -74,12 +78,11 @@ export class Rooms {
       agents: new Map(),
       changes: new RoomChanges(),
       code,
-      connectedSeats: new Set(),
-      created: now,
       creator,
       duel: createDuel(),
       handoffs: {},
       history: [],
+      lastActiveAt: now,
       match: 1,
       orders: {},
       peers: {opponent: new Map(), wizard: new Map()},
@@ -98,14 +101,35 @@ export class Rooms {
   }
 
   private prune(now: number): void {
-    for (const [code, room] of this.rooms) {
+    for (const room of this.rooms.values()) {
       if (expired(room, now)) {
-        this.rooms.delete(code)
-        for (const watcher of room.watchers) {
-          watcher.close()
-        }
-        room.watchers.clear()
+        this.remove(room)
       }
     }
+  }
+
+  private reclaimInactiveRoom(now: number): boolean {
+    let oldest: Room | undefined
+    for (const room of this.rooms.values()) {
+      if (
+        idleFor(room, now, WAITING_ROOM_LIFETIME_MS) &&
+        (oldest === undefined || room.lastActiveAt < oldest.lastActiveAt)
+      ) {
+        oldest = room
+      }
+    }
+    if (oldest === undefined) {
+      return false
+    }
+    this.remove(oldest)
+    return true
+  }
+
+  private remove(room: Room): void {
+    this.rooms.delete(room.code)
+    for (const watcher of room.watchers) {
+      watcher.close()
+    }
+    room.watchers.clear()
   }
 }

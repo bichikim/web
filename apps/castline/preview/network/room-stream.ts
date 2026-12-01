@@ -106,12 +106,15 @@ export function connect(response: ServerResponse, room: Room, seat: RoomTicket):
   const wasConnected = connected(room, seat.side, Date.now())
   const stream = openRoomStream(response)
   peers.set(stream, seat.token)
-  room.connectedSeats.add(seat.side)
+  room.lastActiveAt = Date.now()
   response.once('close', () => {
     const now = Date.now()
     const wasConnected = connected(room, seat.side, now)
-    if (peers.delete(stream) && wasConnected !== connected(room, seat.side, now)) {
-      broadcast(room)
+    if (peers.delete(stream)) {
+      room.lastActiveAt = now
+      if (wasConnected !== connected(room, seat.side, now)) {
+        broadcast(room)
+      }
     }
   })
 

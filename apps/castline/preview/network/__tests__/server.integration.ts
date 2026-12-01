@@ -87,7 +87,7 @@ it('ends the live spectator stream when an idle room expires', async () => {
   expect((await reader.read()).done).toBe(false)
   reader.releaseLock()
 
-  const lifetime = 12 * 60 * 60 * 1000
+  const lifetime = 5 * 60 * 1000
   const clock = vi.spyOn(Date, 'now').mockReturnValue(Date.now() + lifetime + 1)
   try {
     const next = await fetch(`${origin}/api/rooms`, {method: 'POST', signal})
@@ -314,6 +314,12 @@ it('keeps a waiting room for an active MCP controller and expires it after inact
     await active.body?.cancel()
 
     clock.mockReturnValue(now + 5 * 60 * 1000 + 90_002)
+    await (await create()).body?.cancel()
+    const recovery = await seat()
+    expect(recovery.status).toBe(200)
+    await recovery.body?.cancel()
+
+    clock.mockReturnValue(now + 10 * 60 * 1000 + 2)
     await (await create()).body?.cancel()
     const inactive = await seat()
     expect(inactive.status).toBe(404)
