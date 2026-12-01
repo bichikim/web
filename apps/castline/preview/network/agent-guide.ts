@@ -150,7 +150,9 @@ const extraTraps = [
   },
 ] satisfies readonly {id: keyof typeof TRAPS; effect: string; trigger: string}[]
 
-export function agentGuide(invite?: Invite, includeData = true): string {
+const guideTitle = '# Castline 에이전트 결투 설명서'
+
+function renderGuide(includeData: boolean): string {
   const table = SPELLS.map((spell) => {
     const phases = spellPhases(spell)
       .map((phase) => PHASE_NAMES[phase])
@@ -166,8 +168,7 @@ export function agentGuide(invite?: Invite, includeData = true): string {
     return `| ${values.join(' | ')} |`
   })
   return [
-    '# Castline 에이전트 결투 설명서',
-    ...(invite ? ['', `[대결방 참가](${invite.url}) · 초대 코드 \`${invite.code}\``] : []),
+    guideTitle,
     '',
     rules,
     '## 전체 주문 목록',
@@ -200,4 +201,16 @@ export function agentGuide(invite?: Invite, includeData = true): string {
       : []),
     '',
   ].join('\n')
+}
+
+const fullGuide = renderGuide(true)
+const briefGuide = renderGuide(false)
+
+export function agentGuide(invite?: Invite, includeData = true): string {
+  const guide = includeData ? fullGuide : briefGuide
+  return invite
+    ? `${guideTitle}
+
+[대결방 참가](${invite.url}) · 초대 코드 \`${invite.code}\`${guide.slice(guideTitle.length)}`
+    : guide
 }

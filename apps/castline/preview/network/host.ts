@@ -1,10 +1,11 @@
 /* eslint-disable no-magic-numbers -- Standard HTTP statuses and the default Castline port. */
 import {readFile} from 'node:fs/promises'
-import {createServer, type RequestListener} from 'node:http'
+import {createServer} from 'node:http'
 import {createServer as createTlsServer} from 'node:https'
 import {resolve} from 'node:path'
 import {isMainThread} from 'node:worker_threads'
 import {HostResourceBudget} from './host-resource-budget'
+import {limitHostRequests} from './request-admission'
 import {createRoomHandler} from './server'
 import {HOST_HTTP_OPTIONS, limitHostSockets, TLS_HANDSHAKE_TIMEOUT} from './socket-admission'
 import {createStaticFiles} from './static-files'
@@ -26,7 +27,7 @@ if (isMainThread) {
   const secure = Boolean(certFile && keyFile)
   requireTlsForBind(host, secure)
 
-  const listener: RequestListener = (request, response) => {
+  const listener = limitHostRequests((request, response) => {
     rooms(request, response)
       .then((handled) => {
         if (!handled) {
@@ -42,7 +43,7 @@ if (isMainThread) {
           response.end('Castline 서버에서 요청을 처리할 수 없습니다.')
         }
       })
-  }
+  })
   const server =
     certFile && keyFile
       ? createTlsServer(
