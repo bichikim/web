@@ -1,0 +1,691 @@
+{
+  "date": "2026-11-17",
+  "host": "macOS-26.5.2-arm64-arm-64bit-Mach-O",
+  "normalization": "Absolute OUT_DIR only, replaced by <OUT_DIR>; relative filenames sorted, then filename + NUL + contents + NUL hashed.",
+  "before_build_sha256": "8ead6923b23614917298397390253212cff135d5ebacbb57d8bc1eabf2d8baf2",
+  "after_build_sha256": "a58d4f20c6e8308b983b9e0631fddacabc408fe29b2ddcacd53690c9deeaa016",
+  "generated_configurations": [
+    {
+      "version": "array",
+      "features": "diagnostic",
+      "files": 7,
+      "before_sha256": "2f96c8a0017a697cab5f2c05e2683dd6a6573a99db338c846b455c8e4b48c443",
+      "after_sha256": "2f96c8a0017a697cab5f2c05e2683dd6a6573a99db338c846b455c8e4b48c443"
+    },
+    {
+      "version": "array",
+      "features": "normal",
+      "files": 7,
+      "before_sha256": "ef91bc111309d71c12d73525e8d1ae8bbc5b1decceff4ee25629e775b494275a",
+      "after_sha256": "ef91bc111309d71c12d73525e8d1ae8bbc5b1decceff4ee25629e775b494275a"
+    },
+    {
+      "version": "array",
+      "features": "stress",
+      "files": 7,
+      "before_sha256": "83a02d6302e210e94739ad3ad42ae6d82018e6fa0acadf6ce93ac0336b3a2331",
+      "after_sha256": "83a02d6302e210e94739ad3ad42ae6d82018e6fa0acadf6ce93ac0336b3a2331"
+    },
+    {
+      "version": "array",
+      "features": "stress-diagnostic",
+      "files": 7,
+      "before_sha256": "f66a3ceb0c53a0c19728082ed0b8060a6c0c631ea18f80d7981800a3d62c83f5",
+      "after_sha256": "f66a3ceb0c53a0c19728082ed0b8060a6c0c631ea18f80d7981800a3d62c83f5"
+    },
+    {
+      "version": "baseline",
+      "features": "diagnostic",
+      "files": 7,
+      "before_sha256": "579bd5e796110145226e66421e65e4919a8e1b98bdc7e4a7fd2c5a6de2541322",
+      "after_sha256": "579bd5e796110145226e66421e65e4919a8e1b98bdc7e4a7fd2c5a6de2541322"
+    },
+    {
+      "version": "baseline",
+      "features": "normal",
+      "files": 7,
+      "before_sha256": "2f7752ed98b26e8b2991678c3b287a8fd4752ca15a9346c72155b20332df53c5",
+      "after_sha256": "2f7752ed98b26e8b2991678c3b287a8fd4752ca15a9346c72155b20332df53c5"
+    },
+    {
+      "version": "baseline",
+      "features": "stress",
+      "files": 7,
+      "before_sha256": "397d552598b3d425c1d381e8a12c5884b2dbc3ec74367c035bd8a0836f76d33e",
+      "after_sha256": "397d552598b3d425c1d381e8a12c5884b2dbc3ec74367c035bd8a0836f76d33e"
+    },
+    {
+      "version": "baseline",
+      "features": "stress-diagnostic",
+      "files": 7,
+      "before_sha256": "3ee563ff65ced498ae4e36e5abd1e82894c8f000471b7b8130d5e7ca149dc8fc",
+      "after_sha256": "3ee563ff65ced498ae4e36e5abd1e82894c8f000471b7b8130d5e7ca149dc8fc"
+    },
+    {
+      "version": "bound",
+      "features": "diagnostic",
+      "files": 7,
+      "before_sha256": "b2a7e5a01f13c3493b4afa8417d8851de04bda1f2f05d37c574aa3c8b7bf7600",
+      "after_sha256": "b2a7e5a01f13c3493b4afa8417d8851de04bda1f2f05d37c574aa3c8b7bf7600"
+    },
+    {
+      "version": "bound",
+      "features": "normal",
+      "files": 7,
+      "before_sha256": "8b829816aa55a995997e5a16c192cd3474e52b62aca7cc52f9acfb82414eb88a",
+      "after_sha256": "8b829816aa55a995997e5a16c192cd3474e52b62aca7cc52f9acfb82414eb88a"
+    },
+    {
+      "version": "bound",
+      "features": "stress",
+      "files": 7,
+      "before_sha256": "1f6bd14e9bc3a1a3944b64fef2840863f5f36e559801c502293bd7c63ab9b4ee",
+      "after_sha256": "1f6bd14e9bc3a1a3944b64fef2840863f5f36e559801c502293bd7c63ab9b4ee"
+    },
+    {
+      "version": "bound",
+      "features": "stress-diagnostic",
+      "files": 7,
+      "before_sha256": "893bc4605d4fd7c517cb31a86baab8ba8504c1c14ba849fc2a6db04a7f82273f",
+      "after_sha256": "893bc4605d4fd7c517cb31a86baab8ba8504c1c14ba849fc2a6db04a7f82273f"
+    },
+    {
+      "version": "buffers",
+      "features": "diagnostic",
+      "files": 7,
+      "before_sha256": "c4fe1cd0ef7ae74d863b7b8994e8b8332cd86292d25f6745751d9c6bfadc148f",
+      "after_sha256": "c4fe1cd0ef7ae74d863b7b8994e8b8332cd86292d25f6745751d9c6bfadc148f"
+    },
+    {
+      "version": "buffers",
+      "features": "normal",
+      "files": 7,
+      "before_sha256": "0d070607dcbef9a7c36f55151df7579a141f8f82240fbd6ae615db85224d5d10",
+      "after_sha256": "0d070607dcbef9a7c36f55151df7579a141f8f82240fbd6ae615db85224d5d10"
+    },
+    {
+      "version": "buffers",
+      "features": "stress",
+      "files": 7,
+      "before_sha256": "3016f6172b607d962e1acdabb245309c2cfda4802209b27f8af04cb0232e5172",
+      "after_sha256": "3016f6172b607d962e1acdabb245309c2cfda4802209b27f8af04cb0232e5172"
+    },
+    {
+      "version": "buffers",
+      "features": "stress-diagnostic",
+      "files": 7,
+      "before_sha256": "1150e2163aa507bfe8ada6562b420f0584682e0785efc202098a3963ab6aef69",
+      "after_sha256": "1150e2163aa507bfe8ada6562b420f0584682e0785efc202098a3963ab6aef69"
+    },
+    {
+      "version": "capacity",
+      "features": "diagnostic",
+      "files": 7,
+      "before_sha256": "f2323db87802438847a5047675f8c3b25b2978849f31b3eacb1552457ab7e4a4",
+      "after_sha256": "f2323db87802438847a5047675f8c3b25b2978849f31b3eacb1552457ab7e4a4"
+    },
+    {
+      "version": "capacity",
+      "features": "normal",
+      "files": 7,
+      "before_sha256": "949b6ec903573e04f878e752ee0b54a3b169dd554faa7727f7d399be840f7dff",
+      "after_sha256": "949b6ec903573e04f878e752ee0b54a3b169dd554faa7727f7d399be840f7dff"
+    },
+    {
+      "version": "capacity",
+      "features": "stress",
+      "files": 7,
+      "before_sha256": "1f6f2e245ec360c8837d54e735ba8bf1dafefa309826fb805b7802eb4e755002",
+      "after_sha256": "1f6f2e245ec360c8837d54e735ba8bf1dafefa309826fb805b7802eb4e755002"
+    },
+    {
+      "version": "capacity",
+      "features": "stress-diagnostic",
+      "files": 7,
+      "before_sha256": "ef2170d788f608e057430ac6264b9a220b205fca15d92bbd88c92799969cb930",
+      "after_sha256": "ef2170d788f608e057430ac6264b9a220b205fca15d92bbd88c92799969cb930"
+    },
+    {
+      "version": "compact",
+      "features": "diagnostic",
+      "files": 7,
+      "before_sha256": "7d3402ad8ff0d6d8331bfc7968a32098cca93fc30c36c6bcf983bd5a4cdea140",
+      "after_sha256": "7d3402ad8ff0d6d8331bfc7968a32098cca93fc30c36c6bcf983bd5a4cdea140"
+    },
+    {
+      "version": "compact",
+      "features": "normal",
+      "files": 7,
+      "before_sha256": "a2164a582f9182a9805d14716d351c821dcb3f70d4f3b2882b1ef3ed5673514d",
+      "after_sha256": "a2164a582f9182a9805d14716d351c821dcb3f70d4f3b2882b1ef3ed5673514d"
+    },
+    {
+      "version": "compact",
+      "features": "stress",
+      "files": 7,
+      "before_sha256": "8422bdc4a765bf2f210edc6319ad138ffa0a539efd0f71ddc6dff7beda457189",
+      "after_sha256": "8422bdc4a765bf2f210edc6319ad138ffa0a539efd0f71ddc6dff7beda457189"
+    },
+    {
+      "version": "compact",
+      "features": "stress-diagnostic",
+      "files": 7,
+      "before_sha256": "d1b0601b1965161c239a8f81a92b033c8eaf30738b65f5ef6b296b2b1168b1a8",
+      "after_sha256": "d1b0601b1965161c239a8f81a92b033c8eaf30738b65f5ef6b296b2b1168b1a8"
+    },
+    {
+      "version": "current",
+      "features": "diagnostic",
+      "files": 37,
+      "before_sha256": "e1449c8015a330d5af1ed9a7f1fdad9eb272095a02f5b0c03f76ecddace4c43d",
+      "after_sha256": "e1449c8015a330d5af1ed9a7f1fdad9eb272095a02f5b0c03f76ecddace4c43d"
+    },
+    {
+      "version": "current",
+      "features": "normal",
+      "files": 37,
+      "before_sha256": "d137999bee150c2981994cf0473abc7e6f1d424682f6c4d7ed28369edb0e58e2",
+      "after_sha256": "d137999bee150c2981994cf0473abc7e6f1d424682f6c4d7ed28369edb0e58e2"
+    },
+    {
+      "version": "current",
+      "features": "stress",
+      "files": 37,
+      "before_sha256": "af25fb312a5fe55720cf658d797eb3bdf66be57a14d847277eb49044fd7efff3",
+      "after_sha256": "af25fb312a5fe55720cf658d797eb3bdf66be57a14d847277eb49044fd7efff3"
+    },
+    {
+      "version": "current",
+      "features": "stress-diagnostic",
+      "files": 37,
+      "before_sha256": "6bc14476d0e950d5049692cf97c9f1e38f2bf466d1bb5a4a8cc0898a2b0ac683",
+      "after_sha256": "6bc14476d0e950d5049692cf97c9f1e38f2bf466d1bb5a4a8cc0898a2b0ac683"
+    },
+    {
+      "version": "flat",
+      "features": "diagnostic",
+      "files": 7,
+      "before_sha256": "f92dedb578c20e057ee95201d2ec35d434f26103d0b098c8dcf1df6f934a7cb5",
+      "after_sha256": "f92dedb578c20e057ee95201d2ec35d434f26103d0b098c8dcf1df6f934a7cb5"
+    },
+    {
+      "version": "flat",
+      "features": "normal",
+      "files": 7,
+      "before_sha256": "643f3b9107c1e819e43164e66880551b6d46e95b70eaa2458cec9d09353c0760",
+      "after_sha256": "643f3b9107c1e819e43164e66880551b6d46e95b70eaa2458cec9d09353c0760"
+    },
+    {
+      "version": "flat",
+      "features": "stress",
+      "files": 7,
+      "before_sha256": "3c171357abffeb7e3eba59f89701d6fb9b81b2a5a03327238d21e4e476c313b7",
+      "after_sha256": "3c171357abffeb7e3eba59f89701d6fb9b81b2a5a03327238d21e4e476c313b7"
+    },
+    {
+      "version": "flat",
+      "features": "stress-diagnostic",
+      "files": 7,
+      "before_sha256": "75160a9790c3fab636b9042df840323886ad2411820e6b5802e2f119e29a404d",
+      "after_sha256": "75160a9790c3fab636b9042df840323886ad2411820e6b5802e2f119e29a404d"
+    },
+    {
+      "version": "gc2",
+      "features": "diagnostic",
+      "files": 7,
+      "before_sha256": "b57d2f63903b908194205d083687b5baa53d26190279afb6a141a2a1a70a686b",
+      "after_sha256": "b57d2f63903b908194205d083687b5baa53d26190279afb6a141a2a1a70a686b"
+    },
+    {
+      "version": "gc2",
+      "features": "normal",
+      "files": 7,
+      "before_sha256": "ef2d4d097796a56284cb06fd0e09d290a6d5288cba3edc500ea9b9b711a22731",
+      "after_sha256": "ef2d4d097796a56284cb06fd0e09d290a6d5288cba3edc500ea9b9b711a22731"
+    },
+    {
+      "version": "gc2",
+      "features": "stress",
+      "files": 7,
+      "before_sha256": "e7fe8697ca354969c2f99b4c44cedd5f581693142c8817cae59686290f37d72f",
+      "after_sha256": "e7fe8697ca354969c2f99b4c44cedd5f581693142c8817cae59686290f37d72f"
+    },
+    {
+      "version": "gc2",
+      "features": "stress-diagnostic",
+      "files": 7,
+      "before_sha256": "28a121ccfb86552cb81acfa75dddb0c4a96369430f014f343b2fc5151f615f6b",
+      "after_sha256": "28a121ccfb86552cb81acfa75dddb0c4a96369430f014f343b2fc5151f615f6b"
+    },
+    {
+      "version": "gc4",
+      "features": "diagnostic",
+      "files": 7,
+      "before_sha256": "1b1acebb7088cb932245b57ac0a1c39cd19c911061fee4170dc9abd4a93d7061",
+      "after_sha256": "1b1acebb7088cb932245b57ac0a1c39cd19c911061fee4170dc9abd4a93d7061"
+    },
+    {
+      "version": "gc4",
+      "features": "normal",
+      "files": 7,
+      "before_sha256": "ad1ac2d0591c1446b213bb4a3edab144d65b76dc2d7e4e1601ce2291f8d9620d",
+      "after_sha256": "ad1ac2d0591c1446b213bb4a3edab144d65b76dc2d7e4e1601ce2291f8d9620d"
+    },
+    {
+      "version": "gc4",
+      "features": "stress",
+      "files": 7,
+      "before_sha256": "3b53c36befaf703e76ce08bb003442ff69221f26afe26a6668a11d563e5477b0",
+      "after_sha256": "3b53c36befaf703e76ce08bb003442ff69221f26afe26a6668a11d563e5477b0"
+    },
+    {
+      "version": "gc4",
+      "features": "stress-diagnostic",
+      "files": 7,
+      "before_sha256": "6d4d19185391f72f7eb47464d675aac7eb953f73dafecc300c578f3809e3431f",
+      "after_sha256": "6d4d19185391f72f7eb47464d675aac7eb953f73dafecc300c578f3809e3431f"
+    },
+    {
+      "version": "gc8",
+      "features": "diagnostic",
+      "files": 7,
+      "before_sha256": "800feff7a74313da99645066466347b1a5fd87a4422be66fd780a840488d9e25",
+      "after_sha256": "800feff7a74313da99645066466347b1a5fd87a4422be66fd780a840488d9e25"
+    },
+    {
+      "version": "gc8",
+      "features": "normal",
+      "files": 7,
+      "before_sha256": "fa83fb11a3c0cbe520482678e49c8dbb72f3c23503a09495aeaf58ac0655bd7d",
+      "after_sha256": "fa83fb11a3c0cbe520482678e49c8dbb72f3c23503a09495aeaf58ac0655bd7d"
+    },
+    {
+      "version": "gc8",
+      "features": "stress",
+      "files": 7,
+      "before_sha256": "42b05d7549ceefa34936d32c5c17dc18549d16e7c8983d120c05965d6afe9020",
+      "after_sha256": "42b05d7549ceefa34936d32c5c17dc18549d16e7c8983d120c05965d6afe9020"
+    },
+    {
+      "version": "gc8",
+      "features": "stress-diagnostic",
+      "files": 7,
+      "before_sha256": "e059ef6ae85baaf4d54f45e91ada98db9160fe0f976e0ff104ae70cc251f2c42",
+      "after_sha256": "e059ef6ae85baaf4d54f45e91ada98db9160fe0f976e0ff104ae70cc251f2c42"
+    },
+    {
+      "version": "granular",
+      "features": "diagnostic",
+      "files": 7,
+      "before_sha256": "60aecff5f2370f33acd12832c1afd098bf6db62ae3f659278989ee8fefac3a07",
+      "after_sha256": "60aecff5f2370f33acd12832c1afd098bf6db62ae3f659278989ee8fefac3a07"
+    },
+    {
+      "version": "granular",
+      "features": "normal",
+      "files": 7,
+      "before_sha256": "02d2b70abb1ca1706811731cb86a450857964a7d0753f2665fdadfaef3c67dd8",
+      "after_sha256": "02d2b70abb1ca1706811731cb86a450857964a7d0753f2665fdadfaef3c67dd8"
+    },
+    {
+      "version": "granular",
+      "features": "stress",
+      "files": 7,
+      "before_sha256": "9bc758bf997718a78d7c7177465a566476d36c71347e4288ad302605656a299c",
+      "after_sha256": "9bc758bf997718a78d7c7177465a566476d36c71347e4288ad302605656a299c"
+    },
+    {
+      "version": "granular",
+      "features": "stress-diagnostic",
+      "files": 7,
+      "before_sha256": "723bccafbb5583b28c48e1b4c2564667100342044d1bd909328d3756223e0e84",
+      "after_sha256": "723bccafbb5583b28c48e1b4c2564667100342044d1bd909328d3756223e0e84"
+    },
+    {
+      "version": "indexed",
+      "features": "diagnostic",
+      "files": 7,
+      "before_sha256": "d4d8d08bd1a1d58e55234833bb2b8a3244190ca1b7748b0bb2127834752a0748",
+      "after_sha256": "d4d8d08bd1a1d58e55234833bb2b8a3244190ca1b7748b0bb2127834752a0748"
+    },
+    {
+      "version": "indexed",
+      "features": "normal",
+      "files": 7,
+      "before_sha256": "e5a49f60aae67109d910b8aa9ac861c89b47ca31b973c7b044a23fcb76dabc0a",
+      "after_sha256": "e5a49f60aae67109d910b8aa9ac861c89b47ca31b973c7b044a23fcb76dabc0a"
+    },
+    {
+      "version": "indexed",
+      "features": "stress",
+      "files": 7,
+      "before_sha256": "e3fd89ae2bc0d1ab8642e4106b51d921b96b73c8c3d6b6a4ce65e517b935d98b",
+      "after_sha256": "e3fd89ae2bc0d1ab8642e4106b51d921b96b73c8c3d6b6a4ce65e517b935d98b"
+    },
+    {
+      "version": "indexed",
+      "features": "stress-diagnostic",
+      "files": 7,
+      "before_sha256": "5277c383595a3cc88032e3df8e4725d312492b213ebe8927e8c2048d2a37a53d",
+      "after_sha256": "5277c383595a3cc88032e3df8e4725d312492b213ebe8927e8c2048d2a37a53d"
+    },
+    {
+      "version": "lean",
+      "features": "diagnostic",
+      "files": 7,
+      "before_sha256": "46ac0e2312a84fec2d4503a96d005210128937a9125a338983acb153a3f29385",
+      "after_sha256": "46ac0e2312a84fec2d4503a96d005210128937a9125a338983acb153a3f29385"
+    },
+    {
+      "version": "lean",
+      "features": "normal",
+      "files": 7,
+      "before_sha256": "ca34ea19f4d1b8088673f5906d1e72e2f08db80a9d484fb95e305c907005f4dc",
+      "after_sha256": "ca34ea19f4d1b8088673f5906d1e72e2f08db80a9d484fb95e305c907005f4dc"
+    },
+    {
+      "version": "lean",
+      "features": "stress",
+      "files": 7,
+      "before_sha256": "2c206e3a388bfa07d325d42897a5746fd2472ceda5f90b224657400770f296cc",
+      "after_sha256": "2c206e3a388bfa07d325d42897a5746fd2472ceda5f90b224657400770f296cc"
+    },
+    {
+      "version": "lean",
+      "features": "stress-diagnostic",
+      "files": 7,
+      "before_sha256": "ccbcc2bc9dae6e459971b69428bd8973611bb14dbff068ea038ef2dc67530169",
+      "after_sha256": "ccbcc2bc9dae6e459971b69428bd8973611bb14dbff068ea038ef2dc67530169"
+    },
+    {
+      "version": "linked",
+      "features": "diagnostic",
+      "files": 7,
+      "before_sha256": "01d80037120390a7a3c344316487f388b4eb2e912597e04ad18bc33b6f30e596",
+      "after_sha256": "01d80037120390a7a3c344316487f388b4eb2e912597e04ad18bc33b6f30e596"
+    },
+    {
+      "version": "linked",
+      "features": "normal",
+      "files": 7,
+      "before_sha256": "bbf5e30f9c5c4a57b8efc2cde740c88480914d47d8e7e1f232fbaeff0e21cd63",
+      "after_sha256": "bbf5e30f9c5c4a57b8efc2cde740c88480914d47d8e7e1f232fbaeff0e21cd63"
+    },
+    {
+      "version": "linked",
+      "features": "stress",
+      "files": 7,
+      "before_sha256": "268dc4479b37edcb12d4a75e88fd4a249831ee0a87523d9da64f66cfb964fded",
+      "after_sha256": "268dc4479b37edcb12d4a75e88fd4a249831ee0a87523d9da64f66cfb964fded"
+    },
+    {
+      "version": "linked",
+      "features": "stress-diagnostic",
+      "files": 7,
+      "before_sha256": "93f2de016a655b244be6ae5d6f73b8cd72afe976b2f469f09684f8a5ee032ef4",
+      "after_sha256": "93f2de016a655b244be6ae5d6f73b8cd72afe976b2f469f09684f8a5ee032ef4"
+    },
+    {
+      "version": "prepared",
+      "features": "diagnostic",
+      "files": 7,
+      "before_sha256": "408c2fc12d83998c469087a0dace443e9ebe9974a56c839778de5f78b830ad96",
+      "after_sha256": "408c2fc12d83998c469087a0dace443e9ebe9974a56c839778de5f78b830ad96"
+    },
+    {
+      "version": "prepared",
+      "features": "normal",
+      "files": 7,
+      "before_sha256": "0e296111e2ebf9d2ee84c570a895e923a9b1e2979f2f7dfc203b30b8227b4d64",
+      "after_sha256": "0e296111e2ebf9d2ee84c570a895e923a9b1e2979f2f7dfc203b30b8227b4d64"
+    },
+    {
+      "version": "prepared",
+      "features": "stress",
+      "files": 7,
+      "before_sha256": "24f07c554ed5e3878aedd613b4097a873e1b42e76aceb93cc09f6ddad9e15c6b",
+      "after_sha256": "24f07c554ed5e3878aedd613b4097a873e1b42e76aceb93cc09f6ddad9e15c6b"
+    },
+    {
+      "version": "prepared",
+      "features": "stress-diagnostic",
+      "files": 7,
+      "before_sha256": "02f194ea04266e4b8abb90fe0e6de6ec4a685d94dfcd90b84457ebf96fe8cd88",
+      "after_sha256": "02f194ea04266e4b8abb90fe0e6de6ec4a685d94dfcd90b84457ebf96fe8cd88"
+    },
+    {
+      "version": "previous",
+      "features": "diagnostic",
+      "files": 7,
+      "before_sha256": "3d49b6e0a465fab651407572b93dd843a10b4bc7985a31c8132db0e90e37a36d",
+      "after_sha256": "3d49b6e0a465fab651407572b93dd843a10b4bc7985a31c8132db0e90e37a36d"
+    },
+    {
+      "version": "previous",
+      "features": "normal",
+      "files": 7,
+      "before_sha256": "b6e359158f7ea149c47651f7d425c8f5dea0700f6646f5baf4ed01e6d6526c61",
+      "after_sha256": "b6e359158f7ea149c47651f7d425c8f5dea0700f6646f5baf4ed01e6d6526c61"
+    },
+    {
+      "version": "previous",
+      "features": "stress",
+      "files": 7,
+      "before_sha256": "6011673406b061d72181e0da9135818448aadd03825b1207e2bb342d4b0e5483",
+      "after_sha256": "6011673406b061d72181e0da9135818448aadd03825b1207e2bb342d4b0e5483"
+    },
+    {
+      "version": "previous",
+      "features": "stress-diagnostic",
+      "files": 7,
+      "before_sha256": "e4de5a1f6c1c1a1c9bec36a8c7561b0437cd69d006e2f7df2d1d09007dcc2cc6",
+      "after_sha256": "e4de5a1f6c1c1a1c9bec36a8c7561b0437cd69d006e2f7df2d1d09007dcc2cc6"
+    },
+    {
+      "version": "probe",
+      "features": "diagnostic",
+      "files": 7,
+      "before_sha256": "18e775604a002c33ce644ed3cbf4f933ae83366be3d08bd6ff11abe35f53c09c",
+      "after_sha256": "18e775604a002c33ce644ed3cbf4f933ae83366be3d08bd6ff11abe35f53c09c"
+    },
+    {
+      "version": "probe",
+      "features": "normal",
+      "files": 7,
+      "before_sha256": "c3b356cf57f5756e274f9b617f2edd62aa0810cdb88b4fec8460483842a741e2",
+      "after_sha256": "c3b356cf57f5756e274f9b617f2edd62aa0810cdb88b4fec8460483842a741e2"
+    },
+    {
+      "version": "probe",
+      "features": "stress",
+      "files": 7,
+      "before_sha256": "2f010f636c52d1a56809c2f7644e7d79bf3bffed3930c2cfe5c16a8ab7dc4b72",
+      "after_sha256": "2f010f636c52d1a56809c2f7644e7d79bf3bffed3930c2cfe5c16a8ab7dc4b72"
+    },
+    {
+      "version": "probe",
+      "features": "stress-diagnostic",
+      "files": 7,
+      "before_sha256": "24cca9ec38ace8b3e7230ccd9919b1715610abf387f1f2f49025b32b6066a3d5",
+      "after_sha256": "24cca9ec38ace8b3e7230ccd9919b1715610abf387f1f2f49025b32b6066a3d5"
+    },
+    {
+      "version": "publication",
+      "features": "diagnostic",
+      "files": 7,
+      "before_sha256": "428a388566f7762278e3173219942b80e28e164469570a186fe7fe7f7e157196",
+      "after_sha256": "428a388566f7762278e3173219942b80e28e164469570a186fe7fe7f7e157196"
+    },
+    {
+      "version": "publication",
+      "features": "normal",
+      "files": 7,
+      "before_sha256": "8174ab9e582be5969f7d78106bd4968c5f04c68f683b891423621854a69777cf",
+      "after_sha256": "8174ab9e582be5969f7d78106bd4968c5f04c68f683b891423621854a69777cf"
+    },
+    {
+      "version": "publication",
+      "features": "stress",
+      "files": 7,
+      "before_sha256": "7bde94a53ece81f014d8b88703fcc4232bf18f66a7c7143c3345b54d904337ab",
+      "after_sha256": "7bde94a53ece81f014d8b88703fcc4232bf18f66a7c7143c3345b54d904337ab"
+    },
+    {
+      "version": "publication",
+      "features": "stress-diagnostic",
+      "files": 7,
+      "before_sha256": "4580440fd63ecd23f616b8afb5b4ccfc84e06caafea8f5dcf90deea1e7ba9d97",
+      "after_sha256": "4580440fd63ecd23f616b8afb5b4ccfc84e06caafea8f5dcf90deea1e7ba9d97"
+    },
+    {
+      "version": "ready",
+      "features": "diagnostic",
+      "files": 7,
+      "before_sha256": "44966e45580a663ae8b679c467dab80768fc686c144e37f374d1b084eed2ec09",
+      "after_sha256": "44966e45580a663ae8b679c467dab80768fc686c144e37f374d1b084eed2ec09"
+    },
+    {
+      "version": "ready",
+      "features": "normal",
+      "files": 7,
+      "before_sha256": "cb570e41180be83b7f1ccbccf5090da85aa5b8a49ecdafa0fc127bc3c5c21e53",
+      "after_sha256": "cb570e41180be83b7f1ccbccf5090da85aa5b8a49ecdafa0fc127bc3c5c21e53"
+    },
+    {
+      "version": "ready",
+      "features": "stress",
+      "files": 7,
+      "before_sha256": "19765310cc31ae24530526228c610478c58e1620f5f5d7c64246818102656e43",
+      "after_sha256": "19765310cc31ae24530526228c610478c58e1620f5f5d7c64246818102656e43"
+    },
+    {
+      "version": "ready",
+      "features": "stress-diagnostic",
+      "files": 7,
+      "before_sha256": "969fbdb6532869e3a4b44961b9573c8b478f496cc09ed9e0488fe8d050dd4e0d",
+      "after_sha256": "969fbdb6532869e3a4b44961b9573c8b478f496cc09ed9e0488fe8d050dd4e0d"
+    },
+    {
+      "version": "reference",
+      "features": "diagnostic",
+      "files": 7,
+      "before_sha256": "d70a022c5552620b7d5314f77834bda81106b2ae239f5fdf3b3fb610ca70649f",
+      "after_sha256": "d70a022c5552620b7d5314f77834bda81106b2ae239f5fdf3b3fb610ca70649f"
+    },
+    {
+      "version": "reference",
+      "features": "normal",
+      "files": 7,
+      "before_sha256": "9466e0ef3d3a18942c9e024577c05af69941cb2ee12d6616d2f91c1787a6098b",
+      "after_sha256": "9466e0ef3d3a18942c9e024577c05af69941cb2ee12d6616d2f91c1787a6098b"
+    },
+    {
+      "version": "reference",
+      "features": "stress",
+      "files": 7,
+      "before_sha256": "93e784e3c03d9f241a058c8cb1f48f339dc7b9ce28609b94309f8f593860dcd5",
+      "after_sha256": "93e784e3c03d9f241a058c8cb1f48f339dc7b9ce28609b94309f8f593860dcd5"
+    },
+    {
+      "version": "reference",
+      "features": "stress-diagnostic",
+      "files": 7,
+      "before_sha256": "abcf18b46733591564d80b54ca1c350c960d3e7ecdbe56be50948048145ff933",
+      "after_sha256": "abcf18b46733591564d80b54ca1c350c960d3e7ecdbe56be50948048145ff933"
+    },
+    {
+      "version": "routed",
+      "features": "diagnostic",
+      "files": 7,
+      "before_sha256": "2221f8733ad4aa1ee1313189e5ee85ced9f2475e0970e9c3c9a84288d4c14bff",
+      "after_sha256": "2221f8733ad4aa1ee1313189e5ee85ced9f2475e0970e9c3c9a84288d4c14bff"
+    },
+    {
+      "version": "routed",
+      "features": "normal",
+      "files": 7,
+      "before_sha256": "721f54cb2c28dc389215c7689b59f6516a4c2bfc822ff7f07f136667c02c3524",
+      "after_sha256": "721f54cb2c28dc389215c7689b59f6516a4c2bfc822ff7f07f136667c02c3524"
+    },
+    {
+      "version": "routed",
+      "features": "stress",
+      "files": 7,
+      "before_sha256": "4d7ddbd3abb5c7bfbc4444d08beea2033e26b51c1fa71e819e519b4bdbd7a5ea",
+      "after_sha256": "4d7ddbd3abb5c7bfbc4444d08beea2033e26b51c1fa71e819e519b4bdbd7a5ea"
+    },
+    {
+      "version": "routed",
+      "features": "stress-diagnostic",
+      "files": 7,
+      "before_sha256": "9fc5d9922ed039ad020e6587412b9dec36b5220cfa5d40c6f5b179b36fc8dd1e",
+      "after_sha256": "9fc5d9922ed039ad020e6587412b9dec36b5220cfa5d40c6f5b179b36fc8dd1e"
+    },
+    {
+      "version": "settled",
+      "features": "diagnostic",
+      "files": 7,
+      "before_sha256": "5025cbf01871077cf6cbb5b8ce4749c1341a7819b98221e685671e78acf9a40a",
+      "after_sha256": "5025cbf01871077cf6cbb5b8ce4749c1341a7819b98221e685671e78acf9a40a"
+    },
+    {
+      "version": "settled",
+      "features": "normal",
+      "files": 7,
+      "before_sha256": "20bfbc502a32e4b5aa8cbc0350424878140de0c13d315ac6056afd8540a77097",
+      "after_sha256": "20bfbc502a32e4b5aa8cbc0350424878140de0c13d315ac6056afd8540a77097"
+    },
+    {
+      "version": "settled",
+      "features": "stress",
+      "files": 7,
+      "before_sha256": "f8654a868b653a703d0ada4c63ff0fa60495dc4156066737dca97c4bf920e45e",
+      "after_sha256": "f8654a868b653a703d0ada4c63ff0fa60495dc4156066737dca97c4bf920e45e"
+    },
+    {
+      "version": "settled",
+      "features": "stress-diagnostic",
+      "files": 7,
+      "before_sha256": "4785cb15dba47a6fefce0da65d1517d470181a008844612776bad8180349cab2",
+      "after_sha256": "4785cb15dba47a6fefce0da65d1517d470181a008844612776bad8180349cab2"
+    },
+    {
+      "version": "snapshot",
+      "features": "diagnostic",
+      "files": 7,
+      "before_sha256": "c4668e8293f48d5478d70c978e9f3b142c46165aab3a810e09a8055804772f97",
+      "after_sha256": "c4668e8293f48d5478d70c978e9f3b142c46165aab3a810e09a8055804772f97"
+    },
+    {
+      "version": "snapshot",
+      "features": "normal",
+      "files": 7,
+      "before_sha256": "6e2d7fce11dcd46e983e0e2f0a9eddec3faed3a23efd8e510df34d8b389478e8",
+      "after_sha256": "6e2d7fce11dcd46e983e0e2f0a9eddec3faed3a23efd8e510df34d8b389478e8"
+    },
+    {
+      "version": "snapshot",
+      "features": "stress",
+      "files": 7,
+      "before_sha256": "70f4650838457730d31a040a4a342697999fe533d558fd7d3417665c92ed131d",
+      "after_sha256": "70f4650838457730d31a040a4a342697999fe533d558fd7d3417665c92ed131d"
+    },
+    {
+      "version": "snapshot",
+      "features": "stress-diagnostic",
+      "files": 7,
+      "before_sha256": "f362dcc2e6b330e513487c250fc8c0725b9735a3572e07a768a714ba058c2159",
+      "after_sha256": "f362dcc2e6b330e513487c250fc8c0725b9735a3572e07a768a714ba058c2159"
+    }
+  ],
+  "binaries": {
+    "normal": {
+      "before_sha256": "1f7d7c09e344ccfa16f9f5597a8a57b8bfb9bf47d32281b022ad05cf935132b1",
+      "after_sha256": "1f7d7c09e344ccfa16f9f5597a8a57b8bfb9bf47d32281b022ad05cf935132b1"
+    },
+    "diagnostic": {
+      "before_sha256": "d4c3c4960fcde0682e2a6915177039348e7c1a4a28271d776a199880a73fd9ec",
+      "after_sha256": "d4c3c4960fcde0682e2a6915177039348e7c1a4a28271d776a199880a73fd9ec"
+    }
+  }
+}

@@ -1,0 +1,22 @@
+    let context = DispatchContext {
+/* next hook */
+    lua.scope(|scope| {
+/* next hook */
+    })
+}
+
+impl DispatchContext
+/* next hook */
+let event = context.event(lua, scope, &current.id)?;
+/* next hook */
+event.call(handler)?;
+/* next hook */
+let handler = state
+/* next hook */
+if let Some(handler) = handler {
+/* next hook */
+let current_target = if
+/* next hook */
+        event.set_metatable
+/* next hook */
+        Ok(CallbackEvent { table: event, view })

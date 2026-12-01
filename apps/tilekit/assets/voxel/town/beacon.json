@@ -1,0 +1,83 @@
+{
+  "resolution": 8,
+  "size": [3.5, 5, 3.5],
+  "materials": {
+    "foot": {
+      "color": "#626F72"
+    },
+    "stone": {
+      "color": "#E1D3AD"
+    },
+    "band": {
+      "color": "#B15B42"
+    },
+    "glass": {
+      "color": "#F8D487"
+    },
+    "trim": {
+      "color": "#583D34"
+    }
+  },
+  "operations": [
+    {
+      "shape": "box",
+      "center": [0, 0.1875, 0],
+      "size": [3, 0.375, 3],
+      "material": "foot"
+    },
+    {
+      "shape": "box",
+      "center": [0, 1.75, 0],
+      "size": [2.125, 2.75, 2.125],
+      "material": "stone"
+    },
+    {
+      "shape": "box",
+      "center": [0, 1.375, 0],
+      "size": [2.25, 0.5, 2.25],
+      "material": "band"
+    },
+    {
+      "shape": "box",
+      "center": [0, 2.875, 0],
+      "size": [2.25, 0.5, 2.25],
+      "material": "band"
+    },
+    {
+      "shape": "box",
+      "center": [0, 0.875, 1.0625],
+      "size": [0.625, 1.125, 0.125],
+      "material": "trim"
+    },
+    {
+      "shape": "box",
+      "center": [0, 3.25, 0],
+      "size": [2.625, 0.25, 2.625],
+      "material": "foot"
+    },
+    {
+      "shape": "box",
+      "center": [0, 3.75, 0],
+      "size": [1.625, 0.75, 1.625],
+      "material": "glass"
+    },
+    {
+      "shape": "box",
+      "center": [0, 4.25, 0],
+      "size": [2.125, 0.25, 2.125],
+      "material": "trim"
+    },
+    {
+      "shape": "box",
+      "center": [0, 4.5, 0],
+      "size": [1.625, 0.25, 1.625],
+      "material": "band"
+    },
+    {
+      "shape": "box",
+      "center": [0, 4.75, 0],
+      "size": [0.875, 0.25, 0.875],
+      "material": "band"
+    }
+  ]
+}

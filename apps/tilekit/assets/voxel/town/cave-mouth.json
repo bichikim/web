@@ -1,0 +1,71 @@
+{
+  "resolution": 16,
+  "size": [3, 2.5, 1.5],
+  "materials": {
+    "shale": {
+      "color": "#64686F"
+    },
+    "light": {
+      "color": "#8D8C87"
+    },
+    "dark": {
+      "color": "#454C56"
+    },
+    "wet": {
+      "color": "#546D74"
+    },
+    "crystal": {
+      "color": "#6BB9B5"
+    }
+  },
+  "operations": [
+    {
+      "shape": "box",
+      "material": "dark",
+      "center": [0, 0.75, -0.25],
+      "size": [2.75, 1.5, 1]
+    },
+    {
+      "shape": "box",
+      "material": "dark",
+      "center": [0, 1.625, -0.1875],
+      "size": [1.5, 1, 0.875]
+    },
+    {
+      "shape": "box",
+      "material": "shale",
+      "center": [-1.0625, 0.875, 0.0625],
+      "size": [0.8125, 1.75, 1.25]
+    },
+    {
+      "shape": "box",
+      "material": "shale",
+      "center": [1.0625, 1, 0.0625],
+      "size": [0.8125, 2, 1.25]
+    },
+    {
+      "shape": "box",
+      "material": "light",
+      "center": [0.0625, 1.875, 0.125],
+      "size": [2.5, 0.625, 1]
+    },
+    {
+      "shape": "box",
+      "material": "dark",
+      "center": [0, 2.25, -0.125],
+      "size": [1.625, 0.25, 0.875]
+    },
+    {
+      "shape": "box",
+      "material": "wet",
+      "center": [-1.3125, 0.25, 0.5625],
+      "size": [0.375, 0.5, 0.375]
+    },
+    {
+      "shape": "box",
+      "material": "wet",
+      "center": [1.3125, 0.375, 0.5],
+      "size": [0.375, 0.75, 0.375]
+    }
+  ]
+}

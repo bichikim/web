@@ -11,8 +11,10 @@ const BUILD_TARGETS = {
   editor: './src/editor/index.ts',
   'editor-element': './src/editor-element/index.ts',
   player: {
+    model: './src/editor/model/index.ts',
     native: './src/native/index.ts',
     player: './src/player/index.ts',
+    'prepare-document': './src/player/prepare-puppet-document.ts',
   },
 } as const
 
@@ -74,5 +76,13 @@ export default defineConfig(({command, mode}) => {
       },
     },
     plugins,
+    ...(mode === 'player'
+      ? {
+          worker: {
+            format: 'es',
+            rolldownOptions: {output: {chunkFileNames: 'assets/puppet-worker-[name]-[hash].js'}},
+          },
+        }
+      : {}),
   }
 })

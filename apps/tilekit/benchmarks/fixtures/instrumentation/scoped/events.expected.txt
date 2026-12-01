@@ -1,0 +1,18 @@
+    let dispatch_start = web_time::Instant::now(); let context = DispatchContext {
+/* next hook */
+    let result = crate::measure_phase("scope", || lua.scope(|scope| {
+/* next hook */
+    })); crate::record_phase("dispatch", dispatch_start.elapsed()); result
+}
+
+impl DispatchContext
+/* next hook */
+let event = crate::measure_phase("event", || context.event(lua, scope, &current.id))?;
+/* next hook */
+crate::measure_phase("callback", || event.call(handler))?;
+/* next hook */
+let lookup_start = web_time::Instant::now(); let handler = state
+/* next hook */
+crate::record_phase("handler_lookup", lookup_start.elapsed()); if let Some(handler) = handler {
+/* next hook */
+        event.set_metatable

@@ -1,0 +1,791 @@
+{
+  "resolution": 8,
+  "size": [16, 0.5, 16],
+  "materials": {
+    "barley-grass": {
+      "color": "#91A85F"
+    },
+    "barley-earth": {
+      "color": "#AB8651"
+    },
+    "barley-stems": {
+      "color": "#AA8F4D"
+    },
+    "barley-ripe": {
+      "color": "#E4CB7A"
+    },
+    "barley-grain": {
+      "color": "#D8B65C"
+    }
+  },
+  "operations": [
+    {
+      "shape": "box",
+      "center": [-4.0, 0.0625, -6.0],
+      "size": [4.0, 0.125, 4.0],
+      "material": "barley-grass"
+    },
+    {
+      "shape": "box",
+      "center": [-4.0, 0.0625, -6.0],
+      "size": [3.5, 0.125, 3.5],
+      "material": "barley-earth"
+    },
+    {
+      "shape": "box",
+      "center": [-5.25, 0.125, -6.0],
+      "size": [0.375, 0.25, 3.25],
+      "material": "barley-stems"
+    },
+    {
+      "shape": "box",
+      "center": [-5.25, 0.25, -7.25],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-ripe"
+    },
+    {
+      "shape": "box",
+      "center": [-5.25, 0.3125, -6.625],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-grain"
+    },
+    {
+      "shape": "box",
+      "center": [-5.25, 0.25, -6.0],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-ripe"
+    },
+    {
+      "shape": "box",
+      "center": [-5.25, 0.3125, -5.375],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-grain"
+    },
+    {
+      "shape": "box",
+      "center": [-5.25, 0.25, -4.75],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-ripe"
+    },
+    {
+      "shape": "box",
+      "center": [-4.625, 0.125, -6.0],
+      "size": [0.375, 0.25, 3.25],
+      "material": "barley-stems"
+    },
+    {
+      "shape": "box",
+      "center": [-4.625, 0.25, -7.25],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-ripe"
+    },
+    {
+      "shape": "box",
+      "center": [-4.625, 0.3125, -6.625],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-grain"
+    },
+    {
+      "shape": "box",
+      "center": [-4.625, 0.25, -6.0],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-ripe"
+    },
+    {
+      "shape": "box",
+      "center": [-4.625, 0.3125, -5.375],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-grain"
+    },
+    {
+      "shape": "box",
+      "center": [-4.625, 0.25, -4.75],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-ripe"
+    },
+    {
+      "shape": "box",
+      "center": [-4.0, 0.125, -6.0],
+      "size": [0.375, 0.25, 3.25],
+      "material": "barley-stems"
+    },
+    {
+      "shape": "box",
+      "center": [-4.0, 0.25, -7.25],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-ripe"
+    },
+    {
+      "shape": "box",
+      "center": [-4.0, 0.3125, -6.625],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-grain"
+    },
+    {
+      "shape": "box",
+      "center": [-4.0, 0.25, -6.0],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-ripe"
+    },
+    {
+      "shape": "box",
+      "center": [-4.0, 0.3125, -5.375],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-grain"
+    },
+    {
+      "shape": "box",
+      "center": [-4.0, 0.25, -4.75],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-ripe"
+    },
+    {
+      "shape": "box",
+      "center": [-3.375, 0.125, -6.0],
+      "size": [0.375, 0.25, 3.25],
+      "material": "barley-stems"
+    },
+    {
+      "shape": "box",
+      "center": [-3.375, 0.25, -7.25],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-ripe"
+    },
+    {
+      "shape": "box",
+      "center": [-3.375, 0.3125, -6.625],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-grain"
+    },
+    {
+      "shape": "box",
+      "center": [-3.375, 0.25, -6.0],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-ripe"
+    },
+    {
+      "shape": "box",
+      "center": [-3.375, 0.3125, -5.375],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-grain"
+    },
+    {
+      "shape": "box",
+      "center": [-3.375, 0.25, -4.75],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-ripe"
+    },
+    {
+      "shape": "box",
+      "center": [-2.75, 0.125, -6.0],
+      "size": [0.375, 0.25, 3.25],
+      "material": "barley-stems"
+    },
+    {
+      "shape": "box",
+      "center": [-2.75, 0.25, -7.25],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-ripe"
+    },
+    {
+      "shape": "box",
+      "center": [-2.75, 0.3125, -6.625],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-grain"
+    },
+    {
+      "shape": "box",
+      "center": [-2.75, 0.25, -6.0],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-ripe"
+    },
+    {
+      "shape": "box",
+      "center": [-2.75, 0.3125, -5.375],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-grain"
+    },
+    {
+      "shape": "box",
+      "center": [-2.75, 0.25, -4.75],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-ripe"
+    },
+    {
+      "shape": "box",
+      "center": [0.0, 0.0625, -6.0],
+      "size": [4.0, 0.125, 4.0],
+      "material": "barley-grass"
+    },
+    {
+      "shape": "box",
+      "center": [0.0, 0.0625, -6.0],
+      "size": [3.5, 0.125, 3.5],
+      "material": "barley-earth"
+    },
+    {
+      "shape": "box",
+      "center": [-1.25, 0.125, -6.0],
+      "size": [0.375, 0.25, 3.25],
+      "material": "barley-stems"
+    },
+    {
+      "shape": "box",
+      "center": [-1.25, 0.25, -7.25],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-ripe"
+    },
+    {
+      "shape": "box",
+      "center": [-1.25, 0.3125, -6.625],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-grain"
+    },
+    {
+      "shape": "box",
+      "center": [-1.25, 0.25, -6.0],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-ripe"
+    },
+    {
+      "shape": "box",
+      "center": [-1.25, 0.3125, -5.375],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-grain"
+    },
+    {
+      "shape": "box",
+      "center": [-1.25, 0.25, -4.75],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-ripe"
+    },
+    {
+      "shape": "box",
+      "center": [-0.625, 0.125, -6.0],
+      "size": [0.375, 0.25, 3.25],
+      "material": "barley-stems"
+    },
+    {
+      "shape": "box",
+      "center": [-0.625, 0.25, -7.25],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-ripe"
+    },
+    {
+      "shape": "box",
+      "center": [-0.625, 0.3125, -6.625],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-grain"
+    },
+    {
+      "shape": "box",
+      "center": [-0.625, 0.25, -6.0],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-ripe"
+    },
+    {
+      "shape": "box",
+      "center": [-0.625, 0.3125, -5.375],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-grain"
+    },
+    {
+      "shape": "box",
+      "center": [-0.625, 0.25, -4.75],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-ripe"
+    },
+    {
+      "shape": "box",
+      "center": [0.0, 0.125, -6.0],
+      "size": [0.375, 0.25, 3.25],
+      "material": "barley-stems"
+    },
+    {
+      "shape": "box",
+      "center": [0.0, 0.25, -7.25],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-ripe"
+    },
+    {
+      "shape": "box",
+      "center": [0.0, 0.3125, -6.625],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-grain"
+    },
+    {
+      "shape": "box",
+      "center": [0.0, 0.25, -6.0],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-ripe"
+    },
+    {
+      "shape": "box",
+      "center": [0.0, 0.3125, -5.375],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-grain"
+    },
+    {
+      "shape": "box",
+      "center": [0.0, 0.25, -4.75],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-ripe"
+    },
+    {
+      "shape": "box",
+      "center": [0.625, 0.125, -6.0],
+      "size": [0.375, 0.25, 3.25],
+      "material": "barley-stems"
+    },
+    {
+      "shape": "box",
+      "center": [0.625, 0.25, -7.25],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-ripe"
+    },
+    {
+      "shape": "box",
+      "center": [0.625, 0.3125, -6.625],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-grain"
+    },
+    {
+      "shape": "box",
+      "center": [0.625, 0.25, -6.0],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-ripe"
+    },
+    {
+      "shape": "box",
+      "center": [0.625, 0.3125, -5.375],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-grain"
+    },
+    {
+      "shape": "box",
+      "center": [0.625, 0.25, -4.75],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-ripe"
+    },
+    {
+      "shape": "box",
+      "center": [1.25, 0.125, -6.0],
+      "size": [0.375, 0.25, 3.25],
+      "material": "barley-stems"
+    },
+    {
+      "shape": "box",
+      "center": [1.25, 0.25, -7.25],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-ripe"
+    },
+    {
+      "shape": "box",
+      "center": [1.25, 0.3125, -6.625],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-grain"
+    },
+    {
+      "shape": "box",
+      "center": [1.25, 0.25, -6.0],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-ripe"
+    },
+    {
+      "shape": "box",
+      "center": [1.25, 0.3125, -5.375],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-grain"
+    },
+    {
+      "shape": "box",
+      "center": [1.25, 0.25, -4.75],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-ripe"
+    },
+    {
+      "shape": "box",
+      "center": [-4.0, 0.0625, 2.0],
+      "size": [4.0, 0.125, 4.0],
+      "material": "barley-grass"
+    },
+    {
+      "shape": "box",
+      "center": [-4.0, 0.0625, 2.0],
+      "size": [3.5, 0.125, 3.5],
+      "material": "barley-earth"
+    },
+    {
+      "shape": "box",
+      "center": [-5.25, 0.125, 2.0],
+      "size": [0.375, 0.25, 3.25],
+      "material": "barley-stems"
+    },
+    {
+      "shape": "box",
+      "center": [-5.25, 0.25, 0.75],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-ripe"
+    },
+    {
+      "shape": "box",
+      "center": [-5.25, 0.3125, 1.375],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-grain"
+    },
+    {
+      "shape": "box",
+      "center": [-5.25, 0.25, 2.0],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-ripe"
+    },
+    {
+      "shape": "box",
+      "center": [-5.25, 0.3125, 2.625],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-grain"
+    },
+    {
+      "shape": "box",
+      "center": [-5.25, 0.25, 3.25],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-ripe"
+    },
+    {
+      "shape": "box",
+      "center": [-4.625, 0.125, 2.0],
+      "size": [0.375, 0.25, 3.25],
+      "material": "barley-stems"
+    },
+    {
+      "shape": "box",
+      "center": [-4.625, 0.25, 0.75],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-ripe"
+    },
+    {
+      "shape": "box",
+      "center": [-4.625, 0.3125, 1.375],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-grain"
+    },
+    {
+      "shape": "box",
+      "center": [-4.625, 0.25, 2.0],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-ripe"
+    },
+    {
+      "shape": "box",
+      "center": [-4.625, 0.3125, 2.625],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-grain"
+    },
+    {
+      "shape": "box",
+      "center": [-4.625, 0.25, 3.25],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-ripe"
+    },
+    {
+      "shape": "box",
+      "center": [-4.0, 0.125, 2.0],
+      "size": [0.375, 0.25, 3.25],
+      "material": "barley-stems"
+    },
+    {
+      "shape": "box",
+      "center": [-4.0, 0.25, 0.75],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-ripe"
+    },
+    {
+      "shape": "box",
+      "center": [-4.0, 0.3125, 1.375],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-grain"
+    },
+    {
+      "shape": "box",
+      "center": [-4.0, 0.25, 2.0],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-ripe"
+    },
+    {
+      "shape": "box",
+      "center": [-4.0, 0.3125, 2.625],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-grain"
+    },
+    {
+      "shape": "box",
+      "center": [-4.0, 0.25, 3.25],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-ripe"
+    },
+    {
+      "shape": "box",
+      "center": [-3.375, 0.125, 2.0],
+      "size": [0.375, 0.25, 3.25],
+      "material": "barley-stems"
+    },
+    {
+      "shape": "box",
+      "center": [-3.375, 0.25, 0.75],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-ripe"
+    },
+    {
+      "shape": "box",
+      "center": [-3.375, 0.3125, 1.375],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-grain"
+    },
+    {
+      "shape": "box",
+      "center": [-3.375, 0.25, 2.0],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-ripe"
+    },
+    {
+      "shape": "box",
+      "center": [-3.375, 0.3125, 2.625],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-grain"
+    },
+    {
+      "shape": "box",
+      "center": [-3.375, 0.25, 3.25],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-ripe"
+    },
+    {
+      "shape": "box",
+      "center": [-2.75, 0.125, 2.0],
+      "size": [0.375, 0.25, 3.25],
+      "material": "barley-stems"
+    },
+    {
+      "shape": "box",
+      "center": [-2.75, 0.25, 0.75],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-ripe"
+    },
+    {
+      "shape": "box",
+      "center": [-2.75, 0.3125, 1.375],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-grain"
+    },
+    {
+      "shape": "box",
+      "center": [-2.75, 0.25, 2.0],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-ripe"
+    },
+    {
+      "shape": "box",
+      "center": [-2.75, 0.3125, 2.625],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-grain"
+    },
+    {
+      "shape": "box",
+      "center": [-2.75, 0.25, 3.25],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-ripe"
+    },
+    {
+      "shape": "box",
+      "center": [0.0, 0.0625, 2.0],
+      "size": [4.0, 0.125, 4.0],
+      "material": "barley-grass"
+    },
+    {
+      "shape": "box",
+      "center": [0.0, 0.0625, 2.0],
+      "size": [3.5, 0.125, 3.5],
+      "material": "barley-earth"
+    },
+    {
+      "shape": "box",
+      "center": [-1.25, 0.125, 2.0],
+      "size": [0.375, 0.25, 3.25],
+      "material": "barley-stems"
+    },
+    {
+      "shape": "box",
+      "center": [-1.25, 0.25, 0.75],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-ripe"
+    },
+    {
+      "shape": "box",
+      "center": [-1.25, 0.3125, 1.375],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-grain"
+    },
+    {
+      "shape": "box",
+      "center": [-1.25, 0.25, 2.0],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-ripe"
+    },
+    {
+      "shape": "box",
+      "center": [-1.25, 0.3125, 2.625],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-grain"
+    },
+    {
+      "shape": "box",
+      "center": [-1.25, 0.25, 3.25],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-ripe"
+    },
+    {
+      "shape": "box",
+      "center": [-0.625, 0.125, 2.0],
+      "size": [0.375, 0.25, 3.25],
+      "material": "barley-stems"
+    },
+    {
+      "shape": "box",
+      "center": [-0.625, 0.25, 0.75],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-ripe"
+    },
+    {
+      "shape": "box",
+      "center": [-0.625, 0.3125, 1.375],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-grain"
+    },
+    {
+      "shape": "box",
+      "center": [-0.625, 0.25, 2.0],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-ripe"
+    },
+    {
+      "shape": "box",
+      "center": [-0.625, 0.3125, 2.625],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-grain"
+    },
+    {
+      "shape": "box",
+      "center": [-0.625, 0.25, 3.25],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-ripe"
+    },
+    {
+      "shape": "box",
+      "center": [0.0, 0.125, 2.0],
+      "size": [0.375, 0.25, 3.25],
+      "material": "barley-stems"
+    },
+    {
+      "shape": "box",
+      "center": [0.0, 0.25, 0.75],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-ripe"
+    },
+    {
+      "shape": "box",
+      "center": [0.0, 0.3125, 1.375],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-grain"
+    },
+    {
+      "shape": "box",
+      "center": [0.0, 0.25, 2.0],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-ripe"
+    },
+    {
+      "shape": "box",
+      "center": [0.0, 0.3125, 2.625],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-grain"
+    },
+    {
+      "shape": "box",
+      "center": [0.0, 0.25, 3.25],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-ripe"
+    },
+    {
+      "shape": "box",
+      "center": [0.625, 0.125, 2.0],
+      "size": [0.375, 0.25, 3.25],
+      "material": "barley-stems"
+    },
+    {
+      "shape": "box",
+      "center": [0.625, 0.25, 0.75],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-ripe"
+    },
+    {
+      "shape": "box",
+      "center": [0.625, 0.3125, 1.375],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-grain"
+    },
+    {
+      "shape": "box",
+      "center": [0.625, 0.25, 2.0],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-ripe"
+    },
+    {
+      "shape": "box",
+      "center": [0.625, 0.3125, 2.625],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-grain"
+    },
+    {
+      "shape": "box",
+      "center": [0.625, 0.25, 3.25],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-ripe"
+    },
+    {
+      "shape": "box",
+      "center": [1.25, 0.125, 2.0],
+      "size": [0.375, 0.25, 3.25],
+      "material": "barley-stems"
+    },
+    {
+      "shape": "box",
+      "center": [1.25, 0.25, 0.75],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-ripe"
+    },
+    {
+      "shape": "box",
+      "center": [1.25, 0.3125, 1.375],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-grain"
+    },
+    {
+      "shape": "box",
+      "center": [1.25, 0.25, 2.0],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-ripe"
+    },
+    {
+      "shape": "box",
+      "center": [1.25, 0.3125, 2.625],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-grain"
+    },
+    {
+      "shape": "box",
+      "center": [1.25, 0.25, 3.25],
+      "size": [0.375, 0.25, 0.375],
+      "material": "barley-ripe"
+    }
+  ]
+}

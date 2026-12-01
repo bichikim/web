@@ -21,7 +21,20 @@ export const createPoffoTestProject = (kind: 'unit' | 'integration') =>
       ...baseConfig.test,
       dir: workspace,
       environment: 'jsdom',
-      exclude: [...configDefaults.exclude, '**/visual/**'],
+      exclude: [
+        ...configDefaults.exclude,
+        '**/visual/**',
+        ...(kind === 'integration'
+          ? [
+              'apps/poffo/bin/**',
+              'apps/poffo/src-tauri/**',
+              'apps/poffo/src/backend/node/**',
+              'apps/poffo/src/cli/**',
+              'apps/poffo/skills/**',
+              'apps/poffo/validation/**',
+            ]
+          : []),
+      ],
       include: poffoTestSources.map((directory) =>
         kind === 'unit'
           ? `${directory}/**/*.spec.?(c|m)[jt]s?(x)`
