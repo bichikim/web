@@ -1,0 +1,21 @@
+{
+  "resolution": 8,
+  "size": [1.5, 2.125, 1.5],
+  "materials": {
+    "bark": {"color": "#745436"},
+    "leaf": {"color": "#597E44"},
+    "outer": {"color": "#70934E"},
+    "sun": {"color": "#8BA75A"}
+  },
+  "operations": [
+    {"shape": "box", "center": [0, 0.4375, 0], "size": [0.375, 0.875, 0.375], "material": "bark"},
+    {"shape": "box", "center": [0, 1.125, 0], "size": [1.125, 0.5, 1], "material": "leaf"},
+    {
+      "shape": "box",
+      "center": [0.0625, 1.625, 0],
+      "size": [0.875, 0.5, 0.875],
+      "material": "outer"
+    },
+    {"shape": "box", "center": [0.125, 2, 0], "size": [0.5, 0.25, 0.5], "material": "sun"}
+  ]
+}

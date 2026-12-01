@@ -3,6 +3,8 @@ import {expect, test} from 'playwright/test'
 test('updates hover when the character finishes loading under a stationary pointer', async ({
   page,
 }) => {
+  // Exercise the Pixi fallback when the browser cannot start the WebGPU renderer.
+  await page.addInitScript(() => Object.defineProperty(navigator, 'gpu', {value: undefined}))
   let finishDownload: (() => void) | undefined
   const download = new Promise<void>((resolve) => {
     finishDownload = resolve

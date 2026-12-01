@@ -58,6 +58,16 @@ const order = (document: PuppetDocument, values?: Readonly<Record<string, number
   getDrawOrderedPartStates(document, values).map((state) => state.partId)
 
 describe('scene draw order', () => {
+  test('should isolate descendant ordering without adding numeric orders', () => {
+    const parts = [part('skin', 500), part('eye', 700), part('fringe')]
+    const roots = (isolateOrder: boolean) => [
+      group('face', [node('skin'), node('eye')], {isolateOrder}),
+      node('fringe'),
+    ]
+    expect(order(createDocument(parts, roots(false)))).toEqual(['skin', 'fringe', 'eye'])
+    expect(order(createDocument(parts, roots(true)))).toEqual(['skin', 'eye', 'fringe'])
+  })
+
   test('should preserve Cubism source order for ties across plain scene groups', () => {
     const parts = [part('a', 500), part('b', 500), part('c', 500)]
     const document = createDocument(parts, [group('g', [node('c'), node('a')]), node('b')], {

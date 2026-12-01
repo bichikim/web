@@ -1,0 +1,17 @@
+    let context = DispatchContext {
+/* next hook */
+        let screen = lua.create_table_from([
+/* next hook */
+        let result = runner.call::<()>
+/* next hook */
+    lua.scope(|scope| {
+/* next hook */
+    })
+}
+
+impl DispatchContext
+/* next hook */
+let result = runner.call::<()>((
+/* next hook */
+        ));
+        let cleared

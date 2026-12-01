@@ -1,0 +1,104 @@
+{
+  "recorded_at": "2026-11-14T03:55:43.145970+09:00",
+  "cpu": "Apple M5 Pro",
+  "physical_cores": 15,
+  "logical_cores": 15,
+  "memory_bytes": 51539607552,
+  "os": "macOS 26.5.2 (25F84)",
+  "architecture": "aarch64",
+  "ego_lite": "0.6.2.9",
+  "release": {
+    "opt_level": "s",
+    "strip": "debuginfo",
+    "luau_jit": false
+  },
+  "native_runs": 3,
+  "wasm_runs": 2,
+  "rounds_per_scenario_per_mode": 21,
+  "batch_target_us": 15000,
+  "pilot_clicks": 64,
+  "warmup_batches": 6,
+  "measurement": "microseconds per click from batch averages; not individual-click percentiles; no picking, rendering, getter geometry, raycast, or material updates",
+  "rustc": "rustc 1.96.0 (ac68faa20 2026-05-25)\nbinary: rustc\ncommit-hash: ac68faa20c58cbccd01ee7208bf3b6e93a7d7f96\ncommit-date: 2026-05-25\nhost: aarch64-apple-darwin\nrelease: 1.96.0\nLLVM version: 22.1.2",
+  "browser": {
+    "hardwareConcurrency": 15,
+    "source": {
+      "reference": "previous",
+      "previous_sha256": {
+        "script.rs": "59ff91bbe0ec0e5df5a088181532f5c4ec06b3695baf57bfe9b92dec5852226d",
+        "events.rs": "22b11c2ed796b7a90560c086c76bc8abfc32b84f766837673e29938fdf272369"
+      },
+      "engine_sha256": {
+        "src/script.rs": "af9e0d9a95916c5173bc29c1bc4d2f57cf2a7adc0b2e9170538f14ad3aa7ec37",
+        "src/script/events.rs": "d42c754754c232a2663bad8a31db49afd8713d06ea755547deb1dd95068cef2a",
+        "src/script/dispatch.luau": "f056fcbe1c82be25be62ebc5e4c74588540afd536b4f09ccfb2a8829f89a7f05",
+        "Cargo.toml": "8d433ab9f2e499b95a766123c9a90403289ed8c0a782ab6c057e25a49d57a3cb",
+        "Cargo.lock": "8766c654eea7b5e9c5e939babe75b15bdc2b72c0a0f5c49cf9693b4257a15f2f"
+      },
+      "baseline_sha256": {
+        "script.rs": "0e51ad06ae39ebd5eca77f7cd60cae916a4ff7e914786adc97a28b6f0a6efdf5",
+        "events.rs": "0b77412df3e567083924feca33ff368d293c7ba1eb47a9a033509be1dc73e99b"
+      }
+    },
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36"
+  },
+  "reference": "previous (first optimization)",
+  "execution": "All builds completed before timing. Native and browser measurements executed sequentially. Before/after order alternated per case and run; scenarios reversed on second run. CPU scheduling and background apps uncontrolled.",
+  "counts": {
+    "scenario_runs": 280,
+    "batch_samples": 17640,
+    "timed_clicks": 35592669,
+    "cold_scenario_runs": 18,
+    "cold_clicks": 756
+  },
+  "format_only_change": {
+    "file": "src/script/dispatch.luau",
+    "measured_source": "docs/performance/dispatch/measurement/dispatch.luau",
+    "measured_sha256": "f056fcbe1c82be25be62ebc5e4c74588540afd536b4f09ccfb2a8829f89a7f05",
+    "bytecode_equal": true,
+    "bytecode_bytes": 420,
+    "bytecode_sha256": "091c5901cfbaf11ac465f3b9c8d6e5989b54297f51a1c80e96a3025f207d3568",
+    "verification": "Pinned mlua chunk::Compiler default settings produced byte-identical bytecode before/after indentation cleanup."
+  },
+  "validation": {
+    "rust_tests_passed": 27,
+    "all_callback_counts_verified": true,
+    "baseline_matches_prior_optimization_hashes": true,
+    "browser_game": "blue block rendered, click turned orange, stop completed"
+  },
+  "sha256": {
+    "src/script.rs": "af9e0d9a95916c5173bc29c1bc4d2f57cf2a7adc0b2e9170538f14ad3aa7ec37",
+    "src/script/events.rs": "d42c754754c232a2663bad8a31db49afd8713d06ea755547deb1dd95068cef2a",
+    "src/script/dispatch.luau": "c1d73604f4c28d09c1d5e737fa702d7d0e959a3c3a6e5ee41eb3c45a343ac066",
+    "src/allocator.rs": "e631230d81155069e11cfe5f798d2145a363f8f97a13bc7ce100793e7a3354fe",
+    "Cargo.toml": "8d433ab9f2e499b95a766123c9a90403289ed8c0a782ab6c057e25a49d57a3cb",
+    "Cargo.lock": "8766c654eea7b5e9c5e939babe75b15bdc2b72c0a0f5c49cf9693b4257a15f2f",
+    "benchmarks/Cargo.toml": "7592596cc61b548630cb4f52349760260ad26b16907061d82889ac3ffa8b1229",
+    "benchmarks/Cargo.lock": "a9f4b2709768adab4788f4dde441e119eabf16bd4beea15272f0c95c1d4bcbfb",
+    "benchmarks/build.rs": "dbc748837d604e38833522353bb8d801adcfa263909153d6671de57f9ce49ab2",
+    "benchmarks/src/lib.rs": "798f9557f2e625abcc34057e7185123ec52f7d1608f0a6e66b833d85d7773beb",
+    "benchmarks/src/main.rs": "7e1476e3eb4581d60069980074f5c86eb67492cc95c56b4164ad89c200a7c59c",
+    "benchmarks/previous/script.rs": "59ff91bbe0ec0e5df5a088181532f5c4ec06b3695baf57bfe9b92dec5852226d",
+    "benchmarks/previous/events.rs": "22b11c2ed796b7a90560c086c76bc8abfc32b84f766837673e29938fdf272369",
+    "benchmarks/compare.py": "0bd82674e244d048c38edb939414d44e160e341d7aea9a3f259ed2fe18b1da9c",
+    "benchmarks/prepare.py": "cfc5160f7565ab85ad9730a3a9d6334cca6aec8ae0fbb5f48c494b041b5bd12a",
+    "benchmarks/dist/native-before-supported": "8a68ee4351294410c935e731dafdf81fb55369af2b4a333047ac998178728814",
+    "benchmarks/dist/native-before-stress": "aea608bf690bd8ca126ac43fe7db670c92b7f065086822da6a3e1415d7b3541e",
+    "benchmarks/dist/native-after-supported": "c47b415879046b27c5ec2c2844e7db09235ce8aa3ba3547540bcbb18111cafc0",
+    "benchmarks/dist/native-after-stress": "a0f9796cd7e120f6f449ea13325a7805f5d3dc5c2ccc8b930fd0e0758db200ba",
+    "benchmarks/dist/supported/benchmark_bg.wasm": "1c4cf5107380d1bc2a259deb500b7dbf581611f8a3dad722ca6bd66d31e5dc5c",
+    "benchmarks/dist/stress/benchmark_bg.wasm": "50a4b3f0be6ac4a566f69bbc91ad8efe7400fa4f799246167eba12d92c222d1c",
+    "benchmarks/dist/before-supported/benchmark_bg.wasm": "f9a1934c43a85905fe00a9ecd23a92d64cb5b5d4a3746fae32e7eab54bfd69c1",
+    "benchmarks/dist/before-stress/benchmark_bg.wasm": "adf998a40e8be3f0d9c175c84cc5323970f1586c819cad129a3720b6aa113cbd",
+    "dist/engine/tilekit_bg.wasm": "b9ab0265395d742813e292d6b29be25a67d2e840fa2fd6f4892fa0dbdd0e2b68",
+    "benchmarks/web/comparison.js": "e92b89f9cfef8eb7159b5add222af79f31ccf4ee1ad34f62043844a868376982",
+    "benchmarks/web/comparison-jobs.js": "d75021928b39fc88cce50a7853ba158ce4eea5eda356d0e0d6347fc3e1b17bb8",
+    "benchmarks/web/worker.js": "bcea926bcc64ef7cf7a2c5a34c8901bb3b1cfbac25a0f839a1ef02bbef9827a0",
+    "benchmarks/web/worker-request.js": "c3986fd39b7bb3aecc9cd0190bff63bc5737e37832d488d92ed4fac2e732f915"
+  },
+  "controller_text_cleanup": {
+    "file": "benchmarks/web/comparison.js",
+    "measured_sha256": "2ef07d23777b5bf8a9ed5762f051e93bd740d208aa35f5c2f528957ca03cd769",
+    "change": "Shortened only the out-of-timing progress text to meet lint line-length limits; scenario order, worker requests and timers unchanged."
+  }
+}

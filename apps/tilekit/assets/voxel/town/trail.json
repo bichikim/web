@@ -1,0 +1,86 @@
+{
+  "resolution": 8,
+  "size": [16, 0.125, 16],
+  "materials": {
+    "grass": {
+      "color": "#91A85F"
+    },
+    "dirt": {
+      "color": "#C9B37E"
+    },
+    "edge": {
+      "color": "#B8A275"
+    },
+    "shade": {
+      "color": "#839A55"
+    }
+  },
+  "operations": [
+    {
+      "shape": "box",
+      "center": [0, 0.0625, 0],
+      "size": [16, 0.125, 16],
+      "material": "grass"
+    },
+    {
+      "shape": "box",
+      "center": [-6, 0.0625, -5],
+      "size": [1.75, 0.125, 0.625],
+      "material": "shade"
+    },
+    {
+      "shape": "box",
+      "center": [4, 0.0625, -4],
+      "size": [1.75, 0.125, 0.625],
+      "material": "shade"
+    },
+    {
+      "shape": "box",
+      "center": [6, 0.0625, 4],
+      "size": [1.75, 0.125, 0.625],
+      "material": "shade"
+    },
+    {
+      "shape": "box",
+      "center": [-6, 0.0625, 5],
+      "size": [1.75, 0.125, 0.625],
+      "material": "shade"
+    },
+    {
+      "shape": "box",
+      "center": [-4, 0.0625, 6],
+      "size": [1.75, 0.125, 0.625],
+      "material": "shade"
+    },
+    {
+      "shape": "box",
+      "center": [2, 0.0625, 6],
+      "size": [1.75, 0.125, 0.625],
+      "material": "shade"
+    },
+    {
+      "shape": "box",
+      "center": [-2, 0.0625, 0],
+      "size": [2.5, 0.125, 16],
+      "material": "edge"
+    },
+    {
+      "shape": "box",
+      "center": [-2, 0.0625, 0],
+      "size": [1.875, 0.125, 16],
+      "material": "dirt"
+    },
+    {
+      "shape": "box",
+      "center": [0, 0.0625, -1],
+      "size": [16, 0.125, 2.5],
+      "material": "edge"
+    },
+    {
+      "shape": "box",
+      "center": [0, 0.0625, -1],
+      "size": [16, 0.125, 1.875],
+      "material": "dirt"
+    }
+  ]
+}

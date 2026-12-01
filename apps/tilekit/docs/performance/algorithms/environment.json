@@ -1,0 +1,111 @@
+{
+  "recorded_at": "2026-11-14T09:10:53.476372+09:00",
+  "cpu": "Apple M5 Pro",
+  "physical_cores": 15,
+  "logical_cores": 15,
+  "memory_bytes": 51539607552,
+  "os": "macOS 26.5.2 (25F84)",
+  "architecture": "aarch64",
+  "rustc": "rustc 1.96.0 (ac68faa20 2026-05-25)\nbinary: rustc\ncommit-hash: ac68faa20c58cbccd01ee7208bf3b6e93a7d7f96\ncommit-date: 2026-05-25\nhost: aarch64-apple-darwin\nrelease: 1.96.0\nLLVM version: 22.1.2",
+  "ego_lite": "0.6.2.9",
+  "release": {
+    "opt_level": "s",
+    "strip": "debuginfo",
+    "luau_jit": false
+  },
+  "reference": "reference (prior dispatch optimization, exact final source hashes)",
+  "native_runs": 3,
+  "wasm_runs": 2,
+  "rounds_per_scenario_per_mode": 21,
+  "batch_target_us": 15000,
+  "pilot_clicks": 64,
+  "warmup_batches": 6,
+  "measurement": "microseconds per click from batch averages, not individual-click percentiles; excludes picking, rendering, getters, raycast and material updates",
+  "execution": "All builds completed before timing. Native and Wasm ran sequentially; before/after order alternated; second run reversed scenarios. CPU scheduling and background activity uncontrolled. Repository formatter ran for about 9 seconds during native measurements. No formatter or compiler ran during browser measurements.",
+  "browser": {
+    "hardwareConcurrency": 15,
+    "source": {
+      "reference_sha256": {
+        "script.rs": "af9e0d9a95916c5173bc29c1bc4d2f57cf2a7adc0b2e9170538f14ad3aa7ec37",
+        "events.rs": "d42c754754c232a2663bad8a31db49afd8713d06ea755547deb1dd95068cef2a",
+        "dispatch.luau": "c1d73604f4c28d09c1d5e737fa702d7d0e959a3c3a6e5ee41eb3c45a343ac066"
+      },
+      "reference": "reference",
+      "previous_sha256": {
+        "script.rs": "59ff91bbe0ec0e5df5a088181532f5c4ec06b3695baf57bfe9b92dec5852226d",
+        "events.rs": "22b11c2ed796b7a90560c086c76bc8abfc32b84f766837673e29938fdf272369"
+      },
+      "engine_sha256": {
+        "src/script.rs": "7a0d1000cbb4a9db63f5eac4eef8b4d2e4ae99db7a40cb07fe08818cb4deeb69",
+        "src/script/events.rs": "d42c754754c232a2663bad8a31db49afd8713d06ea755547deb1dd95068cef2a",
+        "src/script/dispatch.luau": "c1d73604f4c28d09c1d5e737fa702d7d0e959a3c3a6e5ee41eb3c45a343ac066",
+        "src/script/compact.luau": "5ef54efbf4bc36a352315250e1f8c5051d3b1dc87e2ce9ea97bf30a54a52c67f",
+        "Cargo.toml": "8d433ab9f2e499b95a766123c9a90403289ed8c0a782ab6c057e25a49d57a3cb",
+        "Cargo.lock": "8766c654eea7b5e9c5e939babe75b15bdc2b72c0a0f5c49cf9693b4257a15f2f"
+      },
+      "baseline_sha256": {
+        "script.rs": "0e51ad06ae39ebd5eca77f7cd60cae916a4ff7e914786adc97a28b6f0a6efdf5",
+        "events.rs": "0b77412df3e567083924feca33ff368d293c7ba1eb47a9a033509be1dc73e99b"
+      }
+    },
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36"
+  },
+  "counts": {
+    "scenario_runs": 280,
+    "batch_samples": 17640,
+    "timed_clicks": 28820085,
+    "cold_scenario_runs": 18,
+    "cold_clicks": 756
+  },
+  "validation": {
+    "rust_tests_passed": 29,
+    "all_callback_counts_verified": true,
+    "reference_matches_prior_final_hashes": true,
+    "timing_harness_matches_prior_hashes": true,
+    "measured_engine_sources_unchanged_after_formatting": true,
+    "browser_game": "blue block rendered, real pointer click turned it orange, stop reached completion",
+    "root_clippy_all_targets": true,
+    "benchmark_clippy": "release --lib --bin dispatch-benchmark",
+    "oxlint": true,
+    "cargo_fmt": true
+  },
+  "limitations": [
+    "Benchmark --all-targets also selects copied app unit tests that depend on app-only crate functions; those tests ran in the engine crate instead.",
+    "Wasm absolute times differ from prior report even for the frozen reference. Cause was not isolated; use only the current paired comparison.",
+    "No individual-click tail latency, GC residency, total startup time, other devices, or FPS measurement."
+  ],
+  "sha256": {
+    "src/script.rs": "7a0d1000cbb4a9db63f5eac4eef8b4d2e4ae99db7a40cb07fe08818cb4deeb69",
+    "src/script/events.rs": "d42c754754c232a2663bad8a31db49afd8713d06ea755547deb1dd95068cef2a",
+    "src/script/dispatch.luau": "c1d73604f4c28d09c1d5e737fa702d7d0e959a3c3a6e5ee41eb3c45a343ac066",
+    "src/script/compact.luau": "5ef54efbf4bc36a352315250e1f8c5051d3b1dc87e2ce9ea97bf30a54a52c67f",
+    "src/allocator.rs": "e631230d81155069e11cfe5f798d2145a363f8f97a13bc7ce100793e7a3354fe",
+    "Cargo.toml": "8d433ab9f2e499b95a766123c9a90403289ed8c0a782ab6c057e25a49d57a3cb",
+    "Cargo.lock": "8766c654eea7b5e9c5e939babe75b15bdc2b72c0a0f5c49cf9693b4257a15f2f",
+    "benchmarks/Cargo.toml": "446b985dd075fb1a166bece9d925541fb8cba95cfbfb894e1d183a1d73727df4",
+    "benchmarks/Cargo.lock": "a9f4b2709768adab4788f4dde441e119eabf16bd4beea15272f0c95c1d4bcbfb",
+    "benchmarks/build.rs": "af8746f20320a64fd78946d0a181fd271b4fb7d370cc78f408afd0772a5c6104",
+    "benchmarks/src/lib.rs": "798f9557f2e625abcc34057e7185123ec52f7d1608f0a6e66b833d85d7773beb",
+    "benchmarks/src/main.rs": "7e1476e3eb4581d60069980074f5c86eb67492cc95c56b4164ad89c200a7c59c",
+    "benchmarks/reference/script.rs": "af9e0d9a95916c5173bc29c1bc4d2f57cf2a7adc0b2e9170538f14ad3aa7ec37",
+    "benchmarks/reference/events.rs": "d42c754754c232a2663bad8a31db49afd8713d06ea755547deb1dd95068cef2a",
+    "benchmarks/reference/dispatch.luau": "c1d73604f4c28d09c1d5e737fa702d7d0e959a3c3a6e5ee41eb3c45a343ac066",
+    "benchmarks/Makefile": "8db12c74f817949ac83a9e25de8cc52f89039a6436f8b15cf3aa922a05558af4",
+    "benchmarks/compare.py": "0bd82674e244d048c38edb939414d44e160e341d7aea9a3f259ed2fe18b1da9c",
+    "benchmarks/compare-summary.py": "b5e5a2357048099da04f71302f919c97b97f08bfd274fe09f73611a886216b2b",
+    "benchmarks/prepare.py": "134f326026da343f268e4cbae206dee3e677d9aa0586650a5c9c3ba26ccf047a",
+    "benchmarks/web/comparison.js": "e92b89f9cfef8eb7159b5add222af79f31ccf4ee1ad34f62043844a868376982",
+    "benchmarks/web/comparison-jobs.js": "d75021928b39fc88cce50a7853ba158ce4eea5eda356d0e0d6347fc3e1b17bb8",
+    "benchmarks/web/worker.js": "bcea926bcc64ef7cf7a2c5a34c8901bb3b1cfbac25a0f839a1ef02bbef9827a0",
+    "benchmarks/web/worker-request.js": "c3986fd39b7bb3aecc9cd0190bff63bc5737e37832d488d92ed4fac2e732f915",
+    "benchmarks/dist/native-before-supported": "e8823eb5bbfde3e75ab3945c8b6e90bae167b0043e6936388588d2e35b0dd2b1",
+    "benchmarks/dist/native-before-stress": "8a214c16c72cbf5497094b037e82764e0b81dd96e7779acc6cc554902f2beccc",
+    "benchmarks/dist/native-after-supported": "764dc0b1b02bed5ef83cafd89418fce5f882b4bdccc43934ed3e897e62b72438",
+    "benchmarks/dist/native-after-stress": "8e16e7a27ca3c60f931a9f580fd7ce175142483beb34c8ba64021e890209b84f",
+    "benchmarks/dist/supported/benchmark_bg.wasm": "29a0e0aef7ae1bd7ba2525fb50ec6a91b063de93614f5c606009300d1b6760f0",
+    "benchmarks/dist/stress/benchmark_bg.wasm": "b4debb659b6157410c04cbbaaed2acd9092c409e7556100b1465deac6f58ed8f",
+    "benchmarks/dist/before-supported/benchmark_bg.wasm": "1d1dbdc1b9e0e76b0a8fd148c0f8542c765c3593f017fd78646b8289ca10496c",
+    "benchmarks/dist/before-stress/benchmark_bg.wasm": "7be8262f02f0af817b37af11972d6e3cfe44bc58033d7e9492b2649db0a4ddba",
+    "dist/engine/tilekit_bg.wasm": "9cd4f5ba0ee0193a74afcee6d4c481779b0077330679119a9b8da99629cec10d"
+  }
+}

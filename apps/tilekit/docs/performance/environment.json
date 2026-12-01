@@ -1,0 +1,56 @@
+{
+  "recorded_at": "2026-11-14T02:04:29.281226+09:00",
+  "cpu": "Apple M5 Pro",
+  "physical_cores": 15,
+  "logical_cores": 15,
+  "memory_bytes": 51539607552,
+  "os": "macOS 26.5.2 (25F84)",
+  "architecture": "aarch64",
+  "rustc": "rustc 1.96.0 (ac68faa20 2026-05-25)\nbinary: rustc\ncommit-hash: ac68faa20c58cbccd01ee7208bf3b6e93a7d7f96\ncommit-date: 2026-05-25\nhost: aarch64-apple-darwin\nrelease: 1.96.0\nLLVM version: 22.1.2",
+  "browser": {
+    "hardwareConcurrency": 15,
+    "source": {
+      "engine_sha256": {
+        "src/script.rs": "0e51ad06ae39ebd5eca77f7cd60cae916a4ff7e914786adc97a28b6f0a6efdf5",
+        "src/script/events.rs": "0b77412df3e567083924feca33ff368d293c7ba1eb47a9a033509be1dc73e99b",
+        "Cargo.toml": "8d433ab9f2e499b95a766123c9a90403289ed8c0a782ab6c057e25a49d57a3cb",
+        "Cargo.lock": "8766c654eea7b5e9c5e939babe75b15bdc2b72c0a0f5c49cf9693b4257a15f2f"
+      }
+    },
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36"
+  },
+  "ego_lite": "0.6.2.9",
+  "release": {
+    "opt_level": "s",
+    "strip": "debuginfo",
+    "luau_jit": false
+  },
+  "native_runs": 3,
+  "wasm_runs": 2,
+  "rounds_per_scenario_per_mode": 21,
+  "batch_target_us": 15000,
+  "pilot_clicks": 64,
+  "warmup_batches": 6,
+  "mode_order": "shuffled each round using recorded seed; scenario order reversed on alternate runs",
+  "execution": "native and Wasm sequential; no benchmark compiler running during timed workloads; background applications and CPU scheduling uncontrolled",
+  "measurement": "microseconds per click from batch averages; not individual-click percentiles; no picking, rendering, getter geometry, raycast, or material updates",
+  "sha256": {
+    "src/script.rs": "0e51ad06ae39ebd5eca77f7cd60cae916a4ff7e914786adc97a28b6f0a6efdf5",
+    "src/script/events.rs": "0b77412df3e567083924feca33ff368d293c7ba1eb47a9a033509be1dc73e99b",
+    "Cargo.toml": "8d433ab9f2e499b95a766123c9a90403289ed8c0a782ab6c057e25a49d57a3cb",
+    "Cargo.lock": "8766c654eea7b5e9c5e939babe75b15bdc2b72c0a0f5c49cf9693b4257a15f2f",
+    "src/allocator.rs": "e631230d81155069e11cfe5f798d2145a363f8f97a13bc7ce100793e7a3354fe",
+    "benchmarks/Cargo.toml": "4197b46861126325c4b1ef623d503d5b35c9484ad8a7b67bffa97664cc14c2d1",
+    "benchmarks/Cargo.lock": "a9f4b2709768adab4788f4dde441e119eabf16bd4beea15272f0c95c1d4bcbfb",
+    "benchmarks/build.rs": "8fb86cc30af6a8a5261fe4d70c355a2af145f24708b296dc6ec59aad9a6b1146",
+    "benchmarks/src/lib.rs": "293e25499b00a64a8d06dc424d79bca12fe2b8d34a3b78500844e98e9e51c6e5",
+    "benchmarks/src/main.rs": "f76d2084a953acc6d468a036ea30d47737fee8802d4012c01b3d54d277076f9e",
+    "benchmarks/web/main.js": "bd26cbd8d62f18264ab78350fe5cdc672cd45538054576b8358030be49aa4e9d",
+    "benchmarks/web/worker.js": "6796923dbbcf0fb3577dc61d94f1f751414b98c0c69341af8f2827b1c53c5f67",
+    "benchmarks/prepare.py": "0fad2833d5ca6ba47d65fb576e84f778d3ead1cbb38111845f8186e877a72e23",
+    "benchmarks/dist/native-supported": "af31b46fc57131147bee99f39b484766585074f77b4eb65c3a4e4340374a5685",
+    "benchmarks/dist/native-stress": "57766f03be8a91eca61b1044638abb3ac6093570b43692442a5a300213e325af",
+    "benchmarks/dist/supported/benchmark_bg.wasm": "2c4890a373e19d332b4ca2a0bc66d828ce8d7f3ecf96704f80610619c82a3e2a",
+    "benchmarks/dist/stress/benchmark_bg.wasm": "aa02be2c117b912b389e0b4d301a5e9df8480411bac6be08324f54e08524998a"
+  }
+}

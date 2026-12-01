@@ -1,8 +1,25 @@
 import {readFile, readFileSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
-import {defineConfig, type Plugin} from 'vite'
+import {build, defineConfig, type Plugin} from 'vite'
 import solid from '@solidjs/vite-plugin'
 import UnoCSS from 'unocss/vite'
+
+const cliBundle = (): Plugin => ({
+  apply: 'build',
+  async closeBundle() {
+    await build({
+      build: {
+        emptyOutDir: false,
+        minify: false,
+        outDir: fileURLToPath(new URL('./dist/cli', import.meta.url)),
+        ssr: fileURLToPath(new URL('./src/cli/main.ts', import.meta.url)),
+        target: 'node24',
+      },
+      configFile: false,
+    })
+  },
+  name: 'poffo-cli-bundle',
+})
 
 const vendorAssets = [
   'vision_bundle.js',
@@ -69,7 +86,8 @@ const developmentExamples = (): Plugin => ({
 })
 
 export default defineConfig({
-  plugins: [UnoCSS(), solid(), trackingAssets(), developmentExamples()],
+  optimizeDeps: {exclude: ['es-toolkit']},
+  plugins: [UnoCSS(), solid(), trackingAssets(), developmentExamples(), cliBundle()],
   resolve: {
     // Build one shared Puppet graph instead of initializing Pixi from separate library bundles.
     alias: [

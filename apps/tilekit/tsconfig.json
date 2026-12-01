@@ -1,0 +1,7 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "jsxImportSource": "@solidjs/web"
+  },
+  "include": ["web/*.tsx", "vite.config.ts"]
+}
