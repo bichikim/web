@@ -7,8 +7,8 @@ import {
   parseConnectionProfile,
 } from '@winter-love/wallpaper/settings/connections'
 import type {PoffoWidget} from '@winter-love/wallpaper/settings/library-model'
-import type {TrackingParameter} from '../tracking/types'
-import {builtinConnectionProfile} from './builtin-profile'
+import type {TrackingParameter} from '@winter-love/poffo-player/tracking/types'
+import {builtinConnectionProfile} from '@winter-love/wallpaper/settings/builtin/profile'
 import type {CharacterAction} from '../semantics/types'
 import {poffoTrackingSchema} from '@winter-love/wallpaper/settings/tracking'
 import {trackingProfile} from '@winter-love/wallpaper/settings/tracking-profile'

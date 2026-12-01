@@ -1,12 +1,12 @@
 import {For, Show, untrack} from 'solid-js'
-import {SPoffoMotionSettings} from '@apps/wallpaper/components/SPoffoMotionSettings'
-import {SPoffoSpeechSettings} from '@apps/wallpaper/components/SPoffoSpeechSettings'
-import {SPoffoTrackingBindings} from '@apps/wallpaper/components/SPoffoTrackingBindings'
-import {SPoffoTrackingSettings} from '@apps/wallpaper/components/SPoffoTrackingSettings'
-import {SPoffoVoiceSettings} from '@apps/wallpaper/components/SPoffoVoiceSettings'
-import {SPoffoTouchSettings} from '@apps/wallpaper/components/SPoffoTouchSettings'
-import {SPoffoLipSyncSettings} from '@apps/wallpaper/components/SPoffoLipSyncSettings'
-import type {ParameterSource} from '@apps/wallpaper/features/tracking/use-parameters'
+import {SPoffoMotionSettings} from './settings/SPoffoMotionSettings'
+import {SPoffoSpeechSettings} from './settings/SPoffoSpeechSettings'
+import {SPoffoTrackingBindings} from './settings/SPoffoTrackingBindings'
+import {SPoffoTrackingSettings} from './settings/SPoffoTrackingSettings'
+import {SPoffoVoiceSettings} from './settings/SPoffoVoiceSettings'
+import {SPoffoTouchSettings} from './settings/SPoffoTouchSettings'
+import {SPoffoLipSyncSettings} from './settings/SPoffoLipSyncSettings'
+import type {ParameterSource} from '@winter-love/poffo-player'
 import {SCharacterLibrary} from './SCharacterLibrary'
 import {SCloudAccount} from './SCloudAccount'
 import type {useLibrary, useWidget} from '../features/library'
@@ -65,9 +65,9 @@ export const SCompanionSettings = (props: SCompanionSettingsProps) => {
           <SCloudAccount onSessionChange={props.onSessionChange} />
         </Show>
       </section>
-      <details class="wallpaper-disclosure-panel">
-        <summary class="wallpaper-disclosure">동작과 터치</summary>
-        <div class="wallpaper-disclosure-content">
+      <details class="companion-ui-disclosure-panel">
+        <summary class="companion-ui-disclosure">동작과 터치</summary>
+        <div class="companion-ui-disclosure-content">
           <SPoffoMotionSettings
             motions={props.motions}
             value={settings().motionId}
@@ -92,8 +92,6 @@ export const SCompanionSettings = (props: SCompanionSettingsProps) => {
             <SPoffoTrackingBindings
               source={props.source}
               mode={settings().tracking}
-              assetId={library.selected().id}
-              load={library.load}
               value={settings().trackingBindings}
               onChange={(trackingBindings) => widget.configure({trackingBindings})}
             />
@@ -105,29 +103,24 @@ export const SCompanionSettings = (props: SCompanionSettingsProps) => {
           />
         </div>
       </details>
-      <details class="wallpaper-disclosure-panel">
-        <summary class="wallpaper-disclosure">말풍선과 립싱크</summary>
-        <div class="wallpaper-disclosure-content">
+      <details class="companion-ui-disclosure-panel">
+        <summary class="companion-ui-disclosure">말풍선과 립싱크</summary>
+        <div class="companion-ui-disclosure-content">
           <SPoffoSpeechSettings
-            codex={false}
             value={settings().speech}
             onChange={(speech) => widget.configure({speech})}
           />
           <SPoffoLipSyncSettings
-            sources={['off', 'speech', 'voice']}
             source={props.source}
-            assetId={library.selected().id}
-            load={library.load}
             value={settings().speech.lipsync}
             onChange={(lipsync) => widget.configure({speech: {...settings().speech, lipsync}})}
           />
         </div>
       </details>
-      <details class="wallpaper-disclosure-panel">
-        <summary class="wallpaper-disclosure">음성</summary>
-        <div class="wallpaper-disclosure-content">
+      <details class="companion-ui-disclosure-panel">
+        <summary class="companion-ui-disclosure">음성</summary>
+        <div class="companion-ui-disclosure-content">
           <SPoffoVoiceSettings
-            localOnly
             value={settings().speech.voice}
             onChange={(voice) => widget.configure({speech: {...settings().speech, voice}})}
           />

@@ -7,7 +7,7 @@ import {DEFAULT_POFFO_SPEECH, type PoffoWidget} from '@winter-love/wallpaper/set
 import {DEFAULT_POFFO_TOUCH} from '@winter-love/wallpaper/settings/touch'
 import type {WallpaperController} from '../../src/features/settings'
 import type {WallpaperLibraryController} from '../../src/features/library'
-import {SAMPLE_PUPPET_ID} from '../../src/features/background/constants'
+import {SAMPLE_PUPPET_ID} from '@winter-love/poffo-player/constants'
 import {SSettingsNavigation} from '../../src/components/SSettingsNavigation'
 import {SPoffoWidgetSettings} from '../../src/components/SPoffoWidgetSettings'
 import 'virtual:uno.css'

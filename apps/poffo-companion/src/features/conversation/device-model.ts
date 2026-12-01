@@ -1,5 +1,5 @@
 // oxlint-disable eslint-js/camelcase -- Model libraries define these option names.
-import type {ConversationMessage} from '@apps/wallpaper/features/inference/types'
+import type {ConversationMessage} from '@winter-love/character-conversation'
 import {AutoTokenizer, env} from '@huggingface/transformers'
 import {Wllama} from '@wllama/wllama/esm/index.js'
 import wasmUrl from '@wllama/wllama/esm/wasm/wllama.wasm?url'

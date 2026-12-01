@@ -1,5 +1,5 @@
 import {expect, it} from 'vitest'
-import {segmentText} from '../segment-text'
+import {segmentText} from '@winter-love/character-conversation'
 
 it('should keep two sentences together and preserve paragraph and source offsets', () => {
   const text =

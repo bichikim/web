@@ -6,7 +6,7 @@ import {
 } from '@winter-love/wallpaper/settings/library-repository'
 import {trackingProfile} from '@winter-love/wallpaper/settings/tracking-profile'
 import type {PoffoConnections} from '@winter-love/wallpaper/settings/connections'
-import {builtinConnectionProfile} from '../../connection-profiles/builtin-profile'
+import {builtinConnectionProfile} from '@winter-love/wallpaper/settings/builtin/profile'
 import {createBuiltinLibrary} from '../create-builtin-library'
 
 vi.mock('@winter-love/wallpaper/settings/library-repository', () => ({

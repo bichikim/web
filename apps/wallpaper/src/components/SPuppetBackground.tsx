@@ -1,5 +1,5 @@
 import {text as uiText} from '../features/localization'
-import type {CameraSurface} from '../features/tracking/types'
+import type {CameraSurface} from '@winter-love/poffo-player/tracking/types'
 import {type Accessor, createSignal, Show} from 'solid-js'
 import {usePuppet} from '../features/background/use-puppet'
 import type {

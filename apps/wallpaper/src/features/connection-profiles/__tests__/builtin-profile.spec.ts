@@ -1,5 +1,5 @@
 import {expect, it} from 'vitest'
-import {builtinConnectionProfile} from '../builtin-profile'
+import {builtinConnectionProfile} from '@winter-love/wallpaper/settings/builtin/profile'
 import {semanticTargets} from '@winter-love/wallpaper/settings/semantic-targets'
 
 it('should default every Ash tracking axis to additive blending', () => {

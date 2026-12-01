@@ -1,0 +1,19 @@
+{
+  "name": "@winter-love/voice-readout",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "dependencies": {
+    "@winter-love/character-conversation": "workspace:*",
+    "@winter-love/poffo-player": "workspace:*",
+    "@winter-love/puppet": "workspace:*",
+    "@winter-love/supertonic": "workspace:*",
+    "@winter-love/wallpaper": "workspace:*"
+  },
+  "peerDependencies": {
+    "solid-js": "catalog:"
+  }
+}

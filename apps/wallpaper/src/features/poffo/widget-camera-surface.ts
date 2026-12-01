@@ -1,6 +1,6 @@
 import type {PoffoWidget} from '@winter-love/wallpaper/settings/library-model'
 import type {WallpaperMonitor} from '../settings/monitors'
-import type {CameraSurface} from '../tracking/types'
+import type {CameraSurface} from '@winter-love/poffo-player/tracking/types'
 import {findWidgetMonitor} from './find-widget-monitor'
 const DEFAULT_WIDGET = {height: 420, width: 320}
 

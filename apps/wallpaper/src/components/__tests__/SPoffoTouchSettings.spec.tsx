@@ -6,7 +6,7 @@ import {DEFAULT_POFFO_TOUCH, type PoffoTouch} from '@winter-love/wallpaper/setti
 import {SPoffoTouchSettings} from '../SPoffoTouchSettings'
 import type {TouchParameter} from '../../features/touch'
 import {interfaceLanguage, nativeLanguage} from '../../features/localization'
-import {builtinConnectionProfile} from '../../features/connection-profiles/builtin-profile'
+import {builtinConnectionProfile} from '@winter-love/wallpaper/settings/builtin/profile'
 import {touchJointChains} from '@winter-love/wallpaper/settings/touch-joint-chains'
 import {SettingsNavigationContext, useSettingsNavigation} from '../../features/settings-navigation'
 import {SSettingsPath} from '../SSettingsPath'

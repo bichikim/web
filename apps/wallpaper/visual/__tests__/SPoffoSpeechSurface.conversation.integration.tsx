@@ -9,15 +9,15 @@ import {createModelProgress} from '../../src/features/inference/create-model-pro
 import {useWidgetSpeech} from '../../src/features/speech/use-widget-speech'
 import {useVoice} from '../../src/features/voice/use-voice'
 import type {VoiceMessage} from '../../src/features/voice/text'
-import type {VoiceStatus} from '../../src/features/voice/readout'
-import {startSpeechTurn} from '../../src/features/dictation/start-speech-turn'
+import type {VoiceStatus} from '@winter-love/voice-readout/readout'
+import {startSpeechTurn} from '@winter-love/speech-input/start-speech-turn'
 import {transcribeAudio} from '../../src/features/dictation/transcribe-audio'
 import 'virtual:uno.css'
 
 vi.mock('../../src/features/inference/create-local-inference', () => ({
   createLocalInference: vi.fn(),
 }))
-vi.mock('../../src/features/dictation/start-speech-turn', () => ({startSpeechTurn: vi.fn()}))
+vi.mock('@winter-love/speech-input/start-speech-turn', () => ({startSpeechTurn: vi.fn()}))
 vi.mock('../../src/features/dictation/transcribe-audio', () => ({transcribeAudio: vi.fn()}))
 vi.mock('../../src/features/voice/use-voice', () => ({useVoice: vi.fn()}))
 vi.mock('../../src/features/semantics/use-semantic-input', () => ({useSemanticInput: vi.fn()}))

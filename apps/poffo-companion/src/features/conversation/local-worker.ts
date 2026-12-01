@@ -1,4 +1,4 @@
-import type {ConversationMessage} from '@apps/wallpaper/features/inference/types'
+import type {ConversationMessage} from '@winter-love/character-conversation'
 import {type DeviceModel, prepareModel} from './device-model'
 
 const MAXIMUM_PROMPT_TOKENS = 1536

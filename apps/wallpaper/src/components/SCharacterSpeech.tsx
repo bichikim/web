@@ -1,9 +1,9 @@
 import {localizeMessage, text as uiText} from '../features/localization'
 
 import {createMemo, createSignal, type JSX, Show} from 'solid-js'
-import type {useCharacterConversation} from '../features/conversation/use-character-conversation'
+import type {useCharacterConversation} from '@winter-love/character-conversation'
 import {type SpeechAnchor, type SpeechPoint, useSpeechMinimumHeight} from '../features/speech'
-import type {VoiceStatus} from '../features/voice/readout'
+import type {VoiceStatus} from '@winter-love/voice-readout/readout'
 import type {transcribeAudio} from '../features/dictation/transcribe-audio'
 import {SSpeechFrame} from './SSpeechFrame'
 import {SSpeechMarkdown} from './SSpeechMarkdown'

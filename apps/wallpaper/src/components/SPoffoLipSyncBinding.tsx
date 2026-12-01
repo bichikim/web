@@ -2,9 +2,9 @@ import {interfaceLanguage, text as uiText} from '../features/localization'
 import {parameterName} from '../features/builtin-assets/parameter-name'
 import type {LipSyncShape} from '@winter-love/wallpaper/settings/lipsync'
 import type {PoffoTrackingBinding} from '@winter-love/wallpaper/settings/tracking'
-import type {TrackingParameter} from '../features/tracking/types'
-import {resolveLipSyncParameter} from '../features/lipsync/parameters'
-import {resolveMouthPair} from '../features/lipsync/mouth-pair'
+import type {TrackingParameter} from '@winter-love/poffo-player/tracking/types'
+import {resolveLipSyncParameter} from '@winter-love/poffo-player/lipsync/parameters'
+import {resolveMouthPair} from '@winter-love/poffo-player/lipsync/mouth-pair'
 import {SSelect} from './SSelect'
 
 interface SPoffoLipSyncBindingProps {

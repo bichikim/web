@@ -1,149 +1,18 @@
-import type {SynthesisReply, SynthesisRequest} from './protocol'
-import type {PoffoVoice} from '@winter-love/wallpaper/settings/voice'
-import type {VoiceStatus} from './readout'
-import type {LipSyncCue} from '../lipsync/types'
 import {Channel, convertFileSrc, invoke, isTauri} from '@tauri-apps/api/core'
+import {createSynthesis as createSupertonicSynthesis} from '@winter-love/supertonic/create-synthesis'
+import type {SynthesisClient} from '@winter-love/voice-readout/synthesis'
 
-export interface VoiceAudio {
-  readonly text?: string
-  readonly sampleRate: number
-  readonly samples: Float32Array
-  readonly shapeCues?: readonly LipSyncCue[]
-}
-export interface VoiceOutput {
-  readonly status: (value: VoiceStatus) => void
-  readonly audio?: (audio: VoiceAudio) => void
-}
-export interface SynthesisClient {
-  readonly dispose: () => void
-  readonly generate: (
-    text: string,
-    voice: PoffoVoice,
-    signal: AbortSignal,
-    observer: VoiceOutput,
-  ) => Promise<VoiceAudio>
-}
-/** Owns one resident worker; cancellation drops obsolete output while retaining loaded model sessions. */
-export const createSynthesis = (): SynthesisClient => {
-  let worker: Worker | null = null
-  let nextId = 0
-  let disposed = false
-  let cancel: (() => void) | null = null
-  let prepared: {model: PoffoVoice['model']; path: string} | null = null
-  const reset = () => {
-    worker?.terminate()
-    worker = null
-  }
-  return {
-    dispose: () => {
-      disposed = true
-      cancel?.()
-      reset()
-    },
-    generate: async (text, voice, signal, observer) => {
-      const {status} = observer
-      signal.throwIfAborted()
-      if (cancel !== null) {
-        throw new Error('음성을 생성 중이에요.')
-      }
-      if (disposed) {
-        throw new Error('음성 재생이 종료됐어요.')
-      }
-      const runtime =
-        worker ?? new Worker(new URL('./worker.ts', import.meta.url), {type: 'module'})
-      worker = runtime
-      const settings = {...voice}
-      nextId += 1
-      const id = nextId
-      const audio = await new Promise<Extract<SynthesisReply, {type: 'audio'}>>(
-        (resolve, reject) => {
-          const clean = () => {
-            runtime.removeEventListener('message', receive)
-            runtime.removeEventListener('error', fail)
-            runtime.removeEventListener('messageerror', fail)
-            signal.removeEventListener('abort', abort)
-            cancel = null
-          }
-          const abort = () => {
-            clean()
-            runtime.postMessage({id, type: 'cancel'})
-            reject(signal.reason ?? new DOMException('Cancelled', 'AbortError'))
-          }
-          cancel = abort
-          const fail = () => {
-            clean()
-            reset()
-            reject(new Error('음성 모델을 불러올 수 없어요.'))
-          }
-          const receive = (event: MessageEvent<SynthesisReply>) => {
-            const message = event.data
-            if (message.id !== id) {
-              return
-            }
-            if (message.type === 'status') {
-              status(message.status)
-            } else {
-              clean()
-              if (message.type === 'error') {
-                reject(new Error(message.message))
-              } else {
-                resolve(message)
-              }
-            }
-          }
-          runtime.addEventListener('message', receive)
-          runtime.addEventListener('error', fail)
-          runtime.addEventListener('messageerror', fail)
-          signal.addEventListener('abort', abort, {once: true})
-          const send = (modelPath?: string) => {
-            if (cancel !== abort) {
-              return
-            }
-            try {
-              runtime.postMessage({
-                id,
-                text,
-                type: 'generate',
-                voice: settings,
-                ...(modelPath === undefined ? {} : {modelPath}),
-              } satisfies SynthesisRequest)
-            } catch (cause) {
-              clean()
-              reset()
-              reject(cause)
-            }
-          }
-          if (!isTauri() || import.meta.env.VITE_POFFO_COMPANION === 'true') {
-            send()
-            return
-          }
-          if (prepared?.model === settings.model) {
-            send(prepared.path)
-            return
-          }
-          const downloading = new Channel<null>()
-          downloading.onmessage = () => {
-            if (cancel === abort) {
-              status('download')
-            }
-          }
-          invoke<string>('prepare_voice_model', {downloading, model: settings.model})
-            .then((path) => {
-              if (cancel === abort) {
-                prepared = {model: settings.model, path: `${convertFileSrc(path)}/`}
-                send(prepared.path)
-              }
-            })
-            .catch((cause: unknown) => {
-              if (cancel === abort) {
-                clean()
-                reject(new Error('음성 모델을 준비하지 못했어요. 다시 시도해 주세요.', {cause}))
-              }
-            })
-        },
-      )
-      signal.throwIfAborted()
-      return {...audio, text}
-    },
-  }
-}
+export type {SynthesisClient, VoiceAudio, VoiceOutput} from '@winter-love/voice-readout/synthesis'
+
+export const createSynthesis = (): SynthesisClient =>
+  createSupertonicSynthesis(
+    isTauri()
+      ? {
+          async prepareModel({model, onDownload}) {
+            const downloading = new Channel<null>(onDownload)
+            const path = await invoke<string>('prepare_voice_model', {downloading, model})
+            return `${convertFileSrc(path)}/`
+          },
+        }
+      : {},
+  )

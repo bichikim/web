@@ -1,0 +1,18 @@
+{
+  "name": "@winter-love/poffo-player",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "dependencies": {
+    "@winter-love/puppet": "workspace:*",
+    "@winter-love/vision-tracking": "workspace:*",
+    "@winter-love/wallpaper": "workspace:*"
+  },
+  "peerDependencies": {
+    "solid-js": "catalog:"
+  }
+}

@@ -1,4 +1,4 @@
-import type {CharacterConversationProvider} from '@apps/wallpaper/features/conversation/use-character-conversation'
+import type {CharacterConversationProvider} from '@winter-love/character-conversation'
 
 interface LocalReply {
   readonly notice?: string

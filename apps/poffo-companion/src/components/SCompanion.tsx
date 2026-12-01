@@ -1,11 +1,12 @@
 import {createSignal, Show} from 'solid-js'
-import {SPoffoCamera} from '@apps/wallpaper/components/SPoffoCamera'
-import type {FacePosition} from '@apps/wallpaper/features/tracking/types'
-import {SCharacterSpeech} from '@apps/wallpaper/components/SCharacterSpeech'
-import {usePuppet} from '@apps/wallpaper/features/background/use-puppet'
-import {useCharacterConversation} from '@apps/wallpaper/features/conversation/use-character-conversation'
-import {useVoice} from '@apps/wallpaper/features/voice/use-voice'
-import {useSpeechLipSync} from '@apps/wallpaper/features/lipsync/use-speech-lipsync'
+import {SPoffoCamera} from './camera/SPoffoCamera'
+import type {FacePosition} from '@winter-love/vision-tracking'
+import {SCharacterSpeech} from './conversation/SCharacterSpeech'
+import {usePoffoPlayer} from '@winter-love/poffo-player'
+import {useCharacterConversation} from '@winter-love/character-conversation'
+import {useVoice} from '@winter-love/voice-readout/use-voice'
+import {createCompanionVoiceClient} from '../features/voice/client'
+import {useSpeechLipSync} from '@winter-love/poffo-player/lipsync/use-speech-lipsync'
 import {useLibrary, useWidget} from '../features/library'
 import {cloudProvider, createLocalProvider, useTranscription} from '../features/conversation'
 import {SCompanionSettings} from './SCompanionSettings'
@@ -25,11 +26,12 @@ const useConversationSession = (reset: () => void) => {
   return {key, reset: resetSession}
 }
 
+const usesCamera = (tracking?: string) => tracking === 'camera' || tracking === 'camera-pose'
+
 export const SCompanion = () => {
   const library = useLibrary()
   const id = () => library.selected().id
   const widget = useWidget(id)
-  const settings = widget.settings
   const [canvas, setCanvas] = createSignal<HTMLCanvasElement | null>(null)
   const [face, setFace] = createSignal<FacePosition | null>(null)
   const [cameraError, setCameraError] = createSignal<string | null>(null)
@@ -41,23 +43,26 @@ export const SCompanion = () => {
   const transcribe = useTranscription()
   const [recording, setRecording] = createSignal(false)
   const chat = useCharacterConversation({
-    provider: () => (settings().mode === 'cloud' ? cloudProvider : local),
+    provider: () => (widget.settings().mode === 'cloud' ? cloudProvider : local),
     recording,
     widgetId: id,
   })
-  const speech = () => settings().speech
+  const speech = () => widget.settings().speech
   const session = useConversationSession(chat.reset)
   const lipsync = useSpeechLipSync({message: chat.message, speech, widgetId: id})
-  const voice = useVoice({message: chat.message, onShape: lipsync.audioShape, speech})
-  const character = usePuppet({
+  const voice = useVoice(
+    {message: chat.message, onShape: lipsync.audioShape, speech},
+    createCompanionVoiceClient,
+  )
+  const character = usePoffoPlayer({
     assetId: id,
     ...companionPresentation,
     canvas,
-    lipsync: () => settings().speech.lipsync,
+    lipsync: () => speech().lipsync,
     lipsyncId: id,
     load: library.load,
     localFace: face,
-    motionId: () => settings().motionId,
+    motionId: () => widget.settings().motionId,
     onError: (cause) => {
       console.error('Poffo Companion rendering failed', cause)
       setError('캐릭터를 그릴 수 없어요. 설정에서 다른 캐릭터를 선택해 주세요.')
@@ -66,9 +71,9 @@ export const SCompanion = () => {
       setMotions(ids)
       setError(null)
     },
-    touch: () => settings().speech.touch,
-    tracking: () => settings().tracking,
-    trackingBindings: () => settings().trackingBindings,
+    touch: () => speech().touch,
+    tracking: () => widget.settings().tracking,
+    trackingBindings: () => widget.settings().trackingBindings,
   })
   const handleCameraError = () => {
     setCameraError('카메라를 열 수 없어요. Android 앱 권한을 확인해 주세요.')
@@ -91,8 +96,8 @@ export const SCompanion = () => {
         </button>
       </header>
       <SPoffoCamera
-        enabled={() => settings().tracking === 'camera' || settings().tracking === 'camera-pose'}
-        pose={() => settings().tracking === 'camera-pose'}
+        enabled={() => usesCamera(widget.settings().tracking)}
+        pose={() => widget.settings().tracking === 'camera-pose'}
         onPoint={setFace}
         onError={handleCameraError}
       />
@@ -128,17 +133,15 @@ export const SCompanion = () => {
       </section>
       <section class="box-border mx-auto w-full max-w-xl px-3 pb-3">
         <Show keyed when={speech().enabled && speech().showCharacter !== false && session.key()}>
-          <div class="[--speech-height:100%] [&_[data-speech-body]]:max-h-[35dvh]">
-            <SCharacterSpeech
-              chat={chat}
-              transcribe={transcribe}
-              onRecording={setRecording}
-              wrap={speech().wrap ?? true}
-              voiceState={voice.status()}
-              voiceNotice={voice.error() ?? undefined}
-              onVoiceToggle={voice.available() ? voice.toggle : undefined}
-            />
-          </div>
+          <SCharacterSpeech
+            chat={chat}
+            transcribe={transcribe}
+            onRecording={setRecording}
+            wrap={speech().wrap ?? true}
+            voiceState={voice.status()}
+            voiceNotice={voice.error() ?? undefined}
+            onVoiceToggle={voice.available() ? voice.toggle : undefined}
+          />
         </Show>
       </section>
       <dialog

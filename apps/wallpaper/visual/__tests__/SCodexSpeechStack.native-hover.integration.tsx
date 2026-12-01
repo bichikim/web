@@ -3,7 +3,7 @@ import {afterEach, expect, test, vi} from 'vitest'
 import {invoke, isTauri} from '@tauri-apps/api/core'
 import {getCurrentWebviewWindow} from '@tauri-apps/api/webviewWindow'
 import {SCodexSpeechStack} from '../../src/components/SCodexSpeechStack'
-import type {CursorPosition} from '../../src/features/tracking/types'
+import type {CursorPosition} from '@winter-love/poffo-player/tracking/types'
 import 'virtual:uno.css'
 
 vi.mock('@tauri-apps/api/core', async (original) => ({

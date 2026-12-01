@@ -3,7 +3,7 @@ import {
   type LibraryRepository,
 } from '@winter-love/wallpaper/settings/library-repository'
 import type {PoffoWidget} from '@winter-love/wallpaper/settings/library-model'
-import {builtinConnectionProfile} from '../connection-profiles/builtin-profile'
+import {builtinConnectionProfile} from '@winter-love/wallpaper/settings/builtin/profile'
 import {migrateSemanticActions} from '../connection-profiles/migrate-semantic-actions'
 import {isolateHairTouch} from './isolate-hair-touch'
 import {migrateAgentActions} from '../connection-profiles/migrate-agent-actions'

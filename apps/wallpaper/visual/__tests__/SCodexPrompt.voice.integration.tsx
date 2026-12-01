@@ -3,11 +3,11 @@ import {afterEach, expect, test, vi} from 'vitest'
 import {page, userEvent} from 'vitest/browser'
 import speechUrl from '../../../wallpaper-web/public/speech/overview/audio.mp3?url'
 import {SCodexPrompt} from '../../src/components/SCodexPrompt'
-import {startSpeechTurn} from '../../src/features/dictation/start-speech-turn'
+import {startSpeechTurn} from '@winter-love/speech-input/start-speech-turn'
 import {transcribeAudio} from '../../src/features/dictation/transcribe-audio'
 import 'virtual:uno.css'
 
-vi.mock('../../src/features/dictation/start-speech-turn', () => ({startSpeechTurn: vi.fn()}))
+vi.mock('@winter-love/speech-input/start-speech-turn', () => ({startSpeechTurn: vi.fn()}))
 vi.mock('../../src/features/dictation/transcribe-audio', () => ({transcribeAudio: vi.fn()}))
 afterEach(() => {
   cleanup()
@@ -17,8 +17,8 @@ afterEach(() => {
 
 test('should send after Control+Enter finishes real Silero speech and the final transcript', async () => {
   const actual = await vi.importActual<
-    typeof import('../../src/features/dictation/start-speech-turn')
-  >('../../src/features/dictation/start-speech-turn')
+    typeof import('@winter-love/speech-input/start-speech-turn')
+  >('@winter-love/speech-input/start-speech-turn')
   vi.mocked(startSpeechTurn).mockImplementation(actual.startSpeechTurn)
   const context = new AudioContext()
   const output = context.createMediaStreamDestination()
@@ -74,8 +74,8 @@ test('should send after Control+Enter finishes real Silero speech and the final 
 
 test('should append two real Silero utterances while listening and wait for Codex submission', async () => {
   const actual = await vi.importActual<
-    typeof import('../../src/features/dictation/start-speech-turn')
-  >('../../src/features/dictation/start-speech-turn')
+    typeof import('@winter-love/speech-input/start-speech-turn')
+  >('@winter-love/speech-input/start-speech-turn')
   vi.mocked(startSpeechTurn).mockImplementation(actual.startSpeechTurn)
   const context = new AudioContext()
   const streams: MediaStreamAudioDestinationNode[] = []

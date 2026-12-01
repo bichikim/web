@@ -1,8 +1,7 @@
 import {type Accessor, createEffect, createSignal, onCleanup, untrack} from 'solid-js'
 import {emit} from '@tauri-apps/api/event'
 import {isTauri} from '@tauri-apps/api/core'
-import {createCameraSession} from '../features/tracking/create-camera-session'
-import type {FacePosition} from '../features/tracking/types'
+import {createCameraSession, type FacePosition} from '@winter-love/vision-tracking'
 
 interface SPoffoCameraProps {
   readonly pose?: Accessor<boolean>

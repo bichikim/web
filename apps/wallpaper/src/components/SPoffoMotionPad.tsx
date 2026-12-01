@@ -6,7 +6,7 @@ import {
   TRACKING_LIMITS,
 } from '@winter-love/wallpaper/settings/tracking'
 import {usePointDrag} from '../features/tracking/use-point-drag'
-import type {TrackingPoint} from '../features/tracking/types'
+import type {TrackingPoint} from '@winter-love/vision-tracking'
 import {SPoffoMotionCoordinates} from './SPoffoMotionCoordinates'
 
 interface SPoffoMotionPadProps {

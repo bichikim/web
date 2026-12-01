@@ -8,7 +8,7 @@ import {useMicrophoneLipSync} from '../../src/features/lipsync/use-microphone-li
 import {type LipSyncFrame, subscribeLipSync} from '../../src/features/lipsync/channel'
 import {SPoffoMicrophoneSettings} from '../../src/components/SPoffoMicrophoneSettings'
 import {subscribeMicrophoneState} from '../../src/features/lipsync/microphone-channel'
-import type {MicrophoneState} from '../../src/features/lipsync/types'
+import type {MicrophoneState} from '@winter-love/poffo-player/lipsync/types'
 
 afterEach(() => {
   cleanup()

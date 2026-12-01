@@ -9,9 +9,9 @@ import {codexConversation} from './codex'
 import {
   type CharacterConversationProvider,
   useCharacterConversation,
-} from './use-character-conversation'
+} from '@winter-love/character-conversation'
 
-export {CHARACTER_SPEECH_ID} from './use-character-conversation'
+export {CHARACTER_SPEECH_ID} from '@winter-love/character-conversation'
 
 interface UseCharacterChatProps {
   /** Selects local inference by default; changing it cancels generation and retains dialogue. */

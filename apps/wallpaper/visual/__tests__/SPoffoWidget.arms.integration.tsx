@@ -6,7 +6,7 @@ import {touchJointChains} from '@winter-love/wallpaper/settings/touch-joint-chai
 import {meshPoint} from '../../../../packages/puppet/src/player/internal/mesh-point'
 import * as playerModule from '@winter-love/puppet/player'
 import * as rendererModule from '../../../../packages/puppet/src/player/rendering/create-player-renderer'
-import {builtinConnectionProfile} from '../../src/features/connection-profiles/builtin-profile'
+import {builtinConnectionProfile} from '@winter-love/wallpaper/settings/builtin/profile'
 import {modelTouchParameters} from '../../src/features/touch'
 import {useWidget} from '../../src/features/poffo/use-widget'
 import {SPoffoWidget} from '../../src/components/SPoffoWidget'
@@ -17,7 +17,7 @@ let ashDocument: playerModule.PreparedPuppetDocument | null = null
 let ashBlob: Blob
 let tick: (deltaTime: number) => void = () => undefined
 // Asset preparation is shared; every interaction still uses the actual validated model and renderer.
-vi.mock('../../src/features/background/use-puppet-document', () => ({
+vi.mock('@winter-love/poffo-player/use-puppet-document', () => ({
   usePuppetDocument: () => ({document: () => ashDocument, ready: () => ashDocument !== null}),
 }))
 beforeAll(async () => {

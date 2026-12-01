@@ -7,7 +7,7 @@ import {
   type AgentStateBinding,
   type AgentStateBindings,
 } from '@winter-love/wallpaper/settings/agent-state'
-import type {TrackingParameter} from '../features/tracking/types'
+import type {TrackingParameter} from '@winter-love/poffo-player/tracking/types'
 import {useAgentSignals} from '../features/agent-state/use-agent-signals'
 import type {CharacterAction} from '../features/semantics/types'
 import {SPoffoStateBinding} from './SPoffoStateBinding'

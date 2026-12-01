@@ -2,7 +2,7 @@ import {localizeMessage, text as uiText} from '../features/localization'
 
 import {Show} from 'solid-js'
 import type {PoffoWidget} from '@winter-love/wallpaper/settings/library-model'
-import type {TrackingParameter} from '../features/tracking/types'
+import type {TrackingParameter} from '@winter-love/poffo-player/tracking/types'
 import {useConnectionProfiles} from '../features/connection-profiles'
 import {SFileInput} from './SFileInput'
 import type {CharacterAction} from '../features/semantics/types'

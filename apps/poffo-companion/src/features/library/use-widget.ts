@@ -6,7 +6,7 @@ import {
   type PoffoWidget,
 } from '@winter-love/wallpaper/settings/library-model'
 import {DEFAULT_POFFO_VOICE} from '@winter-love/wallpaper/settings/voice'
-import {builtinConnectionProfile} from '@apps/wallpaper/features/connection-profiles/builtin-profile'
+import {builtinConnectionProfile} from '@winter-love/wallpaper/settings/builtin/profile'
 import {poffoBindingsSchema, poffoTrackingSchema} from '@winter-love/wallpaper/settings/tracking'
 import type {ConversationMode} from '../conversation'
 
@@ -46,6 +46,8 @@ const readSettings = (id: string): CharacterSettings => {
     }
     const mode = 'mode' in data && data.mode === 'local' ? 'local' : 'cloud'
     const speech = poffoSpeechSchema.safeParse('speech' in data ? data.speech : undefined)
+    const savedSpeech = speech.data ?? defaults.speech
+    const {voice} = savedSpeech
     const tracking = poffoTrackingSchema.safeParse('tracking' in data ? data.tracking : undefined)
     const bindings = poffoBindingsSchema.safeParse(
       'trackingBindings' in data ? data.trackingBindings : undefined,
@@ -54,7 +56,8 @@ const readSettings = (id: string): CharacterSettings => {
     return {
       mode,
       motionId: typeof motionId === 'string' || motionId === null ? motionId : undefined,
-      speech: speech.data ?? defaults.speech,
+      speech:
+        voice === undefined ? savedSpeech : {...savedSpeech, voice: {...voice, provider: 'local'}},
       tracking: tracking.data,
       trackingBindings: bindings.data ?? defaults.trackingBindings,
     }

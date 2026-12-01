@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./settings/builtin/*.json": "./src/settings/builtin/*.json",
     "./*": "./src/*.ts",
     "./frame-renderer": "./src/frame-renderer/index.ts"
   },

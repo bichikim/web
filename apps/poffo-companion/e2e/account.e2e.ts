@@ -96,6 +96,21 @@ test('should clear the previous conversation before a different account sends a 
   await expect(reply).toHaveText('두 번째 계정의 메시지')
 })
 
+test('should scroll a long reply while keeping the message composer visible', async ({page}) => {
+  await mockCloud(page)
+  await page.goto('/')
+  const composer = page.getByRole('textbox', {name: '캐릭터에게 보낼 메시지'})
+  const text = '긴 답변을 말풍선 안에서 읽어요. '.repeat(100).trimEnd()
+  await composer.fill(text)
+  await page.getByRole('button', {exact: true, name: '보내기'}).click()
+  const reply = page.getByRole('region', {name: '캐릭터 응답'})
+  await expect(reply).toHaveText(text)
+  await expect
+    .poll(() => reply.evaluate((element) => element.scrollHeight > element.clientHeight))
+    .toBe(true)
+  await expect(composer).toBeInViewport()
+})
+
 test('should send another message after the Korean conversation fills the cloud byte budget', async ({
   page,
 }) => {

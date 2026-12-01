@@ -11,7 +11,7 @@ interface UseMicrophoneShortcutProps {
 /** Receives the native global shortcut in the targeted bubble window without registering extra keys. */
 export const useMicrophoneShortcut = (props: UseMicrophoneShortcutProps) => {
   createEffect(() => {
-    if (!isTauri() || import.meta.env.VITE_POFFO_COMPANION === 'true') {
+    if (!isTauri()) {
       return
     }
     let disposed = false

@@ -3,13 +3,13 @@ import Dexie from 'dexie'
 import {afterEach, expect, test, vi} from 'vitest'
 import {page} from 'vitest/browser'
 import {SSpeechComposer} from '../../src/components/SSpeechComposer'
-import {startSpeechTurn} from '../../src/features/dictation/start-speech-turn'
+import {startSpeechTurn} from '@winter-love/speech-input/start-speech-turn'
 import {transcribeAudio} from '../../src/features/dictation/transcribe-audio'
 import {createDictationPreferences} from '../../src/features/dictation/preferences'
 import 'virtual:uno.css'
 
 vi.mock('../../src/features/dictation/transcribe-audio', () => ({transcribeAudio: vi.fn()}))
-vi.mock('../../src/features/dictation/start-speech-turn', () => ({startSpeechTurn: vi.fn()}))
+vi.mock('@winter-love/speech-input/start-speech-turn', () => ({startSpeechTurn: vi.fn()}))
 vi.mock('../../src/features/dictation/preferences', async () => {
   const actual = await vi.importActual<typeof import('../../src/features/dictation/preferences')>(
     '../../src/features/dictation/preferences',

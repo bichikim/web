@@ -1,6 +1,6 @@
 import {expect, it} from 'vitest'
 import {touchJointChains} from '@winter-love/wallpaper/settings/touch-joint-chains'
-import {builtinConnectionProfile} from '../../connection-profiles/builtin-profile'
+import {builtinConnectionProfile} from '@winter-love/wallpaper/settings/builtin/profile'
 import {jointChainName} from '../joint-chain-name'
 
 const chains = touchJointChains(builtinConnectionProfile('builtin:ash')!.connections.touch)

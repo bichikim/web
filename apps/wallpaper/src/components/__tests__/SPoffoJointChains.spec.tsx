@@ -5,7 +5,7 @@ import {afterAll, afterEach, beforeAll, expect, test, vi} from 'vitest'
 import {DEFAULT_POFFO_TOUCH, type PoffoTouch} from '@winter-love/wallpaper/settings/touch'
 import {SPoffoJointChains} from '../SPoffoJointChains'
 import {touchJointChains} from '@winter-love/wallpaper/settings/touch-joint-chains'
-import {builtinConnectionProfile} from '../../features/connection-profiles/builtin-profile'
+import {builtinConnectionProfile} from '@winter-love/wallpaper/settings/builtin/profile'
 import {interfaceLanguage, nativeLanguage} from '../../features/localization'
 
 afterEach(cleanup)

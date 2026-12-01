@@ -1,25 +1,18 @@
-import {dictationAssets} from '../wallpaper/scripts/dictation-assets.mjs'
+import {dictationAssets} from '@winter-love/speech-input/assets'
 import {fileURLToPath} from 'node:url'
 import {defineConfig, normalizePath, type UserConfig} from 'vite'
-import {
-  prepareTrackingAssets,
-  trackingAssets,
-} from '../wallpaper/scripts/prepare-tracking-assets.mjs'
-import {
-  prepareVoiceAssets,
-  voiceAssets,
-  voiceDirectory,
-  voiceRuntime,
-} from '../wallpaper/scripts/prepare-voice-assets.mjs'
+import {prepareTrackingAssets, trackingAssets} from '@winter-love/vision-tracking/assets'
+import {createVoiceAssets} from '@winter-love/supertonic/assets'
 import solid from 'vite-plugin-solid'
 import UnoCSS from 'unocss/vite'
 import {viteStaticCopy} from 'vite-plugin-static-copy'
 import {PUPPET_THREAD_WORKERS} from '@winter-love/puppet/vite/thread-workers'
 
+const {prepareVoiceAssets, voiceAssets, voiceDirectory, voiceRuntime} = createVoiceAssets()
+
 export default defineConfig(async (): Promise<UserConfig> => {
   await Promise.all([prepareTrackingAssets(), prepareVoiceAssets()])
   return {
-    define: {'import.meta.env.VITE_POFFO_COMPANION': JSON.stringify('true')},
     plugins: [
       UnoCSS(),
       solid(),

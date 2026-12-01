@@ -10,7 +10,8 @@ import type {
   PoffoTrackingBindings,
   PoffoTrackingOptions,
 } from '@winter-love/wallpaper/settings/tracking'
-import {useTracking} from '../use-tracking'
+import {useTracking, type UseTrackingProps} from '@winter-love/poffo-player/tracking/use-tracking'
+import {useDesktopTracking} from '../use-desktop-tracking'
 import {useViewport} from '../use-viewport'
 
 interface TrackingListener {
@@ -73,7 +74,7 @@ test('should add native cursor or camera input and release it on disable', async
     bodyScale: 0.3,
   })
   renderHook(() =>
-    useTracking({
+    useWallpaperTracking({
       bindings: () => ({
         bodyX: {blend: 'add', parameterId: 'ParamBodyAngleX'},
         headX: {blend: 'add'},
@@ -189,7 +190,7 @@ test('should use the actual target surface for camera previews and apply updated
     headLimitX: 30,
   })
   renderHook(() =>
-    useTracking({
+    useWallpaperTracking({
       bindings: () => undefined,
       cameraSurface: surface,
       canvas: () => canvas,
@@ -245,7 +246,7 @@ test('should apply edited centers without input while disabled and release zeroe
     headCenterX: 4,
   })
   renderHook(() =>
-    useTracking({
+    useWallpaperTracking({
       bindings: () => undefined,
       canvas: () => document.createElement('canvas'),
       mode: () => 'off',
@@ -280,7 +281,7 @@ test('should add center displacements and release them when switching to overwri
   const player = {patchParameterBlends: vi.fn()}
   const [bindings, setBindings] = createSignal<PoffoTrackingBindings>({headX: {blend: 'add'}})
   const view = renderHook(() =>
-    useTracking({
+    useWallpaperTracking({
       bindings,
       canvas: () => document.createElement('canvas'),
       mode: () => 'off',
@@ -334,7 +335,7 @@ test('should follow head, eyes and body independently in pose mode and neutraliz
   const patch = vi.fn()
   const [mode, setMode] = createSignal<PoffoTracking>('camera-pose')
   renderHook(() =>
-    useTracking({
+    useWallpaperTracking({
       bindings: () => ({bodyX: {parameterId: 'BodyX'}}),
       canvas: () => document.createElement('canvas'),
       mode,
@@ -397,3 +398,6 @@ test('should follow head, eyes and body independently in pose mode and neutraliz
     GazeX: undefined,
   })
 })
+
+const useWallpaperTracking = (props: UseTrackingProps) =>
+  useTracking({...props, trackingInput: useDesktopTracking(props)})

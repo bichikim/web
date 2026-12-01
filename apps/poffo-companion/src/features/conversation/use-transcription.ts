@@ -1,9 +1,9 @@
 import {onCleanup} from 'solid-js'
-import type {transcribeAudio} from '@apps/wallpaper/features/dictation/transcribe-audio'
+import type {TranscribeAudio} from '@winter-love/speech-input'
 
 const RECOGNITION_ERROR = '기기에서 음성을 인식하지 못했어요. 모델을 다시 준비해 주세요.'
 
-export const useTranscription = (): typeof transcribeAudio => {
+export const useTranscription = (): TranscribeAudio => {
   let worker: Worker | undefined
   let cancelPending: ((reason: unknown) => void) | undefined
   const dispose = () => {

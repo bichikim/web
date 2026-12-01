@@ -1,6 +1,8 @@
 import {invoke, isTauri} from '@tauri-apps/api/core'
-import type {CharacterConversationProvider} from '@apps/wallpaper/features/conversation/use-character-conversation'
-import type {ConversationMessage} from '@apps/wallpaper/features/inference/types'
+import type {
+  CharacterConversationProvider,
+  ConversationMessage,
+} from '@winter-love/character-conversation'
 import {
   COMPANION_CHAT_MAXIMUM_BYTES,
   COMPANION_CHAT_MAXIMUM_MESSAGE_LENGTH,
