@@ -38,6 +38,7 @@ const MAX_HISTORY = 36
 const DEFAULT_REPLAY_PAGE = 4
 const MAX_REPLAY_PAGE = 8
 const FORBIDDEN = 403
+const METHOD_NOT_ALLOWED = 405
 
 export type AgentAccess = z.infer<typeof accessSchema>
 export type AgentReplayAccess = z.infer<typeof replayAccessSchema>
@@ -254,6 +255,11 @@ export async function serveMcp(
     )
     return
   }
+  if (request.method !== 'POST') {
+    response.writeHead(METHOD_NOT_ALLOWED, {Allow: 'POST'})
+    response.end()
+    return
+  }
   const controller = new AbortController()
   const scheme = 'encrypted' in request.socket && request.socket.encrypted ? 'https' : 'http'
   const server = castlineServer(
@@ -268,9 +274,5 @@ export async function serveMcp(
     server.close().catch((error: unknown) => console.error('Castline MCP close', error))
   })
   await server.connect(transport)
-  await transport.handleRequest(
-    request,
-    response,
-    request.method === 'POST' ? await readBody() : undefined,
-  )
+  await transport.handleRequest(request, response, await readBody())
 }

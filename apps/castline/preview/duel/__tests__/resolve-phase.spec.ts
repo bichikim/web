@@ -236,17 +236,41 @@ describe('field and mana interactions', () => {
     expect(shot.fighters.wizard.mana.mana).toBe(next.fighters.wizard.mana.mana)
   })
 
-  it('should refund a canceled casting only after a prepared trap activates', () => {
-    const initial = createDuel()
-    const ready = step(step(initial, cast('arm', 'own-main-canceled')))
+  it.each([
+    [1, 10],
+    [2, 17],
+  ])('should apply all %i active refunds after one casting cancellation', (count, mana) => {
+    const traps = Array.from({length: count}, () => cast('arm', 'own-main-canceled'))
+    const ready = step(step(createDuel(), traps))
     const main = step(ready, cast('meteor', 'enemy', 'center', 'overhead', 'large'))
     const after = step(main, null, cast('wind-interrupt', 'enemy'))
-    expect(after.fighters.wizard.mana.mana).toBe(10)
+
+    expect(after.fighters.wizard.mana.mana).toBe(mana)
+    expect(after.fighters.wizard.traps).toEqual([])
     expect(after.phase).toBe('followUp')
     expect(after.fighters.opponent.hp).toBe(18)
     const next = step(after)
-    expect(next.fighters.wizard.mana.mana).toBe(10)
+    expect(next.fighters.wizard.mana.mana).toBe(mana)
     expect(step(next).fighters.wizard.mana.mana).toBe(MAX_MANA)
+  })
+
+  it('should spend all eligible Wind Surf traps on the same wind damage', () => {
+    const trap = cast('arm', 'wind-surf')
+    const ready = step(step(createDuel(), [trap, trap]))
+    const resolved = step(ready, null, cast('wind-cut', 'enemy', 'left'))
+
+    expect(resolved.fighters.wizard.airborne).toBe(3)
+    expect(resolved.fighters.wizard.traps).toEqual([])
+  })
+
+  it('should spend all eligible overflow traps without duplicating summons in occupied slots', () => {
+    const trap = cast('arm', 'overflowing-mana')
+    const ready = step(step(createDuel(), [trap, trap]))
+    ready.fighters.wizard.mana.mana = 2 * MAX_MANA
+    const resolved = step(ready, cast('fire-bolt', 'enemy'))
+
+    expect(resolved.summons).toHaveLength(4)
+    expect(resolved.fighters.wizard.traps).toEqual([])
   })
 
   it('should record which bolt was redirected and its old and new targets', () => {

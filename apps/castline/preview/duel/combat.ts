@@ -33,6 +33,16 @@ export function recordTrap(combat: Combat, side: Side, trap: string | Trap): boo
   return true
 }
 
+export function recordMatchingTraps(combat: Combat, side: Side, id: keyof typeof TRAPS): number {
+  let activated = 0
+  for (const trap of combat.duel.fighters[side].traps.slice()) {
+    if (trap.id === id && recordTrap(combat, side, trap)) {
+      activated += 1
+    }
+  }
+  return activated
+}
+
 export function killSummons(combat: Combat): void {
   const {duel, events} = combat
   const defeated = duel.summons.filter(({hp}) => hp <= 0)
@@ -115,7 +125,7 @@ export function damageUnit(
       if (
         cast?.element === 'wind' &&
         cast.advanced !== 'lightning' &&
-        recordTrap(combat, id, 'wind-surf')
+        recordMatchingTraps(combat, id, 'wind-surf') > 0
       ) {
         fighter.airborne = 3
       }

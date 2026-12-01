@@ -19,6 +19,7 @@ import {
   heal,
   killSummons,
   landProjectile,
+  recordMatchingTraps,
   recordTrap,
 } from './combat'
 import {applyGround} from './ground'
@@ -227,7 +228,10 @@ function spendMana(combat: Combat, side: Side, costs: Fighter['mana']): void {
   const fighter = duel.fighters[side]
   const payment = describeMana(costs, ELEMENT_NAMES)
   if (payment) {
-    if (fighter.mana.mana >= MAX_MANA * 2 && recordTrap(combat, side, 'overflowing-mana')) {
+    if (
+      fighter.mana.mana >= MAX_MANA * 2 &&
+      recordMatchingTraps(combat, side, 'overflowing-mana') > 0
+    ) {
       for (const position of ADJACENT) {
         addSummon(combat, {
           ...trapBolt(side, duel.serial),
@@ -246,15 +250,17 @@ function spendMana(combat: Combat, side: Side, costs: Fighter['mana']): void {
 }
 
 function refund(combat: Combat, cast: Cast): void {
-  if (!recordTrap(combat, cast.source, 'own-main-canceled')) {
+  const activated = recordMatchingTraps(combat, cast.source, 'own-main-canceled')
+  if (activated === 0) {
     return
   }
   const {duel, events} = combat
   const fighter = duel.fighters[cast.source]
   for (const key of MANA_KEYS) {
-    fighter.mana[key] += cast.paid[key]
+    fighter.mana[key] += cast.paid[key] * activated
   }
-  const extra = Math.floor(Object.values(cast.paid).reduce((sum, amount) => sum + amount, 0) / 2)
+  const extra =
+    activated * Math.floor(Object.values(cast.paid).reduce((sum, amount) => sum + amount, 0) / 2)
   fighter.mana.mana += extra
   if (fighter.mana.mana > MAX_MANA) {
     fighter.overflowUntil = duel.turn + 1
@@ -319,16 +325,6 @@ function resolveCounters(combat: Combat, casts: Cast[]): void {
       support(combat, cast)
     }
   }
-}
-
-function recordMatchingTraps(combat: Combat, side: Side, id: string): number {
-  let activated = 0
-  for (const trap of combat.duel.fighters[side].traps.slice()) {
-    if (trap.id === id && recordTrap(combat, side, trap)) {
-      activated += 1
-    }
-  }
-  return activated
 }
 
 function launchVolleyCopies(combat: Combat, casts: Cast[]): Cast[] {

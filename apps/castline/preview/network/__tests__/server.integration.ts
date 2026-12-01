@@ -169,6 +169,25 @@ it('shares tactic failure admission between HTTP and MCP and still accepts passi
   expect(await skipped.json()).toEqual({ok: true})
 })
 
+it('rejects MCP event streams while allowing stateless tool calls', async () => {
+  const origin = await startServer()
+  const endpoint = new URL('/mcp', origin)
+  const stream = await fetch(endpoint, {
+    headers: {accept: 'text/event-stream'},
+    signal: AbortSignal.timeout(3_000),
+  })
+  expect(stream.status).toBe(405)
+  expect(stream.headers.get('allow')).toBe('POST')
+  expect(await stream.text()).toBe('')
+
+  const agent = new Client({name: 'castline-integration', version: '1.0.0'})
+  await agent.connect(new StreamableHTTPClientTransport(endpoint))
+  onTestFinished(() => agent.close())
+  const {tools} = await agent.listTools()
+  expect(tools.map(({name}) => name)).toContain('wait_for_turn')
+  expect((await agent.callTool({name: 'get_rules'})).isError).toBeFalsy()
+})
+
 it('returns an MCP tool error for an extra wait on the same seat and admits a later wait', async () => {
   const origin = await startServer()
   const created = await fetch(`${origin}/api/rooms`, {method: 'POST'})
