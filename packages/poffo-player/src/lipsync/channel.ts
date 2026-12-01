@@ -1,9 +1,5 @@
 import type {LipSyncMotion, LipSyncPose, LipSyncWeights} from './types'
-import {
-  LIP_SYNC_SHAPES,
-  type LipSyncShape,
-  type LipSyncSource,
-} from '@winter-love/wallpaper/settings/lipsync'
+import {LIP_SYNC_SHAPES, type LipSyncShape, type LipSyncSource} from './settings'
 
 export interface LipSyncFrame {
   readonly widgetId: string

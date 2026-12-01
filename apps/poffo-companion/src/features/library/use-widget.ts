@@ -7,7 +7,7 @@ import {
 } from '@winter-love/wallpaper/settings/library-model'
 import {DEFAULT_POFFO_VOICE} from '@winter-love/wallpaper/settings/voice'
 import {builtinConnectionProfile} from '@winter-love/wallpaper/settings/builtin/profile'
-import {poffoBindingsSchema, poffoTrackingSchema} from '@winter-love/wallpaper/settings/tracking'
+import {poffoBindingsSchema, poffoTrackingSchema} from '@winter-love/poffo-player/tracking/settings'
 import type {ConversationMode} from '../conversation'
 
 const DEFAULT_PROFILE = {

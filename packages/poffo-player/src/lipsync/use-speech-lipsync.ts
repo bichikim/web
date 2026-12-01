@@ -1,8 +1,7 @@
 import type {LipSyncPose, LipSyncWeights} from './types'
-import type {LipSyncShape} from '@winter-love/wallpaper/settings/lipsync'
+import type {LipSyncShape, LipSyncSource} from './settings'
 import {speechShapes} from './speech-shapes'
 import {type Accessor, createEffect, createMemo, onCleanup} from 'solid-js'
-import type {PoffoSpeech} from '@winter-love/wallpaper/settings/library-model'
 import {createLocalLipSyncPublisher} from './channel'
 
 interface VoiceMessage {
@@ -14,7 +13,7 @@ interface VoiceMessage {
 export interface UseSpeechLipSyncProps {
   readonly createPublisher?: typeof createLocalLipSyncPublisher
   readonly widgetId: Accessor<string | undefined>
-  readonly speech: Accessor<PoffoSpeech>
+  readonly source: Accessor<LipSyncSource | undefined>
   readonly message: Accessor<VoiceMessage | null>
 }
 interface TextProgress {
@@ -34,9 +33,8 @@ export const useSpeechLipSync = (props: UseSpeechLipSyncProps) => {
     return id === undefined ? null : (props.createPublisher ?? createLocalLipSyncPublisher)(id)
   })
   const mode = createMemo(() => {
-    const speech = props.speech()
-    const source = speech.lipsync?.source
-    return speech.enabled && (source === 'voice' || source === 'speech') ? source : 'off'
+    const source = props.source()
+    return source === 'voice' || source === 'speech' ? source : 'off'
   })
   const message = createMemo(() => props.message(), null, {
     equals: (first, second) =>

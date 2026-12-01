@@ -1,10 +1,6 @@
 import type {LipSyncWeights} from './types'
-import {LIP_SYNC_MOUTH_POSES, type MouthPose} from '@winter-love/wallpaper/lipsync/mouth-poses'
-import {
-  LIP_SYNC_SHAPES,
-  type LipSyncShape,
-  type PoffoLipSync,
-} from '@winter-love/wallpaper/settings/lipsync'
+import {LIP_SYNC_MOUTH_POSES, type MouthPose} from './mouth-poses'
+import {LIP_SYNC_SHAPES, type LipSyncShape, type PoffoLipSync} from './settings'
 import type {TrackingParameter} from '../tracking/types'
 
 export interface MouthPair {

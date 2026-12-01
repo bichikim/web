@@ -1,5 +1,7 @@
 import type {TrackingPoint} from '@winter-love/vision-tracking'
 
+export type {TrackingPoint} from '@winter-love/vision-tracking'
+
 export interface TrackingViewport {
   readonly x: number
   readonly y: number

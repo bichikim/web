@@ -1,6 +1,6 @@
 import {type Accessor, createSignal, onCleanup} from 'solid-js'
-import {createLibraryRepository} from '@winter-love/wallpaper/settings/library-repository'
-import {DEFAULT_POFFO_LIPSYNC} from '@winter-love/wallpaper/settings/lipsync'
+import {createLibraryRepository} from '../library/repository'
+import {DEFAULT_POFFO_LIPSYNC} from '@winter-love/poffo-player/lipsync/settings'
 import {
   type ConnectionProfile,
   MAX_CONNECTION_BYTES,
@@ -10,8 +10,8 @@ import type {PoffoWidget} from '@winter-love/wallpaper/settings/library-model'
 import type {TrackingParameter} from '@winter-love/poffo-player/tracking/types'
 import {builtinConnectionProfile} from '@winter-love/wallpaper/settings/builtin/profile'
 import type {CharacterAction} from '../semantics/types'
-import {poffoTrackingSchema} from '@winter-love/wallpaper/settings/tracking'
-import {trackingProfile} from '@winter-love/wallpaper/settings/tracking-profile'
+import {poffoTrackingSchema} from '@winter-love/poffo-player/tracking/settings'
+import {trackingProfile} from '@winter-love/poffo-player/tracking/profile'
 
 interface UseConnectionProfilesOptions {
   readonly widget: Accessor<PoffoWidget | undefined>

@@ -1,6 +1,6 @@
 import {formatText} from '../text'
 import {parameterName} from '@winter-love/wallpaper/settings/builtin/parameter-name'
-import type {TouchAxis, TouchParameterBinding} from '@winter-love/wallpaper/settings/touch'
+import type {TouchAxis, TouchParameterBinding} from '@winter-love/poffo-player/touch/settings'
 import type {TouchParameter} from '@winter-love/poffo-player/touch/types'
 import {SSelect} from '../controls/SSelect'
 import {SNumberInput} from '../controls/SNumberInput'

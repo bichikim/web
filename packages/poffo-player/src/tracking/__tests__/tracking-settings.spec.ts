@@ -1,5 +1,5 @@
 import {expect, it} from 'vitest'
-import {poffoBindingsSchema, poffoTrackingOptionsSchema, poffoTrackingSchema} from '../tracking'
+import {poffoBindingsSchema, poffoTrackingOptionsSchema, poffoTrackingSchema} from '../settings'
 
 it('should retain body rotation and speed settings while leaving omitted defaults unset', () => {
   const options = {

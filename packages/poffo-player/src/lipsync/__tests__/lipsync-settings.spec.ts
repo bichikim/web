@@ -1,5 +1,5 @@
 import {expect, it} from 'vitest'
-import {poffoLipSyncSchema} from '../lipsync'
+import {poffoLipSyncSchema} from '../settings'
 
 it('should persist microphone selection and its noise threshold without changing legacy settings', () => {
   const saved = {

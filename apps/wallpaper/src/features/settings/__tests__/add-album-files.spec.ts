@@ -1,7 +1,7 @@
 import {expect, it, vi} from 'vitest'
 import {createMonitorWallpaper} from '@winter-love/wallpaper/settings/model'
 import {DEFAULT_BACKGROUND, type MediaImportRepository} from '@winter-love/wallpaper/model'
-import type {SettingsRepository} from '@winter-love/wallpaper/settings/repository'
+import type {SettingsRepository} from '../repository'
 import {addAlbumFiles} from '../add-album-files'
 
 it('should add imported media to the selected monitor album without losing its earlier selection', async () => {

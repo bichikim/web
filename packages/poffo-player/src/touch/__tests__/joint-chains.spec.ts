@@ -1,6 +1,6 @@
 import {expect, test} from 'vitest'
-import {touchJointChains} from '../touch-joint-chains'
-import {DEFAULT_POFFO_TOUCH} from '../touch'
+import {touchJointChains} from '../joint-chains'
+import {DEFAULT_POFFO_TOUCH} from '../settings'
 
 test('should retain legacy selection and weights while converting joint roles', () => {
   const settings = {

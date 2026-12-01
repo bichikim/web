@@ -1,5 +1,5 @@
 import {z} from 'zod'
-import type {PoffoTrackingBinding} from './tracking'
+import type {PoffoTrackingBinding} from '../tracking/settings'
 
 export const LIP_SYNC_SHAPES = ['a', 'i', 'u', 'e', 'o', 'closed'] as const
 export type LipSyncShape = (typeof LIP_SYNC_SHAPES)[number]

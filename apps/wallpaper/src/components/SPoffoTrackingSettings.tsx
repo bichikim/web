@@ -1,5 +1,5 @@
 import {text as uiText} from '../features/localization'
-import {type PoffoTracking, poffoTrackingSchema} from '@winter-love/wallpaper/settings/tracking'
+import {type PoffoTracking, poffoTrackingSchema} from '@winter-love/poffo-player/tracking/settings'
 import {SSelect} from './SSelect'
 
 interface SPoffoTrackingSettingsProps {

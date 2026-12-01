@@ -1,4 +1,4 @@
-import type {LipSyncShape} from '@winter-love/wallpaper/settings/lipsync'
+import type {LipSyncShape} from './settings'
 
 const VOWELS: readonly LipSyncShape[] = [
   'a',

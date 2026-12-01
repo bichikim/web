@@ -1,7 +1,7 @@
 import {formatText} from '../text'
 import {jointChainName} from '@winter-love/wallpaper/settings/builtin/joint-chain-name'
 import {createMemo, For, Show} from 'solid-js'
-import type {TouchJoint, TouchJointChain} from '@winter-love/wallpaper/settings/touch'
+import type {TouchJoint, TouchJointChain} from '@winter-love/poffo-player/touch/settings'
 import type {TouchParameter} from '@winter-love/poffo-player/touch/types'
 import {jointChainState} from '@winter-love/poffo-player/touch/joint-chain-state'
 import {SPoffoJoint} from './SPoffoJoint'

@@ -1,4 +1,4 @@
-import type {PoffoTouch} from '@winter-love/wallpaper/settings/touch'
+import type {PoffoTouch} from '@winter-love/poffo-player/touch/settings'
 
 const REGIONS = [
   {name: 'FrontLeft', parameters: ['19', '20', '21', '28', '29', '30']},

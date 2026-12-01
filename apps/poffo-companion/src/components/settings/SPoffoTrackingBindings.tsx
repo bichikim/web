@@ -6,7 +6,7 @@ import type {
   PoffoTracking,
   PoffoTrackingBinding,
   PoffoTrackingBindings,
-} from '@winter-love/wallpaper/settings/tracking'
+} from '@winter-love/poffo-player/tracking/settings'
 import {
   resolveTrackingInversion,
   resolveTrackingParameter,

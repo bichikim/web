@@ -1,7 +1,7 @@
 import {expect, it} from 'vitest'
-import {withTrackingProfile} from '../with-tracking-profile'
-import {trackingProfile} from '../tracking-profile'
-import type {PoffoTrackingSettings} from '../tracking'
+import {withTrackingProfile} from '../with-profile'
+import {trackingProfile} from '../profile'
+import type {PoffoTrackingSettings} from '../settings'
 
 it('should replace only the specified mode while keeping its other settings and legacy defaults', () => {
   const settings: PoffoTrackingSettings = {

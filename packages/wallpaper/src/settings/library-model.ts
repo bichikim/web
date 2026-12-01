@@ -2,7 +2,12 @@ import {type RandomActionSettings, randomActionSettingsSchema} from './random-ac
 import {type SemanticBinding, semanticBindingsSchema} from './semantics'
 import {z} from 'zod'
 import {DEFAULT_POFFO_VOICE, type PoffoVoice, poffoVoiceSchema} from './voice'
-import {DEFAULT_POFFO_LIPSYNC, type PoffoLipSync, poffoLipSyncSchema} from './lipsync'
+import {
+  DEFAULT_POFFO_LIPSYNC,
+  type LipSyncSource,
+  type PoffoLipSync,
+  poffoLipSyncSchema,
+} from '@winter-love/poffo-player/lipsync/settings'
 import {type AgentStateBindings, agentStateBindingsSchema} from './agent-state'
 import {backgroundWebsiteUrlSchema} from '../model'
 import type {
@@ -10,9 +15,9 @@ import type {
   PoffoTrackingBindings,
   PoffoTrackingOptions,
   PoffoTrackingProfiles,
-} from './tracking'
+} from '@winter-love/poffo-player/tracking/settings'
 import {type PoffoConversation, poffoConversationSchema} from './conversation'
-import {type PoffoTouch, poffoTouchSchema} from './touch'
+import {type PoffoTouch, poffoTouchSchema} from '@winter-love/poffo-player/touch/settings'
 
 export interface WebsiteVisit {
   readonly url: string
@@ -72,6 +77,8 @@ export const DEFAULT_POFFO_SPEECH: PoffoSpeech = {
   x: 0.9,
   y: 0.05,
 }
+export const speechLipSyncSource = (speech: PoffoSpeech): LipSyncSource | undefined =>
+  speech.enabled ? speech.lipsync?.source : undefined
 export const POFFO_SPEECH_BOUNDS = {maxX: 2, maxY: 1.5, minX: -1, minY: -0.5}
 export const poffoSpeechSchema = z.object({
   agentBindings: agentStateBindingsSchema.optional(),

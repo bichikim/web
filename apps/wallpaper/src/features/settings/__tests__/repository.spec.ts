@@ -2,7 +2,7 @@
 import 'fake-indexeddb/auto'
 import Dexie from 'dexie'
 import {afterEach, expect, it} from 'vitest'
-import {createSettingsRepository} from '@winter-love/wallpaper/settings/repository'
+import {createSettingsRepository} from '../repository'
 import {createMonitorWallpaper} from '@winter-love/wallpaper/settings/model'
 
 const repositories: ReturnType<typeof createSettingsRepository>[] = []

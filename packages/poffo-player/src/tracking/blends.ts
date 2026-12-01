@@ -1,5 +1,5 @@
 import type {PuppetParameterBlend} from '@winter-love/puppet/player'
-import type {PoffoTrackingBindings} from '@winter-love/wallpaper/settings/tracking'
+import type {PoffoTrackingBindings} from './settings'
 import {resolveTrackingParameter, TRACKING_AXES} from './parameters'
 import type {TrackingParameter} from './types'
 

@@ -1263,6 +1263,9 @@ importers:
       '@solidjs/web':
         specifier: 2.0.3
         version: 2.0.3(solid-js@2.0.3)
+      '@winter-love/poffo-player':
+        specifier: workspace:*
+        version: link:../../packages/poffo-player
       '@winter-love/puppet':
         specifier: workspace:*
         version: link:../../packages/puppet
@@ -1596,12 +1599,12 @@ importers:
       '@winter-love/vision-tracking':
         specifier: workspace:*
         version: link:../vision-tracking
-      '@winter-love/wallpaper':
-        specifier: workspace:*
-        version: link:../wallpaper
       solid-js:
         specifier: 'catalog:'
         version: 1.9.14
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.5
 
   packages/puppet:
     dependencies:
@@ -2118,6 +2121,9 @@ importers:
 
   packages/wallpaper:
     dependencies:
+      '@winter-love/poffo-player':
+        specifier: workspace:*
+        version: link:../poffo-player
       '@winter-love/supertonic':
         specifier: workspace:*
         version: link:../supertonic

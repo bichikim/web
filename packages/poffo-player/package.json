@@ -10,7 +10,7 @@
   "dependencies": {
     "@winter-love/puppet": "workspace:*",
     "@winter-love/vision-tracking": "workspace:*",
-    "@winter-love/wallpaper": "workspace:*"
+    "zod": "catalog:"
   },
   "peerDependencies": {
     "solid-js": "catalog:"

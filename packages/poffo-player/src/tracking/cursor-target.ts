@@ -1,10 +1,7 @@
-import {
-  DEFAULT_TRACKING_OPTIONS,
-  type PoffoTrackingOptions,
-} from '@winter-love/wallpaper/settings/tracking'
+import {DEFAULT_TRACKING_OPTIONS, type PoffoTrackingOptions} from './settings'
 import type {TrackingPoint} from '@winter-love/vision-tracking'
 import type {CursorPosition, TrackingViewport} from './types'
-import {cursorResponse} from '@winter-love/wallpaper/tracking/cursor-response'
+import {cursorResponse} from './cursor-response'
 
 interface CursorTargetOptions {
   /** Canvas bounds in CSS pixels within its webview. */

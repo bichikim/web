@@ -1,4 +1,4 @@
-import type {LipSyncShape} from '@winter-love/wallpaper/settings/lipsync'
+import type {LipSyncShape} from './settings'
 
 /** Relative pose contributions, with a total no greater than one. */
 export type LipSyncWeights = Readonly<Partial<Record<LipSyncShape, number>>>

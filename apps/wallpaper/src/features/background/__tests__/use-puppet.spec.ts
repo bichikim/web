@@ -14,7 +14,7 @@ import {
 import {createNativePlayer} from '@winter-love/puppet/native'
 import {SAMPLE_PUPPET_ID} from '@winter-love/poffo-player/constants'
 import {usePuppet} from '../use-puppet'
-import type {PoffoTracking} from '@winter-love/wallpaper/settings/tracking'
+import type {PoffoTracking} from '@winter-love/poffo-player/tracking/settings'
 import {createNativeWidgetBackend} from '../../native-widget'
 
 vi.mock('@winter-love/puppet/player', () => ({

@@ -1,4 +1,4 @@
-import type {PoffoTracking, PoffoTrackingProfile, PoffoTrackingSettings} from './tracking'
+import type {PoffoTracking, PoffoTrackingProfile, PoffoTrackingSettings} from './settings'
 
 /** Resolves one input without borrowing calibration from another input. */
 export const trackingProfile = (

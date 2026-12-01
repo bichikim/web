@@ -3,7 +3,7 @@ import {cleanup, renderHook} from '@solidjs/testing-library'
 import {createSignal} from 'solid-js'
 import {createStore, reconcile} from 'solid-js/store'
 import {afterEach, expect, it, vi} from 'vitest'
-import {DEFAULT_POFFO_TOUCH, type PoffoTouch} from '@winter-love/wallpaper/settings/touch'
+import {DEFAULT_POFFO_TOUCH, type PoffoTouch} from '../settings'
 import {useTouch} from '../use-touch'
 
 const setup = () => {

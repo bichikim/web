@@ -4,7 +4,7 @@ import {
   type PoffoTracking,
   type PoffoTrackingOptions,
   TRACKING_LIMITS,
-} from '@winter-love/wallpaper/settings/tracking'
+} from '@winter-love/poffo-player/tracking/settings'
 import {SPoffoTrackingCenter} from './SPoffoTrackingCenter'
 import {SPoffoTrackingField, type TrackingAdjustmentField} from './SPoffoTrackingField'
 import {SPoffoMotionAdjustment} from './SPoffoMotionAdjustment'

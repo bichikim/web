@@ -1,6 +1,6 @@
 import {expect, test} from 'vitest'
-import {poffoTrackingOptionsSchema} from '../tracking'
-import {resolveTrackingRange} from '../tracking-range'
+import {poffoTrackingOptionsSchema} from '../settings'
+import {resolveTrackingRange} from '../range'
 
 test('should retain legacy symmetric limits and allow independent offset bounds', () => {
   expect(resolveTrackingRange({headLimitX: 8, headLimitY: 3})).toEqual({

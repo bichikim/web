@@ -1,5 +1,5 @@
 import {afterEach, expect, it, vi} from 'vitest'
-import {DEFAULT_POFFO_TOUCH} from '@winter-love/wallpaper/settings/touch'
+import {DEFAULT_POFFO_TOUCH} from '../settings'
 import {tapOffsets} from '../tap-offsets'
 
 afterEach(() => vi.restoreAllMocks())

@@ -1,15 +1,12 @@
 import Dexie from 'dexie'
 import {afterEach, beforeEach, expect, test, vi} from 'vitest'
-import {
-  createLibraryRepository,
-  type LibraryRepository,
-} from '@winter-love/wallpaper/settings/library-repository'
-import {trackingProfile} from '@winter-love/wallpaper/settings/tracking-profile'
+import {createLibraryRepository, type LibraryRepository} from '../../library/repository'
+import {trackingProfile} from '@winter-love/poffo-player/tracking/profile'
 import type {PoffoConnections} from '@winter-love/wallpaper/settings/connections'
 import {builtinConnectionProfile} from '@winter-love/wallpaper/settings/builtin/profile'
 import {createBuiltinLibrary} from '../create-builtin-library'
 
-vi.mock('@winter-love/wallpaper/settings/library-repository', () => ({
+vi.mock('../../library/repository', () => ({
   createLibraryRepository: vi.fn(),
 }))
 
@@ -20,9 +17,9 @@ const releases: (() => void)[] = []
 const operations: Promise<unknown>[] = []
 
 beforeEach(async () => {
-  const actual = await vi.importActual<
-    typeof import('@winter-love/wallpaper/settings/library-repository')
-  >('@winter-love/wallpaper/settings/library-repository')
+  const actual = await vi.importActual<typeof import('../../library/repository')>(
+    '../../library/repository',
+  )
   factory = actual.createLibraryRepository
   vi.mocked(createLibraryRepository).mockImplementation(factory)
 })

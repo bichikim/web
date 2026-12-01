@@ -5,7 +5,7 @@ import {type Accessor, createEffect, createMemo, onCleanup} from 'solid-js'
 import {snapshotTouchSettings} from './snapshot-touch-settings'
 import type {PuppetParameterBlend} from '@winter-love/puppet/player'
 import {createTouchSession, type TouchPlayer, type TouchSession} from './create-touch-session'
-import type {PoffoTouch} from '@winter-love/wallpaper/settings/touch'
+import type {PoffoTouch} from './settings'
 import type {TouchHandlers, TouchParameter, TouchPoint} from './types'
 
 interface UseTouchOptions {

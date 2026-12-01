@@ -10,7 +10,7 @@ import {
 import {isTauri} from '@tauri-apps/api/core'
 import {emitTo, listen} from '@tauri-apps/api/event'
 import {getCurrentWindow} from '@tauri-apps/api/window'
-import type {LipSyncShape} from '@winter-love/wallpaper/settings/lipsync'
+import type {LipSyncShape} from '@winter-love/poffo-player/lipsync/settings'
 
 export type {LipSyncFrame} from '@winter-love/poffo-player/lipsync/channel'
 

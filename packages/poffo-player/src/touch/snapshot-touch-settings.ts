@@ -1,5 +1,5 @@
-import {touchJointChains} from '@winter-love/wallpaper/settings/touch-joint-chains'
-import type {PoffoTouch} from '@winter-love/wallpaper/settings/touch'
+import {touchJointChains} from './joint-chains'
+import type {PoffoTouch} from './settings'
 
 /** Captures each selected binding so in-place settings updates start a new touch session. */
 export const snapshotTouchSettings = (settings: PoffoTouch | undefined): PoffoTouch | undefined => {

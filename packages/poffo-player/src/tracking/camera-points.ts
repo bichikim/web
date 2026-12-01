@@ -1,7 +1,4 @@
-import {
-  DEFAULT_TRACKING_OPTIONS,
-  type PoffoTrackingOptions,
-} from '@winter-love/wallpaper/settings/tracking'
+import {DEFAULT_TRACKING_OPTIONS, type PoffoTrackingOptions} from './settings'
 import {createCameraTarget} from './camera-target'
 import type {FacePosition, TrackingPoint} from '@winter-love/vision-tracking'
 import type {CameraSurface} from './types'

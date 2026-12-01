@@ -1,4 +1,4 @@
-import {smoothTrackingPoint} from '@winter-love/wallpaper/tracking/smooth-point'
+import {smoothTrackingPoint} from './smooth-point'
 import type {TrackingPoint} from '@winter-love/vision-tracking'
 
 interface CreateTrackingFollowerOptions {

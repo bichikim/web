@@ -3,12 +3,9 @@ import {
   type PoffoTracking,
   type PoffoTrackingBindings,
   type PoffoTrackingOptions,
-} from '@winter-love/wallpaper/settings/tracking'
-import {resolveTrackingRange} from '@winter-love/wallpaper/settings/tracking-range'
-import {
-  resolveTrackingResponse,
-  TRACKING_RESPONSE_FIELDS,
-} from '@winter-love/wallpaper/settings/tracking-response'
+} from './settings'
+import {resolveTrackingRange} from './range'
+import {resolveTrackingResponse, TRACKING_RESPONSE_FIELDS} from './response'
 import {POSE_ROTATION_DEGREES, type TrackingPoint} from '@winter-love/vision-tracking'
 import {type TrackingParameter} from './types'
 

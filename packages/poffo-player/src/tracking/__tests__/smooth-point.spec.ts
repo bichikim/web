@@ -1,5 +1,5 @@
 import {expect, test} from 'vitest'
-import {smoothTrackingPoint} from '@winter-love/wallpaper/tracking/smooth-point'
+import {smoothTrackingPoint} from '../smooth-point'
 
 test('should apply follow speed after bounding frame time and retain the target without overshooting', () => {
   const start = {x: 0, y: 0}

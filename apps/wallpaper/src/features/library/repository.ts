@@ -1,10 +1,16 @@
-import {type PoffoConnections, poffoConnectionsSchema} from './connections'
-import {toggleMenuAction} from './toggle-menu-action'
-import {type ConnectionUpdateMode, mergeConnections} from './merge-connections'
-import {withTrackingProfile} from './with-tracking-profile'
+import {
+  type PoffoConnections,
+  poffoConnectionsSchema,
+} from '@winter-love/wallpaper/settings/connections'
+import {toggleMenuAction} from '@winter-love/wallpaper/settings/toggle-menu-action'
+import {
+  type ConnectionUpdateMode,
+  mergeConnections,
+} from '@winter-love/wallpaper/settings/merge-connections'
+import {withTrackingProfile} from '@winter-love/poffo-player/tracking/with-profile'
 import Dexie, {liveQuery, type Table, type Transaction} from 'dexie'
-import {DEFAULT_POFFO_VOICE, poffoVoiceSchema} from './voice'
-import {DEFAULT_POFFO_LIPSYNC} from './lipsync'
+import {DEFAULT_POFFO_VOICE, poffoVoiceSchema} from '@winter-love/wallpaper/settings/voice'
+import {DEFAULT_POFFO_LIPSYNC} from '@winter-love/poffo-player/lipsync/settings'
 import {
   poffoBindingsSchema,
   type PoffoTracking,
@@ -13,7 +19,7 @@ import {
   poffoTrackingOptionsSchema,
   type PoffoTrackingProfile,
   poffoTrackingSchema,
-} from './tracking'
+} from '@winter-love/poffo-player/tracking/settings'
 import {
   DEFAULT_POFFO_SPEECH,
   poffoMotionSchema,
@@ -30,7 +36,7 @@ import {
   widgetPositionSchema,
   type WidgetSize,
   widgetSizeSchema,
-} from './library-model'
+} from '@winter-love/wallpaper/settings/library-model'
 
 interface LibraryDatabase extends Dexie {
   readonly history: Table<WebsiteVisit, string>

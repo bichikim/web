@@ -1,4 +1,4 @@
-import {DEFAULT_TRACKING_OPTIONS, type PoffoTrackingOptions} from './tracking'
+import {DEFAULT_TRACKING_OPTIONS, type PoffoTrackingOptions} from './settings'
 
 export interface TrackingRange {
   readonly minX: number

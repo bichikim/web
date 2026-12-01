@@ -1,7 +1,7 @@
 import {text as uiText} from '../features/localization'
 import {SPoffoWidgetNavigation} from './SPoffoWidgetNavigation'
 import {SPoffoDialogueSettings} from './SPoffoDialogueSettings'
-import type {PoffoTouch} from '@winter-love/wallpaper/settings/touch'
+import type {PoffoTouch} from '@winter-love/poffo-player/touch/settings'
 import {
   type Accessor,
   createDeferred,
@@ -21,7 +21,7 @@ import type {
   PoffoTracking,
   PoffoTrackingBindings,
   PoffoTrackingOptions,
-} from '@winter-love/wallpaper/settings/tracking'
+} from '@winter-love/poffo-player/tracking/settings'
 import type {WallpaperController} from '../features/settings'
 import type {WallpaperLibraryController} from '../features/library'
 import {widgetCameraSurface} from '../features/poffo/widget-camera-surface'
@@ -35,7 +35,7 @@ import {SettingsNavigationContext} from '../features/settings-navigation'
 import {SPreviewWindow} from './SPreviewWindow'
 import {SPoffoWidgetControls} from './SPoffoWidgetControls'
 import {SSettingsContent} from './SSettingsContent'
-import {trackingProfile} from '@winter-love/wallpaper/settings/tracking-profile'
+import {trackingProfile} from '@winter-love/poffo-player/tracking/profile'
 
 const DEFAULT_SIZE = {height: 420, width: 320}
 interface SPoffoWidgetEditorProps {

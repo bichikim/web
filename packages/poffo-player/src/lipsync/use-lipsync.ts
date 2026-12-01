@@ -1,11 +1,7 @@
 import {frameValues} from './frame-values'
 import {type Accessor, createEffect, createMemo, onCleanup} from 'solid-js'
 import type {Player} from '@winter-love/puppet/player'
-import {
-  DEFAULT_POFFO_LIPSYNC,
-  LIP_SYNC_SHAPES,
-  type PoffoLipSync,
-} from '@winter-love/wallpaper/settings/lipsync'
+import {DEFAULT_POFFO_LIPSYNC, LIP_SYNC_SHAPES, type PoffoLipSync} from './settings'
 import type {TrackingParameter} from '../tracking/types'
 import {type LipSyncFrame, type SubscribeLipSync, subscribeLocalLipSync} from './channel'
 import {lipSyncValue, resolveLipSyncParameter} from './parameters'

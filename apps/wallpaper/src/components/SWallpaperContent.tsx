@@ -10,7 +10,7 @@ import {SWebsiteSettings} from './SWebsiteSettings'
 import type {WallpaperLibraryController} from '../features/library'
 import {SPoffoPositionSettings} from './SPoffoPositionSettings'
 import {SPoffoTrackingSettings} from './SPoffoTrackingSettings'
-import type {PoffoTracking} from '@winter-love/wallpaper/settings/tracking'
+import type {PoffoTracking} from '@winter-love/poffo-player/tracking/settings'
 
 const MODES: readonly {readonly value: WallpaperContent['mode']; readonly label: string}[] = [
   {

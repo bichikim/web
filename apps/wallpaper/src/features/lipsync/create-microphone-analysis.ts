@@ -1,5 +1,5 @@
 import {analyzeVowels, measureVoiceLevel} from '@winter-love/puppet/player'
-import {LIP_SYNC_SHAPES, type LipSyncShape} from '@winter-love/wallpaper/settings/lipsync'
+import {LIP_SYNC_SHAPES, type LipSyncShape} from '@winter-love/poffo-player/lipsync/settings'
 import type {VoiceAudio} from '../voice/synthesis'
 import type {LipSyncWeights} from '@winter-love/poffo-player/lipsync/types'
 

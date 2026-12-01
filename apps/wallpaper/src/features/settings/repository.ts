@@ -1,5 +1,5 @@
 import Dexie, {liveQuery, type Table} from 'dexie'
-import {type MonitorWallpaper, monitorWallpaperSchema} from './model'
+import {type MonitorWallpaper, monitorWallpaperSchema} from '@winter-love/wallpaper/settings/model'
 
 export interface PuppetAsset {
   readonly id: string

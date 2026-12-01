@@ -3,7 +3,7 @@ import {
   DEFAULT_POFFO_TOUCH,
   type PoffoTouch,
   TOUCH_LIMITS,
-} from '@winter-love/wallpaper/settings/touch'
+} from '@winter-love/poffo-player/touch/settings'
 import {SSwitch} from '../controls/SSwitch'
 import {SNumberInput} from '../controls/SNumberInput'
 

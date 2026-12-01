@@ -1,4 +1,4 @@
-import type {PoffoTouch} from '@winter-love/wallpaper/settings/touch'
+import type {PoffoTouch} from './settings'
 import type {TouchParameter} from './types'
 
 interface TapOffsetsOptions {

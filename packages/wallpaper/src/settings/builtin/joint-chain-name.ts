@@ -1,4 +1,4 @@
-import type {TouchJointChain} from '../touch'
+import type {TouchJointChain} from '@winter-love/poffo-player/touch/settings'
 import ash from './ash.json'
 
 const names = new Map(ash.connections.touch.chains.map(({id, name}) => [id, name]))

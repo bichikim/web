@@ -1,6 +1,6 @@
 import {expect, it} from 'vitest'
-import {trackingProfile} from '../tracking-profile'
-import type {PoffoTrackingSettings} from '../tracking'
+import {trackingProfile} from '../profile'
+import type {PoffoTrackingSettings} from '../settings'
 
 it('should select mode-specific options and bindings without merging another mode', () => {
   const settings: PoffoTrackingSettings = {

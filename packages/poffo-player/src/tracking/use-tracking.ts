@@ -5,7 +5,7 @@ import {
   type PoffoTracking,
   type PoffoTrackingBindings,
   type PoffoTrackingOptions,
-} from '@winter-love/wallpaper/settings/tracking'
+} from './settings'
 import {
   createTrackingCenters,
   createTrackingParameters,

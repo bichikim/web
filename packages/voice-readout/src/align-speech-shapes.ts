@@ -1,5 +1,5 @@
 // oxlint-disable no-await-in-loop -- Yield between bounded batches of acoustic frames.
-import type {LipSyncShape} from '@winter-love/wallpaper/settings/lipsync'
+import type {LipSyncShape} from '@winter-love/poffo-player/lipsync/settings'
 import type {LipSyncCue, LipSyncWeights} from '@winter-love/poffo-player/lipsync/types'
 import {speechShapes} from '@winter-love/poffo-player/lipsync/speech-shapes'
 import type {VoiceAudio} from './synthesis'

@@ -1,7 +1,7 @@
 import {
   MOUTH_REST_THRESHOLD,
   VISEME_MOUTH_POSES as POSES,
-} from '@winter-love/wallpaper/lipsync/mouth-poses'
+} from '@winter-love/poffo-player/lipsync/mouth-poses'
 import {createVisemeTrack, getCoarticulatedVisemeAtTime} from '@winter-love/supertonic/visemes'
 import type {MouthPose, SpeechAudio} from './types'
 

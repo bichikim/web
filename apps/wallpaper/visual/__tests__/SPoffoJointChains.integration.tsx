@@ -3,10 +3,10 @@ import {cleanup, fireEvent, render, screen, within} from '@solidjs/testing-libra
 import {createStore, reconcile} from 'solid-js/store'
 import {afterEach, expect, test} from 'vitest'
 import {page, userEvent} from 'vitest/browser'
-import {DEFAULT_POFFO_TOUCH, type PoffoTouch} from '@winter-love/wallpaper/settings/touch'
-import {touchJointChains} from '@winter-love/wallpaper/settings/touch-joint-chains'
+import {DEFAULT_POFFO_TOUCH, type PoffoTouch} from '@winter-love/poffo-player/touch/settings'
+import {touchJointChains} from '@winter-love/poffo-player/touch/joint-chains'
 import {DEFAULT_POFFO_SPEECH} from '@winter-love/wallpaper/settings/library-model'
-import {createLibraryRepository} from '@winter-love/wallpaper/settings/library-repository'
+import {createLibraryRepository} from '../../src/features/library/repository'
 import {SPoffoTouchSettings} from '../../src/components/SPoffoTouchSettings'
 import 'virtual:uno.css'
 const names: string[] = []

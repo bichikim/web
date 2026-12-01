@@ -5,9 +5,9 @@ import {
   type LipSyncSource,
   MAXIMUM_LIPSYNC_GAIN,
   type PoffoLipSync,
-} from '@winter-love/wallpaper/settings/lipsync'
+} from '@winter-love/poffo-player/lipsync/settings'
 import type {ParameterSource} from '@winter-love/poffo-player'
-import type {PoffoTrackingBinding} from '@winter-love/wallpaper/settings/tracking'
+import type {PoffoTrackingBinding} from '@winter-love/poffo-player/tracking/settings'
 import {SPoffoLipSyncBinding} from './SPoffoLipSyncBinding'
 import {SSelect} from '../controls/SSelect'
 import {SNumberInput} from '../controls/SNumberInput'

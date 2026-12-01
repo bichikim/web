@@ -1,9 +1,5 @@
-import {
-  LIP_SYNC_SHAPES,
-  type LipSyncShape,
-  type PoffoLipSync,
-} from '@winter-love/wallpaper/settings/lipsync'
-import type {PoffoTrackingBinding} from '@winter-love/wallpaper/settings/tracking'
+import {LIP_SYNC_SHAPES, type LipSyncShape, type PoffoLipSync} from './settings'
+import type {PoffoTrackingBinding} from '../tracking/settings'
 import type {TrackingParameter} from '../tracking/types'
 import type {LipSyncFrame} from './channel'
 import type {LipSyncWeights} from './types'

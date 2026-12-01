@@ -5,7 +5,7 @@ import type {
   PoffoTracking,
   PoffoTrackingBindings,
   PoffoTrackingOptions,
-} from '@winter-love/wallpaper/settings/tracking'
+} from '@winter-love/poffo-player/tracking/settings'
 import {SPoffoCameraPosition} from './SPoffoCameraPosition'
 import {SPuppetPreview} from './SPuppetPreview'
 import type {

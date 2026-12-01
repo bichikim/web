@@ -1,8 +1,8 @@
 import type {Player} from '@winter-love/puppet/player'
-import {type PoffoTouch} from '@winter-love/wallpaper/settings/touch'
+import {type PoffoTouch} from './settings'
 import type {TouchParameter, TouchPoint} from './types'
 import {createJointDrag, type JointDrag} from './create-joint-drag'
-import {touchJointChains} from '@winter-love/wallpaper/settings/touch-joint-chains'
+import {touchJointChains} from './joint-chains'
 import {jointChainState} from './joint-chain-state'
 
 export type TouchPlayer = Pick<

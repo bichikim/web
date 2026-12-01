@@ -4,9 +4,7 @@ import type {FacePosition} from '@winter-love/vision-tracking'
 import {SCharacterSpeech} from './conversation/SCharacterSpeech'
 import {usePoffoPlayer} from '@winter-love/poffo-player'
 import {useCharacterConversation} from '@winter-love/character-conversation'
-import {useVoice} from '@winter-love/voice-readout/use-voice'
-import {createCompanionVoiceClient} from '../features/voice/client'
-import {useSpeechLipSync} from '@winter-love/poffo-player/lipsync/use-speech-lipsync'
+import {useCompanionVoice} from '../features/voice/use-voice'
 import {useLibrary, useWidget} from '../features/library'
 import {cloudProvider, createLocalProvider, useTranscription} from '../features/conversation'
 import {SCompanionSettings} from './SCompanionSettings'
@@ -49,11 +47,7 @@ export const SCompanion = () => {
   })
   const speech = () => widget.settings().speech
   const session = useConversationSession(id, chat.reset)
-  const lipsync = useSpeechLipSync({message: chat.message, speech, widgetId: id})
-  const voice = useVoice(
-    {message: chat.message, onShape: lipsync.audioShape, speech},
-    createCompanionVoiceClient,
-  )
+  const voice = useCompanionVoice({message: chat.message, speech, widgetId: id})
   const character = usePoffoPlayer({
     assetId: id,
     ...companionPresentation,

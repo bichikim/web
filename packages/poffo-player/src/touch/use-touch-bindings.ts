@@ -4,8 +4,8 @@ import {
   type PoffoTouch,
   type TouchJointChain,
   type TouchParameterBinding,
-} from '@winter-love/wallpaper/settings/touch'
-import {touchJointChains} from '@winter-love/wallpaper/settings/touch-joint-chains'
+} from './settings'
+import {touchJointChains} from './joint-chains'
 import type {ParameterSource} from '../types'
 import {jointChainState} from './joint-chain-state'
 

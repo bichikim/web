@@ -1,4 +1,4 @@
-import {LIP_SYNC_SHAPES, type LipSyncShape} from '@winter-love/wallpaper/settings/lipsync'
+import {LIP_SYNC_SHAPES, type LipSyncShape} from '@winter-love/poffo-player/lipsync/settings'
 import type {LipSyncOutput, LipSyncWeights} from '@winter-love/poffo-player/lipsync/types'
 import {analyzeSpeechFrame} from './analyze-speech-frame'
 import type {VoiceAudio} from './synthesis'

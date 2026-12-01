@@ -1,4 +1,4 @@
-import type {PuppetAsset} from '@winter-love/wallpaper/settings/repository'
+import type {PuppetAsset} from '../settings/repository'
 import {translateLiteral} from '../localization/translate'
 import type {InterfaceLanguage} from '../localization/types'
 import catalog from '../../../builtin-assets.json'

@@ -1,5 +1,4 @@
-import type {Viseme} from '@winter-love/supertonic/visemes'
-import type {LipSyncShape} from '../settings/lipsync'
+import type {LipSyncShape} from './settings'
 
 export interface MouthPose {
   readonly form: number
@@ -7,14 +6,14 @@ export interface MouthPose {
 }
 
 /** Preset coordinates for Ash's mouth opening and deformation parameters. */
-export const VISEME_MOUTH_POSES: Readonly<Record<Viseme, MouthPose>> = {
+export const VISEME_MOUTH_POSES = {
   closed: {form: 0, open: 0},
   narrow: {form: 0, open: 0.25},
   open: {form: 0.2, open: 0.9},
   rest: {form: 0, open: 0},
   round: {form: -1, open: 0.65},
   wide: {form: 1, open: 0.55},
-}
+} as const satisfies Readonly<Record<string, MouthPose>>
 export const LIP_SYNC_MOUTH_POSES: ReadonlyMap<LipSyncShape, MouthPose> = new Map([
   ['a', {...VISEME_MOUTH_POSES.open, form: 0}],
   ['i', {...VISEME_MOUTH_POSES.wide, form: 0.9}],

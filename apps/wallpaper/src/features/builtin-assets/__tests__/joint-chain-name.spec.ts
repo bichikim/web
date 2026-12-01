@@ -1,5 +1,5 @@
 import {expect, it} from 'vitest'
-import {touchJointChains} from '@winter-love/wallpaper/settings/touch-joint-chains'
+import {touchJointChains} from '@winter-love/poffo-player/touch/joint-chains'
 import {builtinConnectionProfile} from '@winter-love/wallpaper/settings/builtin/profile'
 import {jointChainName} from '../joint-chain-name'
 

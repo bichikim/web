@@ -1,4 +1,4 @@
-import {touchJointChains} from '@winter-love/wallpaper/settings/touch-joint-chains'
+import {touchJointChains} from '@winter-love/poffo-player/touch/joint-chains'
 import {cleanup, render, screen} from '@solidjs/testing-library'
 import Dexie from 'dexie'
 import {createSignal} from 'solid-js'

@@ -1,7 +1,4 @@
-import {
-  createSettingsRepository,
-  type SettingsRepository,
-} from '@winter-love/wallpaper/settings/repository'
+import {createSettingsRepository, type SettingsRepository} from '../settings/repository'
 import catalog from '../../../builtin-assets.json'
 
 export interface BuiltinSettingsRepository extends Omit<SettingsRepository, 'loadPuppet'> {

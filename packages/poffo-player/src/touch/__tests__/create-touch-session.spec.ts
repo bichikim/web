@@ -1,6 +1,6 @@
 /** @vitest-environment jsdom */
 import {expect, test, vi} from 'vitest'
-import {DEFAULT_POFFO_TOUCH} from '@winter-love/wallpaper/settings/touch'
+import {DEFAULT_POFFO_TOUCH} from '../settings'
 import {createTouchSession} from '../create-touch-session'
 
 test('should solve different joint subsets when grabbing the root, middle or end of a four-joint chain', () => {

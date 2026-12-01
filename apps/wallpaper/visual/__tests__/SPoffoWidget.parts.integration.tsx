@@ -10,7 +10,7 @@ import {useWidget} from '../../src/features/poffo/use-widget'
 import {SPoffoWidget} from '../../src/components/SPoffoWidget'
 import ashUrl from '../../../wallpaper-web/public/models/white-cat/model.poffo?url'
 import {page} from 'vitest/browser'
-import {touchJointChains} from '@winter-love/wallpaper/settings/touch-joint-chains'
+import {touchJointChains} from '@winter-love/poffo-player/touch/joint-chains'
 import 'virtual:uno.css'
 
 let ashDocument: playerModule.PreparedPuppetDocument | null = null

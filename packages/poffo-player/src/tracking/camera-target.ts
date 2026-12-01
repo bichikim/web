@@ -1,7 +1,4 @@
-import {
-  DEFAULT_TRACKING_OPTIONS,
-  type PoffoTrackingOptions,
-} from '@winter-love/wallpaper/settings/tracking'
+import {DEFAULT_TRACKING_OPTIONS, type PoffoTrackingOptions} from './settings'
 import {
   CAMERA_SENSITIVITY,
   type FacePosition,

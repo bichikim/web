@@ -1,4 +1,4 @@
-import type {TouchJointChain} from '@winter-love/wallpaper/settings/touch'
+import type {TouchJointChain} from './settings'
 import type {TouchParameter} from './types'
 type JointChainState =
   | {readonly kind: 'ready'; readonly parameterIds: readonly string[]}

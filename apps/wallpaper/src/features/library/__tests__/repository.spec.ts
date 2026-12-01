@@ -2,10 +2,10 @@
 import 'fake-indexeddb/auto'
 import Dexie from 'dexie'
 import {afterEach, expect, it, vi} from 'vitest'
-import {createLibraryRepository} from '../library-repository'
-import {DEFAULT_POFFO_VOICE} from '../voice'
-import {DEFAULT_POFFO_SPEECH} from '../library-model'
-import {trackingProfile} from '../tracking-profile'
+import {createLibraryRepository} from '../repository'
+import {DEFAULT_POFFO_VOICE} from '@winter-love/wallpaper/settings/voice'
+import {DEFAULT_POFFO_SPEECH} from '@winter-love/wallpaper/settings/library-model'
+import {trackingProfile} from '@winter-love/poffo-player/tracking/profile'
 
 const repositories: ReturnType<typeof createLibraryRepository>[] = []
 

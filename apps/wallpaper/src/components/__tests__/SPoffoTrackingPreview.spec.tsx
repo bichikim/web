@@ -2,7 +2,7 @@
 import {cleanup, render, screen} from '@solidjs/testing-library'
 import {createSignal} from 'solid-js'
 import {afterEach, expect, test, vi} from 'vitest'
-import type {PoffoTracking} from '@winter-love/wallpaper/settings/tracking'
+import type {PoffoTracking} from '@winter-love/poffo-player/tracking/settings'
 import {usePuppet} from '../../features/background/use-puppet'
 import {SPoffoTrackingPreview} from '../SPoffoTrackingPreview'
 

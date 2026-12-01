@@ -1,5 +1,5 @@
 import {createMemo, createSignal, Show} from 'solid-js'
-import {DEFAULT_POFFO_TOUCH, type PoffoTouch} from '@winter-love/wallpaper/settings/touch'
+import {DEFAULT_POFFO_TOUCH, type PoffoTouch} from '@winter-love/poffo-player/touch/settings'
 import type {ParameterSource} from '@winter-love/poffo-player'
 import {useTouchEditor} from '../../features/touch/use-touch-editor'
 import {SPoffoTouchOptions} from './SPoffoTouchOptions'

@@ -9,7 +9,7 @@ import type {
   PoffoTracking,
   PoffoTrackingBindings,
   PoffoTrackingOptions,
-} from '@winter-love/wallpaper/settings/tracking'
+} from '@winter-love/poffo-player/tracking/settings'
 import {useTracking, type UseTrackingProps} from '@winter-love/poffo-player/tracking/use-tracking'
 import {useDesktopTracking} from '../use-desktop-tracking'
 import {useViewport} from '../use-viewport'

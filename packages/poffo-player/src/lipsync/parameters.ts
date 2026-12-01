@@ -1,4 +1,4 @@
-import type {LipSyncShape, PoffoLipSync} from '@winter-love/wallpaper/settings/lipsync'
+import type {LipSyncShape, PoffoLipSync} from './settings'
 import type {TrackingParameter} from '../tracking/types'
 
 const LABELS = new Map<LipSyncShape, string>([

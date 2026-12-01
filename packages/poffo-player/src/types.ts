@@ -1,11 +1,12 @@
-import type {PoffoTouch} from '@winter-love/wallpaper/settings/touch'
+import type {PoffoTouch} from './touch/settings'
 import type {Accessor} from 'solid-js'
-import type {PoffoLipSync} from '@winter-love/wallpaper/settings/lipsync'
-import type {MediaFit} from '@winter-love/wallpaper/model'
+import type {PoffoLipSync} from './lipsync/settings'
+
+export type PoffoFit = 'contain' | 'cover'
 
 export interface PoffoDisplayOptions {
   /** Uniform scene sizing; omitted to show the whole scene. */
-  readonly fit?: Accessor<MediaFit | undefined>
+  readonly fit?: Accessor<PoffoFit | undefined>
 }
 
 export interface PoffoLipSyncControls {

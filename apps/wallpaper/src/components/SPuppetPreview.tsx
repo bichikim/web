@@ -15,7 +15,7 @@ import type {
   PoffoTracking,
   PoffoTrackingBindings,
   PoffoTrackingOptions,
-} from '@winter-love/wallpaper/settings/tracking'
+} from '@winter-love/poffo-player/tracking/settings'
 
 interface SPuppetPreviewProps
   extends

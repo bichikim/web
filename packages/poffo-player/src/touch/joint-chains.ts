@@ -1,4 +1,4 @@
-import {DEFAULT_TOUCH_JOINT_RESPONSE, type PoffoTouch, type TouchJointChain} from './touch'
+import {DEFAULT_TOUCH_JOINT_RESPONSE, type PoffoTouch, type TouchJointChain} from './settings'
 
 /** Converts earlier arm settings without losing their joint choices, weights or disabled state. */
 export const touchJointChains = (settings: PoffoTouch | undefined): readonly TouchJointChain[] =>

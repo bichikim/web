@@ -1,5 +1,5 @@
 import {expect, it} from 'vitest'
-import {DEFAULT_POFFO_TOUCH, poffoTouchSchema} from '../touch'
+import {DEFAULT_POFFO_TOUCH, poffoTouchSchema} from '@winter-love/poffo-player/touch/settings'
 import {DEFAULT_POFFO_SPEECH, poffoSpeechSchema} from '../library-model'
 
 it('should preserve touch controls and reject nonfinite or out of range input', () => {

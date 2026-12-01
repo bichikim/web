@@ -3,7 +3,7 @@ import {cleanup, renderHook} from '@solidjs/testing-library'
 import {createSignal} from 'solid-js'
 import {afterEach, beforeEach, expect, it, vi} from 'vitest'
 import type {Player} from '@winter-love/puppet/player'
-import type {PoffoLipSync} from '@winter-love/wallpaper/settings/lipsync'
+import type {PoffoLipSync} from '../settings'
 import {type LipSyncFrame, subscribeLocalLipSync} from '../channel'
 import {useLipSync} from '../use-lipsync'
 

@@ -24,11 +24,7 @@ import type {
 } from './types'
 import {useLipSync} from './lipsync/use-lipsync'
 import type {SubscribeLipSync} from './lipsync/channel'
-import type {
-  PoffoTracking,
-  PoffoTrackingBindings,
-  PoffoTrackingOptions,
-} from '@winter-love/wallpaper/settings/tracking'
+import type {PoffoTracking, PoffoTrackingBindings, PoffoTrackingOptions} from './tracking/settings'
 
 export interface UsePoffoPlayerProps
   extends PoffoDisplayOptions, PoffoMotionControls, PoffoLipSyncControls, PoffoTouchControls {

@@ -3,8 +3,8 @@ import {
   type PoffoTrackingProfiles,
   poffoTrackingSchema,
   type PoffoTrackingSettings,
-} from './tracking'
-import {trackingProfile} from './tracking-profile'
+} from '@winter-love/poffo-player/tracking/settings'
+import {trackingProfile} from '@winter-love/poffo-player/tracking/profile'
 import type {ConnectionUpdateMode} from './merge-connections'
 
 interface MergeTrackingProfilesOptions {
