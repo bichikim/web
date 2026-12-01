@@ -136,19 +136,36 @@ describe('tactic data properties', () => {
   })
 })
 
-it('should reject concatenation exceeding the intermediate string limit', () => {
-  const part = 'x'.repeat(300)
-  const words = Array.from({length: 14}, () => 'part').join('+')
-  const script = `const part = '${part}'; const word = ${words}`
+it.each([
+  ["'unit-' + 1", 'unit-1'],
+  ["1 + '-unit'", '1-unit'],
+  ["'spell-' + true", 'spell-true'],
+  ["false + '-spell'", 'false-spell'],
+  ["'target-' + null", 'target-null'],
+  ["undefined + '-target'", 'undefined-target'],
+])('should concatenate mixed scalars %s', (expression, target) => {
+  expect(execute(`cast('consume', ${expression})`, context(), 'followUp')).toMatchObject({
+    ok: true,
+    orders: [{args: [target], id: 'consume'}],
+  })
+})
+
+it.each(["'x'", '1'])('should reject concatenation beyond the string limit with %s', (tail) => {
+  const part = 'x'.repeat(256)
+  const words = Array.from({length: 16}, () => 'part').join('+')
+  const script = `const part = '${part}'; const word = ${words}+${tail}`
   expect(execute(script, context(), 'main')).toMatchObject({
     issue: {message: expect.stringContaining('문자열 한도')},
     ok: false,
   })
 })
 
-it('should reject implicit numeric coercion of collections', () => {
-  expect(execute('const value = +[1, 2]', context(), 'main')).toMatchObject({
-    issue: {message: expect.stringContaining('바꿀 수 없는')},
-    ok: false,
-  })
-})
+it.each(['+[1, 2]', "'target-' + [1, 2]"])(
+  'should reject implicit collection coercion with %s',
+  (expression) => {
+    expect(execute(`const value = ${expression}`, context(), 'main')).toMatchObject({
+      issue: {message: expect.stringContaining('바꿀 수 없는')},
+      ok: false,
+    })
+  },
+)

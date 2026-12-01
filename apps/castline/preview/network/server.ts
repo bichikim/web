@@ -11,6 +11,7 @@ import {type RoomTicket} from './protocol'
 import {recordedLog} from './replay'
 import {createOrderPlacement, type PlaceOrder, type SubmissionResult} from './room-orders'
 import {broadcast, connect, roomLinks, snapshot, watch, watchPath} from './room-stream'
+import {RoomStreamLimits} from './room-stream-limits'
 import {RoomWaits} from './room-waits'
 import {Rooms} from './rooms'
 import {allowsRoomTransport} from './transport'
@@ -306,9 +307,15 @@ function resetMatch(room: Room, seat: RoomTicket, response: ServerResponse): voi
   json(response, 200, {ok: true})
 }
 
+interface RoomStreams {
+  readonly players: RoomStreamLimits
+  readonly spectators: RoomStreamLimits
+}
+
 interface RoomRequest {
   request: IncomingMessage
   response: ServerResponse
+  streams: RoomStreams
   url: URL
   placeOrder: PlaceOrder
 }
@@ -319,10 +326,10 @@ async function seatAction(
   seat: RoomTicket,
   connection: RoomRequest,
 ): Promise<void> {
-  const {request, response, url} = connection
+  const {request, response, streams, url} = connection
   switch (route) {
     case 'GET events':
-      if (!connect(response, room, seat)) {
+      if (!streams.players.open(response, () => connect(response, room, seat))) {
         json(response, 429, {message: '플레이어 연결 한도에 도달했습니다.'})
       }
       return
@@ -430,13 +437,13 @@ function serveWatch(
   rooms: Rooms,
   key: string,
   action: string | undefined,
-  response: ServerResponse,
+  {response, streams}: RoomRequest,
 ): void {
   const room = rooms.findByWatchKey(key)
   if (!room) {
     json(response, 404, {message: '관전할 대결방을 찾을 수 없습니다.'})
   } else if (action === 'events') {
-    if (!watch(response, room)) {
+    if (!streams.spectators.open(response, () => watch(response, room))) {
       json(response, 429, {message: '관전 연결 한도에 도달했습니다.'})
     }
   } else {
@@ -455,6 +462,7 @@ export function createRoomHandler(workerEntry: URL) {
   const rooms = new Rooms()
   const placeOrder = createOrderPlacement(rooms, workerEntry)
   const agents = agentRooms(rooms, placeOrder)
+  const streams = {players: new RoomStreamLimits(), spectators: new RoomStreamLimits()}
   async function route(
     request: IncomingMessage,
     response: ServerResponse,
@@ -479,9 +487,10 @@ export function createRoomHandler(workerEntry: URL) {
       serveGuide(request, response)
       return true
     }
+    const connection = {placeOrder, request, response, streams, url}
     const watching = watchRoute.exec(url.pathname)?.groups
     if (watching && request.method === 'GET') {
-      serveWatch(rooms, watching.key, watching.action, response)
+      serveWatch(rooms, watching.key, watching.action, connection)
       return true
     }
     const match = roomRoute.exec(url.pathname)
@@ -502,7 +511,7 @@ export function createRoomHandler(workerEntry: URL) {
         json(response, 404, {message: '대결방을 찾을 수 없습니다. 초대 코드를 확인하세요.'})
         return true
       }
-      await roomAction(action, room, {placeOrder, request, response, url})
+      await roomAction(action, room, connection)
     } catch (error) {
       const message = error instanceof Error ? error.message : '대결방 요청을 처리할 수 없습니다.'
       if (response.headersSent) {

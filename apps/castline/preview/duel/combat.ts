@@ -63,10 +63,14 @@ export function killSummons(combat: Combat): void {
 function protect(combat: Combat, cast: Cast | null, side: Side, damage: number): number {
   const fighter = combat.duel.fighters[side]
   const cover = cast?.projectile ? Math.min(damage, fighter.cover) : 0
-  fighter.cover -= cover
+  if (cover > 0) {
+    fighter.cover = 0
+  }
   let remaining = damage - cover
   const barrier = Math.min(remaining, fighter.barrier)
-  fighter.barrier -= barrier
+  if (barrier > 0) {
+    fighter.barrier = 0
+  }
   remaining -= barrier
   const guard = Math.min(remaining, Math.max(fighter.guard - (cast?.pierce ? 2 : 0), 0))
   fighter.guard -= guard

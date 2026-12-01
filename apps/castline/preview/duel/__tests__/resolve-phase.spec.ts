@@ -511,6 +511,27 @@ describe('projectile reviews', () => {
     expect(result.fighters.wizard.hp).toBe(secondTurn.fighters.wizard.hp - damage)
   })
 
+  it('should spend ice cover on the first eligible projectile', () => {
+    const frozen = step(step(createDuel(), cast('frost-field', 'enemy')))
+    const ready = step(frozen, null, cast('ice-cover'))
+    const meteor = cast('meteor', 'enemy', 'center', 'overhead', 'small')
+    const bolt = cast('fire-bolt', 'enemy')
+    const resolved = step(step(ready, [meteor, bolt]))
+
+    expect(ready.fighters.opponent.cover).toBe(2)
+    expect(resolved.fighters.opponent).toMatchObject({cover: 0, hp: 16})
+  })
+
+  it('should spend the prepared barrier on the first eligible hit', () => {
+    const ready = step(step(createDuel()), null, cast('prepare-barrier'))
+    const bolt = cast('fire-bolt', 'enemy')
+    const flight = step(ready, [bolt, bolt])
+    const resolved = step(flight)
+
+    expect(ready.fighters.opponent.barrier).toBe(4)
+    expect(resolved.fighters.opponent).toMatchObject({barrier: 0, hp: 16})
+  })
+
   it('should activate a prepared barrier after the current turn ends', () => {
     const meteor = cast('meteor', 'enemy', 'center', 'overhead', 'small')
     const followUp = step(step(createDuel(), meteor))

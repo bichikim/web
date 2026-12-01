@@ -164,9 +164,11 @@ function valueOfBinary(kind: number, left: unknown, right: () => unknown): unkno
       return left !== right()
     case ts.SyntaxKind.PlusToken: {
       const value = right()
-      if (typeof left === 'string' && typeof value === 'string') {
-        boundedString(left.length + value.length)
-        return left + value
+      if (typeof left === 'string' || typeof value === 'string') {
+        const prefix = String(scalarValue(left))
+        const suffix = String(scalarValue(value))
+        boundedString(prefix.length + suffix.length)
+        return prefix + suffix
       }
       return Number(scalarValue(left)) + Number(scalarValue(value))
     }
