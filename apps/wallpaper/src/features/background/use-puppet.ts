@@ -7,6 +7,7 @@ import type {
   Player,
   PlayerAlphaCapture,
   PlayerGpuPresentation,
+  PoffoDecodeLimits,
   PreparedPuppetDocument,
 } from '@winter-love/puppet/player'
 import type {CreateNativePlayerOptions} from '@winter-love/puppet/native'
@@ -45,6 +46,7 @@ interface UsePuppetProps
   readonly canvas: Accessor<HTMLCanvasElement | null>
   readonly assetId: Accessor<string | null>
   readonly load: (id: string) => Promise<string | Blob>
+  readonly documentLimits?: PoffoDecodeLimits | undefined
   readonly onError: (error: unknown) => void
   readonly onAfterRender?: () => void
   /** Optional receiver for a native widget's click-through alpha samples. */
@@ -193,11 +195,7 @@ const observePlayerSize = (
 }
 
 export const usePuppet = (props: UsePuppetProps): PuppetControls => {
-  const source = usePuppetDocument({
-    assetId: props.assetId,
-    load: (id) => props.load(id),
-    onError: (cause) => props.onError(cause),
-  })
+  const source = usePuppetDocument(props)
   const {document} = source
   const presentation = usePuppetPresentation(props, () => document() ?? source)
   const [active, setActive] = createSignal<Player | null>(null)

@@ -1,4 +1,5 @@
 import {expect, test} from 'playwright/test'
+import {fileURLToPath} from 'node:url'
 
 test('should reuse the displayed character when opening model settings', async ({page}) => {
   test.setTimeout(60_000)
@@ -24,4 +25,18 @@ test('should reuse the displayed character when opening model settings', async (
   await openModelSettings()
   await openModelSettings()
   expect(preparations).toHaveLength(1)
+})
+
+test('should import a normal Poffo model and reopen it from the library', async ({page}) => {
+  const model = fileURLToPath(
+    new URL('../../wallpaper-web/public/models/profile/model.poffo', import.meta.url),
+  )
+  await page.goto('/')
+  await page.getByRole('button', {exact: true, name: '설정'}).click()
+  await page.getByLabel('Poffo 파일 추가').setInputFiles(model)
+  await expect(page.getByRole('button', {exact: true, name: 'model', pressed: true})).toBeVisible()
+  await page.reload()
+  const character = page.getByRole('region', {name: 'model 캐릭터'})
+  await expect(character.locator('canvas')).toBeVisible()
+  await expect(character.getByRole('status')).toHaveCount(0, {timeout: 20_000})
 })

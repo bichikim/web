@@ -8,6 +8,7 @@ import {expandDocumentTextureAssets} from './texture-assets'
 import type {PuppetDocument} from './document'
 import type {PreparePuppetDocumentResponse} from './internal/prepare-puppet-document-response'
 import {parseDocumentBlob} from './parse-document-blob'
+import type {PoffoDecodeLimits} from './poffo-file/types'
 import {
   parseDocument,
   type ParseDocumentFailure,
@@ -20,6 +21,8 @@ export type {PreparedPuppetDocument} from './internal/prepared-document'
 export interface PreparePuppetDocumentSourceOptions {
   /** Cancels validation and releases its Worker; omitted to finish validation. */
   readonly signal?: AbortSignal
+  /** Bounds source file bytes and native decoded content when the source is a Blob. */
+  readonly limits?: PoffoDecodeLimits | undefined
   /** JSON text or a file read in the validation Worker without expanding large files to text. */
   readonly source: string | Blob
 }
@@ -50,14 +53,14 @@ const prepareWithoutWorker = (
   }
   return typeof options.source === 'string'
     ? parseDocument(options.source)
-    : parseDocumentBlob({signal: options.signal, source: options.source})
+    : parseDocumentBlob({limits: options.limits, signal: options.signal, source: options.source})
 }
 
 const prepareRequest = (options: PreparePuppetDocumentOptions): PreparePuppetDocumentRequest =>
   'source' in options
     ? typeof options.source === 'string'
       ? {source: options.source, type: 'source'}
-      : {source: options.source, type: 'blob'}
+      : {limits: options.limits, source: options.source, type: 'blob'}
     : {document: options.document, type: 'document'}
 
 export const preparePuppetDocument = (

@@ -1,10 +1,11 @@
 import {type Accessor, createEffect, createMemo, createSignal, onCleanup} from 'solid-js'
-import type {PreparedPuppetDocument} from '@winter-love/puppet/player'
+import type {PoffoDecodeLimits, PreparedPuppetDocument} from '@winter-love/puppet/player'
 import {SAMPLE_PUPPET_ID} from './constants'
 
 interface UsePuppetDocumentProps {
   readonly assetId: Accessor<string | null>
   readonly load: (id: string) => Promise<string | Blob>
+  readonly documentLimits?: PoffoDecodeLimits | undefined
   readonly onError: (cause: unknown) => void
 }
 interface PreparedAsset {
@@ -70,7 +71,7 @@ export const usePuppetDocument = (props: UsePuppetDocumentProps): PuppetDocument
       const result = await preparePuppetDocument(
         source === null
           ? {document: createDemoDocument(), signal: cancellation.signal}
-          : {signal: cancellation.signal, source},
+          : {limits: props.documentLimits, signal: cancellation.signal, source},
       )
       if (cancellation.signal.aborted) {
         return

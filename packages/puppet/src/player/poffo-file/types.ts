@@ -3,6 +3,11 @@ export interface PoffoAsset {
   readonly bytes: Uint8Array<ArrayBuffer>
 }
 
+export interface PoffoDecodeLimits {
+  readonly sectionBytes: number
+  readonly totalBytes: number
+}
+
 export interface EncodedValue {
   readonly parts: ReadonlyArray<Uint8Array<ArrayBuffer>>
   readonly byteLength: number

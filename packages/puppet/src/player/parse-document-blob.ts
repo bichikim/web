@@ -5,24 +5,32 @@ import {isPoffoFile, POFFO_MIME_TYPE, POFFO_SIGNATURE_BYTES} from './poffo-file/
 import {parseDocumentStream} from './parse-document-stream'
 import {markPreparedPuppetDocument} from './internal/prepared-document'
 import {PUPPET_DOCUMENT_FORMAT} from './document'
+import type {PoffoDecodeLimits} from './poffo-file/types'
 
 export interface ParseDocumentBlobOptions {
   /** JSON or native .poffo file content; large JSON files are parsed as streams. */
   readonly source: Blob
   /** Cancels validation and pending waits. Native reads may finish after the wait is cancelled. */
   readonly signal?: AbortSignal
+  /** Bounds file bytes, each decoded section and the combined native index and decoded sections. */
+  readonly limits?: PoffoDecodeLimits | undefined
 }
 
 const TEXT_LIMIT = 16_777_216
 
-const parseNativeDocument = async (
-  source: Blob,
-  signal?: AbortSignal,
-): Promise<ParseDocumentResult> => {
+const parseNativeDocument = async ({
+  limits,
+  signal,
+  source,
+}: ParseDocumentBlobOptions): Promise<ParseDocumentResult> => {
   try {
     let runtimeSection: Blob | undefined
-    const value = await decodeFile(source, signal, (section) => {
-      runtimeSection = section
+    const value = await decodeFile(source, {
+      limits,
+      onRuntimeSection: (section) => {
+        runtimeSection = section
+      },
+      signal,
     })
     const result = parseDocumentValue(value)
     if (
@@ -49,8 +57,11 @@ const parseNativeDocument = async (
 export const parseDocumentBlob = async (
   options: ParseDocumentBlobOptions,
 ): Promise<ParseDocumentResult> => {
-  const {source, signal} = options
+  const {limits, source, signal} = options
   signal?.throwIfAborted()
+  if (limits !== undefined && source.size > limits.totalBytes) {
+    return {error: {code: 'invalid-document'}, ok: false}
+  }
   const name = 'name' in source && typeof source.name === 'string' ? source.name.toLowerCase() : ''
   const knownJson = source.type === 'application/json' || name.endsWith('.json')
   const native =
@@ -64,7 +75,7 @@ export const parseDocumentBlob = async (
       ))
   signal?.throwIfAborted()
   if (native) {
-    return parseNativeDocument(source, signal)
+    return parseNativeDocument(options)
   }
   if (source.size < TEXT_LIMIT) {
     const text = await withAbort(() => source.text(), signal)

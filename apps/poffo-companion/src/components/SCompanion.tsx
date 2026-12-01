@@ -9,6 +9,12 @@ import {useSpeechLipSync} from '@apps/wallpaper/features/lipsync/use-speech-lips
 import {useLibrary, useWidget} from '../features/library'
 import {cloudProvider, createLocalProvider, useTranscription} from '../features/conversation'
 import {SCompanionSettings} from './SCompanionSettings'
+import {COMPANION_DOCUMENT_LIMITS} from '../features/library/document-limits'
+
+const companionPresentation = {
+  browserRenderer: 'pixi-webgl',
+  documentLimits: COMPANION_DOCUMENT_LIMITS,
+} as const
 
 const useConversationSession = (reset: () => void) => {
   const [key, setKey] = createSignal(1)
@@ -45,7 +51,7 @@ export const SCompanion = () => {
   const voice = useVoice({message: chat.message, onShape: lipsync.audioShape, speech})
   const character = usePuppet({
     assetId: id,
-    browserRenderer: 'pixi-webgl',
+    ...companionPresentation,
     canvas,
     lipsync: () => settings().speech.lipsync,
     lipsyncId: id,

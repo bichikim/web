@@ -1,6 +1,7 @@
 import {createMemo, createSignal, onMount} from 'solid-js'
 import ash from '../../../../wallpaper-web/public/models/white-cat/model.poffo?url'
 import {type CharacterFile, listCharacters, removeCharacter, saveCharacter} from './store'
+import {COMPANION_DOCUMENT_LIMITS} from './document-limits'
 
 const ASH = {id: 'ash', name: 'Ash'}
 const SELECTED_CHARACTER = 'poffo-companion:character'
@@ -44,7 +45,7 @@ export const useLibrary = () => {
     setError(null)
     try {
       const {preparePuppetDocument} = await import('@winter-love/puppet/player')
-      const result = await preparePuppetDocument({source: file})
+      const result = await preparePuppetDocument({limits: COMPANION_DOCUMENT_LIMITS, source: file})
       if (!result.ok) {
         setError('올바른 Poffo 파일을 선택해 주세요.')
         return
