@@ -51,3 +51,32 @@ describe('useExplorationStory', () => {
     expect(game.state()?.explorations?.[0].state.kind).toBe('pending')
   })
 })
+
+it('should submit the generated story after an outstanding player command without generating again', async () => {
+  const {story} = explorationFixture()
+  const result = Promise.withResolvers<Awaited<ReturnType<typeof requestExplorationStory>>>()
+  vi.mocked(requestExplorationStory).mockReturnValueOnce(result.promise)
+  const {game, generation} = mount()
+  await waitFor(() => expect(requestExplorationStory).toHaveBeenCalledTimes(1))
+
+  const request = globalThis.fetch
+  const release = Promise.withResolvers<void>()
+  vi.stubGlobal('fetch', async (path: string, init?: RequestInit) => {
+    if (init?.body !== undefined && JSON.parse(String(init.body)).action?.kind === 'order') {
+      await release.promise
+    }
+    return request(path, init)
+  })
+  const command = game.queue({policy: 'maintain', type: 'birth'})
+  await waitFor(() => expect(game.busy()).toBe(true))
+  result.resolve({model: 'gpt-6-luna', ok: true, story})
+  await result.promise
+  await Promise.resolve()
+  expect(game.state()?.explorations?.[0].state.kind).toBe('pending')
+  release.resolve()
+  await command
+
+  await waitFor(() => expect(game.state()?.explorations?.[0].state).toEqual({kind: 'ready', story}))
+  expect(generation.failed()).toBe(false)
+  expect(requestExplorationStory).toHaveBeenCalledTimes(1)
+})

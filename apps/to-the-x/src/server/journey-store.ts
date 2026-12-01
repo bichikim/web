@@ -1,7 +1,17 @@
 import {createHash, randomUUID} from 'node:crypto'
-import {existsSync, mkdirSync, readFileSync, renameSync, statSync, writeFileSync} from 'node:fs'
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  statSync,
+  utimesSync,
+  writeFileSync,
+} from 'node:fs'
 import {homedir} from 'node:os'
 import {join} from 'node:path'
+import {createJourneyRetention} from './journey-retention'
 import {applyResearch} from '../game/apply-research'
 import {LEGACY_JOURNEY_DAY, monthMilliseconds} from '../game/journey-time'
 import {normalizeWorkforce} from '../game/facility-workforce'
@@ -12,6 +22,7 @@ import {type JourneyTimeline, rescaleJourneyCalendar, setDevelopmentSpeed} from 
 const TOKEN = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/u
 const LEGACY_MONTH_MILLISECONDS = 60_000
 const LEGACY_FAST_MILLISECONDS = 1_500
+const MAX_SAVE_BYTES = 2_000_000
 type SavedOrder =
   | Order
   | {readonly type: 'upgrade'}
@@ -94,6 +105,7 @@ export const journeyDirectory = (development: boolean) =>
 
 export const createJourneyStore = (development: boolean) => {
   const directory = journeyDirectory(development)
+  const retention = createJourneyRetention(directory, development)
   const path = (token: string) =>
     join(directory, `${createHash('sha256').update(token).digest('hex')}.json`)
   const load = (token: string): JourneyTimeline | undefined => {
@@ -109,6 +121,7 @@ export const createJourneyStore = (development: boolean) => {
         readonly monthMilliseconds?: number
         readonly state: SavedJourneyState
       }
+    const modified = statSync(file).mtimeMs
     const {monthMilliseconds: savedMonth, ...record} = saved
     const isLegacy = saved.dayMinutes === undefined && savedMonth === undefined
     const dayMinutes = saved.dayMinutes ?? LEGACY_JOURNEY_DAY
@@ -122,25 +135,48 @@ export const createJourneyStore = (development: boolean) => {
       {
         ...record,
         ...restoreJourneyState(saved.state, saved.pausedOrders, saved.revision),
-        clockAt: saved.clockAt ?? Math.trunc(statSync(file).mtimeMs),
+        clockAt: saved.clockAt ?? Math.trunc(modified),
         dayMinutes,
         developmentSpeed: saved.developmentSpeed === true || legacyFast,
         paused: saved.paused ?? false,
       },
       isLegacy ? LEGACY_MONTH_MILLISECONDS : (savedMonth ?? monthMilliseconds(dayMinutes)),
     )
+    const now = Date.now()
+    if (retention.shouldTouch(modified, now)) {
+      const accessed = new Date(now)
+      utimesSync(file, accessed, accessed)
+    }
     return setDevelopmentSpeed(timeline, development && saved.developmentSpeed === true)
   }
   const save = (token: string, record: JourneyTimeline): void => {
+    const serialized = JSON.stringify(record)
+    if (Buffer.byteLength(serialized) > MAX_SAVE_BYTES) {
+      throw new Error('Journey save exceeds the storage limit')
+    }
     mkdirSync(directory, {mode: 0o700, recursive: true})
     const file = path(token)
-    writeFileSync(`${file}.tmp`, JSON.stringify(record), {mode: 0o600})
-    renameSync(`${file}.tmp`, file)
+    const temporary = `${file}.tmp`
+    try {
+      writeFileSync(temporary, serialized, {mode: 0o600})
+      renameSync(temporary, file)
+    } catch (error) {
+      rmSync(temporary, {force: true})
+      throw error
+    }
   }
-  const create = (record: JourneyTimeline): string => {
+  const create = (prepare: () => JourneyTimeline | null) => {
+    if (!retention.canCreate()) {
+      return {kind: 'capacity'} as const
+    }
+    const record = prepare()
+    if (record === null) {
+      return {kind: 'invalid'} as const
+    }
     const token = randomUUID()
     save(token, record)
-    return token
+    retention.created()
+    return {kind: 'created', record, token} as const
   }
   return {create, load, save}
 }

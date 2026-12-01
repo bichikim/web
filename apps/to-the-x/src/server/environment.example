@@ -18,3 +18,6 @@ TO_THE_X_OPENAI_MODELS=gpt-6-luna,gpt-6.1-sol,gpt-6-astra
 # Paid story generation requires operator-approved journey tokens and a daily request budget.
 # TO_THE_X_PAID_JOURNEYS=
 # TO_THE_X_PAID_STORY_DAILY_LIMIT=20
+
+# Maximum retained journeys in one session data directory.
+# TO_THE_X_MAX_JOURNEYS=512

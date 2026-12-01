@@ -19,6 +19,8 @@ node --env-file-if-exists=apps/to-the-x/.env apps/to-the-x/dist/server/main.js
 
 개발 서버는 이 API를 직접 처리한다. ‘개발용 속도’는 여정별로 저장하며 기본값은 꺼짐이다. 켜면 실행 조건을 충족한 작업을 [개발용 완료 시간](../game/journey-time.ts)에 맞춰 처리한다. 운영에서는 정적 프런트엔드와 같은 출처에서 이 API로 연결한다. 데이터 경로는 `TO_THE_X_SESSION_DIR`로 지정할 수 있고 기본값은 `~/.to-the-x/game`이다. 여정 저장소는 단일 서버 프로세스를 전제로 한다.
 
+`TO_THE_X_MAX_JOURNEYS`로 데이터 경로당 여정 수를 제한한다. 기본값은 512개이며 파일당 최대 2 MB를 저장한다. 용량에 도달하면 새 여정은 HTTP 429를 받는다. 운영 서버는 새 여정을 받을 때 최대 한 시간에 한 번, 90일 동안 열거나 저장하지 않은 여정을 정리한다. 개발용 저장은 기간 만료에서 제외된다.
+
 ## 제공자
 
 [설정](event-story/provider-config.ts)이 Ollama·OpenRouter·OpenAI의 환경 변수를 읽고 공개 모델 목록만 클라이언트에 전달한다. OpenAI는 `TO_THE_X_OPENAI_API_KEY` 또는 `OPENAI_API_KEY`를 사용한다. 등록 모델과 기본값은 설정 코드를 따른다. Pomofi 제공자 구현을 참고했으며 인증·과금·DB 큐를 공유하지 않는다.

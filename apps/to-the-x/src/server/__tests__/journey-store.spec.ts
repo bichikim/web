@@ -16,7 +16,11 @@ it('should restore a paused journey with immediate staffing and only valid saved
   try {
     const store = createJourneyStore(true)
     const timeline = createJourneyTimeline(initial, 0)
-    const token = store.create(timeline)
+    const created = store.create(() => timeline)
+    if (created.kind !== 'created') {
+      throw new Error('Expected initial journey')
+    }
+    const {token} = created
     const [home, ...planets] = initial.planets
     const [first, second, ...buildings] = home.buildings
     const training = `training:${second.id}`

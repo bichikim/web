@@ -146,26 +146,13 @@ const applyJourneyChange = (
     : result
 }
 
-const readStartingJourney = async (
-  request: IncomingMessage,
-  development: boolean,
-): Promise<JourneyTimeline | null> => {
-  const body = await readJson(request, development ? SAVE_BYTES : undefined)
-  const parsed = startRequest.safeParse(body.ok ? body.data : null)
-  if (!parsed.success) {
-    return null
-  }
-  const state =
-    'legacy' in parsed.data
-      ? development
-        ? decodeSave(parsed.data.legacy)
-        : null
-      : createGame(parsed.data)
+const startJourney = (data: z.infer<typeof startRequest>, development: boolean) => {
+  const state = 'legacy' in data ? (development ? decodeSave(data.legacy) : null) : createGame(data)
   return state === null
     ? null
     : createJourneyTimeline(state, Date.now(), {
-        dayMinutes: 'legacy' in parsed.data ? LEGACY_JOURNEY_DAY : parsed.data.dayMinutes,
-        developmentSpeed: development && parsed.data.developmentSpeed === true,
+        dayMinutes: 'legacy' in data ? LEGACY_JOURNEY_DAY : data.dayMinutes,
+        developmentSpeed: development && data.developmentSpeed === true,
       })
 }
 
@@ -200,6 +187,32 @@ const journeyReply = (
   },
   token,
 })
+
+const createJourney = async (
+  store: ReturnType<typeof createJourneyStore>,
+  development: boolean,
+  request: IncomingMessage,
+  response: ServerResponse,
+) => {
+  const body = await readJson(request, development ? SAVE_BYTES : undefined)
+  const parsed = startRequest.safeParse(body.ok ? body.data : null)
+  if (!parsed.success) {
+    send(response, HTTP_STATUS.badRequest, null)
+  } else if (!request.aborted && !response.destroyed) {
+    const result = store.create(() => startJourney(parsed.data, development))
+    switch (result.kind) {
+      case 'capacity':
+        send(response, HTTP_STATUS.tooManyRequests, null)
+        break
+      case 'invalid':
+        send(response, HTTP_STATUS.badRequest, null)
+        break
+      case 'created':
+        send(response, HTTP_STATUS.ok, journeyReply(result.record, result.token))
+        break
+    }
+  }
+}
 
 export const createJourneyHandler = (development: boolean) => {
   const store = createJourneyStore(development)
@@ -289,12 +302,7 @@ export const createJourneyHandler = (development: boolean) => {
     }
     const token = journeyToken(request.headers.authorization)
     if (request.method === 'POST' && token === undefined) {
-      const record = await readStartingJourney(request, development)
-      if (record === null) {
-        send(response, HTTP_STATUS.badRequest, null)
-      } else {
-        send(response, HTTP_STATUS.ok, reply(record, store.create(record)))
-      }
+      await createJourney(store, development, request, response)
       return true
     }
 
