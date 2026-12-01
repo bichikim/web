@@ -8,7 +8,7 @@ import {
   EFFECT_PLANS,
 } from '../../experiments/event-composition/__tests__/effect-fixtures'
 import {once} from 'node:events'
-import {mkdtempSync, rmSync} from 'node:fs'
+import {mkdtempSync, readdirSync, rmSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {createStoryAccess} from '../story-access'
@@ -16,11 +16,17 @@ import {explorationStory} from '../exploration-story'
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
 import {createServer} from '../create-server'
 import {generateStory} from '../event-brief/generate-story'
+import {requestProvider} from '../event-story/request-provider'
 import {STORY_PATH, type StoryResult} from '../../experiments/event-composition/story-contract'
 import {EXPLORATION_PATH} from '../../game/exploration-contract'
+import {explorationFixture} from '../../game/__tests__/fixtures/exploration'
 import {STORY_MODELS_PATH} from '../../experiments/event-composition/model-contract'
 import {randomSetup} from '../../experiments/event-composition/brief/random-setup'
-vi.mock('../exploration-story', () => ({explorationStory: vi.fn()}))
+vi.mock('../exploration-story', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../exploration-story')>()
+  return {explorationStory: vi.fn(actual.explorationStory)}
+})
+vi.mock('../event-story/request-provider', () => ({requestProvider: vi.fn()}))
 vi.mock('../event-brief/generate-story', () => ({generateStory: vi.fn()}))
 const provider = {kind: 'ollama', model: 'test', url: 'http://127.0.0.1:11434/api/chat'} as const
 const success: StoryResult = {
@@ -115,7 +121,7 @@ describe('createServer', () => {
       randomSetup(731),
       {apiKey: 'secret', kind: 'openai', model: 'allowed'},
       expect.any(AbortSignal),
-      {onDiagnostic: expect.any(Function), player: undefined},
+      {onDiagnostic: expect.any(Function), player: undefined, reserve: expect.any(Function)},
     )
   })
   it('should log output diagnostics without adding them or credentials to the HTTP response', async () => {
@@ -289,29 +295,72 @@ it('should accept the configured production origin and deny foreign origins', as
   expect(generateStory).toHaveBeenCalledTimes(1)
 })
 
+it('should leave the generation budget untouched when an exploration story is already ready', async () => {
+  const {event, story} = explorationFixture()
+
+  const response = await fetch(`${url}${EXPLORATION_PATH}`, {
+    body: JSON.stringify({...event, state: {kind: 'ready', story}}),
+    headers: {Authorization: `Bearer ${approvedToken}`, 'Content-Type': 'application/json'},
+    method: 'POST',
+  })
+
+  expect(response.status).toBe(400)
+  expect(readdirSync(directory)).toEqual([])
+})
+
+it('should leave the generation budget untouched when the lab draft is invalid', async () => {
+  const actual = await vi.importActual<typeof import('../event-brief/generate-story')>(
+    '../event-brief/generate-story',
+  )
+  vi.mocked(generateStory).mockImplementationOnce(actual.generateStory)
+  const response = await post(
+    JSON.stringify({
+      draft: {...randomSetup(731), rate: 0},
+      selection: {model: 'allowed', provider: 'openai'},
+    }),
+    undefined,
+    approvedToken,
+  )
+
+  expect(response.status).toBe(400)
+  expect(requestProvider).not.toHaveBeenCalled()
+  expect(readdirSync(directory)).toEqual([])
+})
+
 it('should share a persisted daily paid budget across both story endpoints even after provider failure', async () => {
-  vi.mocked(generateStory).mockResolvedValue({code: 'provider', ok: false})
+  const actual = await vi.importActual<typeof import('../event-brief/generate-story')>(
+    '../event-brief/generate-story',
+  )
+  vi.mocked(generateStory).mockImplementationOnce(actual.generateStory)
+  vi.mocked(generateStory).mockImplementationOnce(actual.generateStory)
+  vi.mocked(requestProvider).mockResolvedValueOnce({code: 'provider', ok: false})
   const body = JSON.stringify({
     draft: randomSetup(731),
     selection: {model: 'allowed', provider: 'openai'},
   })
   expect((await post(body, undefined, approvedToken)).status).toBe(502)
+
   const authorization = `Bearer ${approvedToken}`
+  const {event} = explorationFixture()
   const response = await fetch(`${url}${EXPLORATION_PATH}`, {
-    body: '{}',
+    body: JSON.stringify(event),
     headers: {Authorization: authorization, 'Content-Type': 'application/json'},
     method: 'POST',
   })
   expect(response.status).toBe(429)
-  expect(explorationStory).not.toHaveBeenCalled()
-  expect(generateStory).toHaveBeenCalledTimes(1)
-  expect(createStoryAccess(environment, directory).reservePaidGeneration(authorization)).toBe(
-    'budget',
-  )
+  expect(requestProvider).toHaveBeenCalledTimes(1)
+
+  const restarted = createStoryAccess(environment, directory).paidGeneration(authorization)
+  expect(restarted.kind).toBe('authorized')
+  if (restarted.kind === 'authorized') {
+    expect(restarted.reserve()).toBe(false)
+  }
 })
 
 it('should require approval and limit local generation separately per journey', async () => {
-  vi.mocked(generateStory).mockResolvedValue(success)
+  vi.mocked(generateStory).mockImplementation(async (_input, _provider, _signal, options) =>
+    options?.reserve?.() === false ? {code: 'budget', ok: false} : success,
+  )
   const body = JSON.stringify({
     draft: randomSetup(731),
     selection: {model: 'test', provider: 'ollama'},
@@ -324,7 +373,11 @@ it('should require approval and limit local generation separately per journey', 
   expect((await post(body, undefined, localToken)).status).toBe(200)
   expect((await post(body, undefined, localToken)).status).toBe(429)
   expect((await post(body, undefined, otherLocalToken)).status).toBe(200)
-  expect(generateStory).toHaveBeenCalledTimes(3)
-  const restarted = createStoryAccess(environment, directory)
-  expect(restarted.reserveLocalGeneration(`Bearer ${localToken}`)).toBe('budget')
+  const restarted = createStoryAccess(environment, directory).localGeneration(
+    `Bearer ${localToken}`,
+  )
+  expect(restarted.kind).toBe('authorized')
+  if (restarted.kind === 'authorized') {
+    expect(restarted.reserve()).toBe(false)
+  }
 })

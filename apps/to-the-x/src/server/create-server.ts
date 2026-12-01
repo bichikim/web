@@ -53,33 +53,6 @@ const statusCode = (result: StoryResult): number => {
     }
   }
 }
-const admissionStatus = {
-  budget: HTTP_STATUS.tooManyRequests,
-  configuration: HTTP_STATUS.unavailable,
-  unauthorized: HTTP_STATUS.unauthorized,
-}
-
-const admitGeneration = (
-  access: StoryAccess,
-  provider: StoryProvider,
-  request: IncomingMessage,
-  response: ServerResponse,
-): boolean => {
-  const {authorization} = request.headers
-  const admission =
-    provider.kind === 'ollama'
-      ? access.reserveLocalGeneration(authorization)
-      : access.reservePaidGeneration(authorization)
-  if (admission === null) {
-    return true
-  }
-  json(response, admissionStatus[admission], {
-    code: admission === 'budget' ? 'busy' : 'configuration',
-    ok: false,
-  })
-  return false
-}
-
 type RequestHandler = (request: IncomingMessage, response: ServerResponse) => Promise<boolean>
 interface CreateServerOptions {
   readonly access: StoryAccess
@@ -105,21 +78,29 @@ export const createServer = (configuration: StoryConfiguration, options: CreateS
               entry.model === parsed.data.selection.model,
           )
         : undefined
-    if ((!exploration && !parsed.success) || provider === undefined || running) {
+    if (provider === undefined || running) {
       const result: StoryResult = {
-        code: (!exploration && !parsed.success) || provider === undefined ? 'input' : 'busy',
+        code: provider === undefined ? 'input' : 'busy',
         ok: false,
       }
       json(response, statusCode(result), result)
       return
     }
-    if (
-      response.destroyed ||
-      request.aborted ||
-      !admitGeneration(options.access, provider, request, response)
-    ) {
+    if (response.destroyed || request.aborted) {
       return
     }
+    const {authorization} = request.headers
+    const admission =
+      provider.kind === 'ollama'
+        ? options.access.localGeneration(authorization)
+        : options.access.paidGeneration(authorization)
+    if (admission.kind !== 'authorized') {
+      const status =
+        admission.kind === 'unauthorized' ? HTTP_STATUS.unauthorized : HTTP_STATUS.unavailable
+      json(response, status, {code: 'configuration', ok: false})
+      return
+    }
+    const {reserve} = admission
     running = true
     const controller = new AbortController()
     const disconnect = () => controller.abort()
@@ -138,14 +119,19 @@ export const createServer = (configuration: StoryConfiguration, options: CreateS
       })
     try {
       const result = exploration
-        ? await explorationStory(body.ok ? body.data : null, provider, signal)
+        ? await explorationStory(body.ok ? body.data : null, provider, signal, reserve)
         : parsed.success
           ? await generateStory(parsed.data.draft, provider, signal, {
               onDiagnostic: reportDiagnostic,
               player: parsed.data.player,
+              reserve,
             })
           : {code: 'input' as const, ok: false as const}
-      json(response, statusCode(result), result)
+      if (!result.ok && result.code === 'budget') {
+        json(response, HTTP_STATUS.tooManyRequests, {code: 'busy', ok: false})
+      } else {
+        json(response, statusCode(result), result)
+      }
     } finally {
       running = false
       response.off('close', disconnect)

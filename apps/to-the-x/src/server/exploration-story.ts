@@ -1,13 +1,13 @@
 import {explorationSchema} from '../game/exploration-contract'
 import {MAXIMUM_JOURNEY_MUTATION_BYTES} from '../game/journey-contract'
 import {generateStory} from './event-brief/generate-story'
-import type {StoryProvider} from './event-story/types'
-import type {StoryResult} from '../game/events/story-contract'
+import type {StoryGenerationResult, StoryProvider} from './event-story/types'
 export const explorationStory = async (
   input: unknown,
   provider: StoryProvider,
   signal: AbortSignal,
-): Promise<StoryResult> => {
+  reserve?: () => boolean,
+): Promise<StoryGenerationResult> => {
   const parsed = explorationSchema.safeParse(input)
   if (!parsed.success || parsed.data.state.kind !== 'pending') {
     return {code: 'input', ok: false}
@@ -47,7 +47,7 @@ export const explorationStory = async (
     },
     provider,
     signal,
-    {effectContext: event.context, player: event.player},
+    {effectContext: event.context, player: event.player, reserve},
   )
   if (!result.ok) {
     return result

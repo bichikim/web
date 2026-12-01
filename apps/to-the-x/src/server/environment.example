@@ -17,7 +17,8 @@ TO_THE_X_OPENAI_MODELS=gpt-6-luna,gpt-6.1-sol,gpt-6-astra
 # TO_THE_X_ORIGIN=https://game.example
 # Set this only when the loopback reverse proxy replaces X-Real-IP with the client address.
 # TO_THE_X_TRUST_PROXY=true
-# Paid story generation requires operator-approved journey tokens and a daily request budget.
+# Paid story generation divides the UTC daily budget among approved journeys.
+# Set the total limit to at least the number of approved journeys.
 # TO_THE_X_PAID_JOURNEYS=
 # TO_THE_X_PAID_STORY_DAILY_LIMIT=20
 

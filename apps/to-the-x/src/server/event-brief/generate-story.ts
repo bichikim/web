@@ -1,8 +1,12 @@
 import {composeBrief} from '../../experiments/event-composition/brief/compose-brief'
-import {type StoryResult, storySchema} from '../../experiments/event-composition/story-contract'
+import {storySchema} from '../../experiments/event-composition/story-contract'
 import {DEFAULT_PLAYER, playerContextSchema} from '../../game/events/player-context'
 import {generateNarration} from '../event-story/generate-narration'
-import type {StoryGenerationOptions, StoryProvider} from '../event-story/types'
+import type {
+  StoryGenerationOptions,
+  StoryGenerationResult,
+  StoryProvider,
+} from '../event-story/types'
 import {createMessages} from './create-messages'
 import {createSchema} from './create-schema'
 
@@ -11,7 +15,7 @@ export const generateStory = async (
   provider: StoryProvider,
   signal: AbortSignal,
   options: StoryGenerationOptions = {},
-): Promise<StoryResult> => {
+): Promise<StoryGenerationResult> => {
   if (signal.aborted) {
     return {code: 'cancelled', ok: false}
   }
@@ -22,6 +26,9 @@ export const generateStory = async (
   const composition = composeBrief(input, player.data, options.effectContext)
   if (!composition.ok) {
     return {code: 'input', ok: false}
+  }
+  if (options.reserve?.() === false) {
+    return {code: 'budget', ok: false}
   }
   const generated = await generateNarration({
     messages: createMessages(composition.narration),

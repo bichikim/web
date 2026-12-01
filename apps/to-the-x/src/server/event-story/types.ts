@@ -1,6 +1,6 @@
 import type {EffectContext, OutcomeEffects} from '../../game/events/effect-contract'
 import type {ModelSelection} from '../../experiments/event-composition/model-contract'
-import type {OutcomeFlow} from '../../experiments/event-composition/story-contract'
+import type {OutcomeFlow, StoryResult} from '../../experiments/event-composition/story-contract'
 import type {z} from 'zod'
 export interface OllamaProvider {
   readonly kind: 'ollama'
@@ -66,10 +66,17 @@ export interface StoryDiagnostic {
   readonly details?: readonly string[]
 }
 export type StoryDiagnostics = (diagnostic: StoryDiagnostic) => void
+interface StoryBudgetExhausted {
+  readonly code: 'budget'
+  readonly ok: false
+}
+export type StoryGenerationResult = StoryResult | StoryBudgetExhausted
 export interface StoryGenerationOptions {
   readonly effectContext?: EffectContext
   readonly player?: unknown
   readonly onDiagnostic?: StoryDiagnostics
+  /** Reserves one provider attempt after validation. False leaves generation unstarted. */
+  readonly reserve?: () => boolean
 }
 export interface StoryRequestOptions {
   readonly signal: AbortSignal

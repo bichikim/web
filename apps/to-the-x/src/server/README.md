@@ -29,7 +29,7 @@ node --env-file-if-exists=apps/to-the-x/.env apps/to-the-x/dist/server/main.js
 
 운영에서는 `TO_THE_X_ORIGIN`에 공개 프런트엔드의 정확한 출처를 설정하고, 역방향 프록시가 원래 `Host`를 API에 전달하게 구성한다. 서버의 `TO_THE_X_TRUST_PROXY=true`를 설정하고, 프록시가 들어온 `X-Real-IP` 값을 폐기한 뒤 검증된 접속 주소 하나로 덮어쓰게 한다. 루프백의 API 포트는 외부에 직접 열지 않는다.
 
-OpenAI·OpenRouter 생성을 사용하려면 서버의 `TO_THE_X_PAID_JOURNEYS`에 승인한 여정 토큰을 쉼표로 구분해 등록하고, `TO_THE_X_PAID_STORY_DAILY_LIMIT`에 양의 정수 한도를 설정한다. 여정 토큰은 여정을 시작한 브라우저의 해당 출처 저장소에 있는 `to-the-x:journey` 값이다. 토큰을 운영 환경 파일에만 보관하고 공개하지 않는다. 탐사와 실험실은 하나의 UTC 일일 한도를 공유한다. 승인된 요청은 제공자 호출 전에 차감되며 서버를 다시 시작해도 사용량이 유지된다. 같은 데이터 경로에 이야기 생성 서버를 하나만 실행한다.
+OpenAI·OpenRouter 생성을 사용하려면 서버의 `TO_THE_X_PAID_JOURNEYS`에 승인한 여정 토큰을 쉼표로 구분해 등록하고, `TO_THE_X_PAID_STORY_DAILY_LIMIT`에 양의 정수 한도를 설정한다. 여정 토큰은 여정을 시작한 브라우저의 해당 출처 저장소에 있는 `to-the-x:journey` 값이다. 토큰을 운영 환경 파일에만 보관하고 공개하지 않는다. 탐사와 실험실은 전체 UTC 일일 한도를 공유한다. 전체 한도를 승인된 여정 수로 나누고 소수점 이하는 버린 값을 여정별 한도로 쓴다. 전체 한도는 승인 여정 수 이상이어야 한다. 검증을 마친 요청은 제공자 호출 직전에 차감되며 서버를 다시 시작해도 사용량이 유지된다. 같은 데이터 경로에 이야기 생성 서버를 하나만 실행한다.
 
 Ollama도 승인된 여정 토큰에서만 생성한다. 서버의 `TO_THE_X_OLLAMA_JOURNEYS`에 토큰을 등록하고, 여정별 UTC 일일 한도를 `TO_THE_X_OLLAMA_STORY_DAILY_LIMIT`로 조정할 수 있다. 기본 한도는 10회이며 사용량은 서버 재시작 후에도 유지된다.
 

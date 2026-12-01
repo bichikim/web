@@ -2,6 +2,7 @@ import {afterEach, describe, expect, it, vi} from 'vitest'
 import {explorationStory} from '../exploration-story'
 import {requestProvider} from '../event-story/request-provider'
 import {explorationFixture} from '../../game/__tests__/fixtures/exploration'
+import {acceptExplorationStory} from '../../game/accept-exploration-story'
 vi.mock('../event-story/request-provider', () => ({requestProvider: vi.fn()}))
 const provider = {
   apiKey: 'test',
@@ -54,6 +55,21 @@ describe('explorationStory', () => {
       })),
     ).toEqual(event.plans)
     expect(requestProvider).toHaveBeenCalledTimes(1)
+  })
+  it('should generate a story for an existing exploration that affects stored energy sources', async () => {
+    const {event, prose, state} = explorationFixture()
+    expect(event.plans.flatMap((plan) => plan.effects)).toContainEqual(
+      expect.objectContaining({target: 'stock:energy-source'}),
+    )
+    vi.mocked(requestProvider).mockResolvedValue({ok: true, text: JSON.stringify(prose)})
+
+    const result = await explorationStory(event, provider, new AbortController().signal)
+
+    expect(result.ok).toBe(true)
+    if (!result.ok) {
+      throw new Error('Expected game story')
+    }
+    expect(acceptExplorationStory(state, event.id, result.story)).not.toBeNull()
   })
   it('should reject already generated or malformed events before requesting Luna', async () => {
     expect((await explorationStory({}, provider, new AbortController().signal)).ok).toBe(false)

@@ -10,7 +10,12 @@ export const validEffectResource = (target: EffectQuantity): boolean => {
     case 'source':
       return resource !== null && resource.stage === 'source' && resource.origin !== 'population'
     case 'stock':
-      return resource !== null && resource.stage === 'processed' && resource.origin !== 'population'
+      // Mined energy sources can also be held in a ship's cargo or a colony's warehouse.
+      return (
+        resource !== null &&
+        (target.resource === 'energy-source' ||
+          (resource.stage === 'processed' && resource.origin !== 'population'))
+      )
     case 'population':
       return resource !== null && resource.origin === 'population'
     case 'resolution':
