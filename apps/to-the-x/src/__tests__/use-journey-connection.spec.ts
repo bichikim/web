@@ -4,7 +4,10 @@ import {afterEach, describe, expect, it, vi} from 'vitest'
 import {JOURNEY_PATH} from '../game/journey-contract'
 import {useJourneyConnection} from '../use-journey-connection'
 
-afterEach(() => vi.unstubAllGlobals())
+afterEach(() => {
+  vi.unstubAllGlobals()
+  vi.restoreAllMocks()
+})
 
 describe('useJourneyConnection', () => {
   it('should poll from the received revision before the snapshot signal settles', async () => {
@@ -33,4 +36,37 @@ describe('useJourneyConnection', () => {
       dispose()
     }
   })
+})
+
+it('should reconnect after a network failure without a visibility or connectivity event', async () => {
+  const retry = new AbortController()
+  const scheduled = Promise.withResolvers<void>()
+  vi.spyOn(AbortSignal, 'timeout').mockImplementation(() => {
+    scheduled.resolve()
+    return retry.signal
+  })
+  const received = Promise.withResolvers<number>()
+  const fetchJourney = vi
+    .fn<typeof fetch>()
+    .mockRejectedValueOnce(new TypeError('Connection lost'))
+    .mockResolvedValueOnce(Response.json({snapshot: {revision: 7}}))
+    .mockImplementation(() => new Promise<Response>(() => {}))
+  vi.stubGlobal('fetch', fetchJourney)
+  const {dispose, watch} = createRoot((dispose) => ({
+    dispose,
+    watch: useJourneyConnection({
+      onError: vi.fn(),
+      receive: (snapshot) => received.resolve(snapshot.revision),
+      revision: () => undefined,
+    }),
+  }))
+  try {
+    watch('test-journey')
+    await scheduled.promise
+    expect(fetchJourney).toHaveBeenCalledTimes(1)
+    retry.abort()
+    await expect(received.promise).resolves.toBe(7)
+  } finally {
+    dispose()
+  }
 })

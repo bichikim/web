@@ -1,3 +1,4 @@
+import {journeyAuthorization} from './journey-session'
 import {EXPLORATION_PATH, type ExplorationEvent} from './game/exploration-contract'
 import {type StoryResult, storyResultSchema} from './game/events/story-contract'
 export const requestExplorationStory = async (
@@ -7,7 +8,7 @@ export const requestExplorationStory = async (
   try {
     const response = await fetch(EXPLORATION_PATH, {
       body: JSON.stringify(event),
-      headers: {'Content-Type': 'application/json'},
+      headers: {'Content-Type': 'application/json', ...journeyAuthorization()},
       method: 'POST',
       signal,
     })

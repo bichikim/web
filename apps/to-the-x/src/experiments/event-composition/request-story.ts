@@ -1,3 +1,4 @@
+import {journeyAuthorization} from '../../journey-session'
 import type {EventSetup} from './brief/types'
 import {STORY_PATH, type StoryResult, storyResultSchema} from './story-contract'
 import type {EventDraft} from './types'
@@ -12,7 +13,7 @@ export const requestStory = async (
   try {
     const response = await fetch(STORY_PATH, {
       body: JSON.stringify({draft, selection, ...(player === undefined ? {} : {player})}),
-      headers: {'Content-Type': 'application/json'},
+      headers: {'Content-Type': 'application/json', ...journeyAuthorization()},
       method: 'POST',
       signal,
     })

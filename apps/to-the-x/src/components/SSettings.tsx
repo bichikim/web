@@ -1,7 +1,6 @@
 import {GALAXY_SHAPES} from '../game/types'
 import {createMemo, createSignal, Show} from 'solid-js'
 import type {GameController} from '../use-game'
-import {encodeSave} from '../game/save'
 import {SJournal} from './SJournal'
 import {SDevelopmentSpeed} from './SDevelopmentSpeed'
 import {SJourneyPace} from './SJourneyPace'
@@ -20,10 +19,11 @@ export const SSettings = (props: SSettingsProps) => {
   const [menu, setMenu] = createSignal<HTMLDialogElement>()
   const exportSave = () => {
     const current = props.game.state()
-    if (current === null) {
+    const saved = props.game.exportSave()
+    if (current === null || saved === undefined) {
       return
     }
-    const url = URL.createObjectURL(new Blob([encodeSave(current)], {type: 'application/json'}))
+    const url = URL.createObjectURL(new Blob([saved], {type: 'application/json'}))
     const link = document.createElement('a')
     link.href = url
     link.download = `to-the-x-month-${current.turn}.json`

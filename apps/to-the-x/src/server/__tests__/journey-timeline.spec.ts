@@ -17,6 +17,7 @@ import {
 } from '../../game/journey-time'
 import {mothershipId} from '../../game/mothership-fleet'
 import {executeOrder} from '../../game/orders'
+import {decodeSave, encodeSave} from '../../game/save'
 import {stationId} from '../../game/orbital-station'
 import type {GameState, Order} from '../../game/types'
 import {
@@ -41,7 +42,7 @@ const apply = (state: GameState, order: Order) => {
   }
   return result.state
 }
-const cruise = (distance: number, allocation: number): GameState => ({
+const cruise = (distance: number, allocation: number, target = 'destination'): GameState => ({
   ...start,
   energy: 40,
   location: {
@@ -50,7 +51,7 @@ const cruise = (distance: number, allocation: number): GameState => ({
     from: start.origin.planet,
     kind: 'cruise',
     system: start.origin.system,
-    target: 'destination',
+    target,
   },
   mothership: {kind: 'ready'},
 })
@@ -268,4 +269,19 @@ it('should let a registered construction be held or abandoned before play resume
   expect(waiting.state.mothership.kind).toBe('building')
   expect(waiting.state.pausedTasks).toContain('mothership')
   expect(waiting.workAt).toBeNull()
+})
+
+it('should preserve partially completed cruise distance and refund the unpaid remainder on standalone restore', () => {
+  const target = start.planets.find((planet) => planet.id !== start.origin.planet)!.id
+  const initial = createJourneyTimeline({...cruise(10, 10, target), energy: 20}, 0)
+  const id = mothershipId(initial.state)
+  const elapsed = initial.cruise[id].endsAt / 4
+  const current = advanceObservedJourney(initial, elapsed)
+  const saved = decodeSave(encodeSave(current.state, {...current, serverNow: current.clockAt}))!
+  expect(saved.location).toMatchObject({distance: 7.5, kind: 'cruise'})
+  const restored = createJourneyTimeline(saved, 0)
+  expect(restored.state.energy).toBe(10)
+  const arrived = advanceObservedJourney(restored, restored.cruise[id].endsAt)
+  expect(arrived.state.location).toMatchObject({kind: 'orbit', planet: target})
+  expect(arrived.state.energy).toBe(10)
 })

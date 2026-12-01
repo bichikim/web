@@ -10,6 +10,7 @@ import {isSharedTask} from './is-shared-task'
 import {advanceGroundConstruction} from './ground-construction'
 import {advanceOperations, completeDevelopmentWork} from './advance-operations'
 import {type CraftColonyPower, craftColonyPower} from './craft-supply'
+import {advanceCrafts} from './crafts'
 import {advanceRoute} from './advance-route'
 import {cruiseAllocation, cruiseSpeed} from './cruise-distance'
 import {systemEncounter} from './generation/encounter'
@@ -69,20 +70,32 @@ const advanceFleetOperations = (initial: GameDraft, mode: 'classic' | 'calendar'
       ? craftColonyPower(initial)
       : new Map()
   let state = initial
-  for (const {shipId: id} of mothershipFleet(initial)) {
-    state = selectMothership(state, id)! as GameDraft
-    if (mode === 'classic' || state.location.kind === 'orbit') {
-      advanceTravel(state, mode === 'fast')
+  const fleet = mothershipFleet(initial)
+  const harvested = new Map<string, number>()
+  if (mode !== 'fast') {
+    // Resolve fleet extraction before any planet replenishes its stock.
+    for (const {shipId: id} of fleet) {
+      state = selectMothership(state, id)! as GameDraft
+      if (mode === 'classic' || state.location.kind === 'orbit') {
+        advanceTravel(state)
+      }
+      advanceCrafts(state, power, harvested)
     }
+  }
+  for (const {shipId: id} of fleet) {
+    state = selectMothership(state, id)! as GameDraft
     const scope = id === reference ? 'all' : 'ship'
     if (mode === 'fast') {
+      if (state.location.kind === 'orbit') {
+        advanceTravel(state, true)
+      }
       const wasReady = state.mothership.kind === 'ready'
       completeDevelopmentWork(state, scope, power)
       if (!wasReady && state.mothership.kind === 'ready') {
         state = prepareEnergy(state) as GameDraft
       }
     } else {
-      advanceOperations(state, scope, power)
+      advanceOperations(state, scope, power, harvested)
     }
   }
   const selected = selectMothership(state, reference)! as GameDraft

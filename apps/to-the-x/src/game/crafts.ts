@@ -188,10 +188,10 @@ export const completeCraftMissions = (state: GameDraft, power: CraftColonyPower)
 export const advanceCrafts = (
   state: GameDraft,
   power: CraftColonyPower = craftColonyPower(state),
+  harvested = new Map<string, number>(),
 ) => {
   const supplied = prepareCrafts(state, power)
   const flows = new Map<string, ProductionFlow>()
-  const harvested = new Map<string, number>()
   for (const planet of state.planets) {
     const selected = state.crafts.filter(
       (craft) =>
@@ -209,7 +209,7 @@ export const advanceCrafts = (
           planet.deposits.food,
           selected.some((craft) => craft.job === 'food' && !craft.sustainable)
             ? planet.deposits.food
-            : Math.max(0, naturalFoodChange(planet)),
+            : Math.max(0, naturalFoodChange(planet) - (harvested.get(planet.id) ?? 0)),
         ),
         'metal-ore': planet.deposits.metal,
       },
@@ -232,10 +232,10 @@ export const advanceCrafts = (
       record(state, '채집 활동이 잠든 드론을 깨웠다.', 'warning')
     }
     result.flows.forEach((flow) => flows.set(flow.id, flow))
-    harvested.set(
-      planet.id,
-      result.flows.reduce((sum, flow) => sum + (flow.consumed['food-source'] ?? 0), 0),
-    )
+    const food = result.flows.reduce((sum, flow) => sum + (flow.consumed['food-source'] ?? 0), 0)
+    if (food > 0) {
+      harvested.set(planet.id, (harvested.get(planet.id) ?? 0) + food)
+    }
   }
   for (const craft of state.crafts) {
     const planet = state.planets.find((entry) => entry.id === craft.planet)

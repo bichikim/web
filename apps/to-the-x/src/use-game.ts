@@ -7,8 +7,8 @@ import {encodeSave} from './game/save'
 import type {CommanderOrder} from './game/commanders'
 import {requestJourney, useJourneyConnection} from './use-journey-connection'
 import type {Order, TaskAction} from './game/types'
+import {JOURNEY_TOKEN_KEY, savedJourneyToken} from './journey-session'
 
-const TOKEN_KEY = 'to-the-x:journey'
 const LEGACY_KEY = 'to-the-x:auto:v1'
 const MANUAL_KEY = 'to-the-x:manual:v1'
 const CANNOT_LOAD = '불러올 수 있는 저장 데이터가 아닙니다.'
@@ -28,7 +28,7 @@ const writeSlot = (key: string, value: string) => {
   }
 }
 const restoreSession = (watch: (token: string) => void, load: (save: string) => Promise<void>) => {
-  const saved = readSlot(TOKEN_KEY)
+  const saved = savedJourneyToken()
   if (saved !== null && saved !== '') {
     watch(saved)
     return saved
@@ -64,6 +64,16 @@ const applySnapshot = (
     const state = previous?.revision === result.revision ? previous.state : result.state
     return {...receivedSnapshot(result), state}
   })
+}
+
+const encodeSnapshot = (snapshot: JourneySnapshot | undefined) =>
+  snapshot === undefined ? undefined : encodeSave(snapshot.state, snapshot.clock)
+
+const saveManualSnapshot = (snapshot: JourneySnapshot | undefined) => {
+  const saved = encodeSnapshot(snapshot)
+  if (saved !== undefined) {
+    writeSlot(MANUAL_KEY, saved)
+  }
 }
 
 export const useGame = () => {
@@ -118,7 +128,7 @@ export const useGame = () => {
       }
       const {token: nextToken} = result
       token = nextToken
-      writeSlot(TOKEN_KEY, nextToken)
+      writeSlot(JOURNEY_TOKEN_KEY, nextToken)
       setHomeRupture(false)
       setRevision((previous) => previous + 1)
       setNotice('')
@@ -179,7 +189,7 @@ export const useGame = () => {
     abort()
     watch(null)
     token = null
-    writeSlot(TOKEN_KEY, '')
+    writeSlot(JOURNEY_TOKEN_KEY, '')
     setSnapshot(undefined)
     setHomeRupture(false)
     setBusy(false)
@@ -193,6 +203,7 @@ export const useGame = () => {
     commanderOrder: (command: CommanderOrder) => mutate({command, kind: 'commander'}),
     controlPendingOrder: (index: number, action: TaskAction) =>
       mutate({action, index, kind: 'pending-order'}),
+    exportSave: () => encodeSnapshot(snapshot()),
     finishHomeRupture: () => setHomeRupture(false),
     homeRupture,
     load: () => restore(readSlot(MANUAL_KEY)),
@@ -202,12 +213,7 @@ export const useGame = () => {
     reset,
     restore,
     revision,
-    save: () => {
-      const current = state()
-      if (current !== null) {
-        writeSlot(MANUAL_KEY, encodeSave(current))
-      }
-    },
+    save: () => saveManualSnapshot(snapshot()),
     setDayMinutes: (dayMinutes: JourneyDayMinutes) => mutate({dayMinutes, kind: 'day-pace'}),
     setDevelopmentSpeed: (enabled: boolean) => mutate({enabled, kind: 'development-speed'}),
     setNotice,

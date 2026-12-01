@@ -8,12 +8,19 @@ import {
   EFFECT_PLANS,
 } from '../../experiments/event-composition/__tests__/effect-fixtures'
 import {once} from 'node:events'
+import {mkdtempSync, rmSync} from 'node:fs'
+import {tmpdir} from 'node:os'
+import {join} from 'node:path'
+import {createStoryAccess} from '../story-access'
+import {explorationStory} from '../exploration-story'
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
 import {createServer} from '../create-server'
 import {generateStory} from '../event-brief/generate-story'
 import {STORY_PATH, type StoryResult} from '../../experiments/event-composition/story-contract'
+import {EXPLORATION_PATH} from '../../game/exploration-contract'
 import {STORY_MODELS_PATH} from '../../experiments/event-composition/model-contract'
 import {randomSetup} from '../../experiments/event-composition/brief/random-setup'
+vi.mock('../exploration-story', () => ({explorationStory: vi.fn()}))
 vi.mock('../event-brief/generate-story', () => ({generateStory: vi.fn()}))
 const provider = {kind: 'ollama', model: 'test', url: 'http://127.0.0.1:11434/api/chat'} as const
 const success: StoryResult = {
@@ -36,18 +43,37 @@ const success: StoryResult = {
 }
 let server: ReturnType<typeof createServer>
 let url = ''
-const post = (body: string, signal?: AbortSignal) =>
+let directory: string
+const approvedToken = '12345678-1234-1234-1234-123456789abc'
+const foreignToken = '87654321-1234-1234-1234-123456789abc'
+const environment = {
+  TO_THE_X_ORIGIN: 'https://game.example',
+  TO_THE_X_PAID_JOURNEYS: approvedToken,
+  TO_THE_X_PAID_STORY_DAILY_LIMIT: '1',
+}
+const post = (body: string, signal?: AbortSignal, token?: string) =>
   fetch(`${url}${STORY_PATH}`, {
     body,
-    headers: {'Content-Type': 'application/json'},
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token === undefined ? {} : {Authorization: `Bearer ${token}`}),
+    },
     method: 'POST',
     signal,
   })
 beforeEach(async () => {
-  server = createServer({
-    entries: [provider, {apiKey: 'secret', kind: 'openai', model: 'allowed'}],
-    selection: {model: 'test', provider: 'ollama'},
-  })
+  directory = mkdtempSync(join(tmpdir(), 'to-the-x-story-'))
+  server = createServer(
+    {
+      entries: [
+        provider,
+        {apiKey: 'secret', kind: 'openai', model: 'allowed'},
+        {apiKey: 'secret', kind: 'openai', model: 'gpt-6-luna'},
+      ],
+      selection: {model: 'test', provider: 'ollama'},
+    },
+    {access: createStoryAccess(environment, directory)},
+  )
   server.listen(0, '127.0.0.1')
   await once(server, 'listening')
   const address = server.address()
@@ -61,6 +87,7 @@ afterEach(async () => {
   await new Promise<void>((resolve) => {
     server.close(() => resolve())
   })
+  rmSync(directory, {force: true, recursive: true})
   vi.clearAllMocks()
 })
 describe('createServer', () => {
@@ -68,10 +95,16 @@ describe('createServer', () => {
     const catalog = await fetch(`${url}${STORY_MODELS_PATH}`)
     const data = await catalog.json()
     expect(JSON.stringify(data)).not.toContain('secret')
-    expect(data.providers).toContainEqual({id: 'openai', models: ['allowed'], name: 'OpenAI'})
+    expect(data.providers).toContainEqual({
+      id: 'openai',
+      models: ['allowed', 'gpt-6-luna'],
+      name: 'OpenAI',
+    })
     vi.mocked(generateStory).mockResolvedValue(success)
     const response = await post(
       JSON.stringify({draft: randomSetup(731), selection: {model: 'allowed', provider: 'openai'}}),
+      undefined,
+      approvedToken,
     )
     expect(response.status).toBe(200)
     expect(generateStory).toHaveBeenCalledWith(
@@ -93,6 +126,8 @@ describe('createServer', () => {
     })
     const response = await post(
       JSON.stringify({draft: randomSetup(731), selection: {model: 'allowed', provider: 'openai'}}),
+      undefined,
+      approvedToken,
     )
     expect(response.status).toBe(502)
     expect(await response.json()).toEqual({code: 'output', ok: false})
@@ -199,4 +234,61 @@ describe('createServer', () => {
     await aborted.promise
     expect(await response).toBeNull()
   })
+})
+
+it('should deny paid generation without authorization, including requests with no Origin', async () => {
+  const body = JSON.stringify({
+    draft: randomSetup(731),
+    selection: {model: 'allowed', provider: 'openai'},
+  })
+  const response = await post(body)
+  expect(response.status).toBe(401)
+  expect((await post(body, undefined, foreignToken)).status).toBe(401)
+  const exploration = await fetch(`${url}${EXPLORATION_PATH}`, {
+    body: '{}',
+    headers: {'Content-Type': 'application/json'},
+    method: 'POST',
+  })
+  expect(exploration.status).toBe(401)
+  expect(generateStory).not.toHaveBeenCalled()
+  expect(explorationStory).not.toHaveBeenCalled()
+})
+
+it('should accept the configured production origin and deny foreign origins', async () => {
+  const configured = 'https://game.example'
+  const body = JSON.stringify({
+    draft: randomSetup(731),
+    selection: {model: 'test', provider: 'ollama'},
+  })
+  const send = (origin: string) =>
+    fetch(`${url}${STORY_PATH}`, {
+      body,
+      headers: {'Content-Type': 'application/json', Origin: origin},
+      method: 'POST',
+    })
+  vi.mocked(generateStory).mockResolvedValue(success)
+  expect((await send(configured)).status).toBe(200)
+  expect((await send('https://other.example')).status).toBe(403)
+  expect(generateStory).toHaveBeenCalledTimes(1)
+})
+
+it('should share a persisted daily paid budget across both story endpoints even after provider failure', async () => {
+  vi.mocked(generateStory).mockResolvedValue({code: 'provider', ok: false})
+  const body = JSON.stringify({
+    draft: randomSetup(731),
+    selection: {model: 'allowed', provider: 'openai'},
+  })
+  expect((await post(body, undefined, approvedToken)).status).toBe(502)
+  const authorization = `Bearer ${approvedToken}`
+  const response = await fetch(`${url}${EXPLORATION_PATH}`, {
+    body: '{}',
+    headers: {Authorization: authorization, 'Content-Type': 'application/json'},
+    method: 'POST',
+  })
+  expect(response.status).toBe(429)
+  expect(explorationStory).not.toHaveBeenCalled()
+  expect(generateStory).toHaveBeenCalledTimes(1)
+  expect(createStoryAccess(environment, directory).reservePaidGeneration(authorization)).toBe(
+    'budget',
+  )
 })

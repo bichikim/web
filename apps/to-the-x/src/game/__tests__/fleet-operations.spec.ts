@@ -3,9 +3,10 @@ import {describe, expect, it} from 'vitest'
 import {createReadyGame} from './fixtures/departure'
 import {executeOrder, queueOrder} from '../orders'
 import {advanceTurn} from '../turn'
-import {mothershipFleet, selectMothership} from '../mothership-fleet'
+import {captureMothership, mothershipFleet, selectMothership} from '../mothership-fleet'
 import {decodeSave, encodeSave} from '../save'
-import {availableResource} from '../state'
+import {createCraft} from '../crafts'
+import {availableResource, copyGame} from '../state'
 import {MOTHERSHIP_BUILD} from '../departure'
 const initial = createReadyGame({cause: 'flare', seed: 731})
 describe('fleet construction and operation', () => {
@@ -114,4 +115,34 @@ describe('shared fleet research', () => {
     const next = advanceTurn(paused.state)
     expect(next.research.progress.navigation).toBe(paused.state.research.progress.navigation)
   })
+})
+
+it('should cap combined sustainable food harvesting at one planet regeneration per turn', () => {
+  const state = copyGame(initial)
+  const site = state.planets.find((planet) => planet.id === state.origin.planet)!
+  site.colony = false
+  site.naturalFood = undefined
+  site.regeneration = 8
+  site.deposits.food = 100
+  state.energy = 24
+  state.crafts = [
+    {
+      ...createCraft('first', 'first', 'miner'),
+      allocation: 12,
+      job: 'food',
+      planet: site.id,
+      status: 'working',
+    },
+  ]
+  const next = advanceTurn({
+    ...state,
+    fleet: [
+      {
+        ...captureMothership(state),
+        crafts: [{...state.crafts[0], id: 'second'}],
+        shipId: 'second',
+      },
+    ],
+  })
+  expect(next.planets.find((planet) => planet.id === site.id)?.deposits.food).toBe(100)
 })

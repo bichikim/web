@@ -23,6 +23,10 @@ node --env-file-if-exists=apps/to-the-x/.env apps/to-the-x/dist/server/main.js
 
 [설정](event-story/provider-config.ts)이 Ollama·OpenRouter·OpenAI의 환경 변수를 읽고 공개 모델 목록만 클라이언트에 전달한다. OpenAI는 `TO_THE_X_OPENAI_API_KEY` 또는 `OPENAI_API_KEY`를 사용한다. 등록 모델과 기본값은 설정 코드를 따른다. Pomofi 제공자 구현을 참고했으며 인증·과금·DB 큐를 공유하지 않는다.
 
+운영에서는 `TO_THE_X_ORIGIN`에 공개 프런트엔드의 정확한 출처를 설정하고, 역방향 프록시가 원래 `Host`를 API에 전달하게 구성한다.
+
+OpenAI·OpenRouter 생성을 사용하려면 서버의 `TO_THE_X_PAID_JOURNEYS`에 승인한 여정 토큰을 쉼표로 구분해 등록하고, `TO_THE_X_PAID_STORY_DAILY_LIMIT`에 양의 정수 한도를 설정한다. 여정 토큰은 여정을 시작한 브라우저의 해당 출처 저장소에 있는 `to-the-x:journey` 값이다. 토큰을 운영 환경 파일에만 보관하고 공개하지 않는다. 탐사와 실험실은 하나의 UTC 일일 한도를 공유한다. 승인된 요청은 제공자 호출 전에 차감되며 서버를 다시 시작해도 사용량이 유지된다. 같은 데이터 경로에 이야기 생성 서버를 하나만 실행한다.
+
 ## 생성 계약
 
 `POST /api/experiments/event-composition/story`는 `draft`(템플릿 없는 설정), `selection`, 선택적인 `player`를 받는다. [조합 계산](../experiments/event-composition/brief/compose-brief.ts)이 장소·맥락·고정 효과를 만들고 [지침](event-brief/create-messages.ts)과 [동적 출력 규격](event-brief/create-schema.ts)을 한 요청에 전달한다. 도입·선택·모든 활성 결말을 함께 생성하며, 모델은 실제 효과를 변경할 수 없다.

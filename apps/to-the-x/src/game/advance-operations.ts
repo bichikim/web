@@ -67,8 +67,8 @@ export const advanceOperations = (
   state: GameDraft,
   scope: 'all' | 'ship' = 'all',
   power?: CraftColonyPower,
+  harvested: ReadonlyMap<string, number> = advanceCrafts(state, power),
 ) => {
-  const harvested = advanceCrafts(state, power)
   advanceEconomy(state, harvested, scope)
   if (scope === 'all') {
     power?.forEach((budget) => {

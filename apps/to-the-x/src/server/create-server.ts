@@ -9,12 +9,13 @@ import {STORY_PATH, type StoryResult} from '../experiments/event-composition/sto
 import {generateStory} from './event-brief/generate-story'
 import {readJson} from './read-json'
 import {HTTP_STATUS} from './http-status'
-import type {StoryConfiguration, StoryDiagnostics} from './event-story/types'
+import type {StoryConfiguration, StoryDiagnostics, StoryProvider} from './event-story/types'
 import {
   STORY_MODELS_PATH,
   storyRequestSchema,
 } from '../experiments/event-composition/model-contract'
 import {modelCatalog} from './event-story/model-catalog'
+import type {StoryAccess} from './story-access'
 const GENERATION_MILLISECONDS = 120000
 const MAXIMUM_HEADERS = 8192
 const REQUEST_MILLISECONDS = 10000
@@ -52,8 +53,38 @@ const statusCode = (result: StoryResult): number => {
     }
   }
 }
+const admissionStatus = {
+  budget: HTTP_STATUS.tooManyRequests,
+  configuration: HTTP_STATUS.unavailable,
+  unauthorized: HTTP_STATUS.unauthorized,
+}
+
+const admitGeneration = (
+  access: StoryAccess,
+  provider: StoryProvider,
+  request: IncomingMessage,
+  response: ServerResponse,
+): boolean => {
+  if (provider.kind === 'ollama') {
+    return true
+  }
+  const admission = access.reservePaidGeneration(request.headers.authorization)
+  if (admission === null) {
+    return true
+  }
+  json(response, admissionStatus[admission], {
+    code: admission === 'budget' ? 'busy' : 'configuration',
+    ok: false,
+  })
+  return false
+}
+
 type RequestHandler = (request: IncomingMessage, response: ServerResponse) => Promise<boolean>
-export const createServer = (configuration: StoryConfiguration, journey?: RequestHandler) => {
+interface CreateServerOptions {
+  readonly access: StoryAccess
+  readonly journey?: RequestHandler
+}
+export const createServer = (configuration: StoryConfiguration, options: CreateServerOptions) => {
   let running = false
   const handleStory = async (
     request: IncomingMessage,
@@ -79,6 +110,13 @@ export const createServer = (configuration: StoryConfiguration, journey?: Reques
         ok: false,
       }
       json(response, statusCode(result), result)
+      return
+    }
+    if (
+      response.destroyed ||
+      request.aborted ||
+      !admitGeneration(options.access, provider, request, response)
+    ) {
       return
     }
     running = true
@@ -113,14 +151,11 @@ export const createServer = (configuration: StoryConfiguration, journey?: Reques
     }
   }
   const handleRequest = async (request: IncomingMessage, response: ServerResponse) => {
-    if (await journey?.(request, response)) {
+    if (await options.journey?.(request, response)) {
       return
     }
     const {origin} = request.headers
-    if (
-      origin !== undefined &&
-      !['http://127.0.0.1:4310', 'http://localhost:4310'].includes(origin)
-    ) {
+    if (!options.access.allowsOrigin(origin)) {
       json(response, HTTP_STATUS.forbidden, {code: 'input', ok: false})
     } else if (request.method === 'POST' && request.url === EXPLORATION_PATH) {
       await handleStory(request, response, true)

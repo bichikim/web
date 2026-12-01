@@ -1,3 +1,5 @@
+import type {JourneyClock} from './journey-time'
+import {standaloneCruiseState} from './standalone-cruise'
 import {savedGroundWork} from './save-ground-work'
 import {savedFacilityKind} from './save-facility-kind'
 import {applyColonyRecycling} from './colony-recycling'
@@ -576,7 +578,8 @@ const schema = rawSchema
       )
     )
   })
-export const encodeSave = (state: GameState) => JSON.stringify({...state, orders: []})
+export const encodeSave = (state: GameState, clock?: JourneyClock) =>
+  JSON.stringify({...standaloneCruiseState(state, clock), orders: []})
 export const decodeSave = (text: string): GameState | null => {
   try {
     const result = schema.safeParse(JSON.parse(text))

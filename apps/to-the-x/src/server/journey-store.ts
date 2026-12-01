@@ -89,9 +89,11 @@ export const journeyToken = (authorization: string | undefined): string | undefi
   return value !== undefined && TOKEN.test(value) ? value : undefined
 }
 
+export const journeyDirectory = (development: boolean) =>
+  process.env.TO_THE_X_SESSION_DIR ?? join(homedir(), '.to-the-x', development ? 'dev' : 'game')
+
 export const createJourneyStore = (development: boolean) => {
-  const directory =
-    process.env.TO_THE_X_SESSION_DIR ?? join(homedir(), '.to-the-x', development ? 'dev' : 'game')
+  const directory = journeyDirectory(development)
   const path = (token: string) =>
     join(directory, `${createHash('sha256').update(token).digest('hex')}.json`)
   const load = (token: string): JourneyTimeline | undefined => {
