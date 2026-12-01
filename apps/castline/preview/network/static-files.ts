@@ -1,4 +1,5 @@
 /* eslint-disable no-magic-numbers -- Standard HTTP statuses for static file delivery. */
+import {once} from 'node:events'
 import {createReadStream} from 'node:fs'
 import {stat} from 'node:fs/promises'
 import {type IncomingMessage, type ServerResponse} from 'node:http'
@@ -16,10 +17,48 @@ const CONTENT_TYPES: Readonly<Record<string, string>> = {
 
 const MAX_CALLER_DOWNLOADS = 8
 const MAX_TOTAL_DOWNLOADS = 32
+const DOWNLOAD_PROGRESS_WINDOW_MS = 10_000
 
 function message(response: ServerResponse, status: number, text: string): void {
   response.writeHead(status, {'content-type': 'text/plain; charset=utf-8'})
   response.end(text)
+}
+
+async function monitorDownload(response: ServerResponse, deadline: AbortController): Promise<void> {
+  const {socket} = response
+  let previous = socket?.bytesWritten ?? 0
+  while (!deadline.signal.aborted) {
+    const window = AbortSignal.any([
+      deadline.signal,
+      AbortSignal.timeout(DOWNLOAD_PROGRESS_WINDOW_MS),
+    ])
+    // eslint-disable-next-line no-await-in-loop -- Only one progress window is active per transfer.
+    await once(window, 'abort')
+    if (!deadline.signal.aborted) {
+      const written = socket?.bytesWritten ?? 0
+      if (written === previous) {
+        deadline.abort()
+      }
+      previous = written
+    }
+  }
+}
+
+async function streamFile(file: string, response: ServerResponse): Promise<void> {
+  const deadline = new AbortController()
+  const monitoring = monitorDownload(response, deadline)
+  try {
+    await pipeline(createReadStream(file), response, {signal: deadline.signal})
+  } catch (error) {
+    const closed =
+      error instanceof Error && 'code' in error && error.code === 'ERR_STREAM_PREMATURE_CLOSE'
+    if (!closed && !deadline.signal.aborted) {
+      throw error
+    }
+  } finally {
+    deadline.abort()
+    await monitoring
+  }
 }
 
 async function serveFile(
@@ -45,13 +84,7 @@ async function serveFile(
     response.end()
     return
   }
-  await pipeline(createReadStream(file), response).catch((error: unknown) => {
-    if (
-      !(error instanceof Error && 'code' in error && error.code === 'ERR_STREAM_PREMATURE_CLOSE')
-    ) {
-      throw error
-    }
-  })
+  await streamFile(file, response)
 }
 
 export function createStaticFiles(root: string, resources = new HostResourceBudget()) {

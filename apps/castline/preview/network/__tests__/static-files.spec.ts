@@ -19,9 +19,16 @@ function requestPair(caller: string, method = 'GET') {
   request.url = '/assets/arena.glb'
   const writeHead = vi.fn<(status: number) => void>()
   const destination = Object.assign(new Writable({write: (_chunk, _encoding, done) => done()}), {
+    socket,
     writeHead,
   })
-  return {destination, request, response: destination as unknown as ServerResponse, writeHead}
+  return {
+    destination,
+    request,
+    response: destination as unknown as ServerResponse,
+    socket,
+    writeHead,
+  }
 }
 
 describe('createStaticFiles', () => {
@@ -53,6 +60,74 @@ describe('createStaticFiles', () => {
     await serve(head.request, head.response)
     expect(head.writeHead).toHaveBeenCalledWith(200, expect.anything())
     expect(createReadStream).toHaveBeenCalledOnce()
+  })
+
+  it('should close stalled downloads and release the shared resource slots', async () => {
+    const resources = new HostResourceBudget()
+    const occupied = Array.from({length: 63}, (_, index) =>
+      resources.reserve(`peer-${index}`, 'download'),
+    )
+    expect(occupied.every(Boolean)).toBe(true)
+    const serve = createStaticFiles('/public', resources)
+    const opened = Promise.withResolvers<void>()
+    const source = new PassThrough()
+    const window = new AbortController()
+    const timeout = vi.spyOn(AbortSignal, 'timeout').mockReturnValueOnce(window.signal)
+    vi.mocked(createReadStream).mockImplementationOnce(() => {
+      opened.resolve()
+      return source as unknown as ReadStream
+    })
+    const {destination, request, response} = requestPair('first')
+    try {
+      const transfer = serve(request, response)
+      await opened.promise
+      expect(resources.reserve('second', 'connection')).toBeNull()
+
+      window.abort()
+      await transfer
+      expect(destination.destroyed).toBe(true)
+      expect(source.destroyed).toBe(true)
+      expect(resources.reserve('second', 'download')).toBeTypeOf('function')
+    } finally {
+      timeout.mockRestore()
+    }
+  })
+
+  it('should keep a progressing download and end its monitor on completion', async () => {
+    const serve = createStaticFiles('/public')
+    const opened = Promise.withResolvers<void>()
+    const checked = Promise.withResolvers<void>()
+    const source = new PassThrough()
+    const first = new AbortController()
+    const next = new AbortController()
+    const timeout = vi
+      .spyOn(AbortSignal, 'timeout')
+      .mockReturnValueOnce(first.signal)
+      .mockImplementationOnce(() => {
+        checked.resolve()
+        return next.signal
+      })
+    vi.mocked(createReadStream).mockImplementationOnce(() => {
+      opened.resolve()
+      return source as unknown as ReadStream
+    })
+    const {destination, request, response, socket} = requestPair('first')
+    let written = 0
+    Object.defineProperty(socket, 'bytesWritten', {get: () => written})
+    try {
+      const transfer = serve(request, response)
+      await opened.promise
+      written = 4
+      first.abort()
+      await checked.promise
+      expect(destination.destroyed).toBe(false)
+      source.end('data')
+      await transfer
+      expect(destination.writableFinished).toBe(true)
+      expect(next.signal.aborted).toBe(false)
+    } finally {
+      timeout.mockRestore()
+    }
   })
 
   it('should cap each caller across asset deliveries and release its slot on close', async () => {
