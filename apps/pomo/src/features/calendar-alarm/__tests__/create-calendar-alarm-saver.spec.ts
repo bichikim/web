@@ -4,7 +4,7 @@ import {
   createCalendarAlarmSaver,
 } from '../create-calendar-alarm-saver'
 import {createMemoryMemo} from '../../memory-assist/schedule'
-import type {MemoryMemo} from '../../memory-assist/schema'
+import {type MemoryMemo, parseMemoryMemos} from '../../memory-assist/schema'
 
 const options: CalendarAlarmSaveOptions = {
   alarmAt: new Date('2026-09-15T09:00:00Z'),
@@ -24,6 +24,34 @@ const memo = {
   }),
   dialogueId: 'memory-memo-calendar-alarm:event',
 }
+
+it.each([
+  {body: 'Old alarm', expected: options.text},
+  {body: 'My custom note', expected: 'My custom note'},
+])('should handle a renamed event with a saved alarm body of $body', async ({body, expected}) => {
+  let stored: ReadonlyArray<MemoryMemo> = []
+  const save = createCalendarAlarmSaver({
+    cleanup: vi.fn().mockResolvedValue(undefined),
+    deleteMemo: vi.fn(),
+    reportError: vi.fn(),
+    updateMemos: async (update) => {
+      const next = parseMemoryMemos(JSON.parse(JSON.stringify(update(stored))))
+      if (next === null) {
+        throw new Error('Expected valid persisted memos')
+      }
+      stored = next
+      return stored
+    },
+  })
+
+  await save({...options, text: 'Old alarm'})
+  const [first] = stored
+  expect(first).toBeDefined()
+  stored = [{...first!, text: body}]
+  await save(options)
+
+  expect(stored[0]?.text).toBe(expected)
+})
 
 it('should retain the current memo when persistence fails without starting cleanup', async () => {
   const cleanup = vi.fn()

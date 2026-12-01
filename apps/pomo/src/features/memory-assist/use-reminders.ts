@@ -26,6 +26,7 @@ import {
   advanceMemoryMemo,
   getDueMemoryReminder,
   getNextMemoryReminderTime,
+  getScheduledReminderTime,
   type MemoryReminderKind,
 } from './schedule'
 import type {MemoryMemo} from './schema'
@@ -40,11 +41,6 @@ export interface UseMemoryRemindersProps {
   readonly loadSettings?: () => Promise<AutomaticDialogueSettings>
   readonly onBeforePlayback?: () => void
   readonly random?: () => number
-}
-
-const getScheduledReminderTime = (memo: MemoryMemo, kind: MemoryReminderKind) => {
-  const scheduledAt = kind === 'exact' ? memo.nextExactReminderAt : memo.nextRecallAt
-  return scheduledAt === null ? null : Date.parse(scheduledAt)
 }
 
 const getReminderScheduleIdentity = (memo: MemoryMemo, kind: MemoryReminderKind) =>

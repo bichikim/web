@@ -67,6 +67,14 @@ export interface AdvanceMemoryMemoOptions {
 const getScheduledReminderAt = (memo: MemoryMemo, kind: MemoryReminderKind) =>
   kind === 'exact' ? memo.nextExactReminderAt : memo.nextRecallAt
 
+export const getScheduledReminderTime = (
+  memo: MemoryMemo,
+  kind: MemoryReminderKind,
+): number | null => {
+  const scheduledAt = getScheduledReminderAt(memo, kind)
+  return scheduledAt === null ? null : Date.parse(scheduledAt)
+}
+
 const getRandomInterval = (random: () => number) => {
   const ratio = clampUnit(random(), {fallback: 0})
   return RANDOM_MINIMUM + ratio * (RANDOM_MAXIMUM - RANDOM_MINIMUM)

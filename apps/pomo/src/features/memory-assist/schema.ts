@@ -20,6 +20,7 @@ const memoryReminderEventSchema = z.object({
 export type MemoryReminderEvent = z.infer<typeof memoryReminderEventSchema>
 
 const memoryMemoSchema = z.object({
+  calendarAlarmGeneratedText: z.string().min(1).optional(),
   createdAt: z.iso.datetime(),
   deletionPending: z.literal(true).optional(),
   dialogueId: z.string().min(1).nullable(),
