@@ -1,6 +1,7 @@
 import {expect, test} from 'playwright/test'
 import {fileURLToPath} from 'node:url'
 import {DEFAULT_POFFO_VOICE} from '@winter-love/wallpaper/settings/voice'
+import {createEmptyDocument} from '@winter-love/puppet/player'
 
 test('should reuse the displayed character when opening model settings', async ({page}) => {
   test.setTimeout(60_000)
@@ -40,6 +41,39 @@ test('should import a normal Poffo model and reopen it from the library', async 
   const character = page.getByRole('region', {name: 'model 캐릭터'})
   await expect(character.locator('canvas')).toBeVisible()
   await expect(character.getByRole('status')).toHaveCount(0, {timeout: 20_000})
+})
+
+test('should keep a character with an external motion sound out of the library', async ({page}) => {
+  const sound = 'https://assets.example/voice.wav'
+  const requests: string[] = []
+  await page.route(sound, (route) => {
+    requests.push(route.request().url())
+    return route.abort()
+  })
+  const settings = page.getByRole('button', {exact: true, name: '설정'})
+  const rejected = page.getByRole('button', {exact: true, name: 'external-sound'})
+  const document = {
+    ...createEmptyDocument(),
+    motions: [{duration: 1, id: 'wave', sound: {src: sound}, tracks: []}],
+  }
+
+  await page.goto('/')
+  await settings.click()
+  await page.getByLabel('Poffo 파일 추가').setInputFiles({
+    buffer: Buffer.from(JSON.stringify(document)),
+    mimeType: 'application/json',
+    name: 'external-sound.json',
+  })
+  await expect(page.getByRole('alert')).toHaveText(
+    '캐릭터 소리는 크기 제한 안의 내장 WAV 파일이어야 해요.',
+  )
+  await expect(page.getByRole('button', {exact: true, name: 'Ash', pressed: true})).toBeVisible()
+  await expect(rejected).toHaveCount(0)
+
+  await page.reload()
+  await settings.click()
+  await expect(rejected).toHaveCount(0)
+  expect(requests).toHaveLength(0)
 })
 
 test('should save a tracking option selected from the Companion settings dialog', async ({

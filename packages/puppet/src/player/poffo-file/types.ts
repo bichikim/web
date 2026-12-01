@@ -6,8 +6,16 @@ export interface PoffoAsset {
 export interface PoffoDecodeLimits {
   readonly sectionBytes: number
   readonly totalBytes: number
+  /** When set, Blob imports require embedded WAV motion sounds. */
+  readonly sound?: PoffoSoundLimits
   /** When set, Blob imports require embedded PNG or static WebP textures. */
   readonly texture?: PoffoTextureLimits
+}
+
+export interface PoffoSoundLimits {
+  readonly assetBytes: number
+  /** Total WAV bytes for distinct motion sound sources. */
+  readonly totalBytes: number
 }
 
 export interface PoffoTextureLimits {

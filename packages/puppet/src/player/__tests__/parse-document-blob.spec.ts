@@ -2,6 +2,7 @@
 import {createRequire} from 'node:module'
 import {afterEach, expect, test, vi} from 'vitest'
 import {createDemoDocument, createEmptyDocument, parseDocumentBlob, serializeDocument} from '..'
+import {encodeWav} from '../audio/__tests__/support/encode-wav'
 
 const png =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAACXBIWXMAAAABAAAAAQBPJcTW' +
@@ -18,6 +19,69 @@ const textureDocument = (first: string, next = first) => {
   }
 }
 const textureLimits = {sectionBytes: 100_000, texture: {edge: 2, pixels: 4}, totalBytes: 200_000}
+
+const wav = (sample: number) => {
+  const bytes = encodeWav({channels: [[sample]], sampleRate: 8000})
+  return {
+    length: bytes.length,
+    src: `data:audio/wav;base64,${Buffer.from(bytes).toString('base64')}`,
+  }
+}
+
+const motionDocument = (...sounds: string[]) => ({
+  ...createEmptyDocument(),
+  motions: sounds.map((src, index) => ({
+    duration: 1,
+    id: `motion-${index}`,
+    sound: {src},
+    tracks: [],
+  })),
+})
+
+test('should reject remote motion sound URLs before returning the document', async () => {
+  const limits = {sectionBytes: 2000, sound: {assetBytes: 100, totalBytes: 100}, totalBytes: 4000}
+  const source = new Blob([serializeDocument(motionDocument('https://assets.example/voice.wav'))])
+  expect(await parseDocumentBlob({limits, source})).toEqual({
+    error: {code: 'invalid-sound'},
+    ok: false,
+  })
+  expect(await parseDocumentBlob({source})).toMatchObject({ok: true})
+})
+
+test('should enforce embedded WAV limits per file and across distinct sounds in native imports', async () => {
+  const {serializePoffoDocument} = await import('../serialize-poffo-document')
+  const first = wav(0)
+  const second = wav(0.5)
+  const limits = {
+    sectionBytes: 2000,
+    sound: {assetBytes: first.length, totalBytes: first.length},
+    totalBytes: 4000,
+  }
+  const shared = await serializePoffoDocument(motionDocument(first.src, first.src))
+  const distinct = await serializePoffoDocument(motionDocument(first.src, second.src))
+  const tooLarge = {...limits, sound: {...limits.sound, assetBytes: first.length - 1}}
+
+  expect(await parseDocumentBlob({limits, source: shared})).toMatchObject({ok: true})
+  expect(await parseDocumentBlob({limits: tooLarge, source: shared})).toEqual({
+    error: {code: 'invalid-sound'},
+    ok: false,
+  })
+  expect(await parseDocumentBlob({limits, source: distinct})).toEqual({
+    error: {code: 'invalid-sound'},
+    ok: false,
+  })
+})
+
+test('should reject embedded bytes with a WAV media type but no WAV header', async () => {
+  const limits = {sectionBytes: 2000, sound: {assetBytes: 100, totalBytes: 100}, totalBytes: 4000}
+  const document = motionDocument('data:audio/wav;base64,AAEC')
+  expect(
+    await parseDocumentBlob({limits, source: new Blob([serializeDocument(document)])}),
+  ).toEqual({
+    error: {code: 'invalid-sound'},
+    ok: false,
+  })
+})
 
 test.each([png, webp])(
   'should use the embedded image edge rather than document metadata',

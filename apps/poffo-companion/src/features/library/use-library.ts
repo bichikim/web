@@ -2,10 +2,17 @@ import {createMemo, createSignal, onMount} from 'solid-js'
 import ash from '../../../../wallpaper-web/public/models/white-cat/model.poffo?url'
 import {type CharacterFile, listCharacters, removeCharacter, saveCharacter} from './store'
 import {COMPANION_DOCUMENT_LIMITS} from './document-limits'
+import type {ParseDocumentErrorCode} from '@winter-love/puppet/player'
 
 const ASH = {id: 'ash', name: 'Ash'}
 const SELECTED_CHARACTER = 'poffo-companion:character'
 const modelName = (file: File) => file.name.replace(/\.(?:poffo|json)$/iu, '').trim() || 'Poffo'
+const importErrors = {
+  'invalid-document': '올바른 Poffo 파일을 선택해 주세요.',
+  'invalid-json': '올바른 Poffo 파일을 선택해 주세요.',
+  'invalid-sound': '캐릭터 소리는 크기 제한 안의 내장 WAV 파일이어야 해요.',
+  'invalid-texture': '캐릭터 이미지가 너무 크거나 지원하지 않는 형식이에요.',
+} satisfies Record<ParseDocumentErrorCode, string>
 
 export const useLibrary = () => {
   const [files, setFiles] = createSignal<readonly CharacterFile[]>([])
@@ -47,11 +54,7 @@ export const useLibrary = () => {
       const {preparePuppetDocument} = await import('@winter-love/puppet/player')
       const result = await preparePuppetDocument({limits: COMPANION_DOCUMENT_LIMITS, source: file})
       if (!result.ok) {
-        setError(
-          result.error.code === 'invalid-texture'
-            ? '캐릭터 이미지가 너무 크거나 지원하지 않는 형식이에요.'
-            : '올바른 Poffo 파일을 선택해 주세요.',
-        )
+        setError(importErrors[result.error.code])
         return
       }
       const character = {id: crypto.randomUUID(), name: modelName(file), source: file}

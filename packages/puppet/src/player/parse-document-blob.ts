@@ -7,13 +7,14 @@ import {markPreparedPuppetDocument} from './internal/prepared-document'
 import {PUPPET_DOCUMENT_FORMAT} from './document'
 import type {PoffoDecodeLimits} from './poffo-file/types'
 import {texturesFit} from './internal/textures-fit'
+import {soundsFit} from './internal/sounds-fit'
 
 export interface ParseDocumentBlobOptions {
   /** JSON or native .poffo file content; large JSON files are parsed as streams. */
   readonly source: Blob
   /** Cancels validation and pending waits. Native reads may finish after the wait is cancelled. */
   readonly signal?: AbortSignal
-  /** Bounds file bytes, decoded sections and, when configured, decoded texture pixels. */
+  /** Bounds file bytes, decoded sections and optionally texture pixels and motion sounds. */
   readonly limits?: PoffoDecodeLimits | undefined
 }
 
@@ -90,8 +91,15 @@ export const parseDocumentBlob = async (
   options: ParseDocumentBlobOptions,
 ): Promise<ParseDocumentResult> => {
   const result = await readDocumentBlob(options)
-  const limits = options.limits?.texture
-  return result.ok && limits !== undefined && !texturesFit(result.document.parts, limits)
-    ? {error: {code: 'invalid-texture'}, ok: false}
-    : result
+  const {sound, texture} = options.limits ?? {}
+  if (!result.ok) {
+    return result
+  }
+  if (texture !== undefined && !texturesFit(result.document.parts, texture)) {
+    return {error: {code: 'invalid-texture'}, ok: false}
+  }
+  if (sound !== undefined && !soundsFit(result.document.motions, sound)) {
+    return {error: {code: 'invalid-sound'}, ok: false}
+  }
+  return result
 }
