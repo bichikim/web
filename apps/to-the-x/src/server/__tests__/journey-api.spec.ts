@@ -6,6 +6,9 @@ import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {afterEach, beforeEach, expect, it, vi} from 'vitest'
 import * as generation from '../../game/create'
+import {encodeSave} from '../../game/save'
+import {explorationFixture} from '../../game/__tests__/fixtures/exploration'
+import {storySchema} from '../../game/events/story-contract'
 import {JOURNEY_PATH, type JourneyReply} from '../../game/journey-contract'
 import {createJourneyHandler} from '../journey-api'
 
@@ -20,8 +23,8 @@ const start = () =>
     method: 'POST',
   })
 
-const listen = async () => {
-  const handler = createJourneyHandler(false)
+const listen = async (development = false) => {
+  const handler = createJourneyHandler(development)
   server = createServer((request, response) => {
     handler(request, response).catch(() => response.writeHead(500).end())
   })
@@ -89,4 +92,44 @@ it('should keep active journeys at capacity after restart and reclaim expired sa
   expect(readdirSync(directory)).not.toContain(firstSave)
   const previous = await fetch(url, {headers: {Authorization: `Bearer ${token}`}})
   expect(previous.status).toBe(404)
+})
+
+it('should accept a schema-valid Korean story whose UTF-8 JSON exceeds the ordinary body limit', async () => {
+  await stop()
+  await listen(true)
+  const fixture = explorationFixture()
+  const initial = await fetch(url, {
+    body: JSON.stringify({legacy: encodeSave(fixture.state)}),
+    headers: {'Content-Type': 'application/json'},
+    method: 'POST',
+  })
+  expect(initial.status).toBe(200)
+  const {snapshot, token} = (await initial.json()) as JourneyReply
+  const prose = '한'.repeat(4000)
+  const story = storySchema.parse({
+    ...fixture.story,
+    outcomes: fixture.story.outcomes.map((outcome) => ({
+      ...outcome,
+      flow: {
+        action: fixture.story.choices.find(({id}) => id === outcome.choiceId)!.text,
+        change: '한'.repeat(600),
+        result: '한'.repeat(600),
+      },
+      story: prose,
+    })),
+    story: prose,
+  })
+  const body = JSON.stringify({
+    action: {event: fixture.event.id, kind: 'story', story},
+    revision: snapshot.revision,
+  })
+  expect(Buffer.byteLength(body)).toBeGreaterThan(65_536)
+  const accepted = await fetch(url, {
+    body,
+    headers: {Authorization: `Bearer ${token}`, 'Content-Type': 'application/json'},
+    method: 'POST',
+  })
+  expect(accepted.status).toBe(200)
+  const reply = (await accepted.json()) as JourneyReply
+  expect(reply.snapshot.state.explorations?.[0].state).toEqual({kind: 'ready', story})
 })

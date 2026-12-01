@@ -97,3 +97,36 @@ it('should refresh access without advancing the clock of a save that predates cl
     rmSync(directory, {force: true, recursive: true})
   }
 })
+
+it('should restore only the bounded prefix of an older pending queue and preserve its held orders', () => {
+  const directory = mkdtempSync(join(tmpdir(), 'to-the-x-pending-'))
+  vi.stubEnv('TO_THE_X_SESSION_DIR', directory)
+  try {
+    const store = createJourneyStore(false)
+    const timeline = createJourneyTimeline(initial, 0)
+    const created = store.create(() => timeline)
+    if (created.kind !== 'created') {
+      throw new Error('Expected initial journey')
+    }
+    const orders = Array.from({length: 18}, (_, index) => ({
+      policy: index % 2 === 0 ? 'grow' : 'maintain',
+      type: 'birth',
+    }))
+    writeFileSync(
+      join(directory, readdirSync(directory)[0]),
+      JSON.stringify({
+        ...timeline,
+        paused: true,
+        pausedOrders: [0, 15, 16, 17],
+        state: {...initial, orders},
+      }),
+    )
+    const restored = store.load(created.token)
+    expect(restored?.state.orders).toEqual(orders.slice(0, 16))
+    expect(restored?.pausedOrders).toEqual([0, 15])
+    expect(restored?.revision).toBe(timeline.revision + 1)
+  } finally {
+    vi.unstubAllEnvs()
+    rmSync(directory, {force: true, recursive: true})
+  }
+})

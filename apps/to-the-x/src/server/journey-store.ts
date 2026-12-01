@@ -14,6 +14,7 @@ import {join} from 'node:path'
 import {createJourneyRetention, journeyLastAccess} from './journey-retention'
 import {applyResearch} from '../game/apply-research'
 import {LEGACY_JOURNEY_DAY, monthMilliseconds} from '../game/journey-time'
+import {MAXIMUM_PENDING_ORDERS} from '../game/orders'
 import {normalizeWorkforce} from '../game/facility-workforce'
 import {clearRetiredTrainingPauses, isRetiredTrainingTask} from '../game/restore-task-pauses'
 import {type GameState, type Order, type ResourceId, STATE_VERSION} from '../game/types'
@@ -45,28 +46,30 @@ const restoreJourneyState = (
   pausedOrders: readonly number[] | undefined,
   revision: number,
 ) => {
-  const retained = saved.orders.flatMap((order, index) => {
-    if (
-      order.type === 'upgrade' ||
-      order.type === 'staff-facility' ||
-      order.type === 'unstaff-facility' ||
-      (order.type === 'task-control' && isRetiredTrainingTask(order.task))
-    ) {
-      return []
-    }
-    const restored: Order =
-      order.type === 'evacuate' || order.type === 'load'
-        ? {
-            amount: order.amount,
-            direction: 'to-ship',
-            planet: saved.origin.planet,
-            resource: order.type === 'load' ? order.resource : 'population',
-            ship: order.ship,
-            type: 'transfer',
-          }
-        : order
-    return [{index, order: restored}]
-  })
+  const retained = saved.orders
+    .flatMap((order, index) => {
+      if (
+        order.type === 'upgrade' ||
+        order.type === 'staff-facility' ||
+        order.type === 'unstaff-facility' ||
+        (order.type === 'task-control' && isRetiredTrainingTask(order.task))
+      ) {
+        return []
+      }
+      const restored: Order =
+        order.type === 'evacuate' || order.type === 'load'
+          ? {
+              amount: order.amount,
+              direction: 'to-ship',
+              planet: saved.origin.planet,
+              resource: order.type === 'load' ? order.resource : 'population',
+              ship: order.ship,
+              type: 'transfer',
+            }
+          : order
+      return [{index, order: restored}]
+    })
+    .slice(0, MAXIMUM_PENDING_ORDERS)
   const state: GameState = {
     ...saved,
     orders: retained.map(({order}) => order),
@@ -178,5 +181,5 @@ export const createJourneyStore = (development: boolean) => {
     retention.created()
     return {kind: 'created', record, token} as const
   }
-  return {create, load, save}
+  return {create, has: (token: string) => existsSync(path(token)), load, save}
 }

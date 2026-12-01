@@ -65,10 +65,11 @@ const admitGeneration = (
   request: IncomingMessage,
   response: ServerResponse,
 ): boolean => {
-  if (provider.kind === 'ollama') {
-    return true
-  }
-  const admission = access.reservePaidGeneration(request.headers.authorization)
+  const {authorization} = request.headers
+  const admission =
+    provider.kind === 'ollama'
+      ? access.reserveLocalGeneration(authorization)
+      : access.reservePaidGeneration(authorization)
   if (admission === null) {
     return true
   }

@@ -19,5 +19,9 @@ TO_THE_X_OPENAI_MODELS=gpt-6-luna,gpt-6.1-sol,gpt-6-astra
 # TO_THE_X_PAID_JOURNEYS=
 # TO_THE_X_PAID_STORY_DAILY_LIMIT=20
 
+# Ollama generation also requires a journey approved by the server operator.
+# TO_THE_X_OLLAMA_JOURNEYS=
+# TO_THE_X_OLLAMA_STORY_DAILY_LIMIT=10
+
 # Maximum retained journeys in one session data directory.
 # TO_THE_X_MAX_JOURNEYS=512

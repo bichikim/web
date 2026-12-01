@@ -1,7 +1,7 @@
 /** @vitest-environment node */
 import {describe, expect, it} from 'vitest'
 import {createReadyGame as createGame} from './fixtures/departure'
-import {executeOrder, projectOrders, queueOrder} from '../orders'
+import {cancelOrder, executeOrder, projectOrders, queueOrder} from '../orders'
 import {advanceTurn} from '../turn'
 import {decodeSave, encodeSave} from '../save'
 const initial = createGame({cause: 'flare', seed: 731})
@@ -158,4 +158,25 @@ describe('queueOrder', () => {
     expect(switched.research.progress.recycling).toBeGreaterThan(0)
     expect(switched.upgrades).toEqual([])
   })
+})
+
+it('should reject additional paused orders at capacity and admit another after cancellation', () => {
+  const almostFull = {
+    ...initial,
+    orders: Array.from({length: 15}, (_, index) => ({
+      policy: index % 2 === 0 ? ('grow' as const) : ('maintain' as const),
+      type: 'birth' as const,
+    })),
+  }
+  const last = {policy: 'maintain', type: 'birth'} as const
+  const full = queueOrder(almostFull, last)
+  if (!full.ok) {
+    throw new Error(full.reason)
+  }
+  expect(full.state.orders).toHaveLength(16)
+  expect(queueOrder(full.state, {policy: 'grow', type: 'birth'})).toEqual({
+    ok: false,
+    reason: 'busy',
+  })
+  expect(queueOrder(cancelOrder(full.state, 15), last).ok).toBe(true)
 })

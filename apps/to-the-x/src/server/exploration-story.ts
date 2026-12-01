@@ -1,4 +1,5 @@
 import {explorationSchema} from '../game/exploration-contract'
+import {MAXIMUM_JOURNEY_MUTATION_BYTES} from '../game/journey-contract'
 import {generateStory} from './event-brief/generate-story'
 import type {StoryProvider} from './event-story/types'
 import type {StoryResult} from '../game/events/story-contract'
@@ -25,7 +26,7 @@ export const explorationStory = async (
       loss: loss?.kind === 'quantity' ? {amount: -loss.delta, target: loss.target} : null,
     }
   })
-  return generateStory(
+  const result = await generateStory(
     {
       choiceCount: 3,
       deadline: null,
@@ -48,4 +49,14 @@ export const explorationStory = async (
     signal,
     {effectContext: event.context, player: event.player},
   )
+  if (!result.ok) {
+    return result
+  }
+  const submission = JSON.stringify({
+    action: {event: event.id, kind: 'story', story: result.story},
+    revision: Number.MAX_SAFE_INTEGER,
+  })
+  return Buffer.byteLength(submission) <= MAXIMUM_JOURNEY_MUTATION_BYTES
+    ? result
+    : {code: 'output', ok: false}
 }

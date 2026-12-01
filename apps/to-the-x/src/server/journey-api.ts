@@ -4,7 +4,11 @@ import {acceptExplorationStory} from '../game/accept-exploration-story'
 import {commandSchema} from '../game/command-schema'
 import {COMMANDER_ROLES, updateCommanders} from '../game/commanders'
 import {createGame} from '../game/create'
-import {JOURNEY_PATH, type JourneyReply} from '../game/journey-contract'
+import {
+  JOURNEY_PATH,
+  type JourneyReply,
+  MAXIMUM_JOURNEY_MUTATION_BYTES,
+} from '../game/journey-contract'
 import {JOURNEY_DAY_MINUTES, LEGACY_JOURNEY_DAY} from '../game/journey-time'
 import {decodeSave} from '../game/save'
 import {type Failure, GALAXY_KINDS, type GameState} from '../game/types'
@@ -266,12 +270,21 @@ export const createJourneyHandler = (development: boolean) => {
     send(response, HTTP_STATUS.ok, reply(timeline))
   }
   const mutate = async (request: IncomingMessage, response: ServerResponse, token: string) => {
-    const body = await readJson(request)
+    if (!store.has(token)) {
+      request.resume()
+      send(response, HTTP_STATUS.notFound, null)
+      return
+    }
+    const body = await readJson(request, MAXIMUM_JOURNEY_MUTATION_BYTES)
     const change = changeSchema.safeParse(body.ok ? body.data : null)
+    if (!change.success) {
+      send(response, HTTP_STATUS.badRequest, null)
+      return
+    }
     const prior = store.load(token)
     const timeline = load(token)
-    if (!change.success || timeline === undefined || prior === undefined) {
-      send(response, timeline === undefined ? HTTP_STATUS.notFound : HTTP_STATUS.badRequest, null)
+    if (timeline === undefined || prior === undefined) {
+      send(response, HTTP_STATUS.notFound, null)
     } else if (
       change.data.revision !== prior.revision &&
       change.data.revision !== timeline.revision

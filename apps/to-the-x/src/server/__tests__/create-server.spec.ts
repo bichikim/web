@@ -46,7 +46,11 @@ let url = ''
 let directory: string
 const approvedToken = '12345678-1234-1234-1234-123456789abc'
 const foreignToken = '87654321-1234-1234-1234-123456789abc'
+const localToken = 'abcdef12-1234-1234-1234-123456789abc'
+const otherLocalToken = 'abcdef34-1234-1234-1234-123456789abc'
 const environment = {
+  TO_THE_X_OLLAMA_JOURNEYS: `${localToken},${otherLocalToken}`,
+  TO_THE_X_OLLAMA_STORY_DAILY_LIMIT: '2',
   TO_THE_X_ORIGIN: 'https://game.example',
   TO_THE_X_PAID_JOURNEYS: approvedToken,
   TO_THE_X_PAID_STORY_DAILY_LIMIT: '1',
@@ -156,6 +160,8 @@ describe('createServer', () => {
     vi.mocked(generateStory).mockResolvedValue(success)
     const response = await post(
       JSON.stringify({draft: randomSetup(731), selection: {model: 'test', provider: 'ollama'}}),
+      undefined,
+      localToken,
     )
     expect(response.status).toBe(200)
     expect(response.headers.get('cache-control')).toBe('no-store')
@@ -187,12 +193,16 @@ describe('createServer', () => {
     })
     const first = post(
       JSON.stringify({draft: randomSetup(731), selection: {model: 'test', provider: 'ollama'}}),
+      undefined,
+      localToken,
     )
     await started.promise
     expect(
       (
         await post(
           JSON.stringify({draft: randomSetup(732), selection: {model: 'test', provider: 'ollama'}}),
+          undefined,
+          localToken,
         )
       ).status,
     ).toBe(409)
@@ -203,6 +213,8 @@ describe('createServer', () => {
       (
         await post(
           JSON.stringify({draft: randomSetup(732), selection: {model: 'test', provider: 'ollama'}}),
+          undefined,
+          localToken,
         )
       ).status,
     ).toBe(200)
@@ -228,6 +240,7 @@ describe('createServer', () => {
     const response = post(
       JSON.stringify({draft: randomSetup(731), selection: {model: 'test', provider: 'ollama'}}),
       controller.signal,
+      localToken,
     ).catch(() => null)
     await started.promise
     controller.abort()
@@ -263,7 +276,11 @@ it('should accept the configured production origin and deny foreign origins', as
   const send = (origin: string) =>
     fetch(`${url}${STORY_PATH}`, {
       body,
-      headers: {'Content-Type': 'application/json', Origin: origin},
+      headers: {
+        Authorization: `Bearer ${localToken}`,
+        'Content-Type': 'application/json',
+        Origin: origin,
+      },
       method: 'POST',
     })
   vi.mocked(generateStory).mockResolvedValue(success)
@@ -291,4 +308,23 @@ it('should share a persisted daily paid budget across both story endpoints even 
   expect(createStoryAccess(environment, directory).reservePaidGeneration(authorization)).toBe(
     'budget',
   )
+})
+
+it('should require approval and limit local generation separately per journey', async () => {
+  vi.mocked(generateStory).mockResolvedValue(success)
+  const body = JSON.stringify({
+    draft: randomSetup(731),
+    selection: {model: 'test', provider: 'ollama'},
+  })
+
+  expect((await post(body)).status).toBe(401)
+  expect((await post(body, undefined, foreignToken)).status).toBe(401)
+  expect(generateStory).not.toHaveBeenCalled()
+  expect((await post(body, undefined, localToken)).status).toBe(200)
+  expect((await post(body, undefined, localToken)).status).toBe(200)
+  expect((await post(body, undefined, localToken)).status).toBe(429)
+  expect((await post(body, undefined, otherLocalToken)).status).toBe(200)
+  expect(generateStory).toHaveBeenCalledTimes(3)
+  const restarted = createStoryAccess(environment, directory)
+  expect(restarted.reserveLocalGeneration(`Bearer ${localToken}`)).toBe('budget')
 })

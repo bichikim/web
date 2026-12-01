@@ -29,6 +29,8 @@ import {
   spendResources,
 } from './state'
 import type {Failure, GameDraft, GameResult, GameState, Order} from './types'
+
+export const MAXIMUM_PENDING_ORDERS = 16
 const sendAction = (
   state: GameDraft,
   order: Extract<
@@ -422,7 +424,7 @@ export const previewOrders = (input: GameState): OrderProjection =>
   )
 export const projectOrders = (input: GameState): GameState => previewOrders(input).state
 export const queueOrder = (state: GameState, order: Order): GameResult => {
-  if (isOrderReserved(state, order)) {
+  if (state.orders.length >= MAXIMUM_PENDING_ORDERS || isOrderReserved(state, order)) {
     return {ok: false, reason: 'busy'}
   }
   const result = executeOrder(projectOrders(state), order, 'preview')
