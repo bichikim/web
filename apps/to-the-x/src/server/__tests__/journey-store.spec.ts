@@ -1,5 +1,5 @@
 /** @vitest-environment node */
-import {mkdtempSync, readdirSync, rmSync, writeFileSync} from 'node:fs'
+import {mkdtempSync, readdirSync, rmSync, utimesSync, writeFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {expect, it, vi} from 'vitest'
@@ -68,6 +68,30 @@ it('should restore a paused journey with immediate staffing and only valid saved
     expect(restored.state.planets[0].population).toBe(home.population)
     store.save(token, restored)
     expect(store.load(token)?.revision).toBe(restored.revision)
+  } finally {
+    vi.unstubAllEnvs()
+    rmSync(directory, {force: true, recursive: true})
+  }
+})
+
+it('should refresh access without advancing the clock of a save that predates clockAt', () => {
+  const directory = mkdtempSync(join(tmpdir(), 'to-the-x-legacy-'))
+  vi.stubEnv('TO_THE_X_SESSION_DIR', directory)
+  try {
+    const store = createJourneyStore(false)
+    const originalTime = Date.now() - 3 * 86_400_000
+    const timeline = createJourneyTimeline(initial, originalTime)
+    const created = store.create(() => timeline)
+    if (created.kind !== 'created') {
+      throw new Error('Expected initial journey')
+    }
+    const file = join(directory, readdirSync(directory)[0])
+    writeFileSync(file, JSON.stringify({...timeline, clockAt: undefined}))
+    const modified = new Date(originalTime)
+    utimesSync(file, modified, modified)
+
+    expect(store.load(created.token)?.clockAt).toBe(originalTime)
+    expect(store.load(created.token)?.clockAt).toBe(originalTime)
   } finally {
     vi.unstubAllEnvs()
     rmSync(directory, {force: true, recursive: true})

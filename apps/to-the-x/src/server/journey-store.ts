@@ -11,7 +11,7 @@ import {
 } from 'node:fs'
 import {homedir} from 'node:os'
 import {join} from 'node:path'
-import {createJourneyRetention} from './journey-retention'
+import {createJourneyRetention, journeyLastAccess} from './journey-retention'
 import {applyResearch} from '../game/apply-research'
 import {LEGACY_JOURNEY_DAY, monthMilliseconds} from '../game/journey-time'
 import {normalizeWorkforce} from '../game/facility-workforce'
@@ -113,6 +113,7 @@ export const createJourneyStore = (development: boolean) => {
     if (!existsSync(file)) {
       return undefined
     }
+    const metadata = statSync(file)
     const saved = JSON.parse(readFileSync(file, 'utf8')) as Omit<
       JourneyTimeline,
       'clockAt' | 'dayMinutes' | 'developmentSpeed' | 'paused' | 'state'
@@ -121,7 +122,6 @@ export const createJourneyStore = (development: boolean) => {
         readonly monthMilliseconds?: number
         readonly state: SavedJourneyState
       }
-    const modified = statSync(file).mtimeMs
     const {monthMilliseconds: savedMonth, ...record} = saved
     const isLegacy = saved.dayMinutes === undefined && savedMonth === undefined
     const dayMinutes = saved.dayMinutes ?? LEGACY_JOURNEY_DAY
@@ -135,7 +135,7 @@ export const createJourneyStore = (development: boolean) => {
       {
         ...record,
         ...restoreJourneyState(saved.state, saved.pausedOrders, saved.revision),
-        clockAt: saved.clockAt ?? Math.trunc(modified),
+        clockAt: saved.clockAt ?? Math.trunc(metadata.mtimeMs),
         dayMinutes,
         developmentSpeed: saved.developmentSpeed === true || legacyFast,
         paused: saved.paused ?? false,
@@ -143,9 +143,9 @@ export const createJourneyStore = (development: boolean) => {
       isLegacy ? LEGACY_MONTH_MILLISECONDS : (savedMonth ?? monthMilliseconds(dayMinutes)),
     )
     const now = Date.now()
-    if (retention.shouldTouch(modified, now)) {
+    if (retention.shouldTouch(journeyLastAccess(metadata), now)) {
       const accessed = new Date(now)
-      utimesSync(file, accessed, accessed)
+      utimesSync(file, accessed, metadata.mtime)
     }
     return setDevelopmentSpeed(timeline, development && saved.developmentSpeed === true)
   }

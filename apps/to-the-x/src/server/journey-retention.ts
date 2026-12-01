@@ -1,4 +1,4 @@
-import {existsSync, readdirSync, statSync, unlinkSync} from 'node:fs'
+import {existsSync, readdirSync, type Stats, statSync, unlinkSync} from 'node:fs'
 import {join} from 'node:path'
 
 const HOUR_MILLISECONDS = 3_600_000
@@ -7,6 +7,8 @@ const RETENTION_DAYS = 90
 const RETENTION_MILLISECONDS = RETENTION_DAYS * DAY_MILLISECONDS
 const DEFAULT_LIMIT = 512
 const SAVE_NAME = /^[0-9a-f]{64}\.json(?:\.tmp)?$/u
+
+export const journeyLastAccess = (file: Stats): number => Math.max(file.atimeMs, file.mtimeMs)
 
 const retainedJourneys = (directory: string, cutoff: number): number => {
   if (!existsSync(directory)) {
@@ -17,7 +19,7 @@ const retainedJourneys = (directory: string, cutoff: number): number => {
       return count
     }
     const file = join(directory, entry.name)
-    if (entry.name.endsWith('.tmp') || statSync(file).mtimeMs <= cutoff) {
+    if (entry.name.endsWith('.tmp') || journeyLastAccess(statSync(file)) <= cutoff) {
       unlinkSync(file)
       return count
     }
@@ -47,7 +49,7 @@ export const createJourneyRetention = (directory: string, development: boolean) 
     created: () => {
       count += 1
     },
-    shouldTouch: (modified: number, now: number) =>
-      !development && now - modified >= DAY_MILLISECONDS,
+    shouldTouch: (lastAccess: number, now: number) =>
+      !development && now - lastAccess >= DAY_MILLISECONDS,
   }
 }
