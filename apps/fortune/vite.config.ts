@@ -49,7 +49,7 @@ export default defineConfig({
     resolveBuildUnoCss,
     ...unoPlugins,
     solidStart({devOverlay: false}),
-    puppetThreadWorkers(),
+    puppetThreadWorkers({includeRustPlayback: false}),
     nitro(),
   ],
   server: {

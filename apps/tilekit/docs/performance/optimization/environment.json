@@ -1,0 +1,80 @@
+{
+  "recorded_at": "2026-11-14T02:36:09.153525+09:00",
+  "cpu": "Apple M5 Pro",
+  "physical_cores": 15,
+  "logical_cores": 15,
+  "memory_bytes": 51539607552,
+  "os": "macOS 26.5.2 (25F84)",
+  "architecture": "aarch64",
+  "ego_lite": "0.6.2.9",
+  "release": {
+    "opt_level": "s",
+    "strip": "debuginfo",
+    "luau_jit": false
+  },
+  "native_runs": 3,
+  "wasm_runs": 2,
+  "rounds_per_scenario_per_mode": 21,
+  "batch_target_us": 15000,
+  "pilot_clicks": 64,
+  "warmup_batches": 6,
+  "measurement": "microseconds per click from batch averages; not individual-click percentiles; no picking, rendering, getter geometry, raycast, or material updates",
+  "rustc": "rustc 1.96.0 (ac68faa20 2026-05-25)\nbinary: rustc\ncommit-hash: ac68faa20c58cbccd01ee7208bf3b6e93a7d7f96\ncommit-date: 2026-05-25\nhost: aarch64-apple-darwin\nrelease: 1.96.0\nLLVM version: 22.1.2",
+  "browser": {
+    "hardwareConcurrency": 15,
+    "source": {
+      "engine_sha256": {
+        "src/script.rs": "59ff91bbe0ec0e5df5a088181532f5c4ec06b3695baf57bfe9b92dec5852226d",
+        "src/script/events.rs": "22b11c2ed796b7a90560c086c76bc8abfc32b84f766837673e29938fdf272369",
+        "Cargo.toml": "8d433ab9f2e499b95a766123c9a90403289ed8c0a782ab6c057e25a49d57a3cb",
+        "Cargo.lock": "8766c654eea7b5e9c5e939babe75b15bdc2b72c0a0f5c49cf9693b4257a15f2f"
+      },
+      "baseline_sha256": {
+        "script.rs": "0e51ad06ae39ebd5eca77f7cd60cae916a4ff7e914786adc97a28b6f0a6efdf5",
+        "events.rs": "0b77412df3e567083924feca33ff368d293c7ba1eb47a9a033509be1dc73e99b"
+      }
+    },
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36"
+  },
+  "execution": "All builds completed before timing. Native processes and browser workers measured sequentially. Before/after order alternated per scenario and run. Scenario order reversed on the second run. Background applications and CPU scheduling uncontrolled.",
+  "diagnostic": "Separate instrumented binaries; not included in native.jsonl or wasm.json. Nested phase timings include instrumentation overhead.",
+  "counts": {
+    "scenario_runs": 250,
+    "batches": 15750,
+    "timed_clicks": 14795277
+  },
+  "validation": {
+    "rust_tests_passed": 25,
+    "all_callback_counts_verified": true,
+    "baseline_matches_previous_source_hashes": true,
+    "browser_game": "blue block rendered; click changed it to orange; stop button completed"
+  },
+  "sha256": {
+    "src/script.rs": "59ff91bbe0ec0e5df5a088181532f5c4ec06b3695baf57bfe9b92dec5852226d",
+    "src/script/events.rs": "22b11c2ed796b7a90560c086c76bc8abfc32b84f766837673e29938fdf272369",
+    "src/allocator.rs": "e631230d81155069e11cfe5f798d2145a363f8f97a13bc7ce100793e7a3354fe",
+    "Cargo.toml": "8d433ab9f2e499b95a766123c9a90403289ed8c0a782ab6c057e25a49d57a3cb",
+    "Cargo.lock": "8766c654eea7b5e9c5e939babe75b15bdc2b72c0a0f5c49cf9693b4257a15f2f",
+    "benchmarks/Cargo.toml": "c2ed632cecb4d24715c2b4540a1489fda1fa1b4f717f6f184e9323c8fef4ef01",
+    "benchmarks/Cargo.lock": "a9f4b2709768adab4788f4dde441e119eabf16bd4beea15272f0c95c1d4bcbfb",
+    "benchmarks/build.rs": "342d57206575b3ebcbb3d58d55398a52494dcdcddb690018b68332c5eeddda31",
+    "benchmarks/src/lib.rs": "228e61daa03e985d1c268813d3408cf4be7c6a4a47cd2a91821053fd93a99817",
+    "benchmarks/src/main.rs": "edc2603ac1bb7c691a586c7a5a0317d906f4b7256c77f2aff2cb6587a7f88462",
+    "benchmarks/baseline/script.rs": "0e51ad06ae39ebd5eca77f7cd60cae916a4ff7e914786adc97a28b6f0a6efdf5",
+    "benchmarks/baseline/events.rs": "0b77412df3e567083924feca33ff368d293c7ba1eb47a9a033509be1dc73e99b",
+    "benchmarks/compare.py": "3b51ff040f19a215f18353d98def5bb6ff7f056ebf4f52ee057925b0ad95d75f",
+    "benchmarks/prepare.py": "ab098b07d4bf2d8b1d10fab1d9d0b9c35a0db2d6c6dd877b758db9dec30cdf2c",
+    "benchmarks/dist/native-before-supported": "2c591eed4f8f02e86e0bd0ec7b182aa70aab9009a86eb27504596dcb9f750113",
+    "benchmarks/dist/native-before-stress": "210243e4a19c6839abecf95da0cdeb1195c931536b099e66e013abf1ebcf7180",
+    "benchmarks/dist/native-after-supported": "d2d8336a8405a18384c0ecf38845876454d64abbad73e4f548a323a24c25f7e8",
+    "benchmarks/dist/native-after-stress": "b014104a09719f5ef303bf6374509372ea88c8f481d20226908ccecdc23dae61",
+    "benchmarks/dist/supported/benchmark_bg.wasm": "78e1b95b7505b41d22bcb1da1df162ad50f2197da6c8e913bbadeb52b743a82c",
+    "benchmarks/dist/stress/benchmark_bg.wasm": "7fa4be95c34daea2b275ac7869e57c2ec87996d54015b90e5da521fd639d874e",
+    "benchmarks/dist/before-supported/benchmark_bg.wasm": "3c59b4ecb6f55b9fd86d38731041d6ced362a863b7f517db494c46473e551e10",
+    "benchmarks/dist/before-stress/benchmark_bg.wasm": "2c1050bf2b0c03d0dc2cd4ca68614ded3fba42566333ba0ebcb8e1683b144f9e",
+    "benchmarks/web/comparison.js": "bc58879009e0225051523c745f356006a38f1422a1f7fc1629dd66bc7569cd8b",
+    "benchmarks/web/comparison-jobs.js": "d75021928b39fc88cce50a7853ba158ce4eea5eda356d0e0d6347fc3e1b17bb8",
+    "benchmarks/web/worker.js": "c4f46be80d8f9f9734a9f1e1dca1f13d18926d6a42dc1c49927ca7a6df7f740e",
+    "benchmarks/web/worker-request.js": "c3986fd39b7bb3aecc9cd0190bff63bc5737e37832d488d92ed4fac2e732f915"
+  }
+}

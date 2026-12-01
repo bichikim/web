@@ -1,4 +1,50 @@
-import {expect, test} from 'playwright/test'
+import {expect, type Page, test} from 'playwright/test'
+
+const CHARACTER_CANVAS_LABEL = '흰 고양이 캐릭터 실시간 렌더링'
+
+const readPaintedFraction = async (page: Page): Promise<number> => {
+  const screenshot = await page.screenshot({
+    animations: 'disabled',
+    omitBackground: true,
+    scale: 'css',
+    // Isolate the composited canvas. Magenta shows through transparent pixels within it.
+    style: `
+      html, body { background: transparent !important; }
+      body * { visibility: hidden !important; }
+      canvas[aria-label="${CHARACTER_CANVAS_LABEL}"] {
+        background-color: magenta !important;
+        visibility: visible !important;
+      }
+    `,
+  })
+  return page.evaluate(async (encoded) => {
+    const image = new Image()
+    image.src = `data:image/png;base64,${encoded}`
+    await image.decode()
+    const sample = document.createElement('canvas')
+    const {naturalHeight: height, naturalWidth: width} = image
+    sample.width = width
+    sample.height = height
+    const context = sample.getContext('2d')
+    if (context === null) {
+      throw new Error('Cannot read the character screenshot')
+    }
+    context.drawImage(image, 0, 0)
+    const pixels = context.getImageData(0, 0, width, height).data
+    let background = 0
+    let opaque = 0
+    for (let index = 0; index < pixels.length; index += 4) {
+      if (pixels[index + 3]! >= 250) {
+        const [red, green, blue] = [pixels[index]!, pixels[index + 1]!, pixels[index + 2]!]
+        opaque += 1
+        if (red >= 250 && green <= 5 && blue >= 250) {
+          background += 1
+        }
+      }
+    }
+    return opaque === 0 ? 0 : 1 - background / opaque
+  }, screenshot.toString('base64'))
+}
 
 test.describe('touch startup order', () => {
   test.use({hasTouch: true, isMobile: true, viewport: {height: 844, width: 390}})
@@ -45,6 +91,12 @@ test.describe('touch startup order', () => {
           page.evaluate(() => new Set(Reflect.get(globalThis, 'characterWorkerFrameTimes')).size),
         )
         .toBeGreaterThan(1)
+
+      const canvas = page.getByLabel(CHARACTER_CANVAS_LABEL)
+      await expect(canvas.locator('..')).toHaveCSS('opacity', '1')
+      const paintedFraction = await readPaintedFraction(page)
+      expect(paintedFraction).toBeGreaterThan(0.01)
+      expect(paintedFraction).toBeLessThan(0.99)
     })
   }
 

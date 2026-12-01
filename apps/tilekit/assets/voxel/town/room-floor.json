@@ -1,0 +1,125 @@
+{
+  "resolution": 8,
+  "size": [9, 0.25, 8],
+  "materials": {
+    "wood": {
+      "color": "#A28264"
+    },
+    "seam": {
+      "color": "#8A6A55"
+    },
+    "warm": {
+      "color": "#AE8E6E"
+    },
+    "rug": {
+      "color": "#567C79"
+    },
+    "hem": {
+      "color": "#D0B381"
+    }
+  },
+  "operations": [
+    {
+      "shape": "box",
+      "material": "wood",
+      "center": [0, 0.0625, 0],
+      "size": [9, 0.125, 8]
+    },
+    {
+      "shape": "box",
+      "material": "seam",
+      "center": [0, 0.0625, -3],
+      "size": [9, 0.125, 0.125]
+    },
+    {
+      "shape": "box",
+      "material": "seam",
+      "center": [0, 0.0625, -2],
+      "size": [9, 0.125, 0.125]
+    },
+    {
+      "shape": "box",
+      "material": "seam",
+      "center": [0, 0.0625, -1],
+      "size": [9, 0.125, 0.125]
+    },
+    {
+      "shape": "box",
+      "material": "seam",
+      "center": [0, 0.0625, 0],
+      "size": [9, 0.125, 0.125]
+    },
+    {
+      "shape": "box",
+      "material": "seam",
+      "center": [0, 0.0625, 1],
+      "size": [9, 0.125, 0.125]
+    },
+    {
+      "shape": "box",
+      "material": "seam",
+      "center": [0, 0.0625, 2],
+      "size": [9, 0.125, 0.125]
+    },
+    {
+      "shape": "box",
+      "material": "seam",
+      "center": [0, 0.0625, 3],
+      "size": [9, 0.125, 0.125]
+    },
+    {
+      "shape": "box",
+      "material": "warm",
+      "center": [2, 0.0625, -2.5],
+      "size": [3, 0.125, 0.3125]
+    },
+    {
+      "shape": "box",
+      "material": "warm",
+      "center": [-2, 0.0625, -1.5],
+      "size": [3, 0.125, 0.3125]
+    },
+    {
+      "shape": "box",
+      "material": "warm",
+      "center": [2, 0.0625, -0.5],
+      "size": [3, 0.125, 0.3125]
+    },
+    {
+      "shape": "box",
+      "material": "warm",
+      "center": [-2, 0.0625, 0.5],
+      "size": [3, 0.125, 0.3125]
+    },
+    {
+      "shape": "box",
+      "material": "warm",
+      "center": [2, 0.0625, 1.5],
+      "size": [3, 0.125, 0.3125]
+    },
+    {
+      "shape": "box",
+      "material": "warm",
+      "center": [-2, 0.0625, 2.5],
+      "size": [3, 0.125, 0.3125]
+    },
+    {
+      "shape": "box",
+      "material": "hem",
+      "center": [0, 0.15625, 0.75],
+      "size": [3.125, 0.0625, 3.5]
+    },
+    {
+      "shape": "box",
+      "material": "rug",
+      "center": [0, 0.15625, 0.75],
+      "size": [2.875, 0.0625, 3.25]
+    },
+    {
+      "shape": "box",
+      "material": "hem",
+      "center": [0, 0.15625, 3.5],
+      "size": [1, 0.0625, 0.7]
+    }
+  ]
+}

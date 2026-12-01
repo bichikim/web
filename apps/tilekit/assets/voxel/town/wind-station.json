@@ -1,0 +1,1334 @@
+{
+  "resolution": 16,
+  "size": [3.5, 3.125, 2.5],
+  "materials": {
+    "foundation": {
+      "color": "#777767"
+    },
+    "trim": {
+      "color": "#714B35"
+    },
+    "plaster": {
+      "color": "#E4D0B9"
+    },
+    "joinery": {
+      "color": "#D8AF7B"
+    },
+    "glass": {
+      "color": "#477D84"
+    },
+    "reflection": {
+      "color": "#91C5BF"
+    },
+    "curtain": {
+      "color": "#F5E0A7"
+    },
+    "hinge": {
+      "color": "#DCA85B"
+    },
+    "chimney": {
+      "color": "#9A7765"
+    },
+    "soil": {
+      "color": "#A36E4D"
+    },
+    "leaf": {
+      "color": "#6E943F"
+    },
+    "bloom": {
+      "color": "#ED9D68"
+    },
+    "roof": {
+      "color": "#6F6B8F"
+    },
+    "roof-light": {
+      "color": "#8885A8"
+    },
+    "roof-dark": {
+      "color": "#535071"
+    },
+    "door": {
+      "color": "#5D8574"
+    },
+    "brass": {
+      "color": "#C39857"
+    },
+    "iron": {
+      "color": "#474955"
+    }
+  },
+  "operations": [
+    {
+      "shape": "box",
+      "center": [0.0, 0.09375, 0.03125],
+      "size": [3.0, 0.1875, 2.0625],
+      "material": "foundation"
+    },
+    {
+      "shape": "box",
+      "center": [0.0, 0.84375, 0.03125],
+      "size": [2.75, 1.3125, 1.8125],
+      "material": "plaster"
+    },
+    {
+      "shape": "box",
+      "center": [0.0, 0.46875, 0.03125],
+      "size": [2.75, 0.0625, 1.8125],
+      "material": "joinery"
+    },
+    {
+      "shape": "box",
+      "center": [0.0, 0.96875, 0.03125],
+      "size": [2.75, 0.0625, 1.8125],
+      "material": "joinery"
+    },
+    {
+      "shape": "box",
+      "center": [0.0, 1.40625, 0.03125],
+      "size": [2.75, 0.0625, 1.8125],
+      "material": "joinery"
+    },
+    {
+      "shape": "box",
+      "center": [-1.28125, 0.84375, 0.0625],
+      "size": [0.1875, 1.3125, 1.875],
+      "material": "trim"
+    },
+    {
+      "shape": "box",
+      "center": [1.28125, 0.84375, 0.0625],
+      "size": [0.1875, 1.3125, 1.875],
+      "material": "trim"
+    },
+    {
+      "shape": "box",
+      "center": [0.0, 1.4375, 0.03125],
+      "size": [2.75, 0.125, 1.9375],
+      "material": "trim"
+    },
+    {
+      "shape": "box",
+      "center": [0.0, 1.53125, 0.0],
+      "size": [3.25, 0.0625, 2.25],
+      "material": "roof-dark"
+    },
+    {
+      "shape": "box",
+      "center": [0.0, 1.53125, 0.0],
+      "size": [2.875, 0.0625, 2.125],
+      "material": "roof"
+    },
+    {
+      "shape": "box",
+      "center": [0.0, 1.59375, 0.0],
+      "size": [3.25, 0.0625, 2.125],
+      "material": "roof"
+    },
+    {
+      "shape": "box",
+      "center": [-1.1875, 1.59375, -1.03125],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [-1.1875, 1.59375, 1.03125],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [-0.6875, 1.59375, -1.03125],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [-0.6875, 1.59375, 1.03125],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [-0.1875, 1.59375, -1.03125],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [-0.1875, 1.59375, 1.03125],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [0.3125, 1.59375, -1.03125],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [0.3125, 1.59375, 1.03125],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [0.8125, 1.59375, -1.03125],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [0.8125, 1.59375, 1.03125],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [1.3125, 1.59375, -1.03125],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [1.3125, 1.59375, 1.03125],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [0.0, 1.65625, 0.0],
+      "size": [3.25, 0.0625, 2.0],
+      "material": "roof"
+    },
+    {
+      "shape": "box",
+      "center": [-1.375, 1.65625, -0.96875],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [-1.375, 1.65625, 0.96875],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [-0.875, 1.65625, -0.96875],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [-0.875, 1.65625, 0.96875],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [-0.375, 1.65625, -0.96875],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [-0.375, 1.65625, 0.96875],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [0.125, 1.65625, -0.96875],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [0.125, 1.65625, 0.96875],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [0.625, 1.65625, -0.96875],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [0.625, 1.65625, 0.96875],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [1.125, 1.65625, -0.96875],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [1.125, 1.65625, 0.96875],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [0.0, 1.71875, 0.0],
+      "size": [3.25, 0.0625, 1.875],
+      "material": "roof-dark"
+    },
+    {
+      "shape": "box",
+      "center": [-1.1875, 1.71875, -0.90625],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [-1.1875, 1.71875, 0.90625],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [-0.6875, 1.71875, -0.90625],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [-0.6875, 1.71875, 0.90625],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [-0.1875, 1.71875, -0.90625],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [-0.1875, 1.71875, 0.90625],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [0.3125, 1.71875, -0.90625],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [0.3125, 1.71875, 0.90625],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [0.8125, 1.71875, -0.90625],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [0.8125, 1.71875, 0.90625],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [1.3125, 1.71875, -0.90625],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [1.3125, 1.71875, 0.90625],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [0.0, 1.78125, 0.0],
+      "size": [3.25, 0.0625, 1.75],
+      "material": "roof"
+    },
+    {
+      "shape": "box",
+      "center": [-1.375, 1.78125, -0.84375],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [-1.375, 1.78125, 0.84375],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [-0.875, 1.78125, -0.84375],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [-0.875, 1.78125, 0.84375],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [-0.375, 1.78125, -0.84375],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [-0.375, 1.78125, 0.84375],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [0.125, 1.78125, -0.84375],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [0.125, 1.78125, 0.84375],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [0.625, 1.78125, -0.84375],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [0.625, 1.78125, 0.84375],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [1.125, 1.78125, -0.84375],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [1.125, 1.78125, 0.84375],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [0.0, 1.78125, 0.0],
+      "size": [2.875, 0.0625, 1.625],
+      "material": "roof"
+    },
+    {
+      "shape": "box",
+      "center": [0.0, 1.84375, 0.0],
+      "size": [3.25, 0.0625, 1.625],
+      "material": "roof"
+    },
+    {
+      "shape": "box",
+      "center": [-1.1875, 1.84375, -0.78125],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [-1.1875, 1.84375, 0.78125],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [-0.6875, 1.84375, -0.78125],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [-0.6875, 1.84375, 0.78125],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [-0.1875, 1.84375, -0.78125],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [-0.1875, 1.84375, 0.78125],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [0.3125, 1.84375, -0.78125],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [0.3125, 1.84375, 0.78125],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [0.8125, 1.84375, -0.78125],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [0.8125, 1.84375, 0.78125],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [1.3125, 1.84375, -0.78125],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [1.3125, 1.84375, 0.78125],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [0.0, 1.90625, 0.0],
+      "size": [3.25, 0.0625, 1.5],
+      "material": "roof"
+    },
+    {
+      "shape": "box",
+      "center": [-1.375, 1.90625, -0.71875],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [-1.375, 1.90625, 0.71875],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [-0.875, 1.90625, -0.71875],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [-0.875, 1.90625, 0.71875],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [-0.375, 1.90625, -0.71875],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [-0.375, 1.90625, 0.71875],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [0.125, 1.90625, -0.71875],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [0.125, 1.90625, 0.71875],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [0.625, 1.90625, -0.71875],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [0.625, 1.90625, 0.71875],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [1.125, 1.90625, -0.71875],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [1.125, 1.90625, 0.71875],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [0.0, 1.96875, 0.0],
+      "size": [3.25, 0.0625, 1.375],
+      "material": "roof-dark"
+    },
+    {
+      "shape": "box",
+      "center": [-1.1875, 1.96875, -0.65625],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [-1.1875, 1.96875, 0.65625],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [-0.6875, 1.96875, -0.65625],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [-0.6875, 1.96875, 0.65625],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [-0.1875, 1.96875, -0.65625],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [-0.1875, 1.96875, 0.65625],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [0.3125, 1.96875, -0.65625],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [0.3125, 1.96875, 0.65625],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [0.8125, 1.96875, -0.65625],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [0.8125, 1.96875, 0.65625],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [1.3125, 1.96875, -0.65625],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [1.3125, 1.96875, 0.65625],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [0.0, 2.03125, 0.0],
+      "size": [3.25, 0.0625, 1.25],
+      "material": "roof"
+    },
+    {
+      "shape": "box",
+      "center": [-1.375, 2.03125, -0.59375],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [-1.375, 2.03125, 0.59375],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [-0.875, 2.03125, -0.59375],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [-0.875, 2.03125, 0.59375],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [-0.375, 2.03125, -0.59375],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [-0.375, 2.03125, 0.59375],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [0.125, 2.03125, -0.59375],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [0.125, 2.03125, 0.59375],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [0.625, 2.03125, -0.59375],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [0.625, 2.03125, 0.59375],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [1.125, 2.03125, -0.59375],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [1.125, 2.03125, 0.59375],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [0.0, 2.03125, 0.0],
+      "size": [2.875, 0.0625, 1.125],
+      "material": "roof"
+    },
+    {
+      "shape": "box",
+      "center": [0.0, 2.09375, 0.0],
+      "size": [3.25, 0.0625, 1.125],
+      "material": "roof"
+    },
+    {
+      "shape": "box",
+      "center": [-1.1875, 2.09375, -0.53125],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [-1.1875, 2.09375, 0.53125],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [-0.6875, 2.09375, -0.53125],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [-0.6875, 2.09375, 0.53125],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [-0.1875, 2.09375, -0.53125],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [-0.1875, 2.09375, 0.53125],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [0.3125, 2.09375, -0.53125],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [0.3125, 2.09375, 0.53125],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [0.8125, 2.09375, -0.53125],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [0.8125, 2.09375, 0.53125],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [1.3125, 2.09375, -0.53125],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [1.3125, 2.09375, 0.53125],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [0.0, 2.15625, 0.0],
+      "size": [3.25, 0.0625, 1.0],
+      "material": "roof"
+    },
+    {
+      "shape": "box",
+      "center": [-1.375, 2.15625, -0.46875],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [-1.375, 2.15625, 0.46875],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [-0.875, 2.15625, -0.46875],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [-0.875, 2.15625, 0.46875],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [-0.375, 2.15625, -0.46875],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [-0.375, 2.15625, 0.46875],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [0.125, 2.15625, -0.46875],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [0.125, 2.15625, 0.46875],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [0.625, 2.15625, -0.46875],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [0.625, 2.15625, 0.46875],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [1.125, 2.15625, -0.46875],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [1.125, 2.15625, 0.46875],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [0.0, 2.21875, 0.0],
+      "size": [3.25, 0.0625, 0.875],
+      "material": "roof-dark"
+    },
+    {
+      "shape": "box",
+      "center": [-1.1875, 2.21875, -0.40625],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [-1.1875, 2.21875, 0.40625],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [-0.6875, 2.21875, -0.40625],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [-0.6875, 2.21875, 0.40625],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [-0.1875, 2.21875, -0.40625],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [-0.1875, 2.21875, 0.40625],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [0.3125, 2.21875, -0.40625],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [0.3125, 2.21875, 0.40625],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [0.8125, 2.21875, -0.40625],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [0.8125, 2.21875, 0.40625],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [1.3125, 2.21875, -0.40625],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [1.3125, 2.21875, 0.40625],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [0.0, 2.28125, 0.0],
+      "size": [3.25, 0.0625, 0.75],
+      "material": "roof"
+    },
+    {
+      "shape": "box",
+      "center": [-1.375, 2.28125, -0.34375],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [-1.375, 2.28125, 0.34375],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [-0.875, 2.28125, -0.34375],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [-0.875, 2.28125, 0.34375],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [-0.375, 2.28125, -0.34375],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [-0.375, 2.28125, 0.34375],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [0.125, 2.28125, -0.34375],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [0.125, 2.28125, 0.34375],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [0.625, 2.28125, -0.34375],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [0.625, 2.28125, 0.34375],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [1.125, 2.28125, -0.34375],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [1.125, 2.28125, 0.34375],
+      "size": [0.25, 0.0625, 0.0625],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [0.0, 2.28125, 0.0],
+      "size": [2.875, 0.0625, 0.625],
+      "material": "roof"
+    },
+    {
+      "shape": "box",
+      "center": [0.0, 2.34375, 0.0],
+      "size": [3.25, 0.0625, 0.625],
+      "material": "roof"
+    },
+    {
+      "shape": "box",
+      "center": [0.0, 2.4375, 0.0],
+      "size": [3.375, 0.125, 0.5],
+      "material": "roof-dark"
+    },
+    {
+      "shape": "box",
+      "center": [0.0, 2.53125, 0.0],
+      "size": [3.25, 0.0625, 0.375],
+      "material": "roof-light"
+    },
+    {
+      "shape": "box",
+      "center": [0.84375, 2.28125, -0.40625],
+      "size": [0.4375, 0.8125, 0.4375],
+      "material": "chimney"
+    },
+    {
+      "shape": "box",
+      "center": [0.84375, 2.75, -0.40625],
+      "size": [0.5625, 0.125, 0.5625],
+      "material": "foundation"
+    },
+    {
+      "shape": "box",
+      "center": [0.84375, 2.78125, -0.40625],
+      "size": [0.3125, 0.1875, 0.3125],
+      "material": null
+    },
+    {
+      "shape": "box",
+      "center": [0.0, 0.71875, 0.96875],
+      "size": [0.875, 1.0625, 0.1875],
+      "material": "trim"
+    },
+    {
+      "shape": "box",
+      "center": [0.0, 0.65625, 1.0625],
+      "size": [0.625, 0.9375, 0.125],
+      "material": "door"
+    },
+    {
+      "shape": "box",
+      "center": [0.0, 0.84375, 1.125],
+      "size": [0.625, 0.0625, 0.125],
+      "material": "joinery"
+    },
+    {
+      "shape": "box",
+      "center": [0.1875, 0.5625, 1.15625],
+      "size": [0.125, 0.125, 0.0625],
+      "material": "hinge"
+    },
+    {
+      "shape": "box",
+      "center": [0.0, 0.0625, 1.125],
+      "size": [0.875, 0.125, 0.25],
+      "material": "foundation"
+    },
+    {
+      "shape": "box",
+      "center": [-0.84375, 0.875, 0.96875],
+      "size": [0.6875, 0.625, 0.1875],
+      "material": "trim"
+    },
+    {
+      "shape": "box",
+      "center": [-0.84375, 0.90625, 1.0625],
+      "size": [0.5625, 0.4375, 0.125],
+      "material": "glass"
+    },
+    {
+      "shape": "box",
+      "center": [-0.84375, 1.0, 1.09375],
+      "size": [0.4375, 0.125, 0.0625],
+      "material": "reflection"
+    },
+    {
+      "shape": "box",
+      "center": [-0.84375, 0.90625, 1.15625],
+      "size": [0.0625, 0.4375, 0.0625],
+      "material": "curtain"
+    },
+    {
+      "shape": "box",
+      "center": [-0.84375, 0.625, 1.15625],
+      "size": [0.6875, 0.125, 0.1875],
+      "material": "joinery"
+    },
+    {
+      "shape": "box",
+      "center": [0.90625, 0.875, 0.96875],
+      "size": [0.6875, 0.625, 0.1875],
+      "material": "trim"
+    },
+    {
+      "shape": "box",
+      "center": [0.90625, 0.90625, 1.0625],
+      "size": [0.5625, 0.4375, 0.125],
+      "material": "glass"
+    },
+    {
+      "shape": "box",
+      "center": [0.90625, 1.0, 1.09375],
+      "size": [0.4375, 0.125, 0.0625],
+      "material": "reflection"
+    },
+    {
+      "shape": "box",
+      "center": [0.90625, 0.90625, 1.15625],
+      "size": [0.0625, 0.4375, 0.0625],
+      "material": "curtain"
+    },
+    {
+      "shape": "box",
+      "center": [0.90625, 0.625, 1.15625],
+      "size": [0.6875, 0.125, 0.1875],
+      "material": "joinery"
+    },
+    {
+      "shape": "box",
+      "center": [1.375, 0.84375, -0.0625],
+      "size": [0.125, 0.4375, 0.75],
+      "material": "trim"
+    },
+    {
+      "shape": "box",
+      "center": [1.4375, 0.84375, -0.0625],
+      "size": [0.125, 0.3125, 0.5],
+      "material": "glass"
+    },
+    {
+      "shape": "box",
+      "center": [1.5, 0.84375, -0.09375],
+      "size": [0.125, 0.3125, 0.0625],
+      "material": "curtain"
+    },
+    {
+      "shape": "box",
+      "center": [-0.84375, 0.4375, 1.09375],
+      "size": [0.6875, 0.25, 0.3125],
+      "material": "soil"
+    },
+    {
+      "shape": "box",
+      "center": [-1.0625, 0.625, 1.125],
+      "size": [0.125, 0.125, 0.125],
+      "material": "leaf"
+    },
+    {
+      "shape": "box",
+      "center": [-1.0625, 0.71875, 1.125],
+      "size": [0.125, 0.0625, 0.125],
+      "material": "bloom"
+    },
+    {
+      "shape": "box",
+      "center": [-0.8125, 0.625, 1.125],
+      "size": [0.125, 0.125, 0.125],
+      "material": "leaf"
+    },
+    {
+      "shape": "box",
+      "center": [-0.8125, 0.71875, 1.125],
+      "size": [0.125, 0.0625, 0.125],
+      "material": "bloom"
+    },
+    {
+      "shape": "box",
+      "center": [-0.625, 0.625, 1.125],
+      "size": [0.125, 0.125, 0.125],
+      "material": "leaf"
+    },
+    {
+      "shape": "box",
+      "center": [-0.625, 0.71875, 1.125],
+      "size": [0.125, 0.0625, 0.125],
+      "material": "bloom"
+    },
+    {
+      "shape": "box",
+      "center": [0.90625, 0.4375, 1.09375],
+      "size": [0.6875, 0.25, 0.3125],
+      "material": "soil"
+    },
+    {
+      "shape": "box",
+      "center": [0.6875, 0.625, 1.125],
+      "size": [0.125, 0.125, 0.125],
+      "material": "leaf"
+    },
+    {
+      "shape": "box",
+      "center": [0.6875, 0.71875, 1.125],
+      "size": [0.125, 0.0625, 0.125],
+      "material": "bloom"
+    },
+    {
+      "shape": "box",
+      "center": [0.9375, 0.625, 1.125],
+      "size": [0.125, 0.125, 0.125],
+      "material": "leaf"
+    },
+    {
+      "shape": "box",
+      "center": [0.9375, 0.71875, 1.125],
+      "size": [0.125, 0.0625, 0.125],
+      "material": "bloom"
+    },
+    {
+      "shape": "box",
+      "center": [1.125, 0.625, 1.125],
+      "size": [0.125, 0.125, 0.125],
+      "material": "leaf"
+    },
+    {
+      "shape": "box",
+      "center": [1.125, 0.71875, 1.125],
+      "size": [0.125, 0.0625, 0.125],
+      "material": "bloom"
+    },
+    {
+      "shape": "box",
+      "material": "iron",
+      "center": [-0.625, 2.75, -0.1875],
+      "size": [0.125, 0.5, 0.125]
+    },
+    {
+      "shape": "box",
+      "material": "brass",
+      "center": [-0.625, 2.9375, -0.1875],
+      "size": [0.75, 0.125, 0.125]
+    },
+    {
+      "shape": "box",
+      "material": "brass",
+      "center": [-0.34375, 2.9375, -0.1875],
+      "size": [0.1875, 0.25, 0.1875]
+    },
+    {
+      "shape": "box",
+      "material": "iron",
+      "center": [0, 1.4375, 1.0625],
+      "size": [0.8125, 0.3125, 0.125]
+    },
+    {
+      "shape": "box",
+      "material": "brass",
+      "center": [0, 1.4375, 1.15625],
+      "size": [0.375, 0.125, 0.0625]
+    }
+  ]
+}

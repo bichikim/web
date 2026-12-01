@@ -1,0 +1,92 @@
+{
+  "resolution": 8,
+  "size": [0.875, 1.25, 0.875],
+  "materials": {
+    "coat": {
+      "color": "#577891"
+    },
+    "coat-shadow": {
+      "color": "#3E5B6A"
+    },
+    "skin": {
+      "color": "#CE916B"
+    },
+    "hair": {
+      "color": "#43302A"
+    },
+    "face": {
+      "color": "#29363A"
+    },
+    "boots": {
+      "color": "#394253"
+    }
+  },
+  "operations": [
+    {
+      "shape": "box",
+      "center": [-0.125, 0.18, 0],
+      "size": [0.125, 0.36, 0.25],
+      "material": "boots"
+    },
+    {
+      "shape": "box",
+      "center": [0.125, 0.18, 0],
+      "size": [0.125, 0.36, 0.25],
+      "material": "boots"
+    },
+    {
+      "shape": "box",
+      "center": [0, 0.5, 0],
+      "size": [0.4, 0.38, 0.38],
+      "material": "coat"
+    },
+    {
+      "shape": "box",
+      "center": [-0.24, 0.48, 0],
+      "size": [0.125, 0.35, 0.25],
+      "material": "coat-shadow"
+    },
+    {
+      "shape": "box",
+      "center": [0.24, 0.48, 0],
+      "size": [0.125, 0.35, 0.25],
+      "material": "coat-shadow"
+    },
+    {
+      "shape": "box",
+      "center": [0, 0.85, 0],
+      "size": [0.5, 0.38, 0.45],
+      "material": "skin"
+    },
+    {
+      "shape": "box",
+      "center": [0, 0.95, -0.125],
+      "size": [0.5, 0.26, 0.25],
+      "material": "hair"
+    },
+    {
+      "shape": "box",
+      "center": [-0.125, 0.87, 0.235],
+      "size": [0.06, 0.09, 0.1],
+      "material": "face"
+    },
+    {
+      "shape": "box",
+      "center": [0.125, 0.87, 0.235],
+      "size": [0.06, 0.09, 0.1],
+      "material": "face"
+    },
+    {
+      "shape": "box",
+      "center": [0, 1.041667, -0.041667],
+      "size": [0.5, 0.083333, 0.416667],
+      "material": "hair"
+    },
+    {
+      "shape": "box",
+      "center": [-0.105, 1.10417, 0.0],
+      "size": [0.25, 0.041667, 0.333333],
+      "material": "hair"
+    }
+  ]
+}

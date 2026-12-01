@@ -1,3 +1,4 @@
+import {readdir} from 'node:fs/promises'
 import {expect, test} from 'playwright/test'
 
 test('renders the compressed Fortune character and hides its poster', async ({page}) => {
@@ -21,4 +22,14 @@ test('renders the compressed Fortune character and hides its poster', async ({pa
         },
       )
     })
+})
+
+test('packages only the Brotli Worker dependency for the Fortune character', async () => {
+  const assets = await readdir(new URL('../.output/public/_build/assets/', import.meta.url))
+  const workerDependencies = assets.filter((asset) =>
+    /^(?:puppet-worker-|workerHelpers-)/u.test(asset),
+  )
+  expect(workerDependencies).toEqual([
+    expect.stringMatching(/^puppet-worker-index\.web-[\w-]+\.js$/u),
+  ])
 })
