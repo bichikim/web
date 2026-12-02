@@ -1,14 +1,84 @@
 use super::*;
 
+#[test]
+fn composed_ui_skips_disabled_buttons_and_reuses_content_during_focus_changes() {
+    let mut script = GameScript::new(
+        r#"return function()
+        local count,set = engine.create_signal(0)
+        local reads = 0
+        local UI = engine.UI
+        local unmount = engine.mount(engine.Screen({title="HUD",children={
+            UI.Meter({label="Value",max=5,value=function() reads += 1 return count() end}),
+            UI.Button({label="One",on_click=function() set(1) end}),
+            UI.Button({label="Disabled",disabled=true,on_click=function() invalid() end}),
+            UI.Button({label="Three",on_click=function() set(3) end}),
+        }}))
+        return unmount,function() return "" .. reads end
+    end"#
+            .into(),
+    )
+    .unwrap();
+    script.enable_frame_metrics();
+    script.start_layout().unwrap();
+    let reads = script.example_preview();
+    dispatch(&mut script, Action::Down);
+    let view = script.screen.view.as_ref().unwrap();
+    assert_eq!(view.selected, 3);
+    assert_eq!(script.example_preview(), reads);
+    dispatch(&mut script, Action::Interact);
+    let view = script.screen.view.as_ref().unwrap();
+    assert_eq!(view.content[0]["value"].as_f64(), Some(3.));
+}
+
+const TOWN_SOURCE: &str = include_str!("../../../../assets/town.luau");
+
+fn town_script(source: String) -> GameScript {
+    let modules = [
+        (
+            "common/controls.luau",
+            include_str!("../../../../assets/common/controls.luau"),
+        ),
+        (
+            "town/map.luau",
+            include_str!("../../../../assets/town/map.luau"),
+        ),
+        (
+            "town/npc.luau",
+            include_str!("../../../../assets/town/npc.luau"),
+        ),
+        (
+            "town/save.luau",
+            include_str!("../../../../assets/town/save.luau"),
+        ),
+        (
+            "town/shared.luau",
+            include_str!("../../../../assets/town/shared.luau"),
+        ),
+        (
+            "town/shop.luau",
+            include_str!("../../../../assets/town/shop.luau"),
+        ),
+    ];
+    GameScript::with_modules(
+        source,
+        "town-test.luau",
+        modules
+            .into_iter()
+            .map(|(path, source)| (path.into(), source.into()))
+            .collect(),
+    )
+    .unwrap()
+}
+
 fn dispatch(script: &mut GameScript, action: Action) {
     script.queue_action(action);
     script.dispatch_next_action().unwrap();
     script.flush_frame().unwrap();
 }
 
-fn town_actor(nodes: &[SceneNode], model_name: &str) -> String {
+fn town_actor<'a>(nodes: impl IntoIterator<Item = &'a SceneNode>, model_name: &str) -> String {
     nodes
-        .iter()
+        .into_iter()
         .find_map(|node| match &node.value {
             NodeValue::Mesh { model, .. }
                 if matches!(&model.geometry, ModelGeometry::Gltf(path) if path.ends_with(model_name)) =>
@@ -22,12 +92,11 @@ fn town_actor(nodes: &[SceneNode], model_name: &str) -> String {
 
 #[test]
 fn the_town_camera_looks_inside_the_streamed_ground_at_every_screen_corner() {
-    let mut script = GameScript::new(include_str!("../../../../assets/town.luau").into()).unwrap();
+    let mut script = town_script(TOWN_SOURCE.into());
     let change = script.start_layout().unwrap();
     let camera = change
         .nodes
-        .unwrap()
-        .into_iter()
+        .iter()
         .find(|node| {
             node.scene == SceneId::DEFAULT
                 && matches!(node.value, NodeValue::Camera { active: true, .. })
@@ -68,11 +137,11 @@ fn the_town_camera_looks_inside_the_streamed_ground_at_every_screen_corner() {
 
 #[test]
 fn a_forest_resident_starts_patrolling_when_its_chunk_is_nearby() {
-    let source = include_str!("../../../../assets/town.luau").replace(
+    let source = TOWN_SOURCE.replace(
         "cell = vec(6, 0, 7), heading",
         "cell = vec(26, 0, 43), heading",
     );
-    let mut script = GameScript::new(source).unwrap();
+    let mut script = town_script(source);
     script.start_layout().unwrap();
     let first = GridCell { x: 28, y: 0, z: 43 };
     let resident = script.state.borrow().occupied[&(SceneId::DEFAULT, first)].clone();
@@ -117,11 +186,13 @@ fn advance_town_until(script: &mut GameScript, ready: impl Fn(&GameScript) -> bo
 }
 
 #[test]
-fn town_mounts_baked_voxel_assets_and_keeps_dialogue_and_movement() {
-    let mut script = GameScript::new(include_str!("../../../../assets/town.luau").into()).unwrap();
+fn town_combines_generated_buildings_with_voxel_actors_and_keeps_movement() {
+    let mut script = town_script(TOWN_SOURCE.into());
     script.enable_frame_metrics();
     let initial = script.start_layout().unwrap();
-    let nodes = initial.nodes.as_deref().unwrap();
+    let NodeChanges::Replace(nodes) = &initial.nodes else {
+        panic!("expected an initial node layout")
+    };
     let player = town_actor(nodes, "/player.glb");
     let paths = initial
         .spawns
@@ -137,17 +208,7 @@ fn town_mounts_baked_voxel_assets_and_keeps_dialogue_and_movement() {
             _ => panic!("town visuals must use voxel models or generated terrain"),
         })
         .collect::<BTreeSet<_>>();
-    for landmark in [
-        "village-northwest",
-        "village-northeast",
-        "village-southwest",
-        "beacon",
-        "tree",
-        "tree-medium",
-        "tree-distant",
-        "creek",
-        "creek-current",
-    ] {
+    for landmark in ["tree", "tree-medium", "tree-distant", "creek-current"] {
         assert!(
             paths.contains(format!("models/voxel/town/{landmark}.glb").as_str()),
             "missing {landmark}"
@@ -158,6 +219,33 @@ fn town_mounts_baked_voxel_assets_and_keeps_dialogue_and_movement() {
             .iter()
             .all(|path| path.starts_with("models/voxel/town/"))
     );
+    let mut roof_heights = BTreeSet::new();
+    for (x, z, front) in [
+        (2, 3, Vec3::Z),
+        (8, 2, Vec3::Z),
+        (10, 8, Vec3::X),
+        (22, 3, Vec3::NEG_X),
+    ] {
+        let building = initial
+            .spawns
+            .iter()
+            .find(|block| block.world_cell == (GridCell { x, y: 0, z }))
+            .expect("building occupies its lot");
+        assert!(building.definition.collidable);
+        assert_eq!(building.definition.occupied_cells.len(), 6);
+        assert!((building.definition.model_rotation * Vec3::Z).abs_diff_eq(front, 0.0001));
+        let ModelGeometry::Terrain(mesh) = &building.definition.model.as_ref().unwrap().geometry
+        else {
+            panic!("building mesh is generated from the lot style");
+        };
+        let height = mesh
+            .quads
+            .iter()
+            .map(|quad| quad.corners[0][1])
+            .fold(0., f32::max);
+        roof_heights.insert(height.to_bits());
+    }
+    assert_eq!(roof_heights.len(), 4);
     for (x, z) in [(1, 1), (17, 1), (1, 17), (17, 17)] {
         assert!(
             initial
@@ -196,12 +284,14 @@ fn town_mounts_baked_voxel_assets_and_keeps_dialogue_and_movement() {
     dispatch(&mut script, Action::Interact);
     assert!(script.screen.view.is_none());
     dispatch(&mut script, Action::Up);
-    let walking = tick_town(&mut script, 0.05).nodes.unwrap();
+    tick_town(&mut script, 0.05);
+    let walking = script.scene_nodes();
     let pitches = town_limb_pitches(&walking, &player, "/leg.glb");
     assert!(pitches[0] < -0.4 && pitches[1] > 0.4, "{pitches:?}");
     let arm_pitch = town_limb_pitches(&walking, &player, "/player-arm.glb");
     assert!(arm_pitch[0] > 0.25 && arm_pitch[1] < -0.25, "{arm_pitch:?}");
-    let stopped = tick_town(&mut script, 0.11).nodes.unwrap();
+    tick_town(&mut script, 0.11);
+    let stopped = script.scene_nodes();
     assert_eq!(town_limb_pitches(&stopped, &player, "/leg.glb"), [0., 0.]);
     assert_eq!(
         town_limb_pitches(&stopped, &player, "/player-arm.glb"),
@@ -209,7 +299,8 @@ fn town_mounts_baked_voxel_assets_and_keeps_dialogue_and_movement() {
     );
     assert_eq!(script.example_preview(), "위치 (6, 6) · 안내판 읽기");
     dispatch(&mut script, Action::Down);
-    let returning = tick_town(&mut script, 0.05).nodes.unwrap();
+    tick_town(&mut script, 0.05);
+    let returning = script.scene_nodes();
     let pitches = town_limb_pitches(&returning, &player, "/leg.glb");
     assert!(pitches[0] > 0.4 && pitches[1] < -0.4, "{pitches:?}");
 }
@@ -254,7 +345,7 @@ fn town_bent_grass(script: &GameScript) -> BTreeSet<(i32, i32)> {
 
 #[test]
 fn a_resident_bends_grass_without_player_input_and_releases_the_previous_tile() {
-    let mut script = GameScript::new(include_str!("../../../../assets/town.luau").into()).unwrap();
+    let mut script = town_script(TOWN_SOURCE.into());
     script.enable_frame_metrics();
     script.start_layout().unwrap();
     assert!(town_bent_grass(&script).is_empty());
@@ -272,9 +363,9 @@ fn a_resident_bends_grass_without_player_input_and_releases_the_previous_tile() 
 
 #[test]
 fn town_streams_chunks_to_the_far_coast_and_restores_the_route_home() {
-    let mut script = GameScript::new(include_str!("../../../../assets/town.luau").into()).unwrap();
+    let mut script = town_script(TOWN_SOURCE.into());
     let initial = script.start_layout().unwrap();
-    let player = town_actor(initial.nodes.as_deref().unwrap(), "/player.glb");
+    let player = town_actor(initial.nodes.iter(), "/player.glb");
     let at = |x, y, z| (SceneId::DEFAULT, GridCell { x, y, z });
     let step = |script: &mut GameScript, action, x, z| {
         script.queue_action(action);
@@ -362,6 +453,9 @@ fn town_terrain_at(blocks: &[BlockPlacement], x: f32, z: f32) -> (f32, [f32; 3])
     blocks
         .iter()
         .find_map(|block| {
+            if block.world_cell.y != -1 {
+                return None;
+            }
             let ModelGeometry::Terrain(mesh) = &block.definition.model.as_ref()?.geometry else {
                 return None;
             };
@@ -388,11 +482,11 @@ fn town_terrain_at(blocks: &[BlockPlacement], x: f32, z: f32) -> (f32, [f32; 3])
 
 #[test]
 fn town_coast_keeps_the_walkable_footprint_on_the_dry_side_of_the_generated_surface() {
-    let source = include_str!("../../../../assets/town.luau").replace(
+    let source = TOWN_SOURCE.replace(
         "cell = vec(6, 0, 7), heading",
         "cell = vec(93, 0, 57), heading",
     );
-    let mut script = GameScript::new(source).unwrap();
+    let mut script = town_script(source);
     let initial = script.start_layout().unwrap();
     let state = script.state.borrow();
     for (x, z, land) in [
@@ -417,7 +511,7 @@ fn town_coast_keeps_the_walkable_footprint_on_the_dry_side_of_the_generated_surf
 
 #[test]
 fn town_roads_join_on_both_sides_of_village_field_and_wetland_chunk_edges() {
-    let source = include_str!("../../../../assets/town.luau");
+    let source = TOWN_SOURCE;
     let road = [0.75, 0.62, 0.42];
     for (x, z, seams) in [
         (6, 7, &[(1., 7.5, true), (17., 7.5, true)][..]),
@@ -426,11 +520,10 @@ fn town_roads_join_on_both_sides_of_village_field_and_wetland_chunk_edges() {
         (64, 40, &[(65., 40.5, true), (64.5, 33., false)][..]),
         (74, 50, &[(64.5, 49., false), (81., 56.5, true)][..]),
     ] {
-        let mut script = GameScript::new(source.replace(
+        let mut script = town_script(source.replace(
             "cell = vec(6, 0, 7), heading",
             &format!("cell = vec({x}, 0, {z}), heading"),
-        ))
-        .unwrap();
+        ));
         let initial = script.start_layout().unwrap();
         for &(x, z, crosses_x) in seams {
             for offset in [-0.02, 0.02] {
@@ -456,18 +549,49 @@ fn town_roads_join_on_both_sides_of_village_field_and_wetland_chunk_edges() {
 }
 
 #[test]
+fn town_paths_join_side_and_north_doors_to_the_street() {
+    let source = TOWN_SOURCE;
+    let road = [0.75, 0.62, 0.42];
+    for (door_x, door_z, lane, street, wall_x, wall_z) in [
+        (12, 9, 13, 7, 11, 9),
+        (21, 4, 20, 7, 22, 4),
+        (39, 43, 40, 40, 38, 43),
+        (-25, 9, -25, 7, -25, 10),
+    ] {
+        let mut script = town_script(source.replace(
+            "cell = vec(6, 0, 7), heading",
+            &format!("cell = vec({door_x}, 0, {door_z}), heading"),
+        ));
+        let initial = script.start_layout().unwrap();
+        let path = (door_x.min(lane)..=door_x.max(lane))
+            .map(|x| (x, door_z))
+            .chain((street.min(door_z)..=street.max(door_z)).map(|z| (lane, z)));
+        for (x, z) in path {
+            assert_eq!(
+                town_terrain_at(&initial.spawns, x as f32 + 0.5, z as f32 + 0.5).1,
+                road,
+                "front path ends at ({x}, {z})"
+            );
+        }
+        assert_ne!(
+            town_terrain_at(&initial.spawns, wall_x as f32 + 0.5, wall_z as f32 + 0.5).1,
+            road
+        );
+    }
+}
+
+#[test]
 fn town_generates_open_water_creek_and_wilderness_with_matching_walkable_cells() {
-    let source = include_str!("../../../../assets/town.luau");
+    let source = TOWN_SOURCE;
     for (x, z, cells) in [
         (11, 26, &[(10, 27, -0.2, false), (11, 27, -0.2, true)][..]),
         (6, 83, &[(6, 82, 0., true), (6, 79, 0., true)][..]),
         (91, 56, &[(97, 58, -0.4, false), (94, 58, 0., true)][..]),
     ] {
-        let mut script = GameScript::new(source.replace(
+        let mut script = town_script(source.replace(
             "cell = vec(6, 0, 7), heading",
             &format!("cell = vec({x}, 0, {z}), heading"),
-        ))
-        .unwrap();
+        ));
         let initial = script.start_layout().unwrap();
         for &(x, z, expected_height, solid) in cells {
             let (height, _) = town_terrain_at(&initial.spawns, x as f32 + 0.5, z as f32 + 0.5);
@@ -486,29 +610,71 @@ fn town_generates_open_water_creek_and_wilderness_with_matching_walkable_cells()
 }
 
 #[test]
-fn town_creek_bends_across_chunks_and_only_the_bridge_supports_walkers() {
-    let source = include_str!("../../../../assets/town.luau");
+fn town_creek_bends_across_chunks_and_only_generated_bridges_support_walkers() {
+    let source = TOWN_SOURCE;
     let mut previous = BTreeSet::new();
     let mut widths = BTreeSet::new();
+    let mut tested_bridge_cells = 0;
     for (start, xs) in [(15, 7..=24), (33, 25..=43), (52, 44..=62)] {
-        let mut script = GameScript::new(source.replace(
+        let mut script = town_script(source.replace(
             "cell = vec(6, 0, 7), heading",
             &format!("cell = vec({start}, 0, 30), heading"),
-        ))
-        .unwrap();
+        ));
+        script.enable_frame_metrics();
         let initial = script.start_layout().unwrap();
+        let minimap = script
+            .preview_status
+            .as_ref()
+            .unwrap()
+            .minimap
+            .view
+            .as_ref()
+            .unwrap();
         let state = script.state.borrow();
+        let bridge_cells = initial
+            .spawns
+            .iter()
+            .filter(|block| {
+                block.world_cell.y == 0
+                    && !block.definition.collidable
+                    && block.definition.model_offset.y < 0.
+                    && matches!(
+                        block.definition.model.as_ref().map(|model| &model.geometry),
+                        Some(ModelGeometry::Terrain(_))
+                    )
+            })
+            .flat_map(|block| {
+                block
+                    .definition
+                    .occupied_cells
+                    .iter()
+                    .map(|cell| (block.world_cell.x + cell.x, block.world_cell.z + cell.z))
+            })
+            .collect::<BTreeSet<_>>();
         for x in xs {
             let current = (26..40)
                 .filter(|&z| {
                     let (height, _) =
                         town_terrain_at(&initial.spawns, x as f32 + 0.5, z as f32 + 0.5);
                     let water = height < -0.1;
+                    let bridge = bridge_cells.contains(&(x, z));
+                    if bridge && water {
+                        tested_bridge_cells += 1;
+                    }
+                    let map_x = x - minimap.origin.x;
+                    let map_z = z - minimap.origin.z;
+                    if (0..17).contains(&map_x) && (0..17).contains(&map_z) && water {
+                        assert_eq!(
+                            minimap.tiles[(map_z * 17 + map_x) as usize],
+                            if bridge { 3 } else { 1 },
+                            "({x}, {z})"
+                        );
+                    }
                     assert_eq!(
                         state
                             .occupied
                             .contains_key(&(SceneId::DEFAULT, GridCell { x, y: -1, z })),
-                        !water || (x == 11 && (27..=28).contains(&z)),
+                        !water || bridge,
                         "({x}, {z})",
                     );
                     water
@@ -536,16 +702,17 @@ fn town_creek_bends_across_chunks_and_only_the_bridge_supports_walkers() {
             })
         }));
     }
+    assert!(tested_bridge_cells >= 4);
     assert!(widths.len() >= 4);
 }
 
 #[test]
 fn town_hill_spans_chunks_with_solid_terraces_and_a_clear_path_at_its_foot() {
-    let source = include_str!("../../../../assets/town.luau").replace(
+    let source = TOWN_SOURCE.replace(
         "cell = vec(6, 0, 7), heading",
         "cell = vec(16, 0, 58), heading",
     );
-    let mut script = GameScript::new(source).unwrap();
+    let mut script = town_script(source);
     script.enable_frame_metrics();
     let initial = script.start_layout().unwrap();
     for x in [1, 17] {
@@ -574,10 +741,12 @@ fn town_hill_spans_chunks_with_solid_terraces_and_a_clear_path_at_its_foot() {
 
 #[test]
 fn only_the_resident_in_dialogue_stops_until_the_screen_closes() {
-    let mut script = GameScript::new(include_str!("../../../../assets/town.luau").into()).unwrap();
+    let mut script = town_script(TOWN_SOURCE.into());
     script.enable_frame_metrics();
     let initial = script.start_layout().unwrap();
-    let nodes = initial.nodes.as_deref().unwrap();
+    let NodeChanges::Replace(nodes) = &initial.nodes else {
+        panic!("expected an initial node layout")
+    };
     let nari = town_actor(nodes, "/nari.glb");
     let yeoul = town_actor(nodes, "/yeoul.glb");
     advance_town_until(&mut script, |script| {
@@ -606,10 +775,10 @@ fn only_the_resident_in_dialogue_stops_until_the_screen_closes() {
 
 #[test]
 fn a_resident_waits_for_an_occupied_route_cell_then_resumes() {
-    let mut script = GameScript::new(include_str!("../../../../assets/town.luau").into()).unwrap();
+    let mut script = town_script(TOWN_SOURCE.into());
     script.enable_frame_metrics();
     let initial = script.start_layout().unwrap();
-    let nari = town_actor(initial.nodes.as_deref().unwrap(), "/nari.glb");
+    let nari = town_actor(initial.nodes.iter(), "/nari.glb");
     let cell = |script: &GameScript| script.state.borrow().placements[&nari].world_cell;
     dispatch(&mut script, Action::Right);
     for _ in 0..12 {
@@ -710,7 +879,7 @@ fn stale_choice_actions_cannot_select_from_a_new_view() {
 
 #[test]
 fn holding_movement_crosses_busy_chunk_boundaries_and_enters_the_generated_world() {
-    let source = include_str!("../../../../assets/town.luau");
+    let source = TOWN_SOURCE;
     let routes = [
         (15, 2, KeyCode::ArrowDown, 15, 8, 88),
         (6, 20, KeyCode::ArrowUp, 6, 18, 45),
@@ -728,10 +897,10 @@ fn holding_movement_crosses_busy_chunk_boundaries_and_enters_the_generated_world
             &format!("cell = vec({x}, 0, {z}), heading"),
         );
         for timesteps in [[1. / 60.; 4], [1. / 30.; 4], [0.25, 0.01, 0.07, 0.02]] {
-            let mut script = GameScript::new(source.clone()).unwrap();
+            let mut script = town_script(source.clone());
             script.enable_frame_metrics();
             let initial = script.start_layout().unwrap();
-            let player = town_actor(initial.nodes.as_deref().unwrap(), "/player.glb");
+            let player = town_actor(initial.nodes.iter(), "/player.glb");
             let goal = GridCell {
                 x: goal_x,
                 y: 0,
@@ -762,10 +931,61 @@ fn holding_movement_crosses_busy_chunk_boundaries_and_enters_the_generated_world
 }
 
 #[test]
+fn repeated_long_walks_keep_chunk_streaming_inside_the_script_budget() {
+    let mut script = town_script(TOWN_SOURCE.into());
+    script.enable_frame_metrics();
+    let initial = script.start_layout().unwrap();
+    let player = town_actor(initial.nodes.iter(), "/player.glb");
+    let cadence = [1. / 60., 0.25, 1. / 30., 0.06];
+    let mut peak_interrupts = 0;
+
+    for (key, destination) in [
+        (KeyCode::ArrowLeft, -112),
+        (KeyCode::ArrowRight, 6),
+        (KeyCode::ArrowLeft, -112),
+        (KeyCode::ArrowRight, 6),
+    ] {
+        script.set_movement_key(key, true);
+        for frame in 0..520 {
+            let position = script.state.borrow().placements[&player].world_cell;
+            if position.x == destination {
+                break;
+            }
+            let update = (|| {
+                script.tick_tweens(cadence[frame % cadence.len()])?;
+                script.advance_frame();
+                script.dispatch_next_action()?;
+                script.flush_frame()
+            })();
+            update.unwrap_or_else(|error| panic!("{key:?} at {position:?}: {error}"));
+            peak_interrupts = peak_interrupts.max(script.interrupts.get());
+        }
+        script.set_movement_key(key, false);
+        assert_eq!(
+            script.state.borrow().placements[&player].world_cell.x,
+            destination
+        );
+        assert!(script.is_running());
+    }
+    eprintln!("peak Luau interrupts during repeated long walks: {peak_interrupts}");
+    assert!(peak_interrupts < MAX_LAYOUT_INTERRUPTS);
+}
+
+#[test]
 fn town_adventure_connects_the_shop_study_and_both_cave_exits() {
-    let mut script = GameScript::new(include_str!("../../../../assets/town.luau").into()).unwrap();
+    let mut script = town_script(TOWN_SOURCE.into());
     script.enable_frame_metrics();
     script.start_layout().unwrap();
+    let minimap = script
+        .preview_status
+        .as_ref()
+        .unwrap()
+        .minimap
+        .view
+        .as_ref()
+        .unwrap();
+    assert_eq!(minimap.player, GridCell { x: 6, y: 0, z: 7 });
+    assert!(minimap.tiles.contains(&2) && minimap.tiles.contains(&4));
     let step = |script: &mut GameScript, action, x, z, place: &str| {
         let before = script.example_preview();
         dispatch(script, action);
@@ -790,9 +1010,42 @@ fn town_adventure_connects_the_shop_study_and_both_cave_exits() {
     for x in 7..=9 {
         step(&mut script, Action::Right, x, 6, "");
     }
-    step(&mut script, Action::Up, 9, 5, "갈대상회 들어가기");
+    step(&mut script, Action::Up, 9, 5, "");
+    step(&mut script, Action::Up, 9, 4, "갈대상회 들어가기");
     step(&mut script, Action::Up, 4, 6, "갈대상회");
-    assert_ne!(script.scene_snapshot().active, SceneId::DEFAULT);
+    let interior = script.scene_snapshot().active;
+    assert_ne!(interior, SceneId::DEFAULT);
+    assert!(
+        script
+            .preview_status
+            .as_ref()
+            .unwrap()
+            .minimap
+            .view
+            .is_none()
+    );
+    {
+        let state = script.state.borrow();
+        let nodes = &state.nodes.layout;
+        let indoors: Vec<_> = nodes
+            .iter()
+            .filter(|node| node.scene == interior)
+            .cloned()
+            .collect();
+        let shopkeeper = town_actor(&indoors, "/yeoul.glb");
+        assert_eq!(
+            state.placements[&shopkeeper].world_cell,
+            GridCell { x: 4, y: 0, z: 3 }
+        );
+        assert_eq!(
+            town_limb_pitches(&indoors, &shopkeeper, "/leg.glb"),
+            [0., 0.]
+        );
+        assert_eq!(
+            town_limb_pitches(&indoors, &shopkeeper, "/yeoul-arm.glb"),
+            [0., 0.]
+        );
+    }
     step(&mut script, Action::Up, 4, 5, "갈대상회");
     step(&mut script, Action::Up, 4, 4, "갈대상회");
     interact(&mut script, "갈대상회");
@@ -816,8 +1069,18 @@ fn town_adventure_connects_the_shop_study_and_both_cave_exits() {
     for z in 5..=6 {
         step(&mut script, Action::Down, 4, z, "갈대상회");
     }
+    step(&mut script, Action::Down, 4, 7, "밖으로 나가기 (↓)");
     step(&mut script, Action::Down, 9, 4, "");
     assert_eq!(script.scene_snapshot().active, SceneId::DEFAULT);
+    let minimap = script
+        .preview_status
+        .as_ref()
+        .unwrap()
+        .minimap
+        .view
+        .as_ref()
+        .unwrap();
+    assert_eq!(minimap.player, GridCell { x: 9, y: 0, z: 4 });
 
     for z in 5..=6 {
         step(&mut script, Action::Down, 9, z, "");
@@ -825,6 +1088,7 @@ fn town_adventure_connects_the_shop_study_and_both_cave_exits() {
     for x in (3..9).rev() {
         step(&mut script, Action::Left, x, 6, "");
     }
+    step(&mut script, Action::Up, 3, 5, "바람 연구소 들어가기");
     step(&mut script, Action::Up, 4, 6, "바람 연구소");
     for z in (4..6).rev() {
         step(&mut script, Action::Up, 4, z, "바람 연구소");
@@ -835,6 +1099,7 @@ fn town_adventure_connects_the_shop_study_and_both_cave_exits() {
     for z in 5..=6 {
         step(&mut script, Action::Down, 4, z, "바람 연구소");
     }
+    step(&mut script, Action::Down, 4, 7, "밖으로 나가기 (↓)");
     step(&mut script, Action::Down, 3, 5, "");
     for z in 6..=8 {
         step(&mut script, Action::Down, 3, z, "");
@@ -858,6 +1123,7 @@ fn town_adventure_connects_the_shop_study_and_both_cave_exits() {
     for x in 17..=18 {
         step(&mut script, Action::Right, x, 33, "");
     }
+    step(&mut script, Action::Up, 18, 32, "울림굴 들어가기");
     step(&mut script, Action::Up, 4, 6, "울림굴");
     assert!(
         script
@@ -884,9 +1150,11 @@ fn town_adventure_connects_the_shop_study_and_both_cave_exits() {
     assert!(script.example_preview().contains("길이 막혀"));
     dispatch(&mut script, Action::Interact);
     assert!(script.example_preview().contains("돌빗장을 열었어요"));
+    step(&mut script, Action::Right, 8, 0, "밖으로 나가기 (→)");
     step(&mut script, Action::Right, 38, 38, "솔바람 숲");
     assert_eq!(script.scene_snapshot().active, SceneId::DEFAULT);
     step(&mut script, Action::Down, 38, 39, "");
+    step(&mut script, Action::Up, 38, 38, "울림굴 들어가기");
     step(&mut script, Action::Up, 7, 0, "울림굴");
     for z in 1..=5 {
         step(&mut script, Action::Down, 7, z, "울림굴");
@@ -895,6 +1163,7 @@ fn town_adventure_connects_the_shop_study_and_both_cave_exits() {
         step(&mut script, Action::Left, x, 5, "울림굴");
     }
     step(&mut script, Action::Down, 4, 6, "울림굴");
+    step(&mut script, Action::Down, 4, 7, "밖으로 나가기 (↓)");
     step(&mut script, Action::Down, 18, 32, "");
     assert_eq!(script.scene_snapshot().active, SceneId::DEFAULT);
 
@@ -921,6 +1190,7 @@ fn town_adventure_connects_the_shop_study_and_both_cave_exits() {
     for z in (6..8).rev() {
         step(&mut script, Action::Up, 3, z, "");
     }
+    step(&mut script, Action::Up, 3, 5, "바람 연구소 들어가기");
     step(&mut script, Action::Up, 4, 6, "바람 연구소");
     for z in (4..6).rev() {
         step(&mut script, Action::Up, 4, z, "바람 연구소");
@@ -940,16 +1210,21 @@ fn town_adventure_connects_the_shop_study_and_both_cave_exits() {
 
 #[test]
 fn town_cave_requires_a_lamp_and_resident_can_read_the_journal() {
-    let source = include_str!("../../../../assets/town.luau").replace(
+    let source = TOWN_SOURCE.replace(
         "cell = vec(6, 0, 7), heading",
         "cell = vec(18, 0, 33), heading",
     );
-    let mut script = GameScript::new(source).unwrap();
+    let mut script = town_script(source);
     script.enable_frame_metrics();
     script.start_layout().unwrap();
     dispatch(&mut script, Action::Up);
     tick_town(&mut script, 0.16);
     assert_eq!(script.scene_snapshot().active, SceneId::DEFAULT);
+    assert!(script.example_preview().starts_with("위치 (18, 32)"));
+    assert!(script.screen.view.is_none());
+    dispatch(&mut script, Action::Up);
+    assert_eq!(script.scene_snapshot().active, SceneId::DEFAULT);
+    assert!(script.example_preview().starts_with("위치 (18, 32)"));
     assert!(
         script
             .screen
@@ -964,46 +1239,36 @@ fn town_cave_requires_a_lamp_and_resident_can_read_the_journal() {
     assert_eq!(script.screen.view.as_ref().unwrap().title, "여행 수첩");
     dispatch(&mut script, Action::Interact);
     assert_eq!(script.screen.view.as_ref().unwrap().title, "가방");
-    assert!(
-        script
-            .screen
-            .view
-            .as_ref()
-            .unwrap()
-            .text
-            .contains("등불 · 없음")
-    );
+    let bag = script.screen.view.as_ref().unwrap();
+    assert_eq!(bag.content[0]["kind"], "List");
+    assert_eq!(bag.content[0]["children"][0]["text"], "등불 · 없음");
 }
 
 #[test]
 fn town_exit_can_be_retried_from_the_same_cell_after_the_obstruction_leaves() {
-    let source = include_str!("../../../../assets/town.luau")
+    let source = TOWN_SOURCE
         .replace(
             "cell = vec(6, 0, 7), heading = \"right\"",
-            "cell = vec(3, 0, 6), heading = \"up\"",
+            "cell = vec(3, 0, 5), heading = \"up\"",
         )
         .replace(
-            "local targets, patrols = {}, {}",
-            "local targets, patrols = {}, {}\n        local blocked, set_blocked = engine.create_signal(false)",
-        )
-        .replace("set_room(place.name)", "set_room(place.name)\n                set_blocked(true)")
-        .replace(
-            "if action == \"interact\" then\n                if mover.moving() then return end",
-            "if action == \"cancel\" then set_blocked(false) return end\n            if action == \"interact\" then\n                if mover.moving() then return end",
+            "if not mover.moving() then market.open_journal() end",
+            "set_passage_open(true)",
         )
         .replace(
             "active_land(field_cell, residents_in_chunk),",
-            "active_land(field_cell, residents_in_chunk),\n            Block({cell = vec(3, 0, 5), occupied_cells = single, placed = blocked}),",
+            "active_land(field_cell, residents_in_chunk),\n            Block({cell = vec(3, 0, 5), occupied_cells = single, placed = function() return room() ~= nil and not passage_open() end}),",
         );
-    let mut script = GameScript::new(source).unwrap();
+    let mut script = town_script(source);
     script.enable_frame_metrics();
     script.start_layout().unwrap();
-    dispatch(&mut script, Action::Interact);
-    tick_town(&mut script, 0.16);
+    dispatch(&mut script, Action::Up);
     assert_ne!(script.scene_snapshot().active, SceneId::DEFAULT);
 
     dispatch(&mut script, Action::Down);
     tick_town(&mut script, 0.16);
+    assert!(script.example_preview().contains("밖으로 나가기 (↓)"));
+    dispatch(&mut script, Action::Down);
     let view = script.example_preview();
     assert!(
         view.starts_with("위치 (4, 7)") && view.contains("출구가 막혀"),
@@ -1014,46 +1279,80 @@ fn town_exit_can_be_retried_from_the_same_cell_after_the_obstruction_leaves() {
 
     dispatch(&mut script, Action::Cancel);
     dispatch(&mut script, Action::Interact);
+    assert_ne!(script.scene_snapshot().active, SceneId::DEFAULT);
+    dispatch(&mut script, Action::Down);
     assert_eq!(script.scene_snapshot().active, SceneId::DEFAULT);
     assert!(script.example_preview().starts_with("위치 (3, 5)"));
 }
 
 #[test]
-fn every_town_building_entrance_returns_to_its_own_threshold() {
-    let source = include_str!("../../../../assets/town.luau");
+fn every_town_building_opens_on_collision_and_returns_to_its_own_doorstep() {
+    let source = TOWN_SOURCE;
     let entrances = [
-        (3, 5, "바람 연구소"),
-        (9, 4, "갈대상회"),
-        (11, 10, "나루 쉼터"),
-        (23, 5, "보리 창고"),
-        (3, 21, "과수원지기 집"),
-        (25, 19, "바람곶 안내소"),
-        (10, 36, "들길 보급소"),
-        (38, 44, "솔바람 산장"),
-        (25, 66, "황토 관측소"),
-        (77, 56, "갈대 습지 초소"),
-        (30, 22, "바람곶 등대"),
-        (89, 71, "긴해안 등대"),
+        (3, 5, Action::Up, "바람 연구소"),
+        (9, 4, Action::Up, "갈대상회"),
+        (12, 9, Action::Left, "나루 쉼터"),
+        (21, 4, Action::Right, "보리 창고"),
+        (3, 18, Action::Down, "과수원지기 집"),
+        (25, 19, Action::Up, "바람곶 안내소"),
+        (8, 35, Action::Right, "들길 보급소"),
+        (39, 43, Action::Left, "솔바람 산장"),
+        (25, 66, Action::Up, "황토 관측소"),
+        (77, 56, Action::Up, "갈대 습지 초소"),
+        (30, 22, Action::Up, "바람곶 등대"),
+        (89, 71, Action::Up, "긴해안 등대"),
+        (-11, 5, Action::Up, "목초지 쉼터"),
+        (-25, 9, Action::Down, "서쪽 헛간"),
+        (-36, 3, Action::Up, "바람길 오두막"),
     ];
-    for (x, z, name) in entrances {
+    for (x, z, action, name) in entrances {
+        let (from_x, from_z, start, doorstep, exit) = match action {
+            Action::Up => (x, z + 1, (4, 6), (4, 7), Action::Down),
+            Action::Down => (x, z - 1, (4, 1), (4, 0), Action::Up),
+            Action::Left => (x + 1, z, (7, 4), (8, 4), Action::Right),
+            Action::Right => (x - 1, z, (1, 4), (0, 4), Action::Left),
+            _ => unreachable!(),
+        };
         let text = source.replace(
             "cell = vec(6, 0, 7), heading = \"right\"",
-            &format!("cell = vec({x}, 0, {}), heading = \"up\"", z + 1),
+            &format!(
+                "cell = vec({from_x}, 0, {from_z}), heading = {:?}",
+                action.name()
+            ),
         );
-        let mut script = GameScript::new(text).unwrap();
+        let mut script = town_script(text);
         script.enable_frame_metrics();
         script.start_layout().unwrap();
-        dispatch(&mut script, Action::Interact);
+        dispatch(&mut script, action);
         tick_town(&mut script, 0.16);
+        assert_eq!(script.scene_snapshot().active, SceneId::DEFAULT, "{name}");
         assert!(
             script
                 .example_preview()
-                .starts_with(&format!("위치 (4, 6) · {name}")),
+                .starts_with(&format!("위치 ({x}, {z})")),
             "{name}: {}",
             script.example_preview()
         );
-        dispatch(&mut script, Action::Down);
+        dispatch(&mut script, action);
+        let (start_x, start_z) = start;
+        assert!(
+            script
+                .example_preview()
+                .starts_with(&format!("위치 ({start_x}, {start_z}) · {name}")),
+            "{name}: {}",
+            script.example_preview()
+        );
+        dispatch(&mut script, exit);
         tick_town(&mut script, 0.16);
+        assert_ne!(script.scene_snapshot().active, SceneId::DEFAULT, "{name}");
+        let (door_x, door_z) = doorstep;
+        let view = script.example_preview();
+        assert!(
+            view.starts_with(&format!("위치 ({door_x}, {door_z})"))
+                && view.contains("밖으로 나가기"),
+            "{name}: {view}"
+        );
+        dispatch(&mut script, exit);
         assert_eq!(script.scene_snapshot().active, SceneId::DEFAULT, "{name}");
         assert!(
             script
@@ -1067,11 +1366,11 @@ fn every_town_building_entrance_returns_to_its_own_threshold() {
 
 #[test]
 fn field_supply_cache_can_only_be_collected_once() {
-    let source = include_str!("../../../../assets/town.luau").replace(
+    let source = TOWN_SOURCE.replace(
         "cell = vec(6, 0, 7), heading = \"right\"",
         "cell = vec(3, 0, 31), heading = \"up\"",
     );
-    let mut script = GameScript::new(source).unwrap();
+    let mut script = town_script(source);
     script.enable_frame_metrics();
     script.start_layout().unwrap();
     dispatch(&mut script, Action::Interact);

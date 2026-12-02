@@ -168,6 +168,16 @@ return function(host, api, world_limit, register_work)
             end
             return published
         end)
-        return api.for_each(active, key, function(chunk) return host.copy(build(chunk()), true) end)
+        local count_mount = host.preview_chunk_counter()
+        local function build_chunk(chunk)
+            if count_mount then
+                api.on_mount(function()
+                    count_mount(true)
+                    api.on_cleanup(function() count_mount(false) end)
+                end)
+            end
+            return host.copy(build(chunk()), true)
+        end
+        return api.for_each(active, key, build_chunk)
     end)
 end

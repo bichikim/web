@@ -2,7 +2,7 @@ use super::*;
 use crate::script::{MeshGroup, MeshGroupId};
 use std::collections::BTreeSet;
 
-type GroupKey = (Entity, MeshGroupId);
+pub(super) type GroupKey = (Entity, MeshGroupId);
 
 #[derive(Default)]
 pub(super) struct MeshGroups(BTreeMap<GroupKey, Entity>);

@@ -15,6 +15,7 @@ mod models;
 mod motion;
 #[path = "scene/nodes.rs"]
 mod nodes;
+#[cfg(target_arch = "wasm32")]
 #[path = "scene/properties.rs"]
 mod properties;
 pub(crate) use diagnostics::preview_clicks;
@@ -39,7 +40,9 @@ use bevy::{
 
 use crate::{
     report_error,
-    script::{ClickInput, ClickQueries, RayHit, ScriptHandle, SurfaceHit, WorldChanges},
+    script::{
+        ClickInput, ClickQueries, NodeChanges, RayHit, ScriptHandle, SurfaceHit, WorldChanges,
+    },
 };
 
 #[derive(Resource)]
@@ -100,15 +103,18 @@ pub fn setup(world: &mut World) {
         },
         sun_transform,
     ));
-    world.spawn((
-        nodes::DefaultCamera,
-        Camera3d::default(),
-        Tonemapping::Reinhard,
-        camera_transform(target),
-    ));
+    let camera = world
+        .spawn((
+            nodes::DefaultCamera,
+            Camera3d::default(),
+            Tonemapping::Reinhard,
+            camera_transform(target),
+        ))
+        .id();
+    crate::graphics::configure_camera(world, camera);
     world.resource_scope(|world, mut registry: Mut<SceneRegistry>| {
         let active = registry.active;
-        nodes::apply(world, &mut registry, None, active);
+        nodes::apply(world, &mut registry, NodeChanges::Unchanged, active, true);
     });
 }
 
@@ -116,6 +122,17 @@ pub(crate) fn set_preview_sun_time(world: &mut World, hours: f32) {
     world.insert_resource(crate::preview::SunTime(hours));
     world.resource_scope(|world, registry: Mut<SceneRegistry>| {
         nodes::refresh_lighting(world, &registry);
+    });
+}
+
+#[derive(Resource)]
+struct ShadowRendering(bool);
+
+pub(crate) fn set_shadows(world: &mut World, enabled: bool) {
+    world.insert_resource(ShadowRendering(enabled));
+    world.resource_scope(|world, mut registry: Mut<SceneRegistry>| {
+        let active = registry.active;
+        nodes::apply(world, &mut registry, NodeChanges::Unchanged, active, true);
     });
 }
 
@@ -252,6 +269,14 @@ pub fn flush_script(world: &mut World) {
 
 #[path = "scene/animation.rs"]
 mod animation;
+#[path = "scene/readiness.rs"]
+mod readiness;
+pub(crate) fn install_scene_readiness(app: &mut App) {
+    app.add_systems(
+        SpawnScene,
+        readiness::settle.after(bevy::app::SceneSpawnerSystems::WorldInstanceSpawn),
+    );
+}
 #[cfg(test)]
 #[path = "scene/tests.rs"]
 mod tests;

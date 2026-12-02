@@ -1,29 +1,97 @@
 import {render} from '@solidjs/web'
 import {createComponent, createSignal} from 'solid-js'
+import {GameHud} from './GameHud'
 import {GameScreen} from './GameScreen'
+import {bindTownGraphics} from './graphics'
+import {Minimap} from './Minimap'
 import {PreviewTools} from './PreviewTools'
 import {ScriptDialog} from './ScriptDialog'
+import {readProject} from './script-project'
 import {DEFAULT_SUN_TIME, SunTime} from './SunTime'
+import {TownTitle} from './TownTitle'
 import init, {
   Action,
   clear_game_input,
+  has_project_save,
+  preview_has_unsaved_changes as hasUnsavedChanges,
   reload_game_audio_asset as reloadGameAudioAsset,
   reload_preview_asset as reloadPreviewAsset,
-  replace_preview_script as replacePreviewScript,
+  replace_preview_project as replacePreviewProject,
   request_game_action,
   request_preview_click,
   request_preview_click_pair,
   request_screen_choice,
   set_game_audio_enabled,
-  set_game_movement_key,
+  set_input_key,
   set_preview_overlays,
   set_preview_sun_time,
-  start_preview,
+  start_preview_project as startPreviewProject,
   stop,
+  suspend_gamepad_input as suspendGamepadInput,
 } from '/engine/tilekit.js'
 import {connectMemory} from '/wasi.js'
 
 const townSettings = document.getElementById('town-settings')
+const playView = document.getElementById('play-view')
+
+function showView(view) {
+  document.body.dataset.view = view
+  playView.hidden = view === 'title'
+}
+
+async function chooseTownLaunch(preparing, start) {
+  const [project, setProject] = createSignal(null)
+  const [hasSave, setHasSave] = createSignal(false)
+  const [message, setMessage] = createSignal(null)
+  let unmount
+  const launch = await new Promise((resolve) => {
+    unmount = render(
+      () =>
+        createComponent(TownTitle, {
+          get hasSave() {
+            return hasSave()
+          },
+          get message() {
+            return message()
+          },
+          onStart: (choice) => {
+            const current = project()
+            if (current === null) {
+              return
+            }
+            setProject(null)
+            setMessage(null)
+            showView('game')
+            try {
+              start(current, choice)
+            } catch (error) {
+              showView('title')
+              setProject(current)
+              setMessage(String(error))
+              return
+            }
+            resolve(choice)
+          },
+          get ready() {
+            return project() !== null
+          },
+        }),
+      document.getElementById('town-title-root'),
+    )
+    preparing
+      .then((current) => {
+        try {
+          setHasSave(has_project_save(current.entry))
+        } catch (error) {
+          setMessage(String(error))
+        }
+        setProject(current)
+      })
+      .catch((error) => setMessage(String(error)))
+  })
+  unmount()
+  return launch
+}
 
 function reportFailure(request) {
   try {
@@ -53,15 +121,7 @@ function isEditing(target) {
 }
 
 function acceptsGameKey(event) {
-  return (
-    !event.defaultPrevented &&
-    !event.isComposing &&
-    !event.altKey &&
-    !event.ctrlKey &&
-    !event.metaKey &&
-    !event.shiftKey &&
-    !isEditing(event.target)
-  )
+  return !event.defaultPrevented && !event.isComposing && !isEditing(event.target)
 }
 
 function handleFocusedActivation(event, controls, screenDialog) {
@@ -95,22 +155,7 @@ function bindGameControls(controls, scriptDialog) {
   const listeners = new AbortController()
   const options = {signal: listeners.signal}
   const keyOptions = {...options, capture: true}
-  const movementKeys = new Set([
-    'ArrowUp',
-    'ArrowDown',
-    'ArrowLeft',
-    'ArrowRight',
-    'KeyW',
-    'KeyS',
-    'KeyA',
-    'KeyD',
-  ])
-  const keyActions = new Map([
-    ['Enter', Action.Interact],
-    ['KeyE', Action.Interact],
-    ['Space', Action.Interact],
-    ['Escape', Action.Cancel],
-  ])
+  const scrollKeys = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'])
   const screenDialog = document.getElementById('game-screen')
   const send = (action) => {
     try {
@@ -119,9 +164,9 @@ function bindGameControls(controls, scriptDialog) {
       showError(error)
     }
   }
-  const setMovement = (code, pressed) => {
+  const setKey = (code, pressed) => {
     try {
-      set_game_movement_key(code, pressed)
+      set_input_key(code, pressed)
     } catch (error) {
       showError(error)
     }
@@ -132,11 +177,8 @@ function bindGameControls(controls, scriptDialog) {
   globalThis.addEventListener(
     'keydown',
     (event) => {
-      const action = keyActions.get(event.code)
-      const isMovement = movementKeys.has(event.code)
       if (
-        (action === undefined && !isMovement) ||
-        (controls.hidden && !screenDialog.open) ||
+        event.code === '' ||
         townSettings.matches(':popover-open') ||
         scriptDialog.open ||
         !acceptsGameKey(event)
@@ -146,11 +188,15 @@ function bindGameControls(controls, scriptDialog) {
       if (handleFocusedActivation(event, controls, screenDialog)) {
         return
       }
-      event.preventDefault()
-      if (!event.repeat && isMovement) {
-        setMovement(event.code, true)
-      } else if (!event.repeat) {
-        send(action)
+      const capturesScroll = !controls.hidden || screenDialog.open
+      if (
+        (capturesScroll && scrollKeys.has(event.code)) ||
+        (screenDialog.open && event.code === 'Escape')
+      ) {
+        event.preventDefault()
+      }
+      if (!event.repeat) {
+        setKey(event.code, true)
       }
     },
     keyOptions,
@@ -158,8 +204,8 @@ function bindGameControls(controls, scriptDialog) {
   globalThis.addEventListener(
     'keyup',
     (event) => {
-      if (movementKeys.has(event.code)) {
-        setMovement(event.code, false)
+      if (event.code !== '') {
+        setKey(event.code, false)
       }
     },
     keyOptions,
@@ -248,6 +294,10 @@ try {
       help: '버튼이나 블록을 눌러 모델·조명·카메라 props를 변경합니다.',
       path: 'assets/properties.luau',
     },
+    save: {
+      help: '블록을 옮겨 저장한 뒤, 한 칸 더 이동하고 새로고침해 보세요.',
+      path: 'assets/save.luau',
+    },
     sound: {
       help: '주황 블록을 누르면 효과음이 납니다. 상태 전환으로 반복음 이동·배치 해제·재생 중지를 들어보세요.',
       path: 'assets/sound.luau',
@@ -272,9 +322,9 @@ try {
   const example = Object.hasOwn(examples, requested) ? requested : 'town'
   const town = example === 'town'
   const {path: scriptPath, help} = examples[example]
-  const explores = ['explore', 'maps', 'town', 'vending'].includes(example)
+  const explores = ['explore', 'maps', 'save', 'town', 'vending'].includes(example)
   const gameControls = document.getElementById('game-controls')
-  document.body.dataset.view = town ? 'game' : 'examples'
+  showView(town ? 'title' : 'examples')
   if (town) {
     gameControls.querySelector('[data-action="Cancel"]').textContent = '수첩'
   } else {
@@ -284,6 +334,10 @@ try {
     document.getElementById('example-state').textContent = ''
     document.getElementById('example-help').textContent = help
     document.getElementById(`${example}-example`).setAttribute('aria-current', 'page')
+  }
+  if (example === 'save') {
+    gameControls.querySelector('[data-action="Interact"]').textContent = '저장'
+    gameControls.querySelector('[data-action="Cancel"]').textContent = '불러오기'
   }
   gameControls.hidden = !explores
   document.getElementById('debug-status').hidden = explores
@@ -349,7 +403,7 @@ try {
     }
   }
   let disconnect
-  const stopGame = async () => {
+  const stopGame = async (afterStop) => {
     if (disconnect === undefined) {
       return
     }
@@ -362,8 +416,11 @@ try {
       console.error(error)
       setPhase('stopFailed')
       showError(error)
+    } finally {
+      afterStop?.()
     }
   }
+  const restartGame = () => stopGame(() => globalThis.location.reload())
   render(
     () =>
       createComponent(ScriptDialog, {
@@ -384,10 +441,13 @@ try {
         get audioEnabled() {
           return audioEnabled()
         },
+        hasUnsavedChanges,
         onAudio: toggleAudio,
         onOverlays: () => reportFailure(applyOverlays),
         onPair: () => requestPreview('pair', request_preview_click_pair),
+        onPauseGamepad: suspendGamepadInput,
         onProps: () => requestPreview('props', request_preview_click),
+        onReturnToTitle: restartGame,
         onShowScript: () => {
           if (running()) {
             clear_game_input()
@@ -427,19 +487,6 @@ try {
       document.getElementById('sun-time-root'),
     )
   }
-  const response = await fetch(`./${scriptPath}`, {cache: 'no-store'})
-  if (!response.ok) {
-    throw new Error(`스크립트를 읽지 못했습니다: HTTP ${response.status}`)
-  }
-  const script = await response.text()
-  setSource(script)
-  const engine = await init({
-    // oxlint-disable-next-line eslint-js/camelcase -- wasm-bindgen이 생성한 옵션 이름을 따른다.
-    module_or_path: fetch('./engine/tilekit_bg.wasm', {
-      cache: 'no-store',
-    }),
-  })
-  connectMemory(engine.memory)
   const unbindScreen = render(
     () =>
       createComponent(GameScreen, {
@@ -449,12 +496,30 @@ try {
       }),
     document.getElementById('game-screen-root'),
   )
-  start_preview(script, showGeometry)
+  const unbindMinimap = town ? render(Minimap, document.getElementById('minimap-root')) : undefined
+  const unbindHud = render(GameHud, document.getElementById('hud-root'))
+  const preparing = readProject(scriptPath).then(async (project) => {
+    setSource(project.displayedSource)
+    const engine = await init({
+      // oxlint-disable-next-line eslint-js/camelcase -- wasm-bindgen이 생성한 옵션 이름을 따른다.
+      module_or_path: fetch('./engine/tilekit_bg.wasm', {
+        cache: 'no-store',
+      }),
+    })
+    connectMemory(engine.memory)
+    return project
+  })
+  const begin = ({source, entry, paths, modules}, launch) =>
+    startPreviewProject(source, entry, paths, modules, showGeometry, launch)
+  const launch = town ? await chooseTownLaunch(preparing, begin) : undefined
   if (town) {
     reportFailure(() => set_preview_sun_time(DEFAULT_SUN_TIME))
+  } else {
+    begin(await preparing)
   }
   const unbindControls = bindGameControls(gameControls, scriptDialog)
   const frameState = document.getElementById('frame-state')
+  const unbindGraphics = town ? bindTownGraphics(frameState, reportFailure) : undefined
   const frameObserver = new MutationObserver(() => {
     setPreviewReady(frameState.textContent !== '')
     setPending(null)
@@ -466,7 +531,10 @@ try {
     disconnect = undefined
     closeDevUpdates?.()
     unbindControls()
+    unbindGraphics?.()
     unbindScreen()
+    unbindMinimap?.()
+    unbindHud()
     frameObserver.disconnect()
   }
   globalThis.addEventListener(
@@ -507,20 +575,13 @@ try {
           },
           reloadAsset: reloadPreviewAsset,
           reloadAudio: reloadGameAudioAsset,
-          replaceScript: async (newSource) => {
-            await replacePreviewScript(newSource, scriptPath)
+          replaceScript: async ({displayedSource, entry, modules, paths, source}) => {
+            await replacePreviewProject(source, entry, paths, modules, launch)
             if (disconnect !== undefined) {
-              setSource(newSource)
+              setSource(displayedSource)
             }
           },
-          restart: async () => {
-            disconnect?.()
-            try {
-              await stop()
-            } finally {
-              globalThis.location.reload()
-            }
-          },
+          restart: restartGame,
           scriptPath,
         })
       })
@@ -528,5 +589,8 @@ try {
   }
 } catch (error) {
   console.error(error)
+  if (document.body.dataset.view === 'title') {
+    showView('game')
+  }
   showError(error)
 }

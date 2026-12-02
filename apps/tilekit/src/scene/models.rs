@@ -94,14 +94,10 @@ pub(crate) fn preload_layout(world: &World, changes: &WorldChanges) -> Vec<Handl
         .spawns
         .iter()
         .filter_map(|block| block.definition.model.as_deref());
-    let meshes = changes
-        .nodes
-        .iter()
-        .flatten()
-        .filter_map(|node| match &node.value {
-            crate::script::NodeValue::Mesh { model, .. } if node.placed => Some(model.as_ref()),
-            _ => None,
-        });
+    let meshes = changes.nodes.iter().filter_map(|node| match &node.value {
+        crate::script::NodeValue::Mesh { model, .. } if node.placed => Some(model.as_ref()),
+        _ => None,
+    });
     let paths = models
         .chain(meshes)
         .filter_map(|model| match &model.geometry {
@@ -412,7 +408,7 @@ pub(super) fn update_child(
 }
 
 pub(super) fn validate(
-    world: &mut World,
+    world: &World,
     registry: &SceneRegistry,
     models: &[BlockVisual],
 ) -> Result<(), String> {

@@ -151,3 +151,49 @@ test('cancels an in-flight Luau update when the game stops', async ({page}) => {
   const request = await failure
   expect(request.failure()?.errorText).toContain('ERR_ABORTED')
 })
+
+test('applies a nested Luau module update within the same page', async ({page}) => {
+  await enableDevUpdates(page)
+  const path = 'frames/message.luau'
+  let releaseUpdate: (() => void) | undefined
+  const update = new Promise<void>((resolve) => {
+    releaseUpdate = resolve
+  })
+  let message = 'first version'
+  await page.route('**/assets/luau-modules.json', (route) => route.fulfill({json: [path]}))
+  await page.route('**/assets/frames.luau', (route) =>
+    route.fulfill({
+      body: 'local view = require("./frames/message")\nreturn function() return nil, view end',
+      contentType: 'text/plain',
+    }),
+  )
+  await page.route(`**/assets/${path}`, (route) =>
+    route.fulfill({
+      body: `return function() return ${JSON.stringify(message)} end`,
+      contentType: 'text/plain',
+    }),
+  )
+  await page.route('**/__tilekit_events?*', async (route) => {
+    await update
+    await route.fulfill({
+      body: `data: ${JSON.stringify({kind: 'scripts', paths: [`assets/${path}`]})}\n\n`,
+      contentType: 'text/event-stream',
+    })
+  })
+  try {
+    await page.goto('/?example=frames', {waitUntil: 'domcontentloaded'})
+    const status = page.locator('#example-state')
+    await expect(status).toHaveText('first version')
+    let navigations = 0
+    page.on('framenavigated', () => {
+      navigations += 1
+    })
+    message = 'new module version'
+    releaseUpdate?.()
+    await expect(status).toHaveText(message)
+    await expect(page.locator('#error')).toBeHidden()
+    expect(navigations).toBe(0)
+  } finally {
+    releaseUpdate?.()
+  }
+})

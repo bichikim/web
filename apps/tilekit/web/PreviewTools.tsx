@@ -1,3 +1,6 @@
+import {Show} from 'solid-js'
+import {TownReturn} from './TownReturn'
+
 export type PreviewPhase = 'idle' | 'running' | 'stopping' | 'stopped' | 'stopFailed'
 
 const stopLabels: Record<PreviewPhase, string> = {
@@ -22,6 +25,9 @@ interface PreviewToolsProps {
   readonly pending: 'props' | 'pair' | null
   readonly onShowScript: () => void
   readonly onStop: () => void
+  readonly onReturnToTitle: () => void
+  readonly hasUnsavedChanges: () => boolean
+  readonly onPauseGamepad: (paused: boolean) => void
   readonly onProps: () => void
   readonly onAudio: () => void
   readonly onPair: () => void
@@ -121,6 +127,14 @@ export function PreviewTools(props: PreviewToolsProps) {
           </label>
         </fieldset>
       </details>
+      <Show when={props.town}>
+        <TownReturn
+          running={running()}
+          hasUnsavedChanges={props.hasUnsavedChanges}
+          onPauseGamepad={props.onPauseGamepad}
+          onReturnToTitle={props.onReturnToTitle}
+        />
+      </Show>
     </div>
   )
 }

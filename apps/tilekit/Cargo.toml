@@ -12,6 +12,7 @@ crate-type = ["cdylib", "rlib"]
 bevy = { version = "=0.19.0", default-features = false, features = [
   "std",
   "async_executor",
+  "bevy_anti_alias",
   "bevy_asset",
   "bevy_log",
   "bevy_winit",
@@ -32,9 +33,11 @@ bevy = { version = "=0.19.0", default-features = false, features = [
   "jpeg",
   "mouse",
   "png",
+  "smaa_luts",
   "touch",
   "webgl2",
   "webp",
+  "zstd_rust",
 ] }
 # This commit includes the documented wasm32-unknown-unknown integration.
 mlua = { git = "https://github.com/mlua-rs/mlua.git", rev = "a0ad4535fc72ba89967a931c5be57b162b5f0f3f", features = [
@@ -43,11 +46,29 @@ mlua = { git = "https://github.com/mlua-rs/mlua.git", rev = "a0ad4535fc72ba89967
 ] }
 futures-channel = "0.3"
 futures-util = "0.3"
+serde_json = "1"
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+bevy = { version = "=0.19.0", default-features = false, features = ["bevy_gilrs"] }
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
+js-sys = "0.3"
 wasm-bindgen = "=0.2.129"
 wasm-bindgen-futures = "=0.4.79"
-web-sys = { version = "0.3", features = ["Document", "Element", "Window"] }
+web-sys = { version = "0.3", features = [
+  "Document",
+  "Element",
+  "Gamepad",
+  "GamepadButton",
+  "GamepadMappingType",
+  "HtmlCanvasElement",
+  "Navigator",
+  "Storage",
+  "WebGl2RenderingContext",
+  "WebGlContextAttributes",
+  "WebGlPowerPreference",
+  "Window",
+] }
 
 [profile.release]
 opt-level = "s"

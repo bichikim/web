@@ -20,6 +20,7 @@ pub(super) struct Runtime {
     pub begin_frame: Function,
     pub tick_tweens: Function,
     pub dispatch_action: Function,
+    pub dispatch_input: Function,
     pub screen_focus: Function,
     pub screen_view: Function,
     pub animation_handler: Function,
@@ -52,6 +53,14 @@ pub(super) fn install(
     interrupts: &Rc<Cell<u32>>,
 ) -> mlua::Result<Runtime> {
     let host = lua.create_table()?;
+    let input = state.borrow().input_actions.clone();
+    host.set(
+        "release_held_action",
+        lua.create_function(move |_, ()| {
+            input.borrow_mut().hold(None);
+            Ok(())
+        })?,
+    )?;
     let frame_limit = interrupt_limit.clone();
     host.set(
         "allow_full_layout",
@@ -90,6 +99,29 @@ pub(super) fn install(
             move |_, registered: bool| {
                 data.borrow_mut().chunk_budget.set_in_use(registered);
                 Ok(())
+            }
+        })?,
+    )?;
+    host.set(
+        "preview_chunk_counter",
+        lua.create_function({
+            let state = state.clone();
+            move |lua, ()| {
+                if state.borrow().preview_chunks.is_none() {
+                    return Ok(None);
+                }
+                let state = state.clone();
+                lua.create_function(move |_, mounted: bool| {
+                    if let Some(count) = &mut state.borrow_mut().preview_chunks {
+                        *count = if mounted {
+                            *count + 1
+                        } else {
+                            count.saturating_sub(1)
+                        };
+                    }
+                    Ok(())
+                })
+                .map(Some)
             }
         })?,
     )?;
@@ -393,7 +425,7 @@ pub(super) fn install(
     let default_scene: AnyUserData = engine.raw_get("default_scene")?;
     host.set(
         "scene",
-        lua.create_function(move |_, options: Option<Table>| {
+        lua.create_function(move |lua, options: Option<Table>| {
             if let Some(options) = options
                 && let Some(value) = options.raw_get::<Option<AnyUserData>>("scene")?
             {
@@ -401,6 +433,7 @@ pub(super) fn install(
                 if !Rc::ptr_eq(&scene.state, &data) {
                     return Err(mlua::Error::runtime("다른 엔진의 씬입니다."));
                 }
+                scene.validate_available(lua, &data.borrow())?;
                 drop(scene);
                 return Ok(value);
             }
@@ -528,6 +561,7 @@ pub(super) fn install(
     group::install(lua, &host)?;
     physics::install(lua, &host, state.borrow().owner.clone())?;
     nodes::install(lua, &host, state)?;
+    hud::install(lua, &host, state)?;
     let data = state.clone();
     host.set(
         "tween_pending",
@@ -563,9 +597,18 @@ pub(super) fn install(
         .load(include_str!("components/physics.luau"))
         .set_name("tilekit/components/physics.luau")
         .eval()?;
+    super::scenes::install_host(lua, &host, state)?;
     let screens: Function = lua
         .load(include_str!("components/screen.luau"))
         .set_name("tilekit/components/screen.luau")
+        .eval()?;
+    let ui: Function = lua
+        .load(include_str!("components/ui.luau"))
+        .set_name("tilekit/components/ui.luau")
+        .eval()?;
+    let create_hud: Function = lua
+        .load(include_str!("components/hud.luau"))
+        .set_name("tilekit/components/hud.luau")
         .eval()?;
     let props: Function = lua
         .load(include_str!("components/props.luau"))
@@ -592,11 +635,13 @@ pub(super) fn install(
         begin_frame,
         tick_tweens,
         dispatch_action,
+        dispatch_input,
         screen_focus,
         screen_view,
         animation_handler,
     ): (
         Table,
+        Function,
         Function,
         Function,
         Function,
@@ -612,12 +657,14 @@ pub(super) fn install(
         grid,
         physics,
         screens,
+        ui,
+        create_hud,
         props,
         scene_events,
         chunk_grid,
         blocks::MAX_COORDINATE,
     ))?;
-    for pair in api.pairs::<String, Function>() {
+    for pair in api.pairs::<String, mlua::Value>() {
         let (key, value) = pair?;
         engine.set(key, value)?;
     }
@@ -627,6 +674,7 @@ pub(super) fn install(
         begin_frame,
         tick_tweens,
         dispatch_action,
+        dispatch_input,
         screen_focus,
         screen_view,
         animation_handler,

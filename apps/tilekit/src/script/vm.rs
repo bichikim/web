@@ -6,13 +6,34 @@ impl GameScript {
     }
 
     pub(crate) fn with_name(source: String, name: &str) -> Result<Self, String> {
+        Self::checked_load(source, name, None)
+    }
+
+    pub(crate) fn with_modules(
+        source: String,
+        name: &str,
+        modules: Vec<(String, String)>,
+    ) -> Result<Self, String> {
+        modules::validate(name, &modules)?;
+        Self::checked_load(source, name, Some(modules))
+    }
+
+    fn checked_load(
+        source: String,
+        name: &str,
+        modules: Option<Vec<(String, String)>>,
+    ) -> Result<Self, String> {
         if source.len() > MAX_SOURCE_BYTES {
             return Err("스크립트 크기는 64 KiB 이하여야 합니다.".into());
         }
-        Self::load(&source, name).map_err(|error| error.to_string())
+        Self::load(&source, name, modules).map_err(|error| error.to_string())
     }
 
-    fn load(source: &str, name: &str) -> mlua::Result<Self> {
+    fn load(
+        source: &str,
+        name: &str,
+        modules: Option<Vec<(String, String)>>,
+    ) -> mlua::Result<Self> {
         // The declaration runtime sorts changed branches before the public globals are cleared.
         let lua = Lua::new_with(StdLib::TABLE, LuaOptions::default())?;
         lua.set_memory_limit(MAX_MEMORY_BYTES)?;
@@ -39,20 +60,12 @@ impl GameScript {
         let limit = interrupt_limit.clone();
         let recovery_deadline = Rc::new(Cell::new(None));
         let interrupt_deadline = recovery_deadline.clone();
-        lua.set_interrupt(move |_| {
-            let count = interrupt_count.get() + 1;
-            interrupt_count.set(count);
-            if count > limit.get() {
-                return Err(mlua::Error::runtime("스크립트 실행 예산을 초과했습니다."));
-            }
-            if count.is_multiple_of(64) {
-                check_recovery_deadline(interrupt_deadline.get())?;
-            }
-            Ok(VmState::Continue)
-        });
         let empty_subscriptions = lua.create_table()?;
         empty_subscriptions.set_readonly(true);
+        let actions = Rc::new(RefCell::new(Actions::default()));
         let state = Rc::new(RefCell::new(HostState {
+            input_actions: actions.clone(),
+            hud: hud::Hud::default(),
             nodes: nodes::NodeState::default(),
             phase: Phase::Loading,
             failure: None,
@@ -62,6 +75,7 @@ impl GameScript {
             chunk_work_pending: false,
             chunk_budget: frames::ChunkBudget::default(),
             frame_stats: frames::Stats::default(),
+            preview_chunks: None,
             owner: Rc::new(()),
             model_count: 0,
             terrain_models: models::TerrainModels::default(),
@@ -89,6 +103,9 @@ impl GameScript {
             evaluating: 0,
             effect_depth: 0,
             scenes: BTreeSet::from([SceneId::DEFAULT]),
+            next_scene: 1,
+            unloading_scenes: BTreeSet::new(),
+            scene_preparations: scenes::Preparations::default(),
             active_scene: SceneId::DEFAULT,
             instances: BTreeMap::new(),
             placements: BTreeMap::new(),
@@ -108,6 +125,32 @@ impl GameScript {
             routes_dirty: false,
             next_subscription: 1,
         }));
+        let budget_state = state.clone();
+        let overrun = RefCell::<Option<(u32, mlua::Error)>>::new(None);
+        lua.set_interrupt(move |lua| {
+            let count = interrupt_count.get() + 1;
+            interrupt_count.set(count);
+            let limit = limit.get();
+            if count > limit {
+                let mut overrun = overrun.borrow_mut();
+                // A protected call can hit the interrupt again as it unwinds past the game code.
+                if count == limit + 1
+                    || overrun
+                        .as_ref()
+                        .is_none_or(|(previous, _)| *previous != limit)
+                {
+                    *overrun = None;
+                }
+                let (_, error) = overrun.get_or_insert_with(|| {
+                    (limit, budget::exceeded(lua, &budget_state, count, limit))
+                });
+                return Err(error.clone());
+            }
+            if count.is_multiple_of(64) {
+                check_recovery_deadline(interrupt_deadline.get())?;
+            }
+            Ok(VmState::Continue)
+        });
         lua.set_app_data(ScriptOwner(state.borrow().owner.clone()));
         let engine = lua.create_table()?;
         let frames = Rc::new(RefCell::new(Vec::new()));
@@ -135,6 +178,12 @@ impl GameScript {
         blocks::install(&lua, &engine, &state, &handles)?;
         scenes::install(&lua, &engine, &state, &handles)?;
         sound::install(&lua, &engine, &state)?;
+        save::install(&lua, &engine, &state, name)?;
+        let devices = Rc::new(RefCell::new(Devices::default()));
+        let input_state = state.clone();
+        crate::input::devices::install(&lua, &engine, &devices, &actions, move || {
+            blocks::running(&input_state.borrow())
+        })?;
         let components = components::install(
             &lua,
             &engine,
@@ -155,11 +204,14 @@ impl GameScript {
         }
         globals.set("engine", engine)?;
         lua.sandbox(true)?;
-        let entry: Function = lua
-            .load(source)
-            .set_name(name)
-            .set_mode(ChunkMode::Text)
-            .eval()?;
+        let entry: Function = match modules {
+            Some(modules) => modules::load_entry(&lua, name, source, modules)?,
+            None => lua
+                .load(source)
+                .set_name(name)
+                .set_mode(ChunkMode::Text)
+                .eval()?,
+        };
         let entry = Some(lua.create_registry_value(entry)?);
         Ok(Self {
             lua,
@@ -168,7 +220,8 @@ impl GameScript {
             compact,
             components,
             preview_status: None,
-            actions: Actions::default(),
+            actions,
+            devices,
             screen: screen::Screen::default(),
             entry,
             cleanup: None,

@@ -17,6 +17,8 @@ impl GameScript {
         self.interrupts.set(0);
         if let Some(preview) = &mut self.preview_status {
             preview.read = None;
+            preview.minimap = minimap::PreviewMinimap::default();
+            preview.unsaved = None;
         }
         let key = self.cleanup.take();
         let lua = self.lua.clone();

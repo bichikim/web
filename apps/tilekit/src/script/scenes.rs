@@ -2,6 +2,56 @@ use super::*;
 
 const MAX_SCENES: usize = 16;
 
+#[derive(Default)]
+pub(super) struct Preparations {
+    next: u32,
+    requests: BTreeMap<u32, Preparation>,
+}
+
+struct Preparation {
+    scene: SceneId,
+    result: Option<Result<(), String>>,
+}
+
+impl GameScript {
+    pub(crate) fn pending_scenes(&self) -> Vec<SceneId> {
+        self.state
+            .borrow()
+            .scene_preparations
+            .requests
+            .values()
+            .filter(|request| request.result.is_none())
+            .map(|request| request.scene)
+            .collect::<BTreeSet<_>>()
+            .into_iter()
+            .collect()
+    }
+
+    pub(crate) fn scene_prepared(
+        &self,
+        scene: SceneId,
+        result: Result<(), String>,
+    ) -> Result<(), String> {
+        if !self.is_running() {
+            return Ok(());
+        }
+        let update = self.begin_update();
+        self.finish(update)?;
+        for preparation in self
+            .state
+            .borrow_mut()
+            .scene_preparations
+            .requests
+            .values_mut()
+        {
+            if preparation.scene == scene && preparation.result.is_none() {
+                preparation.result = Some(result.clone());
+            }
+        }
+        Ok(())
+    }
+}
+
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord)]
 pub struct SceneId(u32);
 
@@ -23,6 +73,14 @@ pub(super) struct SceneHandle {
 }
 
 impl SceneHandle {
+    pub(super) fn validate_available(&self, lua: &Lua, state: &HostState) -> mlua::Result<()> {
+        self.validate(lua, state)?;
+        if state.unloading_scenes.contains(&self.id) {
+            return Err(mlua::Error::runtime("언로드 중인 씬입니다."));
+        }
+        Ok(())
+    }
+
     fn validate(&self, lua: &Lua, state: &HostState) -> mlua::Result<()> {
         if lua
             .app_data_ref::<ScriptOwner>()
@@ -117,7 +175,7 @@ impl SceneHandle {
     fn spawn(&self, lua: &Lua, value: AnyUserData, options: Table) -> mlua::Result<()> {
         let block = value.borrow::<BlockHandle>()?;
         let mut state = self.state.borrow_mut();
-        self.validate(lua, &state)?;
+        self.validate_available(lua, &state)?;
         blocks::running(&state)?;
         if !Rc::ptr_eq(&block.state, &self.state) {
             return Err(mlua::Error::runtime("다른 엔진의 블록 인스턴스입니다."));
@@ -214,6 +272,11 @@ impl UserData for SceneHandle {
                 let mut state = scene.state.borrow_mut();
                 scene.validate(lua, &state)?;
                 blocks::running(&state)?;
+                if state.unloading_scenes.contains(&scene.id) {
+                    return Err(mlua::Error::runtime(
+                        "언로드 중인 씬을 활성화할 수 없습니다.",
+                    ));
+                }
                 if state.active_scene != scene.id {
                     push_command(&mut state.commands, GameCommand::ActivateScene(scene.id))?;
                     state.active_scene = scene.id;
@@ -252,13 +315,18 @@ pub(super) fn install(
                     "씬은 기본 씬을 포함해 16개까지 만들 수 있습니다.",
                 ));
             }
-            let id = SceneId(host.scenes.len() as u32);
+            let id = SceneId(host.next_scene);
+            let next = host
+                .next_scene
+                .checked_add(1)
+                .ok_or_else(|| mlua::Error::runtime("씬 ID 한도를 초과했습니다."))?;
             let handle = lua.create_userdata(SceneHandle {
                 id,
                 state: state.clone(),
                 handles: handles.clone(),
             })?;
             push_command(&mut host.commands, GameCommand::CreateScene(id))?;
+            host.next_scene = next;
             host.scenes.insert(id);
             Ok(handle)
         })?,
@@ -266,9 +334,175 @@ pub(super) fn install(
     Ok(())
 }
 
+fn check_unload(lua: &Lua, scene: &SceneHandle, state: &HostState) -> mlua::Result<()> {
+    scene.validate(lua, state)?;
+    blocks::running(state)?;
+    if scene.id == SceneId::DEFAULT || scene.id == state.active_scene {
+        return Err(mlua::Error::runtime(
+            "기본 씬과 활성 씬은 언로드할 수 없습니다.",
+        ));
+    }
+    if state
+        .placements
+        .values()
+        .any(|block| block.scene == scene.id && !state.managed.contains(&block.id))
+    {
+        return Err(mlua::Error::runtime(
+            "직접 배치한 블록은 씬 언로드 전에 despawn 하세요.",
+        ));
+    }
+    Ok(())
+}
+
+pub(super) fn install_host(
+    lua: &Lua,
+    host: &Table,
+    state: &Rc<RefCell<HostState>>,
+) -> mlua::Result<()> {
+    let requests = state.clone();
+    host.set(
+        "request_scene",
+        lua.create_function(move |lua, value: AnyUserData| {
+            let scene = value.borrow::<SceneHandle>()?;
+            let mut state = requests.borrow_mut();
+            scene.validate_available(lua, &state)?;
+            blocks::running(&state)?;
+            let pending = &mut state.scene_preparations;
+            if pending.requests.len() >= MAX_SCENES {
+                return Err(mlua::Error::runtime(
+                    "동시에 16개까지 씬 준비를 요청할 수 있습니다.",
+                ));
+            }
+            pending.next = pending
+                .next
+                .checked_add(1)
+                .ok_or_else(|| mlua::Error::runtime("씬 준비 요청 ID 한도를 초과했습니다."))?;
+            let id = pending.next;
+            pending.requests.insert(
+                id,
+                Preparation {
+                    scene: scene.id,
+                    result: None,
+                },
+            );
+            Ok(id)
+        })?,
+    )?;
+    let requests = state.clone();
+    host.set(
+        "cancel_scene",
+        lua.create_function(move |_, id: u32| {
+            requests
+                .borrow_mut()
+                .scene_preparations
+                .requests
+                .remove(&id);
+            Ok(())
+        })?,
+    )?;
+    let requests = state.clone();
+    host.set(
+        "take_scene",
+        lua.create_function(move |_, id: u32| {
+            let mut state = requests.borrow_mut();
+            let requests = &mut state.scene_preparations.requests;
+            if let Some(result) = requests
+                .get_mut(&id)
+                .and_then(|request| request.result.take())
+            {
+                requests.remove(&id);
+                Ok((true, result.err()))
+            } else {
+                Ok((false, None))
+            }
+        })?,
+    )?;
+    let scenes = state.clone();
+    host.set(
+        "check_unload_scene",
+        lua.create_function(move |lua, value: AnyUserData| {
+            let scene = value.borrow::<SceneHandle>()?;
+            let mut state = scenes.borrow_mut();
+            check_unload(lua, &scene, &state)?;
+            Ok(state.unloading_scenes.insert(scene.id))
+        })?,
+    )?;
+    let scenes = state.clone();
+    host.set(
+        "unload_scene",
+        lua.create_function(move |lua, value: AnyUserData| {
+            let scene = value.borrow::<SceneHandle>()?;
+            let mut state = scenes.borrow_mut();
+            check_unload(lua, &scene, &state)?;
+            if state
+                .placements
+                .values()
+                .any(|block| block.scene == scene.id)
+            {
+                return Err(mlua::Error::runtime(
+                    "씬의 배치 정리가 완료되지 않았습니다.",
+                ));
+            }
+            push_command(&mut state.commands, GameCommand::RemoveScene(scene.id))?;
+            state.scenes.remove(&scene.id);
+            state.unloading_scenes.remove(&scene.id);
+            for request in state.scene_preparations.requests.values_mut() {
+                if request.scene == scene.id {
+                    request.result = Some(Err("씬이 언로드되었습니다.".into()));
+                }
+            }
+            Ok(())
+        })?,
+    )
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn prepares_and_unloads_a_scene_and_releases_its_owned_resources() {
+        let mut script = GameScript::new(
+            r#"return function()
+                local field, arena = engine.default_scene, engine.create_scene()
+                local cleaned, exits = 0, 0
+                local Part = engine.component(function()
+                    engine.on_cleanup(function() cleaned += exits end)
+                    return {
+                        engine.SceneEvents({on_exit=function() exits += 1 end}),
+                        engine.Block({occupied_cells={{x=0,y=0,z=0}}, on_click=function() end}),
+                    }
+                end)
+                engine.mount(Part(), {scene=arena})
+                local cancel = engine.prepare_scene({scene=arena,on_ready=function() canceled_ran() end})
+                cancel()
+                engine.prepare_scene({scene=arena,on_ready=function(event) event.scene.activate() end})
+                engine.on_action(function()
+                    field.activate()
+                    engine.unload_scene(arena)
+                    engine.unload_scene(arena)
+                end)
+                return nil,function() return "" .. cleaned end
+            end"#
+            .into(),
+        )
+        .unwrap();
+        script.enable_frame_metrics();
+        script.start_layout().unwrap();
+        let scene = script.pending_scenes()[0];
+        assert_eq!(script.scene_snapshot().active, SceneId::DEFAULT);
+        script.scene_prepared(scene, Ok(())).unwrap();
+        assert_eq!(script.flush_frame().unwrap().active_scene, Some(scene));
+        assert!(script.pending_scenes().is_empty());
+        script.queue_action(crate::Action::Cancel);
+        script.dispatch_next_action().unwrap();
+        let changes = script.flush_frame().unwrap();
+        assert_eq!(changes.removed_scenes, [scene]);
+        assert_eq!(changes.despawns.len(), 1);
+        assert_eq!(script.scene_snapshot().scenes, [SceneId::DEFAULT]);
+        assert_eq!(script.state.borrow().active_handlers, 0);
+        assert_eq!(script.example_preview(), "1");
+    }
 
     #[test]
     fn block_at_preserves_handle_identity_and_uses_only_the_receivers_occupancy() {

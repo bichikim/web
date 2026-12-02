@@ -10,7 +10,7 @@ fn sound_follows_blocks_and_reappears_using_the_existing_declaration() {
         .init_resource::<SceneRegistry>();
     let mut initial = script.start_layout().unwrap();
     initial.scenes = script.scene_snapshot().scenes;
-    let sound = initial.nodes.as_ref().unwrap()[0].id;
+    let sound = initial.nodes.iter().next().unwrap().id;
     apply_changes(app.world_mut(), initial).unwrap();
     app.update();
 
@@ -86,8 +86,8 @@ fn root_sound_is_non_spatial_and_clip_references_are_typed() {
     )
     .unwrap();
     let initial = script.start_layout().unwrap();
-    let nodes = initial.nodes.unwrap();
-    let crate::script::NodeValue::Sound(settings) = &nodes[0].value else {
+    let crate::script::NodeValue::Sound(settings) = &initial.nodes.iter().next().unwrap().value
+    else {
         panic!()
     };
     assert!(!settings.spatial);
