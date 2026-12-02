@@ -9,6 +9,7 @@ interface UseDocumentRefreshProps {
   readonly saving: Accessor<boolean>
   readonly navigation: ReturnType<typeof useLatestRequest>
   readonly read: (location: CodeLocation) => Promise<{document: CodeDocument}>
+  readonly readRevision: (path: string) => Promise<{revision: string | null}>
   readonly onDocument: (session: ViewerSession, document: CodeDocument) => void
   readonly onDeleted: (session: ViewerSession) => void
   readonly onPresent: (session: ViewerSession) => void
@@ -35,13 +36,22 @@ export const useDocumentRefresh = (props: UseDocumentRefreshProps) => {
       throw error
     }
   }
-  const refresh = async (): Promise<void> => {
+  const refresh = async (mode?: 'check'): Promise<void> => {
     const current = props.session()
     if (current === null || props.navigation.pending() || props.saving()) {
       return
     }
     props.onRefresh?.()
-    const result = await props.navigation.run(() => read(current.document.location))
+    const {fileRevision, location} = current.document
+    const result = await props.navigation.runInBackground(async (active) => {
+      if (mode === 'check' && fileRevision !== undefined) {
+        const {revision} = await props.readRevision(location.path)
+        if (!active() || revision === fileRevision) {
+          return null
+        }
+      }
+      return read(location)
+    })
     if (result === null) {
       return
     }

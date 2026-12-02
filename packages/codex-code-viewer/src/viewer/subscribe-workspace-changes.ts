@@ -2,34 +2,43 @@ import {ErrorCode, McpError} from '@modelcontextprotocol/sdk/types.js'
 import {z} from 'zod'
 import type {ViewerPort} from './types'
 import {callViewerTool} from './call-viewer-tool'
+import {workspaceUpdateSchema} from '../shared/workspace-update'
 
 interface WorkspaceChangesOptions {
   readonly call: ViewerPort['call']
   readonly session: string
-  readonly receive: () => void
+  readonly receive: Parameters<NonNullable<ViewerPort['watch']>>[1]
   readonly report: (error: unknown) => void
 }
 
-const revisionSchema = z.object({revision: z.number().int().nonnegative()})
+const revisionSchema = z.object({
+  revision: z.number().int().nonnegative(),
+  update: workspaceUpdateSchema.optional(),
+})
 
 /** Receives workspace changes through cancellable MCP waits until released by the caller. */
 export const subscribeWorkspaceChanges = async (
   options: WorkspaceChangesOptions,
 ): Promise<() => Promise<void>> => {
-  let {revision} = await callViewerTool({
-    input: {session: options.session, transport: 'mcp'},
+  const initial = await callViewerTool({
+    input: {scoped: true, session: options.session, transport: 'mcp'},
     name: 'code.watch',
     port: {call: options.call},
     schema: revisionSchema,
   })
+  let {revision} = initial
   const controller = new AbortController()
-  options.receive()
+  if (initial.update === undefined) {
+    options.receive()
+  } else {
+    options.receive(initial.update)
+  }
   const listen = async (): Promise<void> => {
     while (!controller.signal.aborted) {
       try {
         // oxlint-disable-next-line no-await-in-loop -- Each request waits for the next filesystem event.
         const next = await callViewerTool({
-          input: {revision, session: options.session},
+          input: {revision, scoped: true, session: options.session},
           name: 'code.watch.next',
           port: {call: options.call},
           // Expire the app request before the host's tool deadline, then reconnect without rescanning files.
@@ -38,7 +47,11 @@ export const subscribeWorkspaceChanges = async (
         })
         if (!controller.signal.aborted && next.revision !== revision) {
           ;({revision} = next)
-          options.receive()
+          if (next.update === undefined) {
+            options.receive()
+          } else {
+            options.receive(next.update)
+          }
         }
       } catch (error) {
         if (controller.signal.aborted) {

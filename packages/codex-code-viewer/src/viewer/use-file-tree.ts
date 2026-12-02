@@ -7,6 +7,7 @@ import type {ViewerPort} from './types'
 import {type BoundedCache, createBoundedCache} from '../shared/create-bounded-cache'
 import type {ChangedFile} from '../shared/change-contracts'
 import {mergeChangedTree} from './file-tree/merge-changed-tree'
+import {useFolderRows} from './file-tree/use-folder-rows'
 
 interface UseFileTreeProps {
   documentPath?: Accessor<string | undefined>
@@ -89,22 +90,26 @@ export const useFileTree = (props: UseFileTreeProps) => {
   const [focused, setFocused] = createSignal<string | null>(null)
   const sessionId = createMemo(() => props.session()?.session)
   const currentPath = () => props.documentPath?.() ?? documentPath(props.session())
+  const change = (value: string): void => {
+    batch(() => {
+      setQuery(value)
+      setCollapsed(new Set<string>())
+      setFocused(null)
+    })
+  }
   createEffect(
     on(sessionId, () => {
       const current = props.session()
       batch(() => {
-        setQuery('')
+        change('')
         setExpanded(
           restoreExpansion(current, current === null ? undefined : local.get(current.workspace)),
         )
-        setCollapsed(new Set<string>())
-        setFocused(null)
       })
     }),
   )
-  const scope = createMemo(() =>
-    query().trim() === '' ? visibleDirectories(expanded()) : undefined,
-  )
+  const browsing = createMemo(() => query().trim() === '' && props.changedOnly?.() !== true)
+  const scope = createMemo(() => (browsing() ? visibleDirectories(expanded()) : undefined))
   const listing = useTreeListing({
     directories: scope,
     onError: props.onError,
@@ -112,7 +117,7 @@ export const useFileTree = (props: UseFileTreeProps) => {
     query,
     revision: () => (query().trim() === '' ? (props.revision?.() ?? 0) : 0),
     session: sessionId,
-    visible: () => props.visible() && props.changedOnly?.() !== true,
+    visible: createMemo(() => props.visible() && props.changedOnly?.() !== true),
   })
   const roots = createMemo(() =>
     mergeChangedTree(
@@ -123,12 +128,11 @@ export const useFileTree = (props: UseFileTreeProps) => {
     ),
   )
   const isExpanded = (path: string): boolean =>
-    query().trim() === '' && props.changedOnly?.() !== true
-      ? expanded().has(path)
-      : !collapsed().has(path)
-  const nodes = createMemo(() => getVisibleNodes(roots(), isExpanded))
-  const paths = createMemo(() => nodes().map((node) => node.path))
-  const lookup = createMemo(() => new Map(nodes().map((node) => [node.path, node])))
+    browsing() ? expanded().has(path) : !collapsed().has(path)
+  const lookup = createMemo(
+    () => new Map(getVisibleNodes(roots(), isExpanded).map((node) => [node.path, node])),
+  )
+  const paths = createMemo(() => [...lookup().keys()])
   const positions = createMemo(() => getTreePositions(paths()))
   const activePath = createMemo(() =>
     visibleSelection({current: currentPath(), focused: focused(), paths: paths()}),
@@ -190,13 +194,6 @@ export const useFileTree = (props: UseFileTreeProps) => {
     }
     return true
   }
-  const change = (value: string): void => {
-    batch(() => {
-      setQuery(value)
-      setCollapsed(new Set<string>())
-      setFocused(null)
-    })
-  }
   const reveal = (path = currentPath()): void => {
     if (listing.node(path) === undefined) {
       return
@@ -224,5 +221,6 @@ export const useFileTree = (props: UseFileTreeProps) => {
     query,
     reload: listing.reload,
     reveal,
+    ...useFolderRows({directories: scope, listing, lookup, paths}),
   }
 }

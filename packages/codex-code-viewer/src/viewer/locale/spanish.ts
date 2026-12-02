@@ -161,6 +161,7 @@ export const spanish = {
   '불러오는 중…': 'Cargando…',
   붙여넣기: 'Pegar',
   '붙여넣는 중…': 'Pegando…',
+  '빈 폴더': 'Carpeta vacía',
   사용처: 'Referencias',
   삭제: 'Eliminar',
   '삭제 변경 보기': 'Ver líneas eliminadas',

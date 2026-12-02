@@ -4,6 +4,39 @@ import {createWorkspaceNotifications} from '../create-workspace-notifications'
 describe('createWorkspaceNotifications', () => {
   afterEach(() => vi.restoreAllMocks())
 
+  it('should retain both file and Git scopes when the reader misses intermediate revisions', () => {
+    const notifications = createWorkspaceNotifications()
+    notifications.watch('first')
+    notifications.changed('first', {
+      baseline: false,
+      paths: ['src/main.ts'],
+      status: true,
+      tree: true,
+    })
+    notifications.changed('first', {baseline: true, paths: [], status: true, tree: false})
+    expect(notifications.update('first', 0)).toEqual({
+      baseline: true,
+      paths: ['src/main.ts'],
+      revision: 2,
+      status: true,
+      tree: true,
+    })
+    expect(notifications.update('first', 1)).toEqual({
+      baseline: true,
+      paths: [],
+      revision: 2,
+      status: true,
+      tree: false,
+    })
+    expect(notifications.update('first', 2)).toEqual({
+      baseline: false,
+      paths: [],
+      revision: 2,
+      status: false,
+      tree: false,
+    })
+  })
+
   it('should finish idle waits before the app deadline without changing the revision', async () => {
     const deadline = new AbortController()
     const timeout = vi.spyOn(AbortSignal, 'timeout').mockReturnValue(deadline.signal)

@@ -319,12 +319,12 @@ describe('createHost', () => {
       expect(receive).toHaveBeenCalledOnce()
       expect(request).not.toHaveBeenCalled()
       expect(call).toHaveBeenCalledWith({
-        arguments: {session: 'first', transport: 'mcp'},
+        arguments: {scoped: true, session: 'first', transport: 'mcp'},
         name: 'code.watch',
       })
       expect(call).toHaveBeenCalledWith(
         {
-          arguments: {revision: 0, session: 'first'},
+          arguments: {revision: 0, scoped: true, session: 'first'},
           name: 'code.watch.next',
         },
         expect.objectContaining({signal: expect.any(AbortSignal)}),

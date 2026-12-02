@@ -9,6 +9,7 @@ const name = (path: string): string => path.split('/').at(-1) ?? ''
 export interface TreeModel {
   begin(): void
   clear(): void
+  loaded(path: string): boolean
   node(path: string): FileTreeNode | undefined
   receive(entry: ScanBatch): void
   roots(): readonly FileTreeNode[]
@@ -20,6 +21,7 @@ export const createTreeModel = (): TreeModel => {
   const root: FileTreeFolder = {children: [], kind: 'directory', name: '', path: ''}
   const nodes = new Map<string, FileTreeNode>([['', root]])
   const versions = new Map<string, string>()
+  const loaded = new Set<string>()
   const pending = new Map<string, readonly FileTreeNode[]>()
   const folder = (path: string, attach = true): FileTreeFolder => {
     const existing = nodes.get(path)
@@ -38,6 +40,7 @@ export const createTreeModel = (): TreeModel => {
     if (node.kind === 'directory') {
       node.children.forEach(remove)
       versions.delete(node.path)
+      loaded.delete(node.path)
       pending.delete(node.path)
     }
     if (nodes.get(node.path) === node) {
@@ -49,11 +52,13 @@ export const createTreeModel = (): TreeModel => {
     nodes.set('', root)
     root.children = []
     versions.clear()
+    loaded.clear()
     pending.clear()
   }
   const register = (node: FileTreeNode): void => {
     nodes.set(node.path, node)
     if (node.kind === 'directory') {
+      loaded.add(node.path)
       node.children.forEach(register)
     }
   }
@@ -84,6 +89,7 @@ export const createTreeModel = (): TreeModel => {
       pending.set(entry.directory, owner.children)
       owner.children = []
       versions.delete(entry.directory)
+      loaded.delete(entry.directory)
     }
     const incoming: FileTreeNode[] = [
       ...entry.directories.map((path) => folder(path, false)),
@@ -100,8 +106,11 @@ export const createTreeModel = (): TreeModel => {
     if (entry.complete) {
       prune(entry.directory, pending.get(entry.directory) ?? [])
       pending.delete(entry.directory)
-      if (!entry.failed && entry.version !== undefined) {
-        versions.set(entry.directory, entry.version)
+      if (!entry.failed) {
+        loaded.add(entry.directory)
+        if (entry.version !== undefined) {
+          versions.set(entry.directory, entry.version)
+        }
       }
     }
   }
@@ -113,6 +122,7 @@ export const createTreeModel = (): TreeModel => {
       pending.clear()
     },
     clear,
+    loaded: (path) => loaded.has(path),
     node: (path: string): FileTreeNode | undefined => nodes.get(path),
     receive,
     roots: (): FileTreeNode[] => root.children,
