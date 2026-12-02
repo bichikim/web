@@ -2,18 +2,15 @@ export const ORIGIN_HEAD_REF = 'refs/remotes/origin/HEAD'
 
 type GitChange = 'comparison' | 'ignore' | 'read-targets' | 'status'
 
-const affectsRef = (path: string, ref: string): boolean =>
-  ref === path || ref.startsWith(`${path}/`)
+export const affectsGitRef = (path: string, ref: string): boolean =>
+  path === '' || ref === path || ref.startsWith(`${path}/`)
 
 /** Classifies a normalized Git metadata path against the current symbolic targets. */
-export const classifyGitChange = (
-  path: string,
-  targets: readonly (string | undefined)[],
-): GitChange => {
+export const classifyGitChange = (path: string, targets: Iterable<string>): GitChange => {
   if (path === 'index') {
     return 'status'
   }
-  if (path === '' || path === 'HEAD' || affectsRef(path, ORIGIN_HEAD_REF)) {
+  if (path === 'HEAD' || affectsGitRef(path, ORIGIN_HEAD_REF)) {
     return 'read-targets'
   }
   if (path === 'config' || path === 'packed-refs') {
@@ -22,11 +19,10 @@ export const classifyGitChange = (
   if (!path.startsWith('refs/') || path.endsWith('.lock')) {
     return 'ignore'
   }
-  if (
-    path === 'refs/replace' ||
-    path.startsWith('refs/replace/') ||
-    targets.some((target) => target !== undefined && affectsRef(path, target))
-  ) {
+  if (Iterator.from(targets).some((target) => affectsGitRef(path, target))) {
+    return 'read-targets'
+  }
+  if (path === 'refs/replace' || path.startsWith('refs/replace/')) {
     return 'comparison'
   }
   return 'ignore'

@@ -1,16 +1,8 @@
-import {type FSWatcher, readFileSync, watch, type WatchListener} from 'node:fs'
-import {join} from 'node:path'
-import {classifyGitChange, ORIGIN_HEAD_REF} from './classify-git-change'
+import {type FSWatcher, watch, type WatchListener} from 'node:fs'
+import {canonicalPath} from '../file-access'
+import {classifyGitChange} from './classify-git-change'
+import {readComparisonRefs} from './read-comparison-refs'
 import {runGit} from './run-git'
-
-const readSymbolicTarget = (directory: string, name: string): string | undefined => {
-  try {
-    return /^ref: (?<target>refs\/.+)$/u.exec(readFileSync(join(directory, name), 'utf8').trim())
-      ?.groups?.target
-  } catch {
-    return undefined
-  }
-}
 
 /** Observes index/ref changes in both ordinary repositories and linked worktrees. */
 export const observeGit = (root: string) => {
@@ -26,20 +18,17 @@ export const observeGit = (root: string) => {
       if (lifetime.signal.aborted || !gitResult.ok || !commonResult.ok) {
         return
       }
-      const git = gitResult.output.replace(/\n$/u, '')
-      const common = commonResult.output.replace(/\n$/u, '')
-      const readTargets = () => [
-        readSymbolicTarget(git, 'HEAD'),
-        readSymbolicTarget(common, ORIGIN_HEAD_REF),
-      ]
-      let targets: ReturnType<typeof readTargets> = []
-      const refreshComparison = (): void => {
-        targets = readTargets()
+      const git = canonicalPath(gitResult.output.replace(/\n$/u, ''))
+      const common = canonicalPath(commonResult.output.replace(/\n$/u, ''))
+      const directories = {common, git}
+      let targets: ReadonlyMap<string, string | undefined> = new Map()
+      const refreshComparison = (path: string): void => {
+        targets = readComparisonRefs(directories, targets, path)
         notify(true)
       }
       const receive: WatchListener<string> = (_event, filename) => {
         const path = filename?.replaceAll('\\', '/') ?? ''
-        const change = classifyGitChange(path, targets)
+        const change = classifyGitChange(path, targets.keys())
         switch (change) {
           case 'status':
             notify(false)
@@ -48,7 +37,7 @@ export const observeGit = (root: string) => {
             notify(true)
             return
           case 'read-targets':
-            refreshComparison()
+            refreshComparison(path)
             return
           case 'ignore':
             return
@@ -58,7 +47,7 @@ export const observeGit = (root: string) => {
       for (const directory of new Set([git, common])) {
         try {
           const watcher = watch(directory, {persistent: false, recursive: true}, receive)
-          watcher.on('error', refreshComparison)
+          watcher.on('error', () => refreshComparison(''))
           watchers.push(watcher)
         } catch {
           // File events and explicit refresh still work on platforms without recursive metadata watching.
@@ -66,7 +55,7 @@ export const observeGit = (root: string) => {
         }
       }
       // Install both watchers before taking the initial snapshot so intervening changes are observed.
-      targets = readTargets()
+      targets = readComparisonRefs(directories, targets, '')
     })
     .catch((error: unknown) => {
       if (!lifetime.signal.aborted) {

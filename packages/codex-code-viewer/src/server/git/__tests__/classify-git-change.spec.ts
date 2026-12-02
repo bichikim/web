@@ -15,9 +15,9 @@ it.each([
   ['index', 'status'],
   ['refs/replace', 'comparison'],
   ['refs/replace/object', 'comparison'],
-  ['refs/heads/topic', 'comparison'],
-  ['refs/heads/topic/current', 'comparison'],
-  ['refs/remotes/origin/stable', 'comparison'],
+  ['refs/heads/topic', 'read-targets'],
+  ['refs/heads/topic/current', 'read-targets'],
+  ['refs/remotes/origin/stable', 'read-targets'],
   ['refs/heads/topic-old', 'ignore'],
   ['refs/heads/topic/current.lock', 'ignore'],
   ['refs/remotes/origin/HEAD.lock', 'ignore'],
@@ -28,5 +28,5 @@ it.each([
 })
 
 it('should ignore an ordinary ref when neither HEAD has a symbolic target', () => {
-  expect(classifyGitChange('refs/heads/main', [undefined, undefined])).toBe('ignore')
+  expect(classifyGitChange('refs/heads/main', [])).toBe('ignore')
 })
