@@ -2,7 +2,8 @@ import {randomUUID} from 'node:crypto'
 import {createServer, type ServerResponse} from 'node:http'
 import type {WorkspaceScan} from './workspace-events/types'
 import {sendScan} from './workspace-events/send-scan'
-import {createWorkspaceNotifications} from './create-workspace-notifications'
+import {subscribeResponse} from './workspace-events/subscribe-response'
+import type {createWorkspaceNotifications} from './create-workspace-notifications'
 
 const HTTP_OK = 200
 const HTTP_NOT_FOUND = 404
@@ -11,48 +12,6 @@ interface WorkspaceEvents {
   readonly session: string
   readonly token: string
   readonly streams: Set<ServerResponse>
-}
-
-const subscribeResponse = (
-  notifications: ReturnType<typeof createWorkspaceNotifications>,
-  events: WorkspaceEvents,
-  response: ServerResponse,
-  since: number | null,
-): void => {
-  let cursor = since
-  let blocked = false
-  let pending: number | undefined
-  const flush = (): void => {
-    if (blocked || pending === undefined || response.writableEnded) {
-      return
-    }
-    const revision = pending
-    pending = undefined
-    if (cursor === null) {
-      blocked = !response.write(`data: ${revision}\n\n`)
-    } else {
-      const update = notifications.update(events.session, cursor)
-      cursor = update.revision
-      blocked = !response.write(`id: ${cursor}\ndata: ${JSON.stringify(update)}\n\n`)
-    }
-  }
-  const send = (revision: number): void => {
-    pending = revision
-    flush()
-  }
-  const resume = (): void => {
-    blocked = false
-    flush()
-  }
-  const initial = notifications.watch(events.session)
-  const stop = notifications.subscribe(events.session, send)
-  response.on('drain', resume)
-  response.once('close', () => {
-    response.off('drain', resume)
-    stop()
-    events.streams.delete(response)
-  })
-  send(initial)
 }
 
 /** Publishes workspace change signals on a session-scoped loopback event stream. */
@@ -86,9 +45,10 @@ export const createWorkspaceEvents = (
       'Content-Type': 'text/event-stream',
     })
     events.streams.add(response)
+    response.once('close', () => events.streams.delete(response))
     const lastEvent = Number(request.headers['last-event-id'] ?? '0')
     const cursor = Number.isSafeInteger(lastEvent) && lastEvent >= 0 ? lastEvent : 0
-    subscribeResponse(notifications, events, response, query === 'scoped=1' ? cursor : null)
+    subscribeResponse(notifications, events.session, response, query === 'scoped=1' ? cursor : null)
   })
   let listening: Promise<void> | null = null
   const start = (): Promise<void> => {

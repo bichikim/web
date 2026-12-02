@@ -1,4 +1,3 @@
-import {ServerResponse} from 'node:http'
 import {afterEach, describe, expect, it, vi} from 'vitest'
 import {createWorkspaceEvents} from '../create-workspace-events'
 import {createWorkspaceNotifications} from '../create-workspace-notifications'
@@ -13,7 +12,6 @@ describe('createWorkspaceEvents', () => {
     return server
   }
   afterEach(async () => {
-    vi.restoreAllMocks()
     await Promise.all(servers.splice(0).map((server) => server.dispose()))
   })
   it('should send only the changes after the last event seen by a reconnecting viewer', async () => {
@@ -45,52 +43,6 @@ describe('createWorkspaceEvents', () => {
       await reader.cancel()
     }
   })
-  it.each([3, 80])(
-    'should combine %i updates while the event response waits for drain',
-    async (count) => {
-      const notifications = createWorkspaceNotifications()
-      const server = createWorkspaceEvents(notifications)
-      servers.push(server)
-      notifications.watch('session')
-      const url = await server.watch('session', true)
-      const writing = Promise.withResolvers<ServerResponse>()
-      const write = ServerResponse.prototype.write
-      const writes = vi
-        .spyOn(ServerResponse.prototype, 'write')
-        .mockImplementationOnce(function writeWithBackpressure(
-          this: ServerResponse,
-          chunk: unknown,
-        ) {
-          Reflect.apply(write, this, [chunk])
-          writing.resolve(this)
-          return false
-        })
-      const response = await fetch(url)
-      const reader = response.body!.pipeThrough(new TextDecoderStream()).getReader()
-      try {
-        const outgoing = await writing.promise
-        expect((await reader.read()).value).toContain('id: 0')
-        const paths = Array.from({length: count}, (_, index) => `file-${index}.txt`)
-        paths.forEach((path, index) => {
-          notifications.changed('session', {
-            baseline: false,
-            paths: [path],
-            status: true,
-            tree: index === 0,
-          })
-        })
-        expect(writes).toHaveBeenCalledTimes(1)
-        outgoing.emit('drain')
-        const {value} = await reader.read()
-        expect(value).toContain(`id: ${count}`)
-        expect(value).toContain(`"paths":${JSON.stringify(count === 3 ? paths : null)}`)
-        expect(value).toContain('"tree":true')
-        expect(writes).toHaveBeenCalledTimes(2)
-      } finally {
-        await reader.cancel()
-      }
-    },
-  )
   it('should send early batches before a scan completes and close the response when done', async () => {
     const server = start()
     const continuation = Promise.withResolvers<void>()
