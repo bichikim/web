@@ -7,6 +7,8 @@ it.each([
   ['', 'read-targets'],
   ['HEAD', 'read-targets'],
   ['config', 'comparison'],
+  ['config.worktree', 'comparison'],
+  ['config.worktree.lock', 'ignore'],
   ['packed-refs', 'comparison'],
   ['refs', 'read-targets'],
   ['refs/remotes', 'read-targets'],

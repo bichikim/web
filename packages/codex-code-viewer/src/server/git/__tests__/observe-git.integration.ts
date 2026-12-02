@@ -6,6 +6,7 @@ import {execFileSync} from 'node:child_process'
 import {expect, it, vi} from 'vitest'
 import {observeGit} from '../observe-git'
 import {readBaseline} from '../read-baseline'
+import {readChanges} from '../read-changes'
 
 vi.mock('node:fs', async () => {
   const actual = await vi.importActual<typeof import('node:fs')>('node:fs')
@@ -52,6 +53,41 @@ it('should observe index events stored outside a linked worktree', async () => {
     execFileSync('git', ['-C', worktree, 'add', 'file.ts'])
     await event.promise
     expect(listener).toHaveBeenCalled()
+  } finally {
+    dispose()
+    fs.rmSync(root, {force: true, recursive: true})
+  }
+})
+
+it('should invalidate Git status when worktree configuration changes which files are ignored', async () => {
+  const root = fs.mkdtempSync(join(tmpdir(), 'viewer-git-worktree-config-'))
+  const git = (...args: string[]): void => {
+    execFileSync('git', ['-C', root, ...args])
+  }
+  let dispose = (): void => {}
+  try {
+    git('init', '-q')
+    git('config', 'extensions.worktreeConfig', 'true')
+    const excludes = join(root, '.git', 'viewer-excludes')
+    git('config', 'core.excludesFile', excludes)
+    fs.writeFileSync(join(root, 'item.txt'), 'local file')
+    fs.writeFileSync(excludes, '')
+    const worktreeExcludes = join(root, '.git', 'viewer-worktree-excludes')
+    fs.writeFileSync(worktreeExcludes, 'item.txt\n')
+    const changed = mockWatcher()
+    const observer = observeGit(root)
+    dispose = observer.dispose
+    await observer.ready
+    const listener = vi.fn()
+    observer.subscribe(listener)
+    expect((await readChanges(root)).files).toEqual([
+      {kind: 'added', openable: true, path: 'item.txt'},
+    ])
+
+    git('config', '--worktree', 'core.excludesFile', worktreeExcludes)
+    changed('config.worktree')
+    expect((await readChanges(root)).files).toEqual([])
+    expect(listener).toHaveBeenCalledExactlyOnceWith(true)
   } finally {
     dispose()
     fs.rmSync(root, {force: true, recursive: true})

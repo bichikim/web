@@ -13,8 +13,11 @@ export const classifyGitChange = (path: string, targets: Iterable<string>): GitC
   if (path === 'HEAD' || affectsGitRef(path, ORIGIN_HEAD_REF)) {
     return 'read-targets'
   }
-  if (path === 'config' || path === 'packed-refs') {
-    return 'comparison'
+  switch (path) {
+    case 'config':
+    case 'config.worktree':
+    case 'packed-refs':
+      return 'comparison'
   }
   if (!path.startsWith('refs/') || path.endsWith('.lock')) {
     return 'ignore'
