@@ -30,10 +30,14 @@ interface StatusRead {
 
 export const useWorkspaceChanges = (props: UseWorkspaceChangesProps) => {
   const [snapshot, setSnapshot] = createSignal(EMPTY, {equals: sameWorkspaceChanges})
-  const listing = useLatestRequest(props.onError)
   const session = createMemo(() => props.session()?.session)
   const workspace = createMemo(() => props.session()?.workspace)
   const visible = props.visible ?? (() => true)
+  const listing = useLatestRequest((error) => {
+    if (visible()) {
+      props.onError(error)
+    }
+  })
   let active: StatusRead | null = null
   const cancel = (): void => {
     active = null
@@ -51,10 +55,10 @@ export const useWorkspaceChanges = (props: UseWorkspaceChangesProps) => {
       if (active !== job) {
         return
       }
-      if (result !== null) {
+      if (result !== null && visible()) {
         setSnapshot(result)
       }
-    } while (job.changed)
+    } while (job.changed && visible())
     active = null
   }
   createEffect(
@@ -71,7 +75,9 @@ export const useWorkspaceChanges = (props: UseWorkspaceChangesProps) => {
         return
       }
       if (!shown) {
-        cancel()
+        if (active !== null && active.session !== current) {
+          cancel()
+        }
         return
       }
       if (active?.session === current) {

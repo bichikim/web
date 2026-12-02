@@ -55,12 +55,19 @@ export const createTreeModel = (): TreeModel => {
     loaded.clear()
     pending.clear()
   }
-  const register = (node: FileTreeNode): void => {
-    nodes.set(node.path, node)
-    if (node.kind === 'directory') {
-      loaded.add(node.path)
-      node.children.forEach(register)
+  const receiveSnapshot = (entry: ScanBatch): void => {
+    clear()
+    const register = (node: FileTreeNode): void => {
+      nodes.set(node.path, node)
+      if (node.kind === 'directory') {
+        if (!entry.failed) {
+          loaded.add(node.path)
+        }
+        node.children.forEach(register)
+      }
     }
+    root.children = buildFileTree(entry.files, entry.directories)
+    root.children.forEach(register)
   }
   const prune = (path: string, previous: readonly FileTreeNode[]): void => {
     const current = nodes.get(path)
@@ -71,9 +78,7 @@ export const createTreeModel = (): TreeModel => {
   }
   const receive = (entry: ScanBatch): void => {
     if (entry.snapshot) {
-      clear()
-      root.children = buildFileTree(entry.files, entry.directories)
-      root.children.forEach(register)
+      receiveSnapshot(entry)
       return
     }
     if (

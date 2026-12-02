@@ -20,21 +20,39 @@ const subscribeResponse = (
   since: number | null,
 ): void => {
   let cursor = since
-  const send = (revision: number): void => {
+  let blocked = false
+  let pending: number | undefined
+  const flush = (): void => {
+    if (blocked || pending === undefined || response.writableEnded) {
+      return
+    }
+    const revision = pending
+    pending = undefined
     if (cursor === null) {
-      response.write(`data: ${revision}\n\n`)
+      blocked = !response.write(`data: ${revision}\n\n`)
     } else {
       const update = notifications.update(events.session, cursor)
       cursor = update.revision
-      response.write(`id: ${cursor}\ndata: ${JSON.stringify(update)}\n\n`)
+      blocked = !response.write(`id: ${cursor}\ndata: ${JSON.stringify(update)}\n\n`)
     }
   }
+  const send = (revision: number): void => {
+    pending = revision
+    flush()
+  }
+  const resume = (): void => {
+    blocked = false
+    flush()
+  }
+  const initial = notifications.watch(events.session)
   const stop = notifications.subscribe(events.session, send)
-  send(notifications.watch(events.session))
-  response.on('close', () => {
+  response.on('drain', resume)
+  response.once('close', () => {
+    response.off('drain', resume)
     stop()
     events.streams.delete(response)
   })
+  send(initial)
 }
 
 /** Publishes workspace change signals on a session-scoped loopback event stream. */

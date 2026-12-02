@@ -55,6 +55,90 @@ it('should expand a folder and show a skeleton while the directory response is p
   })
 })
 
+it('should avoid claiming a folder is empty after an incomplete legacy listing', async () => {
+  await withViewer({files: {'src/child.txt': 'child file'}}, async ({app, page, url}) => {
+    await page.route('**/tool', async (route) => {
+      const request = route.request().postDataJSON()
+      if (request.name !== 'code.tree') {
+        await route.continue()
+        return
+      }
+      await route.fulfill({
+        json: {
+          content: [],
+          structuredContent: {
+            directories: ['src'],
+            files: [],
+            truncated: request.arguments.directories?.includes('src') === true,
+          },
+        },
+      })
+    })
+    await page.goto(url)
+    const folder = app.getByRole('treeitem', {name: 'src'})
+    await folder.click()
+    await browserExpect(folder).toHaveAttribute('aria-expanded', 'true')
+    await browserExpect(
+      app.getByText('일부 폴더를 읽지 못했습니다. 새로고침하여 다시 탐색해 주세요.'),
+    ).toBeVisible()
+    await browserExpect(app.getByText('빈 폴더', {exact: true})).toHaveCount(0)
+  })
+})
+
+it('should keep one Git status read active while reopening the file tree', async () => {
+  await withViewer({files: {'main.txt': 'main document'}}, async ({app, page, url}) => {
+    const initial = Promise.withResolvers<void>()
+    const release = Promise.withResolvers<void>()
+    let calls = 0
+    await page.route('**/tool', async (route) => {
+      const request = route.request().postDataJSON()
+      if (request.name !== 'code.changes' || request.arguments.path !== undefined) {
+        await route.continue()
+        return
+      }
+      calls += 1
+      const first = calls === 1
+      if (first) {
+        initial.resolve()
+        await release.promise
+      }
+      await route.fulfill({
+        json: {
+          content: [],
+          structuredContent: {
+            available: true,
+            base: 'HEAD',
+            files: first ? [] : [{kind: 'modified', openable: true, path: 'main.txt'}],
+          },
+        },
+      })
+    })
+    try {
+      await page.goto(url)
+      await initial.promise
+      const toggle = app.getByRole('button', {exact: true, name: '파일 트리'})
+      const toggleTree = async (expanded: 'false' | 'true'): Promise<void> => {
+        await toggle.click()
+        await browserExpect(toggle).toHaveAttribute('aria-expanded', expanded)
+      }
+      await toggleTree('false')
+      await toggleTree('true')
+      await toggleTree('false')
+      await toggleTree('true')
+      expect(calls).toBe(1)
+      release.resolve()
+      await browserExpect(app.getByRole('treeitem', {name: 'main.txt'})).toHaveAttribute(
+        'aria-description',
+        '수정된 파일',
+      )
+      expect(calls).toBe(2)
+    } finally {
+      release.resolve()
+      await page.unrouteAll({behavior: 'wait'})
+    }
+  })
+})
+
 it('should update Git and tree indicators without reading an unrelated open document', async () => {
   await withViewer(
     {files: {'other.txt': 'other document', 'src/main.txt': 'open document'}},
