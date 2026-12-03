@@ -10,6 +10,15 @@ import {publicDuel, publicPacket} from './visibility'
 const MAX_STREAMS_PER_TOKEN = 2
 const MAX_SEAT_STREAMS_PER_ROOM = 16
 const MAX_WATCH_STREAMS_PER_ROOM = 16
+const PRESENCE_WINDOW_MS = 1_000
+
+interface PresencePublication {
+  sent: RoomSnapshot['connected']
+  window?: AbortSignal
+  scheduled: boolean
+}
+
+const presencePublications = new WeakMap<Room, PresencePublication>()
 
 export function watchPath(room: Room): string {
   return `/?watch=${room.watchKey}`
@@ -36,6 +45,49 @@ export function seatConnected(room: Room, side: Side, now: number): boolean {
   )
 }
 
+function connectedSeats(room: Room, now: number): RoomSnapshot['connected'] {
+  return {
+    opponent: seatConnected(room, 'opponent', now),
+    wizard: seatConnected(room, 'wizard', now),
+  }
+}
+
+function presencePublication(room: Room): PresencePublication {
+  const existing = presencePublications.get(room)
+  if (existing) {
+    return existing
+  }
+  const publication = {scheduled: false, sent: {opponent: false, wizard: false}}
+  presencePublications.set(room, publication)
+  return publication
+}
+
+export function broadcastPresence(room: Room): boolean {
+  const publication = presencePublication(room)
+  const connected = connectedSeats(room, Date.now())
+  if (SIDES.every((side) => publication.sent[side] === connected[side])) {
+    return false
+  }
+  const {window} = publication
+  if (window === undefined || window.aborted) {
+    publication.window = AbortSignal.timeout(PRESENCE_WINDOW_MS)
+    broadcast(room)
+    return true
+  }
+  if (!publication.scheduled) {
+    publication.scheduled = true
+    window.addEventListener(
+      'abort',
+      () => {
+        publication.scheduled = false
+        broadcastPresence(room)
+      },
+      {once: true},
+    )
+  }
+  return false
+}
+
 export function snapshot(
   room: Room,
   seat?: RoomTicket,
@@ -49,10 +101,7 @@ export function snapshot(
     ...(side === undefined ? {} : {base: room.strategies[side]}),
     canControl: seat !== undefined && room.seats.canControl(seat),
     code: seat === undefined ? '' : room.code,
-    connected: {
-      opponent: seatConnected(room, 'opponent', now),
-      wizard: seatConnected(room, 'wizard', now),
-    },
+    connected: connectedSeats(room, now),
     duel: publicDuel(room.duel, side),
     hasReplay: seat !== undefined && room.replays.available,
     history: history.map((phase) => recordedLog(phase, side)),
@@ -70,7 +119,7 @@ export function snapshot(
 }
 
 const streamPayload = (room: Room, seat?: RoomTicket): string =>
-  `data: ${JSON.stringify(snapshot(room, seat))}\n\n`
+  `data: ${JSON.stringify({...snapshot(room, seat), connected: presencePublication(room).sent})}\n\n`
 
 interface ControlAudience {
   readonly side: Side
@@ -81,6 +130,9 @@ interface ControlAudience {
 export function broadcast(room: Room, audience?: ControlAudience): void {
   room.changes.publish()
   const now = Date.now()
+  if (!audience) {
+    presencePublication(room).sent = connectedSeats(room, now)
+  }
   for (const token of room.agents.keys()) {
     if (!hasActiveAgent(room, token, now)) {
       room.agents.delete(token)
@@ -154,15 +206,14 @@ export function connect(response: ServerResponse, room: Room, seat: RoomTicket):
     if (peers.delete(stream)) {
       room.lastActiveAt = now
       if (wasConnected !== seatConnected(room, seat.side, now)) {
-        broadcast(room)
+        broadcastPresence(room)
       }
     }
   })
 
-  if (wasConnected === seatConnected(room, seat.side, Date.now())) {
+  const changed = wasConnected !== seatConnected(room, seat.side, Date.now())
+  if (!changed || !broadcastPresence(room)) {
     stream.send(streamPayload(room, seat))
-  } else {
-    broadcast(room)
   }
   return true
 }

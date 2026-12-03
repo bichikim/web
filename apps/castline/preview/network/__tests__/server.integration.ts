@@ -371,6 +371,53 @@ it('shares the controller transfer window across browser, agent, and single-use 
   }
 })
 
+it('should coalesce an agent disconnect followed by the same seat returning in a browser', async () => {
+  const origin = await startServer()
+  const created = await fetch(`${origin}/api/rooms`, {method: 'POST'})
+  const host: RoomTicket = await created.json()
+  const agent = new Client({name: 'castline-integration', version: '1.0.0'})
+  await agent.connect(new StreamableHTTPClientTransport(new URL('/mcp', origin)))
+  onTestFinished(() => agent.close())
+
+  const window = new AbortController()
+  const clock = AbortSignal.timeout
+  const timer = vi
+    .spyOn(AbortSignal, 'timeout')
+    .mockImplementation((ms) => (ms === 1_000 ? window.signal : clock(ms)))
+  const publish = vi.spyOn(RoomChanges.prototype, 'publish')
+  onTestFinished(() => {
+    timer.mockRestore()
+    publish.mockRestore()
+  })
+  const request = {roomCode: host.code, seatToken: host.token}
+
+  const online = await agent.callTool({arguments: request, name: 'get_state'})
+  expect(online.structuredContent).toMatchObject({connected: {wizard: true}, cursor: 1})
+  expect(publish).toHaveBeenCalledOnce()
+  const left = await agent.callTool({arguments: request, name: 'leave_room'})
+  expect(left.isError).toBeFalsy()
+  expect(publish).toHaveBeenCalledOnce()
+
+  const events = await fetch(`${origin}/api/rooms/${host.code}/events`, {
+    headers: {authorization: `Bearer ${host.token}`},
+    signal: AbortSignal.timeout(3_000),
+  })
+  expect(events.status).toBe(200)
+  const stream = events.body
+  if (stream === null) {
+    throw new Error('Expected the browser session to receive an SSE snapshot.')
+  }
+  const reader = stream.getReader()
+  try {
+    const first = await reader.read()
+    expect(new TextDecoder().decode(first.value)).toContain('"wizard":true')
+    window.abort()
+    expect(publish).toHaveBeenCalledOnce()
+  } finally {
+    await reader.cancel()
+  }
+})
+
 it('returns an MCP tool error for an extra wait on the same seat and admits a later wait', async () => {
   const origin = await startServer()
   const created = await fetch(`${origin}/api/rooms`, {method: 'POST'})

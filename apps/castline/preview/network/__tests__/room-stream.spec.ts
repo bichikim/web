@@ -1,9 +1,35 @@
 import {IncomingMessage, ServerResponse} from 'node:http'
 import {Socket} from 'node:net'
-import {describe, expect, it, vi} from 'vitest'
+import {describe, expect, it, onTestFinished, vi} from 'vitest'
 import {type RoomTicket} from '../protocol'
 import {broadcastControl, connect, seatConnected, watch} from '../room-stream'
 import {Rooms} from '../rooms'
+
+function liveRoom() {
+  const rooms = new Rooms()
+  const host = rooms.create(Date.now())
+  const room = host === null ? undefined : rooms.get(host.code)
+  if (host === null || room === undefined) {
+    throw new Error('Expected the first room')
+  }
+  const spectator = {close: vi.fn(), send: vi.fn()}
+  room.watchers.add(spectator)
+  const window = new AbortController()
+  const timeout = vi.spyOn(AbortSignal, 'timeout').mockReturnValueOnce(window.signal)
+  onTestFinished(() => timeout.mockRestore())
+  return {host, room, spectator, window}
+}
+
+function connectBrowser({host, room}: ReturnType<typeof liveRoom>) {
+  const response = new ServerResponse(new IncomingMessage(new Socket()))
+  vi.spyOn(response, 'flushHeaders').mockImplementation(() => {})
+  const write = vi.spyOn(response, 'write').mockReturnValue(true)
+  expect(connect(response, room, host)).toBe(true)
+  expect(write).toHaveBeenCalledExactlyOnceWith(
+    expect.stringContaining('"connected":{"opponent":false,"wizard":true}'),
+  )
+  return response
+}
 
 describe('room stream admission', () => {
   it('should enforce separate room limits before sending headers or broadcasting', () => {
@@ -27,6 +53,50 @@ describe('room stream admission', () => {
     expect(watch(response, room)).toBe(false)
     expect(response.headersSent).toBe(false)
     expect(room.changes.cursor).toBe(0)
+  })
+
+  it('should deliver the final offline state after the presence window', () => {
+    const state = liveRoom()
+    const response = connectBrowser(state)
+    expect(state.spectator.send).toHaveBeenCalledTimes(1)
+
+    response.emit('close')
+    expect(state.spectator.send).toHaveBeenCalledTimes(1)
+
+    state.window.abort()
+    expect(state.spectator.send).toHaveBeenCalledTimes(2)
+    expect(state.spectator.send).toHaveBeenLastCalledWith(
+      expect.stringContaining('"connected":{"opponent":false,"wizard":false}'),
+    )
+  })
+
+  it('should send the reconnecting browser a snapshot without repeating public presence', () => {
+    const state = liveRoom()
+    const original = connectBrowser(state)
+    original.emit('close')
+    connectBrowser(state)
+
+    state.window.abort()
+    expect(state.spectator.send).toHaveBeenCalledTimes(1)
+    expect(state.room.changes.cursor).toBe(1)
+  })
+
+  it('should give a new spectator the shared presence while a change is pending', () => {
+    const state = liveRoom()
+    const original = connectBrowser(state)
+    original.emit('close')
+
+    const spectator = new ServerResponse(new IncomingMessage(new Socket()))
+    vi.spyOn(spectator, 'flushHeaders').mockImplementation(() => {})
+    const update = vi.spyOn(spectator, 'write').mockReturnValue(true)
+    expect(watch(spectator, state.room)).toBe(true)
+    expect(update).toHaveBeenCalledExactlyOnceWith(
+      expect.stringContaining('"connected":{"opponent":false,"wizard":true}'),
+    )
+
+    connectBrowser(state)
+    state.window.abort()
+    expect(update).toHaveBeenCalledTimes(1)
   })
 
   it('should send control updates only to changed sessions unless public presence changes', () => {

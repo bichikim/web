@@ -15,6 +15,7 @@ import {ControlTransferLimit, transferControl} from './room-control'
 import {SeatAdmission} from './seat-admission'
 import {
   broadcast,
+  broadcastPresence,
   connect,
   roomLinks,
   seatConnected,
@@ -137,14 +138,19 @@ function readAgent(room: Room, seat: RoomTicket) {
   return agentState(snapshot(room, seat, room.history.slice(-1)), room.changes.cursor)
 }
 
-function attachAgent({room, seat}: {room: Room; seat: RoomTicket}): void {
+function attachAgent(
+  {room, seat}: {room: Room; seat: RoomTicket},
+  announcement: 'entry' | 'presence' = 'presence',
+): void {
   const now = Date.now()
   const wasConnected = seatConnected(room, seat.side, now)
   room.agents.set(seat.token, now + AGENT_IDLE_MS)
   if (room.seats.canControl(seat)) {
     room.lastActiveAt = now
-    if (!wasConnected) {
+    if (announcement === 'entry') {
       broadcast(room)
+    } else if (!wasConnected) {
+      broadcastPresence(room)
     }
   }
 }
@@ -207,7 +213,7 @@ function agentRooms(
         throw new Error(admissionErrors[admitted.kind].message)
       }
       const {room, seat} = admitted
-      attachAgent({room, seat})
+      attachAgent({room, seat}, admitted.kind === 'joined' ? 'entry' : 'presence')
       return {
         access: {roomCode: code, seatToken: seat.token},
         links: roomLinks(room, seat),
@@ -221,7 +227,7 @@ function agentRooms(
       if (room.agents.delete(seat.token) && room.seats.canControl(seat)) {
         room.lastActiveAt = now
         if (wasConnected !== seatConnected(room, seat.side, now)) {
-          broadcast(room)
+          broadcastPresence(room)
         }
       }
     },
