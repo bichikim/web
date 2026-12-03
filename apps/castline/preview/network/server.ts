@@ -11,11 +11,10 @@ import {type AgentAccess, type AgentReplayAccess, type AgentRooms, serveMcp} fro
 import {type RoomTicket} from './protocol'
 import {recordedLog} from './replay'
 import {createOrderPlacement, type PlaceOrder, type SubmissionResult} from './room-orders'
-import {ControlTransferLimit, resumeTicket, transferControl} from './room-control'
-import {type SeatClaim} from './room-seats'
+import {ControlTransferLimit, transferControl} from './room-control'
+import {SeatAdmission} from './seat-admission'
 import {
   broadcast,
-  closeSeatSession,
   connect,
   roomLinks,
   seatConnected,
@@ -32,20 +31,19 @@ import {type Room} from './types'
 const maxBody = 12_000
 const roomRoute = /^\/api\/rooms(?:\/(?<code>[A-Z2-9]{6})(?:\/(?<action>[^/]+))?)?$/u
 const watchRoute = /^\/api\/watch\/(?<key>[A-Za-z0-9_-]{32})(?:\/(?<action>events))?$/u
+const admissionActions = new Set(['claim', 'join', 'resume'])
 const roomActions = new Set([
+  ...admissionActions,
   'agent.md',
-  'claim',
   'control',
   'entry',
   'events',
   'handoff',
-  'join',
   'links',
   'replay',
   'replay-access',
   'replays',
   'reset',
-  'resume',
   'seat',
   'submit',
 ])
@@ -97,43 +95,37 @@ function createRoom(rooms: Rooms, request: IncomingMessage, response: ServerResp
   json(response, 201, host)
 }
 
-function guest(room: Room, response: ServerResponse): void {
-  const seat = room.seats.join('opponent')
-  if (!seat) {
-    json(response, 409, {message: '이 대결방에는 이미 두 명이 있습니다.'})
-    return
-  }
-  json(response, 201, seat)
-  broadcast(room)
-}
-
-const claimErrors = {
+const admissionErrors = {
   invalid: {message: '이 대결방의 참전 링크를 확인하세요.', status: 403},
+  invalidHandoff: {
+    message: '이어하기 링크가 만료됐거나 이미 사용됐습니다. 새 링크를 받으세요.',
+    status: 410,
+  },
   limited: {message: '복구 요청이 너무 많습니다. 잠시 뒤 다시 시도하세요.', status: 429},
+  tooManyFailures: {message: '입장 요청이 너무 많습니다. 잠시 뒤 다시 시도하세요.', status: 429},
 }
 
-function claimSeat(room: Room, key: string): SeatClaim {
-  const claim = room.seats.claim(key, Date.now())
-  if (claim.kind === 'recovered' && claim.evicted !== undefined) {
-    closeSeatSession(room, claim.seat.side, claim.evicted)
-  }
-  return claim
-}
-
-async function resume(
-  room: Room,
-  request: IncomingMessage,
-  response: ServerResponse,
+async function admitBrowser(
+  admission: SeatAdmission,
+  code: string,
+  action: string,
+  {request, response}: RoomRequest,
 ): Promise<void> {
   const {key} = await body(request)
-  const recovered = resumeTicket(room, key)
-  if (!recovered) {
-    json(response, 410, {
-      message: '이어하기 링크가 만료됐거나 이미 사용됐습니다. 새 링크를 받으세요.',
-    })
-    return
+  const admitted = admission.open(code, {
+    caller: request.socket.remoteAddress ?? '',
+    key: typeof key === 'string' ? key : undefined,
+    mode: action === 'resume' ? 'handoff' : 'player',
+  })
+  if ('seat' in admitted) {
+    json(response, 200, admitted.seat)
+    if (admitted.kind === 'joined') {
+      broadcast(admitted.room)
+    }
+  } else {
+    const {message, status} = admissionErrors[admitted.kind]
+    json(response, status, {message})
   }
-  json(response, 200, recovered)
 }
 
 const seatRequired = '이 대결방의 자리 토큰이 필요합니다.'
@@ -157,31 +149,11 @@ function attachAgent({room, seat}: {room: Room; seat: RoomTicket}): void {
   }
 }
 
-function enterAgent(room: Room, handoffCode: string | undefined): RoomTicket {
-  const seat =
-    handoffCode === undefined ? room.seats.join('opponent') : resumeTicket(room, handoffCode, true)
-  if (seat === null) {
-    throw new Error(
-      handoffCode === undefined
-        ? '이 대결방에는 이미 두 명이 있습니다.'
-        : '이어하기 코드가 만료됐거나 이미 사용됐습니다.',
-    )
-  }
-  return seat
-}
-
-function claimAgentSeat(room: Room, playerKey: string): RoomTicket {
-  const claim = claimSeat(room, playerKey)
-  if ('seat' in claim) {
-    return claim.seat
-  }
-  throw new Error(claimErrors[claim.kind].message)
-}
-
 function agentRooms(
   rooms: Rooms,
   placeOrder: PlaceOrder,
   resources: HostResourceBudget,
+  admission: SeatAdmission,
 ): AgentRooms {
   const waits = new RoomWaits(resources)
   function findRoom(code: string): Room {
@@ -224,10 +196,17 @@ function agentRooms(
       const {room, seat} = authorizeAgent(access)
       return room.history.slice(-limit).map((phase) => agentLog(recordedLog(phase, seat.side)))
     },
-    join: (code, {handoffCode, playerKey}) => {
-      const room = findRoom(code)
-      const seat =
-        playerKey === undefined ? enterAgent(room, handoffCode) : claimAgentSeat(room, playerKey)
+    join: (code, {handoffCode, playerKey}, caller) => {
+      const admitted = admission.open(code, {
+        agent: true,
+        caller,
+        key: playerKey ?? handoffCode,
+        mode: playerKey === undefined && handoffCode !== undefined ? 'handoff' : 'player',
+      })
+      if (!('seat' in admitted)) {
+        throw new Error(admissionErrors[admitted.kind].message)
+      }
+      const {room, seat} = admitted
       attachAgent({room, seat})
       return {
         access: {roomCode: code, seatToken: seat.token},
@@ -433,28 +412,8 @@ async function roomAction(
   const {request, response, url} = connection
   const route = `${request.method} ${action}`
   switch (route) {
-    case 'POST join':
-      guest(room, response)
-      return
-    case 'POST claim': {
-      const {key} = await body(request)
-      const claim: SeatClaim = typeof key === 'string' ? claimSeat(room, key) : {kind: 'invalid'}
-      if ('seat' in claim) {
-        json(response, 200, claim.seat)
-        if (claim.kind === 'joined') {
-          broadcast(room)
-        }
-      } else {
-        const {message, status} = claimErrors[claim.kind]
-        json(response, status, {message})
-      }
-      return
-    }
     case 'GET entry':
       json(response, 200, {full: room.seats.claimed('opponent'), watchPath: watchPath(room)})
-      return
-    case 'POST resume':
-      await resume(room, request, response)
       return
     case 'GET agent.md':
       serveGuide(request, response, room.code)
@@ -495,10 +454,52 @@ function needsHttps(path: string, request: IncomingMessage): boolean {
   )
 }
 
+async function serveRoom(
+  rooms: Rooms,
+  admission: SeatAdmission,
+  connection: RoomRequest,
+  {code, action}: {code?: string; action?: string},
+): Promise<boolean> {
+  const {request, response} = connection
+  if (action && !roomActions.has(action)) {
+    return false
+  }
+  try {
+    if (request.method === 'POST' && code === undefined) {
+      createRoom(rooms, request, response)
+      return true
+    }
+    if (
+      request.method === 'POST' &&
+      code !== undefined &&
+      action !== undefined &&
+      admissionActions.has(action)
+    ) {
+      await admitBrowser(admission, code, action, connection)
+      return true
+    }
+    const room = code ? rooms.get(code) : undefined
+    if (!room) {
+      json(response, 404, {message: '대결방을 찾을 수 없습니다. 초대 코드를 확인하세요.'})
+      return true
+    }
+    await roomAction(action, room, connection)
+  } catch (error) {
+    const message = error instanceof Error ? error.message : '대결방 요청을 처리할 수 없습니다.'
+    if (response.headersSent) {
+      response.destroy()
+    } else {
+      json(response, error instanceof ControlTransferLimit ? 429 : 400, {message})
+    }
+  }
+  return true
+}
+
 export function createRoomHandler(workerEntry: URL, resources = new HostResourceBudget()) {
   const rooms = new Rooms()
   const placeOrder = createOrderPlacement(rooms, workerEntry)
-  const agents = agentRooms(rooms, placeOrder, resources)
+  const admission = new SeatAdmission(rooms)
+  const agents = agentRooms(rooms, placeOrder, resources, admission)
   const streams = {
     players: new RoomStreamLimits(resources),
     spectators: new RoomStreamLimits(resources),
@@ -537,30 +538,7 @@ export function createRoomHandler(workerEntry: URL, resources = new HostResource
     if (!match) {
       return false
     }
-    const {code, action} = match.groups ?? {}
-    if (action && !roomActions.has(action)) {
-      return false
-    }
-    try {
-      if (request.method === 'POST' && code === undefined) {
-        createRoom(rooms, request, response)
-        return true
-      }
-      const room = code ? rooms.get(code) : undefined
-      if (!room) {
-        json(response, 404, {message: '대결방을 찾을 수 없습니다. 초대 코드를 확인하세요.'})
-        return true
-      }
-      await roomAction(action, room, connection)
-    } catch (error) {
-      const message = error instanceof Error ? error.message : '대결방 요청을 처리할 수 없습니다.'
-      if (response.headersSent) {
-        response.destroy()
-      } else {
-        json(response, error instanceof ControlTransferLimit ? 429 : 400, {message})
-      }
-    }
-    return true
+    return serveRoom(rooms, admission, connection, match.groups ?? {})
   }
 
   return async (request: IncomingMessage, response: ServerResponse): Promise<boolean> => {

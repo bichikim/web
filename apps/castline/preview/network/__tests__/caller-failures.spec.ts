@@ -1,9 +1,9 @@
 import {describe, expect, it} from 'vitest'
-import {TacticFailures} from '../tactic-failures'
+import {CallerFailures} from '../caller-failures'
 
-describe('TacticFailures', () => {
+describe('CallerFailures', () => {
   it('should limit repeated failures for only their caller until the window expires', () => {
-    const failures = new TacticFailures()
+    const failures = new CallerFailures()
     for (const now of [0, 1, 2, 3, 4]) {
       failures.record('caller-one', now)
     }

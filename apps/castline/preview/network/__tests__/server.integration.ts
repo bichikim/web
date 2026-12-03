@@ -7,7 +7,7 @@ import {HostResourceBudget} from '../host-resource-budget'
 import {type RoomLinks, type RoomTicket} from '../protocol'
 import {RoomChanges} from '../room-changes'
 import {createRoomHandler} from '../server'
-import {TacticFailures} from '../tactic-failures'
+import {CallerFailures} from '../caller-failures'
 
 async function startServer(resources?: HostResourceBudget): Promise<string> {
   const handle = createRoomHandler(
@@ -33,6 +33,73 @@ async function startServer(resources?: HostResourceBudget): Promise<string> {
 
   return `http://127.0.0.1:${address.port}`
 }
+
+async function enterOpponent(origin: string, host: RoomTicket, signal?: AbortSignal) {
+  const room = `${origin}/api/rooms/${host.code}`
+  const response = await fetch(`${room}/links`, {
+    headers: {authorization: `Bearer ${host.token}`},
+    ...(signal ? {signal} : {}),
+  })
+  const links: RoomLinks = await response.json()
+  const invitation = new URL(links.invitationPath ?? '', origin)
+  const key = new URLSearchParams(invitation.hash.slice(1)).get('player')
+  return fetch(`${room}/claim`, {
+    body: JSON.stringify({key}),
+    method: 'POST',
+    ...(signal ? {signal} : {}),
+  })
+}
+
+it('should require an invitation and share failed admission limits across transports', async () => {
+  const origin = await startServer()
+  const created = await fetch(`${origin}/api/rooms`, {method: 'POST'})
+  const host: RoomTicket = await created.json()
+  const room = `${origin}/api/rooms/${host.code}`
+  const agent = new Client({name: 'castline-integration', version: '1.0.0'})
+  await agent.connect(new StreamableHTTPClientTransport(new URL('/mcp', origin)))
+  onTestFinished(() => agent.close())
+  const now = Date.now()
+  const clock = vi.spyOn(Date, 'now').mockReturnValue(now)
+  onTestFinished(() => clock.mockRestore())
+
+  const noKey = await fetch(`${room}/join`, {method: 'POST'})
+  expect(noKey.status).toBe(403)
+  const diagnostic = await noKey.json()
+  const agentWithoutKey = await agent.callTool({
+    arguments: {roomCode: host.code},
+    name: 'join_room',
+  })
+  expect(agentWithoutKey.isError).toBe(true)
+  expect(agentWithoutKey.content).toContainEqual(
+    expect.objectContaining({text: expect.stringContaining(diagnostic.message)}),
+  )
+  const missingCode = host.code === 'ZZZZZZ' ? 'YYYYYY' : 'ZZZZZZ'
+  const denied = await fetch(`${origin}/api/rooms/${missingCode}/claim`, {
+    body: JSON.stringify({key: 'invalid'}),
+    method: 'POST',
+  })
+  expect(denied.status).toBe(403)
+  expect(await denied.json()).toEqual(diagnostic)
+  for (const attempt of await Promise.all(
+    Array.from({length: 3}, () => fetch(`${room}/join`, {method: 'POST'})),
+  )) {
+    expect(attempt.status).toBe(403)
+    // eslint-disable-next-line no-await-in-loop -- Close each response body after its assertion.
+    await attempt.body?.cancel()
+  }
+
+  const blocked = await enterOpponent(origin, host)
+  expect(blocked.status).toBe(429)
+  await blocked.body?.cancel()
+  const agentBlocked = await agent.callTool({arguments: {roomCode: host.code}, name: 'join_room'})
+  expect(agentBlocked.content).toContainEqual(
+    expect.objectContaining({text: expect.stringContaining('입장 요청이 너무 많습니다')}),
+  )
+  clock.mockReturnValue(now + 10_000)
+  const joined = await enterOpponent(origin, host)
+  expect(joined.status).toBe(200)
+  expect(await joined.json()).toMatchObject({code: host.code, side: 'opponent'})
+})
 
 it('continues serving ordinary requests while retained resource slots are full', async () => {
   const budget = new HostResourceBudget()
@@ -134,8 +201,8 @@ it('returns a tactic diagnostic from the worker and accepts a corrected order', 
   expect(created.status).toBe(201)
   const host: RoomTicket = await created.json()
   const path = `${origin}/api/rooms/${host.code}`
-  const joined = await fetch(`${path}/join`, {method: 'POST', signal})
-  expect(joined.status).toBe(201)
+  const joined = await enterOpponent(origin, host, signal)
+  expect(joined.status).toBe(200)
   await joined.body?.cancel()
   const submit = (source: string) =>
     fetch(`${path}/submit`, {
@@ -158,17 +225,17 @@ it('shares tactic failure admission between HTTP and MCP and still accepts passi
   expect(created.status).toBe(201)
   const host: RoomTicket = await created.json()
   const path = `${origin}/api/rooms/${host.code}`
-  const joined = await fetch(`${path}/join`, {method: 'POST'})
-  expect(joined.status).toBe(201)
+  const joined = await enterOpponent(origin, host)
+  expect(joined.status).toBe(200)
   await joined.body?.cancel()
   const agent = new Client({name: 'castline-integration', version: '1.0.0'})
   await agent.connect(new StreamableHTTPClientTransport(new URL('/mcp', origin)))
   onTestFinished(() => agent.close())
 
-  const check = TacticFailures.prototype.blocked
+  const check = CallerFailures.prototype.blocked
   const admission = vi
-    .spyOn(TacticFailures.prototype, 'blocked')
-    .mockImplementationOnce(function seedFailures(this: TacticFailures, caller, now) {
+    .spyOn(CallerFailures.prototype, 'blocked')
+    .mockImplementationOnce(function seedFailures(this: CallerFailures, caller, now) {
       for (const age of [5, 4, 3, 2, 1, 0]) {
         this.record(caller, now - age)
       }
@@ -539,11 +606,8 @@ it('counts retained joined rooms against the caller limit and admits a room afte
           const created = await create()
           expect(created.status).toBe(201)
           const host: RoomTicket = await created.json()
-          const joined = await fetch(`${origin}/api/rooms/${host.code}/join`, {
-            method: 'POST',
-            signal,
-          })
-          expect(joined.status).toBe(201)
+          const joined = await enterOpponent(origin, host, signal)
+          expect(joined.status).toBe(200)
           await joined.body?.cancel()
         }),
       )

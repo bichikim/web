@@ -4,7 +4,6 @@ import {
   checkSeat,
   checkWatch,
   claimRoom,
-  joinRoom,
   openRoom,
   resumeRoom,
   roomEntry,
@@ -16,7 +15,6 @@ import {forgetSeat, recentSeats, saveSeat} from '../network/seat-storage'
 type Presence = 'waiting' | 'here' | 'away' | 'back'
 type RoomAction = 'create' | 'join' | 'watch'
 export type RoomConnection = {seat: RoomTicket} | {watch: string}
-const roomFullStatus = 409
 export const validCode = (code: string): boolean => /^[A-Z2-9]{6}$/u.test(code)
 export const roomCodeFromUrl = (): string =>
   new URLSearchParams(globalThis.location.search).get('room')?.toUpperCase() ?? ''
@@ -51,14 +49,7 @@ async function joinConnection(
   if (handoff !== null) {
     return {seat: await resumeRoom(code, handoff)}
   }
-  try {
-    return {seat: await joinRoom(code)}
-  } catch (reason) {
-    if (reason instanceof RoomError && reason.status === roomFullStatus) {
-      return viewerConnection((await roomEntry(code)).watchPath)
-    }
-    throw reason
-  }
+  throw new RoomError('참전하려면 초대 링크를 여세요.')
 }
 
 async function resolveConnection(
@@ -124,7 +115,7 @@ export function useRoomRecovery(options: UseRoomRecoveryOptions) {
       .trim()
       .toUpperCase()
     if (action !== 'create' && !validCode(code)) {
-      options.onError('초대 코드 여섯 자리를 입력하세요.')
+      options.onError('방 코드 여섯 자리를 입력하세요.')
       return
     }
     return enter(() => resolveConnection(action, code, key, handoff()), '대결방을 열 수 없습니다.')

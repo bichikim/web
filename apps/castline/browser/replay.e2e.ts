@@ -1,5 +1,5 @@
 import {type APIRequestContext, expect, test} from 'playwright/test'
-import {type RoomTicket} from '../preview/network/protocol'
+import {type RoomLinks, type RoomTicket} from '../preview/network/protocol'
 import {createRoom, seatHeaders} from './fixtures'
 
 const volley = "cast('fire-bolt','enemy')\n".repeat(4)
@@ -14,7 +14,12 @@ async function finishMatch(
   wizard: RoomTicket,
   options: MatchOptions = {},
 ) {
-  const guest = await request.post(`/api/rooms/${wizard.code}/join`)
+  const links = await request.get(`/api/rooms/${wizard.code}/links`, {headers: seatHeaders(wizard)})
+  await expect(links).toBeOK()
+  const {invitationPath}: RoomLinks = await links.json()
+  const invitation = new URL(invitationPath ?? '', links.url())
+  const key = new URLSearchParams(invitation.hash.slice(1)).get('player')
+  const guest = await request.post(`/api/rooms/${wizard.code}/claim`, {data: {key}})
   await expect(guest).toBeOK()
   const opponent: RoomTicket = await guest.json()
   const orders = [volley, '', '', volley, '', '', volley, '']

@@ -61,7 +61,6 @@ export const watchLink = (key: string): string => new URL(`/?watch=${key}`, loca
 export const watchKeyFromUrl = (): string | null => new URL(location.href).searchParams.get('watch')
 
 export const openRoom = (): Promise<RoomTicket> => post('/api/rooms')
-export const joinRoom = (code: string): Promise<RoomTicket> => post(`/api/rooms/${code}/join`)
 export const claimRoom = (code: string, key: string): Promise<RoomTicket> =>
   post(`/api/rooms/${code}/claim`, {key})
 export const resumeRoom = (code: string, key: string): Promise<RoomTicket> =>

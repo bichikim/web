@@ -10,18 +10,18 @@ interface SRoomEntranceProps {
 }
 
 export function SRoomEntrance(props: SRoomEntranceProps) {
-  function handleJoin(event: SubmitEvent): void {
+  function handleWatch(event: SubmitEvent): void {
     event.preventDefault()
-    props.game.roomAction('join')
+    props.game.roomAction('watch')
   }
 
   return (
     <Show
       when={props.game.handoffPending() || props.game.playerPending()}
       fallback={
-        <form class="space-y-2" onSubmit={handleJoin}>
+        <form class="space-y-2" onSubmit={handleWatch}>
           <label class={smallLabel} for="invite-code">
-            초대 코드
+            방 코드
           </label>
           <div class="flex flex-wrap gap-2">
             <input
@@ -34,18 +34,11 @@ export function SRoomEntrance(props: SRoomEntranceProps) {
               autocomplete="off"
               autocapitalize="characters"
             />
-            <button id="join-room" type="submit" class={primary} disabled={props.game.busy()}>
-              대결방 참가
-            </button>
-            <button
-              type="button"
-              class={button}
-              disabled={props.game.busy()}
-              onClick={() => props.game.roomAction('watch')}
-            >
+            <button type="submit" class={button} disabled={props.game.busy()}>
               관전하기
             </button>
           </div>
+          <p class="m-0 text-xs text-[#b5c4c7]">참전하려면 받은 초대 링크를 여세요.</p>
         </form>
       }
     >

@@ -15,6 +15,22 @@ async function navigateToHash(page: Page, hash: string): Promise<void> {
   )
 }
 
+test('a room code opens public observation and an invitation opens the player seat', async ({
+  page,
+  request,
+}) => {
+  const {links, wizard} = await createRoom(request)
+  await page.goto(`/?room=${wizard.code}`)
+  await expect(page.getByText('참전하려면 받은 초대 링크를 여세요.')).toBeVisible()
+  await page.getByRole('button', {name: '관전하기'}).click()
+  await expect(page.getByRole('heading', {name: '관전 중'})).toBeVisible()
+  await expect(page.getByText('플레이어 참가 대기 중')).toBeVisible()
+
+  await page.goto(links.invitationPath)
+  await expect(page.getByRole('region', {name: '결투 전장'})).toBeVisible()
+  await expect(page.getByRole('heading', {name: '관전 중'})).toHaveCount(0)
+})
+
 test('a replacement participant link opens while the earlier claim is pending', async ({
   baseURL,
   page,
@@ -98,7 +114,7 @@ test('a participant link uses its own room instead of the edited invitation fiel
   const participant = new URL(links.invitationPath, baseURL)
   const address = new URL(`/?room=${wizard.code}`, baseURL)
   await page.goto(address.href)
-  await page.getByRole('textbox', {name: '초대 코드'}).fill(otherRoom.wizard.code)
+  await page.getByRole('textbox', {name: '방 코드'}).fill(otherRoom.wizard.code)
   await navigateToHash(page, participant.hash)
 
   await expect(page.getByRole('button', {name: /주문 확정/u})).toBeEnabled()

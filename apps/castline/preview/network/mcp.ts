@@ -54,6 +54,7 @@ export interface AgentRooms {
   join(
     roomCode: string,
     options: JoinOptions,
+    caller: string,
   ): {access: AgentAccess; links: RoomLinks; state: AgentState}
   links(access: AgentAccess): RoomLinks
   takeControl(access: AgentAccess): AgentState
@@ -99,12 +100,11 @@ function castlineServer(
   server.registerTool(
     'join_room',
     {
-      description:
-        '참전 링크의 roomCode와 playerKey로 입장 또는 복귀합니다. 이전 초대 방식도 사용할 수 있습니다.',
+      description: '참전·복구 링크의 roomCode와 playerKey, 또는 이어하기 코드로 접속합니다.',
       inputSchema: {handoffCode: token.optional(), playerKey: token.optional(), roomCode: code},
     },
     ({roomCode, handoffCode, playerKey}) => {
-      const {access, links, state} = rooms.join(roomCode, {handoffCode, playerKey})
+      const {access, links, state} = rooms.join(roomCode, {handoffCode, playerKey}, caller)
       return result({access, links: absoluteLinks(links, origin), state})
     },
   )

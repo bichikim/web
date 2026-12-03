@@ -9,7 +9,7 @@ import {tacticContext} from '../tactics/tactic-context'
 import {type RoomResponse, type RoomTicket} from './protocol'
 import {broadcast} from './room-stream'
 import {type Rooms} from './rooms'
-import {TacticFailures} from './tactic-failures'
+import {CallerFailures} from './caller-failures'
 import {type Room} from './types'
 
 const has = (room: Room, side: Side): boolean => Object.hasOwn(room.orders, side)
@@ -100,7 +100,7 @@ export type PlaceOrder = (
 
 export function createOrderPlacement(rooms: Rooms, entry: URL): PlaceOrder {
   const run = createServerTactics(entry)
-  const failures = new TacticFailures()
+  const failures = new CallerFailures()
   const limited: SubmissionResult = {
     status: 429,
     value: {message: '전술 오류가 반복됐습니다. 잠시 뒤 다시 시도하세요.'},

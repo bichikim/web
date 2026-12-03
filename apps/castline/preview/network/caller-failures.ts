@@ -7,7 +7,7 @@ interface FailureWindow {
   count: number
 }
 
-export class TacticFailures {
+export class CallerFailures {
   private readonly callers = new Map<string, FailureWindow>()
 
   blocked(caller: string, now: number): boolean {

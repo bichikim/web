@@ -212,6 +212,6 @@ export function agentGuide(invite?: Invite, includeData = true): string {
   return invite
     ? `${guideTitle}
 
-[대결방 참가](${invite.url}) · 초대 코드 \`${invite.code}\`${guide.slice(guideTitle.length)}`
+[대결방 열기](${invite.url}) · 방 코드 \`${invite.code}\`${guide.slice(guideTitle.length)}`
     : guide
 }
