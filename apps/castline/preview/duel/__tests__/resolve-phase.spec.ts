@@ -97,6 +97,20 @@ describe('resolvePhase', () => {
     expect(next.winner).toBe('draw')
   })
 
+  it('should recheck a caster’s next state trap after the first changes its target HP', () => {
+    const duel = createDuel()
+    duel.phase = 'followUp'
+    const {opponent, wizard} = duel.fighters
+    opponent.hp = 6
+    opponent.mana.fire = 6
+    opponent.mana.water = 6
+    wizard.traps.push({from: 1, id: '666', through: 2}, {from: 1, id: '666', through: 2})
+
+    const next = step(duel)
+    expect(next.winner).toBe('wizard')
+    expect(next.fighters.wizard.traps).toHaveLength(1)
+  })
+
   it('should wait for a legal follow-up after an invalid attack', () => {
     const following = step(createDuel())
     expect(following.phase).toBe('followUp')
@@ -312,6 +326,25 @@ describe('field and mana interactions', () => {
     expect(resolved.duel.fighters.wizard.hp).toBe(16)
     expect(resolved.duel.fighters.opponent.hp).toBe(16)
     expect(main.flying[1]?.target.side).toBe('opponent')
+  })
+
+  it.each([
+    {harmony: true, hp: 18},
+    {harmony: false, hp: 14},
+  ])('should apply fire immunity to dragon breath with harmony=$harmony', ({harmony, hp}) => {
+    const duel = createDuel()
+    const {opponent} = duel.fighters
+    opponent.mana = {...opponent.mana, earth: 1, fire: 1, water: 1, wind: 1}
+    const trap = harmony ? cast('arm', 'elemental-harmony') : null
+    const summoned = step(duel, cast('summon-dragon', 'self'), trap)
+    const ready = step(summoned)
+    expect(ready.fighters.opponent.harmony).toBe(harmony)
+    ready.terrain.opponent.center = {duration: 2, status: 'frozen'}
+
+    const followUp = step(ready)
+    const result = step(followUp, null, cast('ice-cover'))
+    expect(result.fighters.opponent.hp).toBe(hp)
+    expect(result.fighters.opponent.cover).toBe(2)
   })
 
   it('should apply meteor damage to a co-located dragon despite the caster quick guard', () => {

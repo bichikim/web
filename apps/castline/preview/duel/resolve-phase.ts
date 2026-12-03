@@ -479,7 +479,7 @@ function finishTurn(combat: Combat): void {
       spell: 'summon-dragon',
       text: `${sideName(owner)} · 드래곤 브레스`,
     })
-    damageUnit(combat, target, summon.attack)
+    damageUnit(combat, target, summon.attack, summon)
     summon.hp = 0
   }
   if (settle(combat) || (duel.turn >= LAST_TURN && updateOutcome(combat, true))) {

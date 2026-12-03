@@ -60,9 +60,20 @@ export function killSummons(combat: Combat): void {
   }
 }
 
-function protect(combat: Combat, cast: Cast | null, side: Side, damage: number): number {
+interface DamageProtection {
+  readonly element: Cast['element']
+  readonly pierce?: boolean
+  readonly projectile?: boolean
+}
+
+function protect(
+  combat: Combat,
+  origin: DamageProtection | null,
+  side: Side,
+  damage: number,
+): number {
   const fighter = combat.duel.fighters[side]
-  const cover = cast?.projectile ? Math.min(damage, fighter.cover) : 0
+  const cover = origin?.projectile ? Math.min(damage, fighter.cover) : 0
   if (cover > 0) {
     fighter.cover = 0
   }
@@ -72,7 +83,7 @@ function protect(combat: Combat, cast: Cast | null, side: Side, damage: number):
     fighter.barrier = 0
   }
   remaining -= barrier
-  const guard = Math.min(remaining, Math.max(fighter.guard - (cast?.pierce ? 2 : 0), 0))
+  const guard = Math.min(remaining, Math.max(fighter.guard - (origin?.pierce ? 2 : 0), 0))
   fighter.guard -= guard
   remaining -= guard
   if (remaining > 0 && fighter.ward > 0 && !fighter.wardUsed) {
@@ -82,8 +93,8 @@ function protect(combat: Combat, cast: Cast | null, side: Side, damage: number):
   if (
     remaining > 0 &&
     fighter.harmony &&
-    cast &&
-    PROTECTED_ELEMENTS.some((element) => cast.element === element)
+    origin &&
+    PROTECTED_ELEMENTS.some((element) => origin.element === element)
   ) {
     fighter.harmony = false
     remaining = 0
@@ -103,19 +114,20 @@ export function damageUnit(
   combat: Combat,
   id: string,
   amount: number,
-  cast: Cast | null = null,
+  origin: Cast | Summon | null = null,
 ): number {
   if (amount <= 0) {
     return 0
   }
   const {duel, events} = combat
+  const cast = origin !== null && 'projectile' in origin ? origin : null
   if (id === 'wizard' || id === 'opponent') {
     const fighter = duel.fighters[id]
     const before = fighter.hp
     if (before <= 0) {
       return 0
     }
-    const damage = Math.min(before, protect(combat, cast, id, amount))
+    const damage = Math.min(before, protect(combat, origin, id, amount))
     fighter.hp -= damage
     if (damage > 0) {
       events.push({
