@@ -22,7 +22,6 @@ export function support(combat: Combat, cast: Cast): void {
       break
     case 'ward':
       self.ward = 3
-      self.wardUsed = false
       break
     case 'quick-guard':
       self.quickGuard += duel.terrain[source].center?.status === 'frozen' ? 1 : 2

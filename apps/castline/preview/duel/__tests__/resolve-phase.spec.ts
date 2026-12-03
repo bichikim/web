@@ -546,6 +546,38 @@ describe('projectile reviews', () => {
     },
   )
 
+  it('should let volley copies reach the barrier before the main projectiles', () => {
+    const setup = step(createDuel(), [
+      cast('arm', 'sevenfold-volley'),
+      cast('fire-mana-spirit', 'self', 'left', 'large'),
+      cast('fire-mana-spirit', 'self', 'right', 'small'),
+    ])
+    const ready = step(
+      setup,
+      setup.summons.map(({id}) => cast('consume', id)),
+      cast('prepare-barrier'),
+    )
+    expect(ready.fighters.opponent.barrier).toBe(4)
+
+    const volley = [
+      cast('stone-bont', 'enemy'),
+      ...Array.from({length: 6}, () => cast('fire-bolt', 'enemy')),
+    ]
+    const result = resolvePhase(step(ready, volley), null, null)
+    if (!result.ok) {
+      throw new Error(result.message)
+    }
+    expect(result.duel.fighters.opponent.hp).toBe(1)
+    const arrivals = result.events.filter(
+      ({amount, cast, kind}) => kind === 'impact' && cast?.projectile && amount === undefined,
+    )
+    expect(arrivals.slice(0, 3).map(({cast}) => [cast?.id, Boolean(cast?.trapCopy)])).toEqual([
+      ['fire-bolt', true],
+      ['fire-bolt', true],
+      ['stone-bont', false],
+    ])
+  })
+
   it('should preserve a sequence that targets an opponent before an allied summon', () => {
     const meteor = cast('meteor', 'enemy', 'front', 'overhead', 'small')
     const boulder = cast('summon-boulder', 'self', 'front')
@@ -611,6 +643,18 @@ describe('projectile reviews', () => {
 
     expect(ready.fighters.opponent.barrier).toBe(4)
     expect(resolved.fighters.opponent).toMatchObject({barrier: 0, hp: 16})
+  })
+
+  it('should renew ward duration without giving back its spent charge this turn', () => {
+    const secondTurn = step(step(createDuel(), cast('ward')))
+    const main = step(
+      secondTurn,
+      [cast('wind-cut', 'self', 'left'), cast('ward')],
+      cast('fire-bolt', 'enemy'),
+    )
+    const reaction = step(main)
+    expect(reaction.fighters.wizard).toMatchObject({hp: 15, ward: 3, wardUsed: true})
+    expect(step(reaction).fighters.wizard).toMatchObject({hp: 15, ward: 2, wardUsed: false})
   })
 
   it('should activate a prepared barrier after the current turn ends', () => {

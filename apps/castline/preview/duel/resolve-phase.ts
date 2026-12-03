@@ -335,11 +335,10 @@ function impactBatch(combat: Combat, flights: Cast[], quick: boolean): void {
 }
 
 function impacts(combat: Combat, flights: Cast[], quick: boolean): void {
-  const batches: Cast[][] = [[]]
   const sequences = Map.groupBy(flights, (cast) =>
     cast.trapCopy ? null : (cast.sequence ?? cast.uid),
   )
-  const copies = sequences.get(null) ?? []
+  const batches = [sequences.get(null) ?? []]
   sequences.delete(null)
   for (const sequence of sequences.values()) {
     for (const [index, cast] of sequence.entries()) {
@@ -347,7 +346,6 @@ function impacts(combat: Combat, flights: Cast[], quick: boolean): void {
       batch.push(cast)
     }
   }
-  batches.at(-1)?.push(...copies)
   for (const [index, batch] of batches.entries()) {
     if (index > 0) {
       settleGround(combat)
