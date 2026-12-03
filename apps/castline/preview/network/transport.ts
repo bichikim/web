@@ -11,6 +11,11 @@ export const jsonHeaders = {
   'content-type': 'application/json; charset=utf-8',
 }
 
+export const sameOriginFrameHeaders = {
+  'content-security-policy': "frame-ancestors 'self'",
+  'x-frame-options': 'SAMEORIGIN',
+}
+
 export function json(response: ServerResponse, status: number, value: unknown): void {
   response.writeHead(status, jsonHeaders)
   response.end(JSON.stringify(value))

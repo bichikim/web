@@ -3,6 +3,7 @@ import {fileURLToPath} from 'node:url'
 import {presetWind3} from 'unocss'
 import UnoCSS from 'unocss/vite'
 import {roomPlugin} from './network/server.ts'
+import {sameOriginFrameHeaders} from './network/transport.ts'
 
 export default {
   build: {
@@ -18,4 +19,6 @@ export default {
     solid(),
     roomPlugin(new URL('./tactics/server-thread.ts', import.meta.url)),
   ],
+  preview: {headers: sameOriginFrameHeaders},
+  server: {headers: sameOriginFrameHeaders},
 }

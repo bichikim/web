@@ -6,7 +6,7 @@ import {type IncomingMessage, type ServerResponse} from 'node:http'
 import {extname, isAbsolute, relative, resolve} from 'node:path'
 import {pipeline} from 'node:stream/promises'
 import {HostResourceBudget} from './host-resource-budget'
-import {callerNetwork} from './transport'
+import {callerNetwork, sameOriginFrameHeaders} from './transport'
 
 const CONTENT_TYPES: Readonly<Record<string, string>> = {
   '.css': 'text/css; charset=utf-8',
@@ -79,10 +79,12 @@ async function serveFile(
     message(response, 404, '파일을 찾을 수 없습니다.')
     return
   }
+  const extension = extname(file)
   response.writeHead(200, {
+    ...(extension === '.html' ? sameOriginFrameHeaders : {}),
     'cache-control': isAsset ? 'public, max-age=31536000, immutable' : 'no-cache',
     'content-length': info.size,
-    'content-type': CONTENT_TYPES[extname(file)] ?? 'application/octet-stream',
+    'content-type': CONTENT_TYPES[extension] ?? 'application/octet-stream',
   })
   if (headOnly) {
     response.end()

@@ -20,7 +20,9 @@ test('a browser-created room supports public observation and invitation entry', 
   page,
   request,
 }) => {
-  await page.goto('/')
+  const home = await page.goto('/')
+  expect(home?.headers()['content-security-policy']).toBe("frame-ancestors 'self'")
+  expect(home?.headers()['x-frame-options']).toBe('SAMEORIGIN')
   const opening = page.waitForResponse(
     (response) =>
       new URL(response.url()).pathname === '/api/rooms' && response.request().method() === 'POST',

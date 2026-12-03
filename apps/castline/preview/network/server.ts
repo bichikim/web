@@ -14,6 +14,7 @@ import {replayReadLimited, ReplayResponses} from './replay-responses'
 import {createOrderPlacement, type PlaceOrder, type SubmissionResult} from './room-orders'
 import {ControlTransferLimit, transferControl} from './room-control'
 import {SeatAdmission} from './seat-admission'
+import {rejectCrossOriginStream} from './room-sse'
 import {
   broadcast,
   broadcastPresence,
@@ -352,6 +353,9 @@ async function seatAction(
   const {request, response, streams, url} = connection
   switch (route) {
     case 'GET events':
+      if (rejectCrossOriginStream(request, response)) {
+        return
+      }
       if (!streams.players.open(response, () => connect(response, room, seat))) {
         json(response, 429, {message: '플레이어 연결 한도에 도달했습니다.'})
       }
@@ -437,8 +441,11 @@ function serveWatch(
   rooms: Rooms,
   key: string,
   action: string | undefined,
-  {response, streams}: RoomRequest,
+  {request, response, streams}: RoomRequest,
 ): void {
+  if (action === 'events' && rejectCrossOriginStream(request, response)) {
+    return
+  }
   const room = rooms.findByWatchKey(key)
   if (!room) {
     json(response, 404, {message: '관전할 대결방을 찾을 수 없습니다.'})

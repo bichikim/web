@@ -39,6 +39,20 @@ describe('createStaticFiles', () => {
     >)
   })
 
+  it('should prevent another origin from framing the Castline entry document', async () => {
+    const serve = createStaticFiles('/public')
+    const {request, response, writeHead} = requestPair('first', 'HEAD')
+    request.url = '/?watch=example'
+    await serve(request, response)
+    expect(writeHead).toHaveBeenCalledWith(
+      200,
+      expect.objectContaining({
+        'content-security-policy': "frame-ancestors 'self'",
+        'x-frame-options': 'SAMEORIGIN',
+      }),
+    )
+  })
+
   it('should destroy the source stream when the client response closes', async () => {
     const serve = createStaticFiles('/public')
     const opened = Promise.withResolvers<void>()

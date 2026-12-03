@@ -231,6 +231,42 @@ it('continues serving ordinary requests while retained resource slots are full',
   await events.body?.cancel()
 })
 
+it('should reject cross-origin player and spectator stream requests before reserving a slot', async () => {
+  const resources = new HostResourceBudget()
+  const reserve = vi.spyOn(resources, 'reserve')
+  const origin = await startServer(resources)
+  const host: RoomTicket = await (await openRoom(origin)).json()
+  const room = `${origin}/api/rooms/${host.code}`
+  const authorization = `Bearer ${host.token}`
+  const linksResponse = await fetch(`${room}/links`, {headers: {authorization}})
+  const links: RoomLinks = await linksResponse.json()
+  const watchKey = new URL(links.watchPath, origin).searchParams.get('watch')
+  const paths = [`${room}/events`, `${origin}/api/watch/${watchKey}/events`]
+
+  const blocked = await Promise.all(
+    paths.map(async (url) => {
+      const response = await fetch(url, {headers: {authorization, 'sec-fetch-site': 'cross-site'}})
+      await response.body?.cancel()
+      return response.status
+    }),
+  )
+  expect(blocked).toEqual([403, 403])
+  expect(reserve).not.toHaveBeenCalled()
+
+  await Promise.all(
+    paths.map(async (url) => {
+      const response = await fetch(url, {
+        headers: {authorization, origin, 'sec-fetch-site': 'same-origin'},
+      })
+      expect(response.status).toBe(200)
+      expect(response.headers.get('content-type')).toContain('text/event-stream')
+      expect(response.headers.get('content-security-policy')).toBe("frame-ancestors 'self'")
+      expect(response.headers.get('x-frame-options')).toBe('SAMEORIGIN')
+      await response.body?.cancel()
+    }),
+  )
+})
+
 it('ends the live spectator stream when an idle room expires', async () => {
   const origin = await startServer()
   const signal = AbortSignal.timeout(3_000)
