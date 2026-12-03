@@ -39,6 +39,71 @@ describe('createStaticFiles', () => {
     >)
   })
 
+  it.each(['cross-site', 'same-site'])(
+    'should reject a %s subresource before reserving server resources',
+    async (site) => {
+      const resources = new HostResourceBudget()
+      const reserve = vi.spyOn(resources, 'reserve')
+      const serve = createStaticFiles('/public', resources)
+      const {request, response, writeHead} = requestPair('browser', 'HEAD')
+      Object.assign(request.headers, {
+        'sec-fetch-dest': 'image',
+        'sec-fetch-mode': 'no-cors',
+        'sec-fetch-site': site,
+      })
+      await serve(request, response)
+      expect(writeHead).toHaveBeenCalledWith(403, expect.anything())
+      expect(reserve).not.toHaveBeenCalled()
+      expect(stat).not.toHaveBeenCalled()
+    },
+  )
+
+  it('should accept a top-level navigation from another site', async () => {
+    const serve = createStaticFiles('/public')
+    const {request, response, writeHead} = requestPair('browser')
+    request.url = '/?watch=example'
+    Object.assign(request.headers, {
+      'sec-fetch-dest': 'document',
+      'sec-fetch-mode': 'navigate',
+      'sec-fetch-site': 'cross-site',
+    })
+    const source = new PassThrough()
+    source.end('page')
+    vi.mocked(createReadStream).mockReturnValueOnce(source as unknown as ReadStream)
+
+    await serve(request, response)
+
+    expect(writeHead).toHaveBeenCalledWith(
+      200,
+      expect.objectContaining({
+        'content-type': 'text/html; charset=utf-8',
+        'cross-origin-resource-policy': 'same-origin',
+        vary: 'Origin, Sec-Fetch-Site, Sec-Fetch-Mode, Sec-Fetch-Dest',
+      }),
+    )
+  })
+
+  it('should reject an iframe navigation and preserve same-origin asset requests', async () => {
+    const serve = createStaticFiles('/public')
+    const iframe = requestPair('browser', 'HEAD')
+    iframe.request.url = '/?watch=example'
+    Object.assign(iframe.request.headers, {
+      'sec-fetch-dest': 'iframe',
+      'sec-fetch-mode': 'navigate',
+      'sec-fetch-site': 'cross-site',
+    })
+    await serve(iframe.request, iframe.response)
+    expect(iframe.writeHead).toHaveBeenCalledWith(403, expect.anything())
+
+    const asset = requestPair('browser', 'HEAD')
+    asset.request.headers['sec-fetch-site'] = 'same-origin'
+    await serve(asset.request, asset.response)
+    expect(asset.writeHead).toHaveBeenCalledWith(
+      200,
+      expect.objectContaining({'cross-origin-resource-policy': 'same-origin'}),
+    )
+  })
+
   it('should prevent another origin from framing the Castline entry document', async () => {
     const serve = createStaticFiles('/public')
     const {request, response, writeHead} = requestPair('first', 'HEAD')

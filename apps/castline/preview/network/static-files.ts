@@ -6,7 +6,7 @@ import {type IncomingMessage, type ServerResponse} from 'node:http'
 import {extname, isAbsolute, relative, resolve} from 'node:path'
 import {pipeline} from 'node:stream/promises'
 import {HostResourceBudget} from './host-resource-budget'
-import {callerNetwork, sameOriginFrameHeaders} from './transport'
+import {allowsRoomOrigin, callerNetwork, sameOriginFrameHeaders} from './transport'
 
 const CONTENT_TYPES: Readonly<Record<string, string>> = {
   '.css': 'text/css; charset=utf-8',
@@ -20,9 +20,32 @@ const MAX_CALLER_DOWNLOADS = 8
 const MAX_TOTAL_DOWNLOADS = 32
 const DOWNLOAD_PROGRESS_WINDOW_MS = 10_000
 const MAX_DOWNLOAD_MS = 5 * 60_000
+const STATIC_RESPONSE_HEADERS = {
+  'cross-origin-resource-policy': 'same-origin',
+  vary: 'Origin, Sec-Fetch-Site, Sec-Fetch-Mode, Sec-Fetch-Dest',
+}
+
+function allowsStaticRequest({headers, socket}: IncomingMessage, extension: string): boolean {
+  if (
+    extension === '.html' &&
+    headers['sec-fetch-mode'] === 'navigate' &&
+    headers['sec-fetch-dest'] === 'document'
+  ) {
+    return true
+  }
+  const site = headers['sec-fetch-site']
+  return (
+    (site === undefined || site === 'same-origin' || site === 'none') &&
+    allowsRoomOrigin(headers, socket)
+  )
+}
 
 function message(response: ServerResponse, status: number, text: string): void {
-  response.writeHead(status, {'content-type': 'text/plain; charset=utf-8'})
+  response.writeHead(status, {
+    ...STATIC_RESPONSE_HEADERS,
+    'cache-control': 'no-store',
+    'content-type': 'text/plain; charset=utf-8',
+  })
   response.end(text)
 }
 
@@ -65,10 +88,15 @@ async function streamFile(file: string, response: ServerResponse): Promise<void>
   }
 }
 
+interface FileTransfer {
+  readonly extension: string
+  readonly isAsset: boolean
+  readonly headOnly: boolean
+}
+
 async function serveFile(
   file: string,
-  isAsset: boolean,
-  headOnly: boolean,
+  {extension, headOnly, isAsset}: FileTransfer,
   response: ServerResponse,
 ): Promise<void> {
   const info = await stat(file).catch(() => null)
@@ -79,8 +107,8 @@ async function serveFile(
     message(response, 404, '파일을 찾을 수 없습니다.')
     return
   }
-  const extension = extname(file)
   response.writeHead(200, {
+    ...STATIC_RESPONSE_HEADERS,
     ...(extension === '.html' ? sameOriginFrameHeaders : {}),
     'cache-control': isAsset ? 'public, max-age=31536000, immutable' : 'no-cache',
     'content-length': info.size,
@@ -105,6 +133,11 @@ export function createStaticFiles(root: string, resources = new HostResourceBudg
     const url = new URL(request.url ?? '/', 'http://castline.invalid')
     const path = decodeURIComponent(url.pathname)
     const file = resolve(root, path === '/' ? 'index.html' : `.${path}`)
+    const extension = extname(file)
+    if (!allowsStaticRequest(request, extension)) {
+      message(response, 403, 'Castline 페이지에서 파일을 요청하세요.')
+      return
+    }
     const local = relative(root, file)
     if (local.startsWith('..') || isAbsolute(local)) {
       message(response, 404, '파일을 찾을 수 없습니다.')
@@ -124,7 +157,7 @@ export function createStaticFiles(root: string, resources = new HostResourceBudg
     callers.set(caller, occupied + 1)
     downloads += 1
     try {
-      await serveFile(file, local.startsWith('assets/'), headOnly, response)
+      await serveFile(file, {extension, headOnly, isAsset: local.startsWith('assets/')}, response)
     } finally {
       downloads -= 1
       releaseResource()
