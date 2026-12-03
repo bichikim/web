@@ -26,7 +26,7 @@ import {
 import {RoomStreamLimits} from './room-stream-limits'
 import {RoomWaits} from './room-waits'
 import {Rooms} from './rooms'
-import {allowsRoomOrigin, allowsRoomTransport} from './transport'
+import {allowsRoomTransport, roomMutationIssue} from './transport'
 import {type Room} from './types'
 
 const maxBody = 12_000
@@ -81,16 +81,6 @@ function authorize(
   session: string | null,
 ): RoomTicket | null {
   return room.seats.authorize(request.headers.authorization?.replace(/^Bearer /u, '') ?? session)
-}
-
-function roomMutationIssue(request: IncomingMessage) {
-  if (!allowsRoomOrigin(request.headers, request.socket)) {
-    return {message: 'Castline 페이지에서 요청하세요.', status: 403}
-  }
-  const mediaType = request.headers['content-type']?.split(';', 1)[0]?.trim().toLowerCase()
-  return mediaType === 'application/json'
-    ? null
-    : {message: '대결방 변경에는 JSON 요청이 필요합니다.', status: 415}
 }
 
 async function createRoom(

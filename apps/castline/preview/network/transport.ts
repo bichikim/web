@@ -1,5 +1,8 @@
-import {type IncomingHttpHeaders} from 'node:http'
+import {type IncomingHttpHeaders, type IncomingMessage} from 'node:http'
 import {isIPv4} from 'node:net'
+
+const HTTP_FORBIDDEN = 403
+const HTTP_UNSUPPORTED_MEDIA_TYPE = 415
 
 function loopback(address: string | undefined): boolean {
   if (address === undefined) {
@@ -36,4 +39,14 @@ export function allowsRoomOrigin(
   }
   const scheme = socket.encrypted === true ? 'https' : 'http'
   return URL.parse(`${scheme}://${host}`)?.origin === origin
+}
+
+export function roomMutationIssue({headers, socket}: IncomingMessage) {
+  if (!allowsRoomOrigin(headers, socket)) {
+    return {message: 'Castline 페이지에서 요청하세요.', status: HTTP_FORBIDDEN}
+  }
+  const mediaType = headers['content-type']?.split(';', 1)[0]?.trim().toLowerCase()
+  return mediaType === 'application/json'
+    ? null
+    : {message: '대결방 변경에는 JSON 요청이 필요합니다.', status: HTTP_UNSUPPORTED_MEDIA_TYPE}
 }
