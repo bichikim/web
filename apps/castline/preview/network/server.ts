@@ -136,13 +136,7 @@ async function admitBrowser(
 }
 
 const seatRequired = '이 대결방의 자리 토큰이 필요합니다.'
-
-function readAgent(room: Room, seat: RoomTicket) {
-  if (!room.seats.authorize(seat.token)) {
-    throw new Error(seatRequired)
-  }
-  return agentState(snapshot(room, seat, room.history.slice(-1)), room.changes.cursor)
-}
+const roomUnavailable = '대결방을 찾을 수 없습니다. 초대 코드를 확인하세요.'
 
 function attachAgent(
   {room, seat}: {room: Room; seat: RoomTicket},
@@ -171,9 +165,19 @@ function agentRooms(
   function findRoom(code: string): Room {
     const room = rooms.get(code)
     if (!room) {
-      throw new Error('대결방을 찾을 수 없습니다. 초대 코드를 확인하세요.')
+      throw new Error(roomUnavailable)
     }
     return room
+  }
+
+  function readAgent(room: Room, seat: RoomTicket) {
+    if (rooms.get(room.code) !== room) {
+      throw new Error(roomUnavailable)
+    }
+    if (!room.seats.authorize(seat.token)) {
+      throw new Error(seatRequired)
+    }
+    return agentState(snapshot(room, seat, room.history.slice(-1)), room.changes.cursor)
   }
 
   function authorizeAgent({roomCode, seatToken}: AgentAccess, refresh = true) {

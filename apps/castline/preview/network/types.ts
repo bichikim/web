@@ -15,6 +15,7 @@ export interface Room {
   readonly code: string
   readonly readTime: () => number
   lastActiveAt: number
+  lastProgressAt: number
   readonly creator: string
   readonly seats: RoomSeats
   readonly watchKey: string

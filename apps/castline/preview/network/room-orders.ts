@@ -13,6 +13,10 @@ import {CallerFailures} from './caller-failures'
 import {type Room} from './types'
 
 const has = (room: Room, side: Side): boolean => Object.hasOwn(room.orders, side)
+const missingRoom: SubmissionResult = {
+  status: 404,
+  value: {message: '대결방을 찾을 수 없습니다.'},
+}
 
 export interface SubmissionResult {
   readonly status: number
@@ -53,6 +57,7 @@ function submit(
   if (!ready.ok) {
     return {status: 422, value: {message: ready.message}}
   }
+  const now = room.readTime()
   room.orders[side] = chosen.orders
   const skip = base === undefined && !source.trim()
   room.scripts[side] = {
@@ -71,6 +76,7 @@ function submit(
       return {status: 409, value: {message: result.message}}
     }
     room.duel = result.duel
+    room.lastProgressAt = now
     room.history.push({
       packet: {after: result.duel, before: duel, events: result.events},
       scripts: room.scripts,
@@ -82,7 +88,6 @@ function submit(
     room.orders = {}
     room.scripts = {}
   }
-  const now = room.readTime()
   room.lastActiveAt = now
   broadcast(room, now)
   return {status: 200, value: {ok: true}}
@@ -112,6 +117,9 @@ export function createOrderPlacement(rooms: Rooms, entry: URL): PlaceOrder {
   }
 
   return async (room, seat, {base, caller, revision, source}) => {
+    if (rooms.get(room.code) !== room) {
+      return missingRoom
+    }
     const phase = submissionPhase(room, seat, revision)
     if (typeof phase !== 'string') {
       return phase
@@ -147,7 +155,7 @@ export function createOrderPlacement(rooms: Rooms, entry: URL): PlaceOrder {
         return current
       }
       if (rooms.get(room.code) !== room) {
-        return {status: 404, value: {message: '대결방을 찾을 수 없습니다.'}}
+        return missingRoom
       }
       const submitted = submit(room, seat.side, order, result)
       if (result.ok && submitted.status === 422) {

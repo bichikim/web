@@ -2,6 +2,7 @@ import {IncomingMessage, ServerResponse} from 'node:http'
 import {Socket} from 'node:net'
 import {describe, expect, it, vi} from 'vitest'
 import {resolvePhase} from '../../duel/resolve-phase'
+import {createOrderPlacement} from '../room-orders'
 import {connect} from '../room-stream'
 import {Rooms} from '../rooms'
 import {type Room} from '../types'
@@ -90,6 +91,41 @@ describe('Rooms', () => {
     expect(rooms.create(now)).not.toBeNull()
     expect(rooms.findByWatchKey(idle.watchKey)).toBeUndefined()
     expect(rooms.get(activeRoom.code)).toBe(activeRoom)
+    expect(rooms.create(now)).toBeNull()
+  })
+
+  it('should reclaim a room with only recent agent presence when the host is full', async () => {
+    let now = started
+    const {host, room, rooms} = createRoom(() => now)
+    const playingHost = rooms.create(now)
+    const playing = playingHost && rooms.get(playingHost.code)
+    const guest = playing?.seats.join('opponent')
+    if (!playingHost || !playing || !guest) {
+      throw new Error('Expected another room with two players')
+    }
+    const watcher = {close: vi.fn(), send: vi.fn()}
+    room.watchers.add(watcher)
+
+    now += waitingLifetime + 1
+    const workerEntry = new URL('../../tactics/server-thread.ts', import.meta.url)
+    const placeOrder = createOrderPlacement(rooms, workerEntry)
+    const order = {caller: 'local-test', revision: 0, source: ''} as const
+    expect((await placeOrder(playing, playingHost, order)).status).toBe(200)
+    expect((await placeOrder(playing, guest, order)).status).toBe(200)
+    expect(playing.revision).toBe(1)
+
+    room.lastActiveAt = now
+    room.agents.set(host.token, now + 90_000)
+    const fresh = Array.from({length: 254}, () => rooms.create(now))
+    expect(fresh).not.toContain(null)
+    expect(rooms.get(host.code)).toBe(room)
+
+    const waiting = room.changes.waitAfter(0, new AbortController().signal)
+    expect(rooms.create(now)).not.toBeNull()
+    expect(rooms.get(host.code)).toBeUndefined()
+    expect(watcher.close).toHaveBeenCalledOnce()
+    expect(await waiting).toBe(1)
+    expect(rooms.get(playingHost.code)).toBe(playing)
     expect(rooms.create(now)).toBeNull()
   })
 

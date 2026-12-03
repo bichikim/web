@@ -20,7 +20,9 @@ pnpm exec vite build apps/castline/preview --config apps/castline/preview/vite.c
 node apps/castline/preview/dist/server/host.js apps/castline/preview/dist/web
 ```
 
-Node.js 서버의 기본 주소는 `127.0.0.1:4197`입니다. 환경 변수 `CASTLINE_HOST`와 `CASTLINE_PORT`로 바인딩 주소를 지정할 수 있습니다. 다른 기기에서 접속하려면 도달 가능한 바인딩 주소와 PEM 인증서·개인 키 파일 경로를 각각 `CASTLINE_TLS_CERT`, `CASTLINE_TLS_KEY`로 설정하고 HTTPS 주소에서 초대 링크를 복사합니다. 평문 HTTP는 루프백에서만 허용합니다. 대결방과 경기 기록은 실행 중인 서버 메모리에 보관합니다. 새 방을 만들 때 비어 있는 방을 정리합니다. 경기를 진행하지 않은 방은 마지막 활동 뒤 5분, 판정 기록이 있는 방은 12시간까지 복귀할 수 있습니다. 서버에 방이 가득 차면 마지막 활동 뒤 5분이 지난 빈 방 중 가장 오래된 방을 먼저 정리합니다.
+Node.js 서버의 기본 주소는 `127.0.0.1:4197`입니다. 환경 변수 `CASTLINE_HOST`와 `CASTLINE_PORT`로 바인딩 주소를 지정할 수 있습니다. 다른 기기에서 접속하려면 도달 가능한 바인딩 주소와 PEM 인증서·개인 키 파일 경로를 각각 `CASTLINE_TLS_CERT`, `CASTLINE_TLS_KEY`로 설정하고 HTTPS 주소에서 초대 링크를 복사합니다. 평문 HTTP는 루프백에서만 허용합니다. 대결방과 경기 기록은 실행 중인 서버 메모리에 보관합니다. 새 방을 만들 때 비어 있는 방을 정리합니다. 경기를 진행하지 않은 방은 마지막 활동 뒤 5분, 판정 기록이 있는 방은 12시간까지 복귀할 수 있습니다.
+
+서버가 가득 차면 마지막 활동 뒤 5분이 지난 빈 방부터 정리합니다. 그래도 자리가 없으면 브라우저 플레이어가 연결되어 있지 않고 최근 5분간 전투 단계가 진행되지 않은 방 중 가장 오래된 방을 정리합니다. 에이전트의 상태 조회는 이때 경기 진행으로 계산하지 않습니다.
 
 브라우저 접속에는 서버의 IP 주소나 `CASTLINE_HOST`에 지정한 이름을 사용합니다. 별도의 DNS 이름으로 접속하려면 직접 관리하는 이름을 `CASTLINE_MCP_HOSTS`에 쉼표로 구분해 추가합니다. 로컬에서는 `localhost`와 루프백 IP를 사용할 수 있습니다.
 

@@ -17,13 +17,15 @@ const WAITING_ROOM_LIFETIME_MS = 300_000
 const MAX_WAITING_PER_CALLER = 8
 const MAX_ROOMS_PER_CALLER = 24
 
+function hasPlayerStream(room: Room): boolean {
+  return SIDES.some((side) => room.peers[side].size > 0)
+}
+
 function idleFor(room: Room, now: number, duration: number): boolean {
   return (
     now - room.lastActiveAt > duration &&
-    SIDES.every(
-      (side) =>
-        room.peers[side].size === 0 && !hasActiveAgent(room, room.seats.controller(side), now),
-    )
+    !hasPlayerStream(room) &&
+    SIDES.every((side) => !hasActiveAgent(room, room.seats.controller(side), now))
   )
 }
 
@@ -85,6 +87,7 @@ export class Rooms {
       handoffs: {},
       history: [],
       lastActiveAt: now,
+      lastProgressAt: now,
       match: 1,
       orders: {},
       peers: {opponent: new Map(), wizard: new Map()},
@@ -112,15 +115,12 @@ export class Rooms {
   }
 
   private reclaimInactiveRoom(now: number): boolean {
-    let oldest: Room | undefined
-    for (const room of this.rooms.values()) {
-      if (
-        idleFor(room, now, WAITING_ROOM_LIFETIME_MS) &&
-        (oldest === undefined || room.lastActiveAt < oldest.lastActiveAt)
-      ) {
-        oldest = room
-      }
-    }
+    const oldest =
+      this.oldestRoom('lastActiveAt', (room) => idleFor(room, now, WAITING_ROOM_LIFETIME_MS)) ??
+      this.oldestRoom(
+        'lastProgressAt',
+        (room) => now - room.lastProgressAt > WAITING_ROOM_LIFETIME_MS && !hasPlayerStream(room),
+      )
     if (oldest === undefined) {
       return false
     }
@@ -128,8 +128,22 @@ export class Rooms {
     return true
   }
 
+  private oldestRoom(
+    timestamp: 'lastActiveAt' | 'lastProgressAt',
+    eligible: (room: Room) => boolean,
+  ): Room | undefined {
+    let oldest: Room | undefined
+    for (const room of this.rooms.values()) {
+      if (eligible(room) && (oldest === undefined || room[timestamp] < oldest[timestamp])) {
+        oldest = room
+      }
+    }
+    return oldest
+  }
+
   private remove(room: Room): void {
     this.rooms.delete(room.code)
+    room.changes.publish()
     for (const watcher of room.watchers) {
       watcher.close()
     }
