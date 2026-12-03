@@ -6,6 +6,7 @@ import {Client} from '@modelcontextprotocol/sdk/client/index.js'
 import {InMemoryTransport} from '@modelcontextprotocol/sdk/inMemory.js'
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
 import {scanBatchSchema, sessionSchema} from '../../shared/contracts'
+import {workspaceUpdateSchema} from '../../shared/workspace-update'
 import {createServer} from '../create-server'
 
 vi.mock('node:fs', async () => {
@@ -177,6 +178,44 @@ describe('createServer streaming', () => {
       rmSync(root, {force: true, recursive: true})
     }
   })
+  it('should stream only the requested first matching paths in workspace order', async () => {
+    const root = mkdtempSync(join(tmpdir(), 'viewer-search-limit-'))
+    try {
+      mkdirSync(join(root, '.git'))
+      mkdirSync(join(root, 'a'))
+      mkdirSync(join(root, 'b'))
+      writeFileSync(join(root, 'z-file.txt'), '')
+      writeFileSync(join(root, 'a/file.txt'), '')
+      writeFileSync(join(root, 'b/file.txt'), '')
+      const opened = sessionSchema.parse(
+        (await client.callTool({arguments: {path: join(root, 'z-file.txt')}, name: 'code.open'}))
+          .structuredContent,
+      )
+      const endpoint = await client.callTool({
+        arguments: {
+          limit: 2,
+          query: 'file',
+          session: opened.session,
+          stream: true,
+          transport: 'mcp',
+        },
+        name: 'code.list',
+      })
+      const {url} = z.object({url: z.string()}).parse(endpoint.structuredContent)
+      const {structuredContent} = await client.callTool({
+        arguments: {url},
+        name: 'code.stream.read',
+      })
+      const {batch} = z.object({batch: scanBatchSchema}).parse(structuredContent)
+      expect(batch.files.map((file) => file.path)).toEqual(['a/file.txt', 'b/file.txt'])
+      expect(
+        (await client.callTool({arguments: {url}, name: 'code.stream.read'})).structuredContent,
+      ).toEqual({done: true})
+      await client.callTool({arguments: {session: opened.session}, name: 'code.close'})
+    } finally {
+      rmSync(root, {force: true, recursive: true})
+    }
+  })
   it('should deliver file changes through cancellable MCP waits and reject closed sessions', async () => {
     const root = mkdtempSync(join(tmpdir(), 'viewer-mcp-watch-'))
     try {
@@ -194,12 +233,26 @@ describe('createServer streaming', () => {
       const {revision} = schema.parse(watched.structuredContent)
       expect(revision).toBe(0)
       const changed = client.callTool({
-        arguments: {revision, session: opened.session},
+        arguments: {revision, scoped: true, session: opened.session},
         name: 'code.watch.next',
       })
       writeFileSync(join(root, 'main.ts'), 'after')
-      const next = schema.parse((await changed).structuredContent)
+      const result = await changed
+      const next = schema.parse(result.structuredContent)
       expect(next.revision).toBeGreaterThan(revision)
+      expect(result.structuredContent).toMatchObject({
+        update: {
+          baseline: false,
+          revision: next.revision,
+          status: true,
+        },
+      })
+      const {paths} = z
+        .object({update: workspaceUpdateSchema})
+        .parse(result.structuredContent).update
+      if (paths !== null) {
+        expect(paths).toContain('main.ts')
+      }
       const stale = await client.callTool({
         arguments: {revision, session: opened.session},
         name: 'code.watch.next',

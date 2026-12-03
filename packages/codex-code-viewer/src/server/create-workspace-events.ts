@@ -2,17 +2,22 @@ import {randomUUID} from 'node:crypto'
 import {createServer, type ServerResponse} from 'node:http'
 import type {WorkspaceScan} from './workspace-events/types'
 import {sendScan} from './workspace-events/send-scan'
+import {subscribeResponse} from './workspace-events/subscribe-response'
+import type {createWorkspaceNotifications} from './create-workspace-notifications'
 
 const HTTP_OK = 200
 const HTTP_NOT_FOUND = 404
 
 interface WorkspaceEvents {
+  readonly session: string
   readonly token: string
   readonly streams: Set<ServerResponse>
-  revision: number
 }
+
 /** Publishes workspace change signals on a session-scoped loopback event stream. */
-export const createWorkspaceEvents = () => {
+export const createWorkspaceEvents = (
+  notifications: ReturnType<typeof createWorkspaceNotifications>,
+) => {
   const workspaces = new Map<string, WorkspaceEvents>()
   const paths = new Map<string, WorkspaceEvents>()
   const scans = new Map<string, WorkspaceScan>()
@@ -28,7 +33,8 @@ export const createWorkspaceEvents = () => {
       sendScan(scan, response, () => stopScan(scanPath, scan))
       return
     }
-    const events = request.method === 'GET' ? paths.get(request.url ?? '') : undefined
+    const [path, query] = scanPath.split('?', 2)
+    const events = request.method === 'GET' ? paths.get(path) : undefined
     if (events === undefined) {
       response.writeHead(HTTP_NOT_FOUND).end()
       return
@@ -39,8 +45,10 @@ export const createWorkspaceEvents = () => {
       'Content-Type': 'text/event-stream',
     })
     events.streams.add(response)
-    response.write(`data: ${events.revision}\n\n`)
-    response.on('close', () => events.streams.delete(response))
+    response.once('close', () => events.streams.delete(response))
+    const lastEvent = Number(request.headers['last-event-id'] ?? '0')
+    const cursor = Number.isSafeInteger(lastEvent) && lastEvent >= 0 ? lastEvent : 0
+    subscribeResponse(notifications, events.session, response, query === 'scoped=1' ? cursor : null)
   })
   let listening: Promise<void> | null = null
   const start = (): Promise<void> => {
@@ -73,15 +81,6 @@ export const createWorkspaceEvents = () => {
     }
   }
   return {
-    changed: (session: string): void => {
-      const events = workspaces.get(session)
-      if (events !== undefined) {
-        events.revision += 1
-        for (const response of events.streams) {
-          response.write(`data: ${events.revision}\n\n`)
-        }
-      }
-    },
     closed: close,
     dispose: async (): Promise<void> => {
       for (const [path, scan] of scans) {
@@ -131,10 +130,10 @@ export const createWorkspaceEvents = () => {
         throw error
       }
     },
-    watch: async (session: string): Promise<string> => {
+    watch: async (session: string, scoped: boolean): Promise<string> => {
       let events = workspaces.get(session)
       if (events === undefined) {
-        events = {revision: 0, streams: new Set(), token: randomUUID()}
+        events = {session, streams: new Set(), token: randomUUID()}
         workspaces.set(session, events)
         paths.set(`/${events.token}`, events)
       }
@@ -147,7 +146,7 @@ export const createWorkspaceEvents = () => {
       if (address === null || typeof address === 'string') {
         throw new Error('Workspace event listener unavailable')
       }
-      return `http://127.0.0.1:${address.port}/${events.token}`
+      return `http://127.0.0.1:${address.port}/${events.token}${scoped ? '?scoped=1' : ''}`
     },
   }
 }

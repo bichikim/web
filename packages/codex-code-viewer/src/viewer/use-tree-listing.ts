@@ -19,6 +19,7 @@ interface UseTreeListingProps {
 }
 interface UseTreeListingResult {
   readonly incomplete: Accessor<boolean>
+  readonly loaded: (path: string) => boolean
   readonly node: (path: string) => FileTreeNode | undefined
   readonly pending: Accessor<boolean>
   readonly reload: () => Promise<void>
@@ -157,6 +158,10 @@ export const useTreeListing = (props: UseTreeListingProps): UseTreeListingResult
   onCleanup(() => controller?.abort())
   return {
     incomplete,
+    loaded: (path: string): boolean => {
+      tree()
+      return browse.loaded(path)
+    },
     node: (path: string): FileTreeNode | undefined => {
       tree()
       return current.node(path) ?? browse.node(path)

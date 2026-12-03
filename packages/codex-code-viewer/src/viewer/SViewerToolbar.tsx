@@ -18,6 +18,7 @@ interface SViewerToolbarProps {
     | 'find'
     | 'finding'
     | 'move'
+    | 'navigating'
     | 'opening'
     | 'refresh'
     | 'session'
@@ -88,7 +89,7 @@ export const SViewerToolbar = (props: SViewerToolbarProps) => {
           </STooltip>
         </>
       }
-      busy={props.viewer.opening() || props.viewer.busy()}
+      busy={props.viewer.opening() || props.viewer.navigating()}
       files={props.viewer.files()}
       finding={props.viewer.finding()}
       focusRequest={props.focusRequest}

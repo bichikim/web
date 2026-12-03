@@ -1,17 +1,47 @@
 import {afterEach, describe, expect, it, vi} from 'vitest'
 import {createWorkspaceEvents} from '../create-workspace-events'
+import {createWorkspaceNotifications} from '../create-workspace-notifications'
 
 const batch = {complete: true, directories: ['src'], directory: '', files: []}
 
 describe('createWorkspaceEvents', () => {
   const servers: ReturnType<typeof createWorkspaceEvents>[] = []
   const start = () => {
-    const server = createWorkspaceEvents()
+    const server = createWorkspaceEvents(createWorkspaceNotifications())
     servers.push(server)
     return server
   }
   afterEach(async () => {
     await Promise.all(servers.splice(0).map((server) => server.dispose()))
+  })
+  it('should send only the changes after the last event seen by a reconnecting viewer', async () => {
+    const notifications = createWorkspaceNotifications()
+    const server = createWorkspaceEvents(notifications)
+    servers.push(server)
+    notifications.watch('session')
+    const url = await server.watch('session', true)
+    notifications.changed('session', {
+      baseline: false,
+      paths: ['seen.txt'],
+      status: true,
+      tree: false,
+    })
+    notifications.changed('session', {
+      baseline: false,
+      paths: ['new.txt'],
+      status: true,
+      tree: true,
+    })
+    const response = await fetch(url, {headers: {'Last-Event-ID': '1'}})
+    const reader = response.body!.pipeThrough(new TextDecoderStream()).getReader()
+    try {
+      const {value} = await reader.read()
+      expect(value).toContain('id: 2')
+      expect(value).toContain('"paths":["new.txt"]')
+      expect(value).not.toContain('seen.txt')
+    } finally {
+      await reader.cancel()
+    }
   })
   it('should send early batches before a scan completes and close the response when done', async () => {
     const server = start()

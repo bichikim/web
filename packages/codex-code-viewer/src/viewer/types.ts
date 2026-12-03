@@ -1,4 +1,5 @@
 import type {ChangePreview, FileBaseline, WorkspaceChanges} from '../shared/change-contracts'
+import type {WorkspaceChange} from '../shared/workspace-update'
 import type {CallToolResult} from '@modelcontextprotocol/sdk/types.js'
 import type {
   CodeLocation,
@@ -190,7 +191,7 @@ export interface ViewerPort {
   subscribeLocale?(receive: (locale: string | undefined) => void): () => void
   watch?(
     session: string,
-    receive: () => void,
+    receive: (change?: WorkspaceChange) => void,
     report: (error: unknown) => void,
   ): Promise<() => Promise<void>>
   call(

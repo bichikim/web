@@ -2,7 +2,7 @@ import * as fs from 'node:fs'
 import * as asynchronous from 'node:fs/promises'
 import {EventEmitter} from 'node:events'
 import {tmpdir} from 'node:os'
-import {join} from 'node:path'
+import {basename, join} from 'node:path'
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
 import {createFileIndex} from '../create-file-index'
 
@@ -43,41 +43,109 @@ describe('createFileIndex', () => {
     vi.clearAllMocks()
     fs.rmSync(root, {force: true, recursive: true})
   })
-  it('should notify only for visible folder entries and the opened file without scanning', async () => {
-    const notify = vi.fn()
+  it('should distinguish tree changes from other visible paths without scanning', async () => {
+    const change = vi.fn()
     index.observe([''])
     index.open('src/main.ts')
-    const stop = index.subscribe(notify)
+    const stop = index.subscribeChanges(change)
     await scan([''])
     const reads = vi.mocked(asynchronous.readdir).mock.calls.length
     notifyChange('change', 'src/main.ts')
+    fs.writeFileSync(join(root, 'new.ts'), '')
     notifyChange('rename', 'new.ts')
     notifyChange('rename', 'src/unopened.ts')
     notifyChange('change', 'unopened.ts')
     notifyChange('change', 'node_modules/ignored.ts')
-    expect(notify).toHaveBeenCalledTimes(2)
+    expect(change.mock.calls.flat()).toEqual([
+      {event: 'change', path: 'src/main.ts', tree: false},
+      {event: 'rename', path: 'new.ts', tree: true},
+      {event: 'rename', path: 'src/unopened.ts', tree: false},
+      {event: 'change', path: 'unopened.ts', tree: false},
+    ])
     expect(asynchronous.readdir).toHaveBeenCalledTimes(reads)
     stop()
     notifyChange('change', 'src/main.ts')
-    expect(notify).toHaveBeenCalledTimes(2)
+    expect(change).toHaveBeenCalledTimes(4)
   })
-  it('should record closed source changes separately without updating the visible tree', () => {
-    const visible = vi.fn()
-    const changed = vi.fn()
-    index.subscribe(visible)
-    const stop = index.subscribeChanges(changed)
-    notifyChange('change', 'src/main.ts')
-    notifyChange('rename', 'src/new.ts')
-    notifyChange('change', 'node_modules/ignored.ts')
-    expect(visible).not.toHaveBeenCalled()
-    expect(changed.mock.calls.map(([change]) => change)).toEqual([
-      {event: 'change', path: 'src/main.ts'},
-      {event: 'rename', path: 'src/new.ts'},
+  it('should preserve tree listings when a rename event replaces a file without changing the entry', async () => {
+    index.observe(['src'])
+    await scan(['src'])
+    const change = vi.fn()
+    index.subscribeChanges(change)
+    fs.writeFileSync(join(root, 'replacement'), 'updated source')
+    fs.renameSync(join(root, 'replacement'), join(root, 'src/main.ts'))
+    notifyChange('rename', 'src/main.ts')
+    expect(change).toHaveBeenCalledExactlyOnceWith({
+      event: 'rename',
+      path: 'src/main.ts',
+      tree: false,
+    })
+  })
+  it('should scope additions and removals of a child named after the workspace', async () => {
+    const name = basename(root)
+    const path = join(root, name)
+    index.observe([''])
+    await scan([''])
+    const change = vi.fn()
+    index.subscribeChanges(change)
+
+    fs.mkdirSync(path)
+    notifyChange('change', name)
+    notifyChange('rename', name)
+    expect((await scan(['']))[0].directories).toContain(name)
+    notifyChange('change', name)
+    fs.rmdirSync(path)
+    notifyChange('rename', name)
+    expect((await scan(['']))[0].directories).not.toContain(name)
+    notifyChange('change', name)
+    expect(change.mock.calls.flat()).toEqual([
+      {event: 'rename', path: name, tree: true},
+      {event: 'rename', path: name, tree: true},
     ])
+  })
+  it('should report a root-wide change when the watched root itself is moved', () => {
+    const moved = `${root}-moved`
+    const change = vi.fn()
+    index.subscribeChanges(change)
+    fs.renameSync(root, moved)
+    try {
+      notifyChange('change', basename(root))
+      expect(change).toHaveBeenCalledExactlyOnceWith({event: 'change', path: null, tree: true})
+    } finally {
+      fs.renameSync(moved, root)
+    }
+  })
+  it('should rescan a same-name child folder replaced by another directory', async () => {
+    const name = basename(root)
+    const path = join(root, name)
+    fs.mkdirSync(path)
+    notifyChange('rename', name)
+    index.observe(['', name])
+    await scan(['', name])
+    const change = vi.fn()
+    index.subscribeChanges(change)
+    fs.renameSync(path, join(root, 'moved'))
+    fs.renameSync(join(root, 'src'), path)
+    notifyChange('change', name)
+    notifyChange('rename', name)
+    expect(change).toHaveBeenCalledExactlyOnceWith({event: 'rename', path: name, tree: true})
+    expect((await scan([name]))[0].files).toContainEqual({
+      openable: true,
+      path: `${name}/main.ts`,
+    })
+  })
+  it('should keep watching the opened file inside an excluded directory', () => {
+    const changed = vi.fn()
+    index.subscribeChanges(changed)
+    index.open('node_modules/selected.ts')
+    notifyChange('change', 'node_modules/selected.ts')
+    notifyChange('change', 'node_modules/ignored.ts')
+    expect(changed).toHaveBeenCalledExactlyOnceWith({
+      event: 'change',
+      path: 'node_modules/selected.ts',
+      tree: false,
+    })
     expect(asynchronous.readdir).not.toHaveBeenCalled()
-    stop()
-    notifyChange('change', 'src/main.ts')
-    expect(changed).toHaveBeenCalledTimes(2)
   })
   it('should read only requested directories and reuse unchanged expanded listings', async () => {
     const first = await scan([''])
@@ -209,13 +277,17 @@ describe('createFileIndex', () => {
     index.observe([''])
     await scan([''])
     const notify = vi.fn()
-    index.subscribe(notify)
+    index.subscribeChanges(notify)
     notifyChange('rename', 'target/deps/dependency.txt')
     notifyChange('rename', 'environment/lib/dependency.txt')
     expect(notify).not.toHaveBeenCalled()
     fs.rmSync(join(root, 'environment/pyvenv.cfg'))
     notifyChange('rename', 'environment/pyvenv.cfg')
-    expect(notify).toHaveBeenCalledOnce()
+    expect(notify).toHaveBeenCalledExactlyOnceWith({
+      event: 'rename',
+      path: 'environment/pyvenv.cfg',
+      tree: true,
+    })
     expect((await scan(['']))[0].directories).toContain('environment')
   })
   it('should deliver actual opened-file changes while gitignore remains unapplied', async () => {
@@ -228,7 +300,11 @@ describe('createFileIndex', () => {
     index.open('src/main.ts')
     let stop = () => {}
     const changed = new Promise<void>((resolve) => {
-      stop = index.subscribe(resolve)
+      stop = index.subscribeChanges(({path}) => {
+        if (path === 'src/main.ts' || path === null) {
+          resolve()
+        }
+      })
     })
     try {
       fs.writeFileSync(join(root, 'src/main.ts'), 'export const value = 2')

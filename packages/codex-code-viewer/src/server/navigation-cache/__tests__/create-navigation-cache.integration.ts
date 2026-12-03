@@ -39,7 +39,7 @@ describe('createNavigationCache integration', () => {
   const analyze = vi.fn()
   const changed = async (path: string, operation: () => void): Promise<void> => {
     operation()
-    notifyChange({event: 'rename', path})
+    notifyChange({event: 'rename', path, tree: false})
   }
   const query = async (request = input) =>
     sorted(
@@ -220,7 +220,7 @@ describe('createNavigationCache integration', () => {
     expect(await query()).toEqual(await fresh())
     expect(await query()).toHaveLength(4)
     expect(analyze).toHaveBeenCalledOnce()
-    notifyChange({event: 'rename', path: 'first.ts'})
+    notifyChange({event: 'rename', path: 'first.ts', tree: false})
     expect(await query()).toEqual(await fresh())
     expect(analyze).toHaveBeenCalledOnce()
     const reads = vi.mocked(readFile).mock.calls.length

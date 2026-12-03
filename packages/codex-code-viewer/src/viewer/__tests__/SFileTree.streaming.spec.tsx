@@ -80,6 +80,50 @@ describe('SFileTree streaming', () => {
     cleanup()
     vi.unstubAllGlobals()
   })
+  it('should expand a folder immediately and replace its skeleton with its files', async () => {
+    const {port, stream} = setup()
+    const initial = stream()
+    render(() => <SFileTree port={port} session={session} visible />)
+    const root = await initial
+    root.send(rootBatch)
+    root.finish()
+    const folder = await screen.findByRole('treeitem', {name: 'src'})
+    const expansion = stream()
+    folder.focus()
+    fireEvent.keyDown(folder, {key: 'ArrowRight'})
+    expect(folder).toHaveAttribute('aria-expanded', 'true')
+    expect(folder).toHaveAttribute('aria-busy', 'true')
+    expect(screen.getByText('불러오는 중…')).toHaveClass('sr-only')
+    fireEvent.keyDown(folder, {key: 'ArrowDown'})
+    expect(folder).toHaveFocus()
+
+    const expanded = await expansion
+    expanded.send(sourceBatch)
+    expanded.finish()
+    await screen.findByRole('treeitem', {name: 'main.ts'})
+    expect(screen.queryByRole('status')).toBeNull()
+    expect(folder).not.toHaveAttribute('aria-busy')
+    expect(folder).toHaveFocus()
+  })
+
+  it('should show an empty folder only after its listing is complete', async () => {
+    const {port, stream} = setup()
+    const initial = stream()
+    render(() => <SFileTree port={port} session={session} visible />)
+    const root = await initial
+    root.send(rootBatch)
+    root.finish()
+    const folder = await screen.findByRole('treeitem', {name: 'src'})
+    const expansion = stream()
+    fireEvent.click(folder)
+    expect(screen.getByRole('status')).toHaveTextContent('불러오는 중…')
+    const expanded = await expansion
+    expanded.send({...sourceBatch, files: []})
+    expanded.finish()
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('빈 폴더'))
+    fireEvent.click(folder)
+    expect(screen.queryByRole('status')).toBeNull()
+  })
   it('should retain unchanged branches when the server sends only the changed directory', async () => {
     const {port, stream} = setup()
     const [revision, setRevision] = createSignal(0)

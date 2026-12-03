@@ -35,7 +35,7 @@ export const SViewerDocument = (props: SViewerDocumentProps) => {
   const changes = useDocumentChanges({
     onError: (error) => props.viewer.reportError(error),
     port: untrack(() => props.port),
-    revision: () => props.viewer.workspaceRevision(),
+    revision: () => props.viewer.baselineRevision(),
     session: () => props.viewer.session(),
     source: () => props.viewer.editing.source(),
   })

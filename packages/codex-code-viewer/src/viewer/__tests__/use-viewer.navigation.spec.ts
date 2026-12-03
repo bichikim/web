@@ -108,6 +108,33 @@ describe('useViewer navigation', () => {
     expect(viewer.address()).toBe('main.tsx:1:1')
   })
 
+  it('should check metadata without reading the body when the file has not changed', async () => {
+    const port = createPort()
+    port.start = async (receive) => {
+      receive({...initial, document: {...initial.document, fileRevision: 'before'}})
+      return () => {}
+    }
+    const viewer = mount(port)
+    vi.mocked(port.call).mockResolvedValueOnce({
+      content: [],
+      structuredContent: {revision: 'before'},
+    })
+    await viewer.refresh('check')
+    expect(port.call).toHaveBeenCalledExactlyOnceWith('code.file-revision', {
+      path: 'main.tsx',
+      session: initial.session,
+    })
+    vi.mocked(port.call).mockResolvedValueOnce({
+      content: [],
+      structuredContent: {revision: 'after'},
+    })
+    await viewer.refresh('check')
+    expect(port.call).toHaveBeenLastCalledWith(
+      'code.read',
+      expect.objectContaining({path: 'main.tsx'}),
+    )
+  })
+
   it.each([
     {changed: false, path: 'editor.tsx', revision: 'main.tsx'},
     {changed: true, path: 'main.tsx', revision: 'updated'},
@@ -169,6 +196,28 @@ describe('useViewer navigation', () => {
     await refresh
     expect(viewer.selection()).toMatchObject({endLine: 8, line: 5})
     expect(viewer.address()).toBe('main.tsx:5:1-8:1')
+  })
+
+  it('should keep navigation available during a refresh and ignore the superseded document', async () => {
+    const port = createPort()
+    const pendingRefresh = Promise.withResolvers<CallToolResult>()
+    const pendingNavigation = Promise.withResolvers<CallToolResult>()
+    vi.mocked(port.call)
+      .mockReturnValueOnce(pendingRefresh.promise)
+      .mockReturnValueOnce(pendingNavigation.promise)
+    const viewer = mount(port)
+    const refresh = viewer.refresh()
+    expect(viewer.navigating()).toBe(false)
+
+    const navigation = viewer.go(document('editor.tsx').location)
+    expect(viewer.navigating()).toBe(true)
+    pendingNavigation.resolve(result('editor.tsx'))
+    await navigation
+    pendingRefresh.resolve(result('main.tsx'))
+    await refresh
+
+    expect(viewer.navigating()).toBe(false)
+    expect(viewer.session()?.document.location.path).toBe('editor.tsx')
   })
 
   it('should reset the selection on file navigation and retain it on failure', async () => {
