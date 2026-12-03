@@ -15,28 +15,41 @@ async function navigateToHash(page: Page, hash: string): Promise<void> {
   )
 }
 
-test('the browser can create a room and show the opponent invitation', async ({page}) => {
-  await page.goto('/')
-  await page.getByRole('button', {name: '대결방 만들기'}).click()
-  await expect(page).toHaveURL(/\?room=[A-Z2-9]{6}$/u)
-  await expect(page.getByRole('button', {name: '상대 참전 링크 복사'})).toBeVisible()
-  await expect(page.getByText('상대의 참가를 기다리는 중')).toBeVisible()
-})
-
-test('a room code opens public observation and an invitation opens the player seat', async ({
+test('a browser-created room supports public observation and invitation entry', async ({
+  context,
   page,
   request,
 }) => {
-  const {links, wizard} = await createRoom(request)
-  await page.goto(`/?room=${wizard.code}`)
-  await expect(page.getByText('참전하려면 받은 초대 링크를 여세요.')).toBeVisible()
-  await page.getByRole('button', {name: '관전하기'}).click()
-  await expect(page.getByRole('heading', {name: '관전 중'})).toBeVisible()
-  await expect(page.getByText('플레이어 참가 대기 중')).toBeVisible()
+  await page.goto('/')
+  const opening = page.waitForResponse(
+    (response) =>
+      new URL(response.url()).pathname === '/api/rooms' && response.request().method() === 'POST',
+  )
+  await page.getByRole('button', {name: '대결방 만들기'}).click()
+  const created = await opening
+  expect(created.status()).toBe(201)
+  const host: RoomTicket = await created.json()
+  await expect(page).toHaveURL(/\?room=[A-Z2-9]{6}$/u)
+  await expect(page.getByRole('button', {name: '상대 참전 링크 복사'})).toBeVisible()
+  await expect(page.getByText('상대의 참가를 기다리는 중')).toBeVisible()
 
-  await page.goto(links.invitationPath)
-  await expect(page.getByRole('region', {name: '결투 전장'})).toBeVisible()
-  await expect(page.getByRole('heading', {name: '관전 중'})).toHaveCount(0)
+  const links = await request.get(`/api/rooms/${host.code}/links`, {headers: seatHeaders(host)})
+  await expect(links).toBeOK()
+  const {invitationPath}: RoomLinks = await links.json()
+  if (invitationPath === undefined) {
+    throw new Error('The created room is missing its opponent invitation.')
+  }
+
+  const visitor = await context.newPage()
+  await visitor.goto(`/?room=${host.code}`)
+  await expect(visitor.getByText('참전하려면 받은 초대 링크를 여세요.')).toBeVisible()
+  await visitor.getByRole('button', {name: '관전하기'}).click()
+  await expect(visitor.getByRole('heading', {name: '관전 중'})).toBeVisible()
+  await expect(visitor.getByText('플레이어 참가 대기 중')).toBeVisible()
+
+  await visitor.goto(invitationPath)
+  await expect(visitor.getByRole('region', {name: '결투 전장'})).toBeVisible()
+  await expect(visitor.getByRole('heading', {name: '관전 중'})).toHaveCount(0)
 })
 
 test('a replacement participant link opens while the earlier claim is pending', async ({
