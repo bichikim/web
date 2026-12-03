@@ -159,7 +159,7 @@ test('applies a nested Luau module update within the same page', async ({page}) 
   const update = new Promise<void>((resolve) => {
     releaseUpdate = resolve
   })
-  let message = 'first version'
+  let moduleSource = 'return function() return "first version" end'
   await page.route('**/assets/luau-modules.json', (route) => route.fulfill({json: [path]}))
   await page.route('**/assets/frames.luau', (route) =>
     route.fulfill({
@@ -169,7 +169,7 @@ test('applies a nested Luau module update within the same page', async ({page}) 
   )
   await page.route(`**/assets/${path}`, (route) =>
     route.fulfill({
-      body: `return function() return ${JSON.stringify(message)} end`,
+      body: moduleSource,
       contentType: 'text/plain',
     }),
   )
@@ -188,9 +188,9 @@ test('applies a nested Luau module update within the same page', async ({page}) 
     page.on('framenavigated', () => {
       navigations += 1
     })
-    message = 'new module version'
+    moduleSource = 'return function() return "new module version" end'
     releaseUpdate?.()
-    await expect(status).toHaveText(message)
+    await expect(status).toHaveText('new module version')
     await expect(page.locator('#error')).toBeHidden()
     expect(navigations).toBe(0)
   } finally {
