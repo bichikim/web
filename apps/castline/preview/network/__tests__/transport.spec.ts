@@ -1,5 +1,11 @@
 import {describe, expect, it} from 'vitest'
-import {allowsRoomOrigin, allowsRoomTransport, callerNetwork, requireTlsForBind} from '../transport'
+import {
+  allowsRoomOrigin,
+  allowsRoomTransport,
+  callerNetwork,
+  requireTlsForBind,
+  roomHostPolicy,
+} from '../transport'
 
 describe('room transport', () => {
   it.each([
@@ -33,6 +39,25 @@ describe('room transport', () => {
     expect(allowsRoomOrigin({host, origin: 'null'}, socket)).toBe(false)
     expect(allowsRoomOrigin({origin: 'https://castline.example'}, socket)).toBe(false)
     expect(allowsRoomOrigin({host}, socket)).toBe(true)
+  })
+
+  it('should allow a configured HTTPS host and the interface address', () => {
+    const allowsHost = roomHostPolicy([' Castline.Example '])
+    const socket = {encrypted: true, localAddress: '::ffff:192.0.2.10'}
+    expect(allowsHost('CASTLINE.example:8443', socket)).toBe(true)
+    expect(allowsHost('192.0.2.10:8443', socket)).toBe(true)
+    expect(allowsHost('unconfigured.example:8443', socket)).toBe(false)
+    expect(allowsHost('192.0.2.11:8443', socket)).toBe(false)
+  })
+
+  it('should validate an HTTP authority before matching a loopback host', () => {
+    const allowsHost = roomHostPolicy([])
+    const socket = {localAddress: '::1'}
+    expect(allowsHost('[0:0:0:0:0:0:0:1]:4197', socket)).toBe(true)
+    expect(allowsHost('localhost.:4197', socket)).toBe(true)
+    expect(allowsHost('localhost:99999', socket)).toBe(false)
+    expect(allowsHost('localhost/', socket)).toBe(false)
+    expect(allowsHost(undefined, socket)).toBe(false)
   })
 
   it('should allow TLS and loopback sockets and reject external plaintext', () => {

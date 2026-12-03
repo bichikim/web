@@ -15,7 +15,8 @@ const root = resolve(process.argv[2] ?? 'apps/castline/preview/dist/web')
 const host = process.env.CASTLINE_HOST ?? '127.0.0.1'
 const port = Number(process.env.CASTLINE_PORT ?? 4197)
 const resources = new HostResourceBudget()
-const rooms = createRoomHandler(new URL(import.meta.url), resources)
+const hostNames = [host, ...(process.env.CASTLINE_MCP_HOSTS?.split(',') ?? [])]
+const rooms = createRoomHandler(new URL(import.meta.url), resources, {hostNames})
 const staticFiles = createStaticFiles(root, resources)
 
 if (isMainThread) {

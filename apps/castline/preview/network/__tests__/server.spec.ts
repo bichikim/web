@@ -2,23 +2,37 @@
 import {IncomingMessage, ServerResponse} from 'node:http'
 import {Socket} from 'node:net'
 import {describe, expect, it, vi} from 'vitest'
-import {createRoomHandler, roomPlugin} from '../server'
+import {createRoomHandler} from '../server'
 
 const workerEntry = new URL('../../tactics/server-thread.ts', import.meta.url)
 
 function requestPair() {
-  const request = new IncomingMessage(new Socket())
+  const socket = new Socket()
+  Object.defineProperty(socket, 'localAddress', {value: '127.0.0.1'})
+  const request = new IncomingMessage(socket)
+  request.headers.host = 'localhost'
   request.url = '/ordinary'
   return {request, response: new ServerResponse(request)}
 }
 
-type Middleware = (
-  request: IncomingMessage,
-  response: ServerResponse,
-  next: (error?: unknown) => void,
-) => void
-
 describe('Castline request handling', () => {
+  it('should serve the local guide only for an allowed host name', async () => {
+    const handle = createRoomHandler(workerEntry)
+    const guide = async (host: string) => {
+      const socket = new Socket()
+      Object.defineProperty(socket, 'localAddress', {value: '127.0.0.1'})
+      const request = new IncomingMessage(socket)
+      request.method = 'GET'
+      request.url = '/agent.md'
+      request.headers.host = host
+      const response = new ServerResponse(request)
+      await handle(request, response)
+      return response.statusCode
+    }
+    expect(await guide('unconfigured.example:4197')).toBe(403)
+    expect(await guide('localhost:4197')).toBe(200)
+  })
+
   it('should share the room creation limit between addresses in the same IPv6 network', async () => {
     const handle = createRoomHandler(workerEntry)
     const createRoom = async (remoteAddress: string) => {
@@ -30,6 +44,7 @@ describe('Castline request handling', () => {
       const request = new IncomingMessage(socket)
       request.method = 'POST'
       request.url = '/api/rooms'
+      request.headers.host = '[::1]'
       request.headers['content-type'] = 'application/json'
       request.push('{}')
       request.push(null)
@@ -53,28 +68,6 @@ describe('Castline request handling', () => {
       await expect(handle(request, response)).resolves.toBe(true)
       expect(response.statusCode).toBe(400)
       expect(response.writableEnded).toBe(true)
-    } finally {
-      parser.mockRestore()
-    }
-  })
-
-  it('should forward an unexpected handler error to the Vite error middleware', async () => {
-    const plugin = roomPlugin(workerEntry)
-    const use = vi.fn<(middleware: Middleware) => void>()
-    if (typeof plugin.configureServer !== 'function') {
-      throw new Error('Expected a Vite configureServer hook.')
-    }
-    Reflect.apply(plugin.configureServer, null, [{middlewares: {use}}])
-    const [[middleware]] = use.mock.calls
-    const {request, response} = requestPair()
-    const handled = Promise.withResolvers<unknown>()
-    const reason = new Error('Unexpected request processing failure')
-    const parser = vi.spyOn(URL, 'parse').mockImplementationOnce(() => {
-      throw reason
-    })
-    try {
-      middleware(request, response, handled.resolve)
-      await expect(handled.promise).resolves.toBe(reason)
     } finally {
       parser.mockRestore()
     }

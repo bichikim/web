@@ -5,6 +5,7 @@ const HTTP_FORBIDDEN = 403
 const HTTP_UNSUPPORTED_MEDIA_TYPE = 415
 const IPV6_FIELDS = 8
 const IPV6_CALLER_PREFIX_FIELDS = 4
+const HOST_AUTHORITY = /^(?:\[[0-9a-f:.]+\]|[a-z0-9][a-z0-9.-]*)(?::[0-9]+)?$/iu
 
 export const jsonHeaders = {
   'cache-control': 'no-store',
@@ -25,10 +26,9 @@ export function callerNetwork(address: string | undefined): string {
   if (address === undefined || !isIPv6(address)) {
     return address ?? ''
   }
-  const {address: canonical} = new SocketAddress({address, family: 'ipv6'})
-  const mappedIPv4 = canonical.replace(/^::ffff:/u, '')
-  if (isIPv4(mappedIPv4)) {
-    return mappedIPv4
+  const canonical = socketHostName(address)
+  if (isIPv4(canonical)) {
+    return canonical
   }
 
   const [start, end] = canonical.split('::')
@@ -56,6 +56,46 @@ export function requireTlsForBind(host: string, configured: boolean): void {
 interface RoomSocket {
   readonly localAddress?: string
   readonly encrypted?: boolean
+}
+
+function hostName(authority: string): string | undefined {
+  if (!HOST_AUTHORITY.test(authority)) {
+    return undefined
+  }
+  const name = URL.parse(`http://${authority}`)?.hostname
+  if (name?.startsWith('[')) {
+    return socketHostName(name.slice(1, -1))
+  }
+  return name?.replace(/\.$/u, '')
+}
+
+function socketHostName(address: string): string {
+  if (!isIPv6(address)) {
+    return address
+  }
+  const {address: canonical} = new SocketAddress({address, family: 'ipv6'})
+  return canonical.replace(/^::ffff:(?=[0-9]+\.)/u, '')
+}
+
+export function roomHostPolicy(hostNames: readonly string[]) {
+  const allowed = new Set(
+    hostNames.map((value) => {
+      const name = value.trim()
+      return isIPv6(name) ? socketHostName(name) : hostName(name)
+    }),
+  )
+  return (authority: string | undefined, socket: RoomSocket): boolean => {
+    const name = authority === undefined ? undefined : hostName(authority)
+    if (name === undefined) {
+      return false
+    }
+    const local = socket.localAddress
+    return (
+      allowed.has(name) ||
+      (local !== undefined && name === socketHostName(local)) ||
+      (loopback(local) && (name === 'localhost' || loopback(name)))
+    )
+  }
 }
 
 export function allowsRoomTransport(socket: RoomSocket): boolean {

@@ -1,6 +1,5 @@
 /* eslint-disable no-magic-numbers -- Standard HTTP statuses and limits for accountless rooms. */
 import {type IncomingMessage, type ServerResponse} from 'node:http'
-import {type Plugin, type PreviewServer, type ViteDevServer} from 'vite'
 import {createDuel} from '../duel/resolve-phase'
 import {serveGuide} from './agent-guide'
 import {AGENT_IDLE_MS} from './agent-presence'
@@ -28,7 +27,13 @@ import {
 import {RoomStreamLimits} from './room-stream-limits'
 import {RoomWaits} from './room-waits'
 import {Rooms} from './rooms'
-import {allowsRoomTransport, callerNetwork, json, roomMutationIssue} from './transport'
+import {
+  allowsRoomTransport,
+  callerNetwork,
+  json,
+  roomHostPolicy,
+  roomMutationIssue,
+} from './transport'
 import {type Room} from './types'
 
 const maxBody = 12_000
@@ -516,11 +521,17 @@ async function serveRoom(
   return true
 }
 
+interface RoomHandlerOptions {
+  readonly hostNames?: readonly string[]
+  readonly readTime?: () => number
+}
+
 export function createRoomHandler(
   workerEntry: URL,
   resources = new HostResourceBudget(),
-  readTime?: () => number,
+  {hostNames = [], readTime}: RoomHandlerOptions = {},
 ) {
+  const allowsHost = roomHostPolicy(hostNames)
   const rooms = new Rooms(readTime)
   const placeOrder = createOrderPlacement(rooms, workerEntry)
   const admission = new SeatAdmission(rooms)
@@ -573,25 +584,10 @@ export function createRoomHandler(
       json(response, 400, {message: '올바른 요청 URL을 입력하세요.'})
       return true
     }
+    if (!allowsHost(request.headers.host, request.socket)) {
+      json(response, 403, {message: 'Castline 서버에 설정된 호스트 이름을 사용하세요.'})
+      return true
+    }
     return route(request, response, url)
   }
-}
-
-export function roomPlugin(workerEntry: URL): Plugin {
-  const handle = createRoomHandler(workerEntry)
-  function install(server: ViteDevServer | PreviewServer): void {
-    server.middlewares.use(async (request, response, next) => {
-      let handled: boolean
-      try {
-        handled = await handle(request, response)
-      } catch (error) {
-        next(error)
-        return
-      }
-      if (!handled) {
-        next()
-      }
-    })
-  }
-  return {configurePreviewServer: install, configureServer: install, name: 'castline-rooms'}
 }

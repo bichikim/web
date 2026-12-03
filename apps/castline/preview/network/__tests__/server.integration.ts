@@ -27,7 +27,7 @@ async function startServer(
   const handle = createRoomHandler(
     new URL('../../tactics/server-thread.ts', import.meta.url),
     resources,
-    readTime,
+    {readTime},
   )
   const server = createServer((request, response) => {
     void handle(request, response)

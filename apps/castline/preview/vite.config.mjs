@@ -2,7 +2,7 @@ import solid from '@solidjs/vite-plugin'
 import {fileURLToPath} from 'node:url'
 import {presetWind3} from 'unocss'
 import UnoCSS from 'unocss/vite'
-import {roomPlugin} from './network/server.ts'
+import {roomPlugin} from './network/room-plugin.ts'
 import {sameOriginFrameHeaders} from './network/transport.ts'
 
 export default {
