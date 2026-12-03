@@ -14,6 +14,7 @@ import {createGpuClock} from './create-clock'
 import {createWgpuPicker} from './create-picker'
 import {describeMeshes} from './describe-meshes'
 import {loadTextureImage} from '../../internal/load-texture-image'
+import {preparedTexture} from '../../internal/prepared-document'
 import {packDisplay} from './display'
 
 interface NativeRendererResources {
@@ -191,15 +192,18 @@ export const createNativeRenderer = async (
   const frames = createGpuFrameStore(options.document)
   const view = createGpuView(options, frames.document)
   const sources = [...new Set(options.document.parts.map((part) => part.texture.src))]
+  const textures = sources.map((source) => preparedTexture(options.document, source) ?? source)
   const images = new Map(
     await Promise.all(
-      sources.map(async (source) => [source, await loadTextureImage(source)] as const),
+      sources.map(
+        async (source, index) => [source, await loadTextureImage(textures[index]!)] as const,
+      ),
     ),
   )
   const surface = await backend.open({
     ...view.pixels(),
     metadata: describeMeshes(options.document, sources),
-    textures: sources,
+    textures,
   })
   return attachNativeRenderer(options, {
     frames,

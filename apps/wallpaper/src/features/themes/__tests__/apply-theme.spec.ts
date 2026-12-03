@@ -39,16 +39,18 @@ beforeEach(() => {
 })
 
 describe('applyTheme', () => {
-  it('should apply and restore a background without replacing any widgets', async () => {
-    const background = {mode: 'website', url: 'https://example.com/'} as const
-    const undo = await apply({...manifest, background})
-    expect(repositories.settings.save).toHaveBeenCalledWith({...wallpaper, content: background})
+  it.each([{mode: 'website', url: 'https://example.com/'}, {mode: 'none'}] as const)(
+    'should apply and restore a $mode background without replacing any widgets',
+    async (background) => {
+      const undo = await apply({...manifest, background})
+      expect(repositories.settings.save).toHaveBeenCalledWith({...wallpaper, content: background})
 
-    await undo()
-    expect(repositories.settings.save).toHaveBeenLastCalledWith(wallpaper)
-    expect(repositories.library.read).not.toHaveBeenCalled()
-    expect(repositories.library.replaceWidgets).not.toHaveBeenCalled()
-  })
+      await undo()
+      expect(repositories.settings.save).toHaveBeenLastCalledWith(wallpaper)
+      expect(repositories.library.read).not.toHaveBeenCalled()
+      expect(repositories.library.replaceWidgets).not.toHaveBeenCalled()
+    },
+  )
 
   it('should apply and restore selected-screen widgets without writing any background', async () => {
     const undo = await apply({

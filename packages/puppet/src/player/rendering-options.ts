@@ -15,9 +15,19 @@ export interface FrameAlphaSample extends FrameAlphaSize {
   readonly data: Uint8Array
 }
 
+export interface FrameAlphaRequest extends FrameAlphaSize {
+  /** When supplied, the native host owns the hit mask for this region generation. */
+  readonly nativeMask?: {
+    /** Associates the capture with the host's current input region. */
+    readonly generation: number
+    /** Also deliver pixels to the caller, such as for a loading silhouette. */
+    readonly returnPixels: boolean
+  }
+}
+
 export interface PlayerAlphaCapture {
   /** Called when wgpu submits a frame and no capture is pending. Omit a size to skip it. */
-  readonly requestSize: () => FrameAlphaSize | undefined
+  readonly requestSize: () => FrameAlphaRequest | undefined
   /** Receives a completed capture independently of color frame presentation. */
   readonly onSample: (sample: FrameAlphaSample) => void
   /** Receives a capture failure without invalidating the displayed frame. */
@@ -25,6 +35,11 @@ export interface PlayerAlphaCapture {
 }
 
 export interface PlayerRenderingOptions {
+  /**
+   * Geometry evaluation for buffered browser wgpu playback. Auto uses the rendering device
+   * when supported. CPU deforms meshes in the playback Worker while drawing on the GPU.
+   */
+  readonly geometryEvaluation?: 'auto' | 'cpu'
   /**
    * Presentation for browser wgpu. Auto (the default) submits ready bitmaps without transferring
    * the canvas. An explicit choice fixes the presentation mode when browser wgpu is used.

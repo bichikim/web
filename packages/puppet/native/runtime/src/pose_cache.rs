@@ -1,8 +1,8 @@
 //! Player-local grid samplers. Immutable keyforms stay in the model; only dependencies,
 //! interpolation weights and the coordinates actually requested by geometry are retained.
 use crate::{
-    apply::PosedScene, deform::PosedDeformer, grid_keyform::GridSample, keyform::KeyformSample,
-    model::Model,
+    apply::PosedScene, deform::PosedDeformer, geometry::Vec2, grid_keyform::GridSample,
+    keyform::KeyformSample, model::Model,
 };
 #[cfg(feature = "parallel")]
 use rayon::prelude::*;
@@ -20,7 +20,8 @@ struct GridPose {
     previous: Vec<u64>,
     revision: u64,
     bindings: Vec<GridBinding>,
-    coordinates: Vec<Cell<(u64, f64)>>,
+    points: Vec<Cell<(u64, Vec2)>>,
+    complete: Cell<Option<u64>>,
 }
 impl GridPose {
     fn new(model: &Model, index: usize) -> Option<Self> {
@@ -65,7 +66,8 @@ impl GridPose {
                     weight: 1.0,
                 })
                 .collect(),
-            coordinates: vec![Cell::new((0, 0.0)); compiled.node.shape.control_points.len()],
+            points: vec![Cell::new((0, Vec2::ZERO)); compiled.node.shape.control_points.len() / 2],
+            complete: Cell::new(None),
         })
     }
     fn prepare(&mut self, model: &Model, values: &[f64]) {
@@ -121,7 +123,7 @@ impl GridPose {
             .collect();
         GridView {
             pose: self,
-            rest,
+            rest: rest.as_chunks::<2>().0,
             bindings,
         }
     }
@@ -130,25 +132,67 @@ impl GridPose {
 #[derive(Clone)]
 pub(crate) struct GridView<'a> {
     pose: &'a GridPose,
-    rest: &'a [f64],
+    rest: &'a [[f64; 2]],
     bindings: Vec<(crate::grid_keyform::GridCoordinates<'a>, f64)>,
 }
 impl GridView<'_> {
+    pub(crate) fn coordinate_count(&self) -> usize {
+        self.rest.as_flattened().len()
+    }
+
     #[inline]
     pub(crate) fn coordinate(&self, axis: usize) -> f64 {
-        let cached = self.pose.coordinates[axis].get();
-        if cached.0 == self.pose.revision {
-            return cached.1;
+        let point = self.point(axis / 2);
+        [point.x, point.y][axis % 2]
+    }
+
+    #[inline]
+    pub(crate) fn point(&self, index: usize) -> Vec2 {
+        let slot = &self.pose.points[index];
+        let (revision, point) = slot.get();
+        if revision == self.pose.revision {
+            return point;
         }
-        let rest = self.rest[axis];
-        let value = self
-            .bindings
+        let point = self.blend_point(index, self.rest[index].into());
+        slot.set((self.pose.revision, point));
+        point
+    }
+
+    #[inline]
+    fn blend_point(&self, index: usize, rest: Vec2) -> Vec2 {
+        self.bindings
             .iter()
             .fold(rest, |current, (channels, weight)| {
-                current + (channels.coordinate(axis, rest) - rest) * weight
-            });
-        self.pose.coordinates[axis].set((self.pose.revision, value));
-        value
+                current + (channels.point(index, rest) - rest) * *weight
+            })
+    }
+
+    pub(crate) fn map_points(&self, map: impl Fn(Vec2) -> Vec2) -> Vec<Vec2> {
+        let revision = self.pose.revision;
+        if self.bindings.is_empty() {
+            return self.rest.iter().map(|&pair| map(pair.into())).collect();
+        }
+        if self.pose.complete.get() == Some(revision) {
+            return self
+                .pose
+                .points
+                .iter()
+                .map(|slot| map(slot.get().1))
+                .collect();
+        }
+        let points = self
+            .rest
+            .iter()
+            .zip(&self.pose.points)
+            .enumerate()
+            .map(|(index, (&rest, slot))| {
+                let point = self.blend_point(index, rest.into());
+                slot.set((revision, point));
+                map(point)
+            })
+            .collect();
+        self.pose.complete.set(Some(revision));
+        points
     }
 }
 
@@ -222,11 +266,11 @@ mod tests {
         posed.at(0).transform(Vec2::new(0.1, 0.2), None);
         let grid = cache.grids[0].as_ref().unwrap();
         assert_eq!(
-            grid.coordinates
+            grid.points
                 .iter()
                 .filter(|p| p.get().0 == grid.revision)
                 .count(),
-            8
+            4
         );
         let revision = grid.revision;
         drop(posed);
@@ -251,6 +295,18 @@ mod tests {
             for index in 0..posed.len() {
                 let actual = posed.at(index);
                 let expected = reference.at(index);
+                assert_eq!(actual.control_points.len(), expected.control_points.len());
+                let expected_points = expected.control_points.chunks_exact(2);
+                for _ in 0..2 {
+                    let actual_points = actual.control_points.map_points(|point| point);
+                    assert_eq!(actual_points.len(), expected_points.len());
+                    for (point, pair) in actual_points.iter().zip(expected_points.clone()) {
+                        assert_eq!(
+                            [point.x.to_bits(), point.y.to_bits()],
+                            [pair[0].to_bits(), pair[1].to_bits()]
+                        );
+                    }
+                }
                 for i in 0..expected.control_points.len() {
                     assert_eq!(
                         actual.control_points.at(i).to_bits(),
@@ -283,12 +339,25 @@ mod tests {
             let reference = model.pose_scene(&values);
             let mut actual = vec![vec![-0.5, 0.2, 0.1, 0.2, 1.5, 1.7]];
             let mut expected = actual.clone();
-            crate::apply::apply_scene_deformers(&model, &posed, &mut geometry, &mut actual, None);
-            crate::apply::apply_scene_deformers(
+            let execution = || {
+                crate::apply::GeometryExecution::Cpu(
+                    crate::deform::parent::CpuGridPreparation::OnDemand,
+                )
+            };
+            crate::apply::apply_scene_geometry(
+                &model,
+                &posed,
+                &mut geometry,
+                &mut actual,
+                execution(),
+                None,
+            );
+            crate::apply::apply_scene_geometry(
                 &model,
                 &reference,
                 &mut GeometryCache::default(),
                 &mut expected,
+                execution(),
                 None,
             );
             assert_eq!(actual, expected);

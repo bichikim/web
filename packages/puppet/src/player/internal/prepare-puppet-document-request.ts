@@ -9,6 +9,7 @@ interface PreparePuppetDocumentValueRequest {
 }
 
 interface PreparePuppetDocumentBlobRequest {
+  readonly binaryTextures?: true
   readonly source: Blob
   readonly type: 'blob'
 }

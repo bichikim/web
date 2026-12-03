@@ -6,6 +6,8 @@ export interface HitMask {
 export interface HitRegion {
   readonly interactive: boolean
   readonly mask: HitMask | null
+  /** Identifies the active Metal capture generation when the Mac app owns the mask. */
+  readonly nativeAlpha?: number
   /** Whether the surface is ready to receive input; omitted, ordinary regions are ready. */
   readonly ready?: boolean
 }

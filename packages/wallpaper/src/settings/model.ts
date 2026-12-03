@@ -70,7 +70,15 @@ export interface AlbumWallpaper {
   readonly transition: TransitionEffect | 'random'
 }
 
-export type WallpaperContent = PuppetWallpaper | WebsiteWallpaper | AlbumWallpaper
+export interface DisabledWallpaper {
+  readonly mode: 'none'
+}
+
+export type WallpaperContent =
+  | PuppetWallpaper
+  | WebsiteWallpaper
+  | AlbumWallpaper
+  | DisabledWallpaper
 
 export interface MonitorWallpaper {
   readonly monitorId: string
@@ -85,6 +93,7 @@ export const interactionSettingsSchema: z.ZodType<InteractionSettings> = z.objec
 })
 
 export const wallpaperContentSchema: z.ZodType<WallpaperContent> = z.discriminatedUnion('mode', [
+  z.object({mode: z.literal('none')}),
   z.object({
     assetId: z.string().min(1).nullable(),
     fit: z.enum(['contain', 'cover']).optional(),

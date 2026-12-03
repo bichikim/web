@@ -230,6 +230,7 @@ impl WorkerRuntime {
                 }
                 player.render_geometry_only =
                     request["renderGeometryOnly"] == true && player.model.layers.is_empty();
+                player.maximum_frame_rate = request["maximumFrameRate"].as_f64();
                 checkpoint::restore_frame_input(
                     player,
                     self.checkpoint_id,

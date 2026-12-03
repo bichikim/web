@@ -32,6 +32,7 @@ pub(super) struct Source {
 }
 pub(super) struct Mask {
     pub(super) bounds: [u32; 4],
+    pub(super) depth: usize,
     pub(super) sources: Vec<Source>,
     pub(super) target: Option<Target>,
     pub(super) vertices: Vec<u32>,
@@ -54,7 +55,7 @@ pub(super) fn collect_mask(
     if let Some(index) = cache.get(&key) {
         return Some(*index);
     }
-    let sources = value["sources"]
+    let sources: Vec<Source> = value["sources"]
         .as_array()
         .unwrap()
         .iter()
@@ -64,8 +65,15 @@ pub(super) fn collect_mask(
             inverted: source["invertedMask"].as_bool().unwrap_or(false),
         })
         .collect();
+    let depth = sources
+        .iter()
+        .filter_map(|source| source.mask)
+        .map(|child| masks[child].depth + 1)
+        .max()
+        .unwrap_or_default();
     let index = masks.len();
     masks.push(Mask {
+        depth,
         sources,
         target: None,
         bounds: [0, 0, 1, 1],

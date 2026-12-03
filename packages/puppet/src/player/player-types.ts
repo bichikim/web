@@ -164,6 +164,8 @@ export interface PlayerCreationOptions {
   readonly fit?: PuppetFit
   /** Enables up to three predicted frames; omitted, retain the original synchronous rendering path. */
   readonly buffering?: boolean
+  /** Maximum animation frames per second. Omitted, follow display cadence and allow predictions. */
+  readonly maximumFrameRate?: number
   /** Rust playback evaluates rendered parts and their mask and Glue dependencies in scenes without offscreen layers. Omitted, evaluates all parts. */
   readonly renderGeometryOnly?: boolean
   /** Numeric playback runtime when buffering is enabled; omitted, retain JavaScript orchestration. */

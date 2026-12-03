@@ -2,6 +2,7 @@ import {limitAsync} from 'es-toolkit/promise'
 import type {CreatePlayerRendererOptions} from '../create-player-renderer'
 import {describeMeshes} from './describe-meshes'
 import {loadTextureImage} from '../../internal/load-texture-image'
+import {preparedTexture} from '../../internal/prepared-document'
 import {createGpuClient} from './create-client'
 
 const convertTextures = (images: readonly HTMLImageElement[]): Promise<ImageBitmap[]> => {
@@ -44,7 +45,9 @@ export const createGpuResources = async (
   const client = createGpuClient(options.alphaCapture, direct ? 'direct' : 'bitmap')
   const load = limitAsync(loadTextureImage, concurrency)
   const prepareTextures = async () => {
-    const decoded = await Promise.all(sources.map(load))
+    const decoded = await Promise.all(
+      sources.map((source) => load(preparedTexture(document, source) ?? source)),
+    )
     return {decoded, textures: await convertTextures(decoded)}
   }
   let prepared: Awaited<ReturnType<typeof prepareTextures>> | undefined

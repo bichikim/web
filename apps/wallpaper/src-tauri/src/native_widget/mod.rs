@@ -1,4 +1,4 @@
-//! The widget WebView owns input and settings. Its platform layer owns only drawing.
+//! The widget WebView owns settings. The platform layer presents frames and can publish their hit masks.
 
 mod coordinates;
 mod packet;
@@ -7,7 +7,7 @@ mod session;
 #[cfg_attr(windows, path = "surface/windows.rs")]
 mod surface;
 
-use session::{Draw, Open, Playback, Session};
+use session::{AlphaOwner, Draw, Open, Playback, Session};
 use std::{
     collections::HashMap,
     sync::{Mutex, mpsc},
@@ -54,6 +54,7 @@ fn start_thread(
     surface: surface::Target,
     open: Open,
     bytes: Vec<u8>,
+    owner: AlphaOwner,
 ) -> (
     mpsc::SyncSender<Message>,
     oneshot::Receiver<Result<(), String>>,
@@ -65,7 +66,7 @@ fn start_thread(
         let boot = surface::render_scope(|| {
             let renderer =
                 tauri::async_runtime::block_on(surface::open(surface, open.size, &open.metadata))?;
-            Session::new(renderer, open.textures, &bytes)
+            Session::new(renderer, open.textures, &bytes, owner)
         });
         let mut session = match boot {
             Ok(session) => {
@@ -115,7 +116,11 @@ pub(crate) async fn open_widget_native(
     session::check_size(open.size)?;
     let id = uuid::Uuid::new_v4().to_string();
     let target = surface::attach(&caller, id.clone()).await?;
-    let (sender, ready) = start_thread(target, open, bytes);
+    let owner = AlphaOwner {
+        app: caller.app_handle().clone(),
+        label: caller.label().into(),
+    };
+    let (sender, ready) = start_thread(target, open, bytes, owner);
     let result = ready
         .await
         .map_err(|error| error.to_string())

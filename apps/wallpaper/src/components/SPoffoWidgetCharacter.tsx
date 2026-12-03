@@ -38,6 +38,7 @@ export const SPoffoWidgetCharacter = (props: SPoffoWidgetCharacterProps) => {
     canvas,
     capturesAlpha: () => touch.capturesAlpha?.() === true,
     interactive: () => props.interactive(),
+    nativeAlpha: () => touch.nativeAlpha?.() === true,
     onError: (cause) => props.onError(cause),
     onRenderedAlpha: (frame) => props.onRenderedAlpha?.(frame),
     ready: () => touch.ready(),

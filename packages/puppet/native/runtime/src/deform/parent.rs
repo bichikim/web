@@ -144,12 +144,37 @@ fn rotate(node: &PosedDeformer<'_>, point: Vec2, frame: (Vec2, Vec2, f64, f64)) 
     )
 }
 
+#[derive(Clone, Copy)]
+pub(crate) enum CpuGridPreparation {
+    OnDemand,
+    Eager,
+    Batched,
+}
+
+impl CpuGridPreparation {
+    pub(crate) fn for_frame(render_geometry_only: bool, maximum_frame_rate: Option<f64>) -> Self {
+        if !cfg!(target_os = "macos") || !render_geometry_only {
+            return Self::OnDemand;
+        }
+        if maximum_frame_rate.is_some_and(|rate| rate > 0.0 && rate <= 60.0) {
+            Self::Batched
+        } else {
+            Self::Eager
+        }
+    }
+}
+
+pub(crate) enum GridPreparation<'a> {
+    Cpu(CpuGridPreparation),
+    Projection(&'a mut Option<Rc<super::projection::Projection>>),
+}
+
 pub(crate) fn compose<'a, 'm: 'a>(
     node: &'a PosedDeformer<'m>,
     parent: Transform<'a>,
     parent_node: Option<&PosedDeformer<'_>>,
     weighted: bool,
-    output: Option<&mut Option<Rc<super::projection::Projection>>>,
+    preparation: GridPreparation<'_>,
 ) -> Transform<'a> {
     if node.compiled.node.shape.coordinate_space.is_none() {
         return Rc::new(move |point, vertex| parent(node.transform(point, vertex), vertex));
@@ -167,7 +192,7 @@ pub(crate) fn compose<'a, 'm: 'a>(
             });
         }
         let frame = rotation_frame(node, &parent, inherited, None);
-        if let Some(output) = output {
+        if let GridPreparation::Projection(output) = preparation {
             *output = projection(node, &parent, parent_node, weighted, Some(frame)).map(Rc::new);
         }
         return Rc::new(move |point, _| rotate(node, point, frame));
@@ -197,10 +222,7 @@ pub(crate) fn compose<'a, 'm: 'a>(
                     if cached.0 == epoch {
                         return cached.1;
                     }
-                    let source = Vec2::new(
-                        node.control_points.at(index * 2),
-                        node.control_points.at(index * 2 + 1),
-                    );
+                    let source = node.control_points.point(index);
                     let mapped = parent(source, vertex);
                     corners[index].set((epoch, mapped));
                     mapped
@@ -213,7 +235,16 @@ pub(crate) fn compose<'a, 'm: 'a>(
         });
     }
     if let Some(interpolation) = node.compiled.grid_interpolation() {
-        if let Some(output) = output {
+        let batched = matches!(
+            &preparation,
+            GridPreparation::Cpu(CpuGridPreparation::Batched)
+        );
+        let eager = batched
+            || matches!(
+                &preparation,
+                GridPreparation::Cpu(CpuGridPreparation::Eager)
+            );
+        if let GridPreparation::Projection(output) = preparation {
             *output = projection(node, &parent, parent_node, weighted, None).map(Rc::new);
             if let Some(prepared) = output.as_ref().cloned() {
                 // The GPU projection already holds the four mapped corners.
@@ -231,19 +262,32 @@ pub(crate) fn compose<'a, 'm: 'a>(
                 });
             }
         }
+        if eager {
+            // Each active canonical deformer shares these corners across all of its parts.
+            let coordinates = &node.control_points;
+            let corners = if batched {
+                coordinates.map_points(|point| parent(point, None))
+            } else {
+                (0..coordinates.len() / 2)
+                    .map(|index| parent(coordinates.point(index), None))
+                    .collect()
+            };
+            let shape = &node.compiled.node.shape;
+            return Rc::new(move |point, _| {
+                let mapped =
+                    super::warp_grid::sample_points(shape, point, interpolation, |index| {
+                        corners[index]
+                    });
+                Vec2::lerp(point, mapped, 1.0)
+            });
+        }
         let corners = vec![std::cell::Cell::new(None); node.control_points.len() / 2];
         return Rc::new(move |point, _| {
             let sample = |index: usize| {
                 if let Some(point) = corners[index].get() {
                     return point;
                 }
-                let point = parent(
-                    Vec2::new(
-                        node.control_points.at(index * 2),
-                        node.control_points.at(index * 2 + 1),
-                    ),
-                    None,
-                );
+                let point = parent(node.control_points.point(index), None);
                 corners[index].set(Some(point));
                 point
             };
@@ -298,9 +342,21 @@ mod tests {
                 calls.set(calls.get() + 1);
                 Vec2::new(p.x + p.y * p.y * 0.31, p.y - p.x * 0.17)
             });
-            let reference = compose(&posed, Rc::clone(&parent), None, false, None);
+            let reference = compose(
+                &posed,
+                Rc::clone(&parent),
+                None,
+                false,
+                GridPreparation::Cpu(CpuGridPreparation::OnDemand),
+            );
             let mut projection = None;
-            let shared = compose(&posed, parent, None, false, Some(&mut projection));
+            let shared = compose(
+                &posed,
+                parent,
+                None,
+                false,
+                GridPreparation::Projection(&mut projection),
+            );
             assert!(projection.is_some());
             assert_eq!(calls.get(), 4);
             let samples = [
@@ -346,7 +402,13 @@ mod tests {
             let weight = vertex.map_or(1.0, |v| v.vertex as f64 * 0.17);
             Vec2::new(p.x + p.y * p.y * weight, p.y - p.x * weight)
         });
-        let lazy = compose(&posed, Rc::clone(&parent), None, true, None);
+        let lazy = compose(
+            &posed,
+            Rc::clone(&parent),
+            None,
+            true,
+            GridPreparation::Cpu(CpuGridPreparation::Eager),
+        );
         let point = Vec2::new(0.13, 0.19);
         let keys = [
             Some(VertexKey { part: 0, vertex: 1 }),
@@ -371,7 +433,7 @@ mod tests {
     }
 
     #[test]
-    fn lazy_parent_corners_match_dense_warps_inside_and_outside_each_grid() {
+    fn lazy_and_eager_parent_corners_match_dense_warps_inside_and_outside_each_grid() {
         for interpolation in [
             DeformerInterpolation::Bilinear,
             DeformerInterpolation::Triangles,
@@ -408,7 +470,13 @@ mod tests {
             });
             let dense = parent_warp(&posed, &parent, None);
             count.set(0);
-            let lazy = compose(&posed, Rc::clone(&parent), None, false, None);
+            let lazy = compose(
+                &posed,
+                Rc::clone(&parent),
+                None,
+                false,
+                GridPreparation::Cpu(CpuGridPreparation::OnDemand),
+            );
             let first = Vec2::new(0.13, 0.19);
             assert_eq!(lazy(first, None), dense.transform(first, None));
             let sampled = match interpolation {
@@ -418,17 +486,27 @@ mod tests {
             assert_eq!(count.get(), sampled);
             lazy(first, None);
             assert_eq!(count.get(), sampled);
+            let eager = compose(
+                &posed,
+                Rc::clone(&parent),
+                None,
+                false,
+                GridPreparation::Cpu(CpuGridPreparation::Eager),
+            );
+            assert_eq!(count.get(), sampled + 25);
             for point in [
+                first,
                 Vec2::new(-0.71, -0.19),
                 Vec2::new(1.75, 1.23),
                 Vec2::new(0.71, 0.69),
             ] {
-                let actual = lazy(point, None);
                 let expected = dense.transform(point, None);
-                assert_eq!(
-                    [actual.x.to_bits(), actual.y.to_bits()],
-                    [expected.x.to_bits(), expected.y.to_bits()]
-                );
+                for actual in [lazy(point, None), eager(point, None)] {
+                    assert_eq!(
+                        [actual.x.to_bits(), actual.y.to_bits()],
+                        [expected.x.to_bits(), expected.y.to_bits()]
+                    );
+                }
             }
         }
     }

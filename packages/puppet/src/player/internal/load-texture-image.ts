@@ -23,8 +23,20 @@ const decodeTexture = async (source: string): Promise<HTMLImageElement> => {
   return image
 }
 
+const loadBlobTexture = async (blob: Blob): Promise<HTMLImageElement> => {
+  const url = URL.createObjectURL(blob)
+  try {
+    return await decodeTexture(url)
+  } finally {
+    URL.revokeObjectURL(url)
+  }
+}
+
 /** 긴 data URL을 직접 로드하지 못하는 브라우저에서는 같은 이미지 바이트를 Blob URL로 읽는다. */
-export const loadTextureImage = async (source: string): Promise<HTMLImageElement> => {
+export const loadTextureImage = async (source: string | Blob): Promise<HTMLImageElement> => {
+  if (typeof source !== 'string') {
+    return loadBlobTexture(source)
+  }
   try {
     return await decodeTexture(source)
   } catch (error) {
@@ -33,11 +45,6 @@ export const loadTextureImage = async (source: string): Promise<HTMLImageElement
       throw error
     }
     const [type] = asset.prefix.slice('data:'.length).split(';')
-    const url = URL.createObjectURL(new Blob([asset.bytes], {type}))
-    try {
-      return await decodeTexture(url)
-    } finally {
-      URL.revokeObjectURL(url)
-    }
+    return loadBlobTexture(new Blob([asset.bytes], {type}))
   }
 }

@@ -47,9 +47,36 @@ test('should decode by its bytes without a filename or MIME type', async () => {
   expect(await decodeFile(new Blob([await fixture()]))).toMatchObject(createEmptyDocument())
 })
 
+test('should retain packed textures as bytes while preserving the same image in other fields', async () => {
+  const image = 'data:image/png;base64,AAECAw=='
+  const source = {
+    ...createEmptyDocument(),
+    authoring: {image, texture: {src: image}},
+    parts: ['first', 'second'].map((id) => ({
+      id,
+      mesh: {indices: [0, 1, 2], uvs: [0, 0, 1, 0, 0, 1], vertices: [0, 0, 1, 0, 0, 1]},
+      texture: {height: 1, src: image, width: 1},
+    })),
+  }
+  const textures = new Map<string, Blob>()
+  const decoded = await decodeFile(await encodeFile(source), {
+    storeTexture(key, blob) {
+      textures.set(key, blob)
+    },
+  })
+  const [key, blob] = [...textures][0]!
+  expect(textures.size).toBe(1)
+  expect(blob.type).toBe('image/png')
+  expect(new Uint8Array(await blob.arrayBuffer())).toEqual(Uint8Array.of(0, 1, 2, 3))
+  expect(decoded).toMatchObject({
+    authoring: {image, texture: {src: image}},
+    textureAssets: {'texture-0': key},
+  })
+})
+
 test('should preserve cancellation instead of reporting a damaged file', async () => {
   const controller = new AbortController()
-  const pending = decodeFile(new Blob([await fixture()]), controller.signal)
+  const pending = decodeFile(new Blob([await fixture()]), {signal: controller.signal})
   controller.abort(new Error('stop'))
   await expect(pending).rejects.toBe(controller.signal.reason)
 })

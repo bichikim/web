@@ -1,9 +1,13 @@
 use super::{coordinates::Coordinates, packet};
+use crate::hit_test::{HitMask, publish_native_mask};
 use poffo_gpu::native::{AlphaReadback, NativeRenderer};
 use poffo_runtime::WorkerRuntime;
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use std::sync::{Arc, Weak};
+use tauri::{AppHandle, Emitter};
 use tokio::sync::oneshot;
+
+const DEFER_MESH_TO_GPU: bool = cfg!(windows);
 
 #[derive(Deserialize)]
 pub(super) struct Open {
@@ -25,6 +29,8 @@ pub(super) struct Target {
     size: [u32; 2],
     view: [f32; 4],
     alpha: Option<[u32; 2]>,
+    #[serde(rename = "nativeMask")]
+    native_mask: Option<NativeMask>,
 }
 
 #[derive(Deserialize)]
@@ -35,6 +41,63 @@ pub(super) struct Draw {
     pub frame: Option<u32>,
     pub display: usize,
     pub alpha: Option<[u32; 2]>,
+    #[serde(rename = "nativeMask")]
+    native_mask: Option<NativeMask>,
+}
+
+#[derive(Clone, Copy, Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct NativeMask {
+    generation: u32,
+    return_pixels: bool,
+}
+
+#[derive(Clone)]
+pub(super) struct AlphaOwner {
+    pub app: AppHandle,
+    pub label: String,
+}
+
+impl AlphaOwner {
+    fn publish(
+        &self,
+        capture: NativeMask,
+        size: [u32; 2],
+        result: Result<Vec<u8>, String>,
+    ) -> Result<Vec<u8>, String> {
+        let result = result.and_then(|pixels| {
+            let mask = HitMask::from_alpha(size, &pixels)?;
+            publish_native_mask(
+                self.app.clone(),
+                self.label.clone(),
+                capture.generation,
+                mask,
+            )?;
+            Ok(if capture.return_pixels {
+                pixels
+            } else {
+                Vec::new()
+            })
+        });
+        if !capture.return_pixels
+            && let Err(message) = &result
+        {
+            #[derive(Clone, Serialize)]
+            struct Failure<'a> {
+                generation: u32,
+                message: &'a str,
+            }
+            let _ = self.app.emit_to(
+                self.label.as_str(),
+                "poffo-native-mask-failed",
+                Failure {
+                    generation: capture.generation,
+                    message,
+                },
+            );
+        }
+        result
+    }
 }
 
 pub(super) struct Session {
@@ -42,6 +105,7 @@ pub(super) struct Session {
     runtime: WorkerRuntime,
     reply: Vec<u8>,
     coordinates: Coordinates,
+    owner: AlphaOwner,
     alpha_running: Weak<()>,
     alpha_result: Option<AlphaResult>,
 }
@@ -60,6 +124,7 @@ impl Session {
         mut renderer: NativeRenderer,
         sizes: Vec<usize>,
         bytes: &[u8],
+        owner: AlphaOwner,
     ) -> Result<Self, String> {
         let mut offset = 0_usize;
         for size in sizes {
@@ -95,6 +160,7 @@ impl Session {
             runtime: WorkerRuntime::default(),
             reply: Vec::new(),
             coordinates: Coordinates::default(),
+            owner,
             alpha_running: Weak::new(),
             alpha_result: None,
         })
@@ -110,7 +176,7 @@ impl Session {
             self.runtime = WorkerRuntime::default();
             self.coordinates.clear();
             self.runtime
-                .write_runtime_section(&bytes, section, true, &mut self.reply);
+                .write_runtime_section(&bytes, section, DEFER_MESH_TO_GPU, &mut self.reply);
             return Ok(packet::response(&self.reply, None, &[], &[], &[]));
         }
         #[derive(Deserialize)]
@@ -163,8 +229,8 @@ impl Session {
             &scene.plans,
             alpha,
         )?;
-        if let Some(readback) = readback {
-            self.start_alpha(readback);
+        if let (Some(readback), Some(size)) = (readback, alpha) {
+            self.start_alpha(readback, size, target.native_mask);
         }
         let coordinates = frame
             .and_then(|id| self.renderer.coordinates(id))
@@ -184,15 +250,28 @@ impl Session {
             .unwrap_or_else(|| self.runtime.vertices())
     }
 
-    fn start_alpha(&mut self, readback: AlphaReadback) {
-        let (response, result) = oneshot::channel();
+    fn start_alpha(&mut self, readback: AlphaReadback, size: [u32; 2], mask: Option<NativeMask>) {
+        let owner = self.owner.clone();
+        let response = if mask.is_none_or(|request| request.return_pixels) {
+            let (response, result) = oneshot::channel();
+            self.alpha_result = Some(result);
+            Some(response)
+        } else {
+            self.alpha_result = None;
+            None
+        };
         let running = Arc::new(());
         self.alpha_running = Arc::downgrade(&running);
-        self.alpha_result = Some(result);
         tauri::async_runtime::spawn_blocking(move || {
             let result = tauri::async_runtime::block_on(readback.read());
+            let result = match mask {
+                Some(capture) => owner.publish(capture, size, result),
+                None => result,
+            };
             drop(running);
-            let _ = response.send(result);
+            if let Some(response) = response {
+                let _ = response.send(result);
+            }
         });
     }
 
@@ -214,17 +293,24 @@ impl Session {
             .ok_or("Native display packet is too large")?;
         let display = packet::floats(bytes.get(..end).ok_or("Truncated native display packet")?)?;
         let coordinates = packet::floats(&bytes[end..])?;
-        self.renderer
+        let alpha = command
+            .alpha
+            .filter(|_| self.alpha_running.upgrade().is_none());
+        let result = self
+            .renderer
             .present(
                 command.size,
                 command.view,
                 command.frame,
                 &coordinates,
                 &display,
-                command
-                    .alpha
-                    .filter(|_| self.alpha_running.upgrade().is_none()),
+                alpha,
             )
-            .await
+            .await;
+        if let (Some(capture), Some(size)) = (command.native_mask, alpha) {
+            self.owner.publish(capture, size, result)
+        } else {
+            result
+        }
     }
 }
