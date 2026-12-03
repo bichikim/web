@@ -83,7 +83,7 @@ async function createRoom(
   response: ServerResponse,
 ): Promise<void> {
   await body(request)
-  const now = Date.now()
+  const now = rooms.readTime()
   const caller = callerNetwork(request.socket.remoteAddress)
   if (rooms.atCallerLimit(caller, now)) {
     json(response, 429, {message: '대결방을 너무 많이 만들었습니다. 잠시 뒤 다시 시도하세요.'})
@@ -143,15 +143,15 @@ function attachAgent(
   {room, seat}: {room: Room; seat: RoomTicket},
   announcement: 'entry' | 'presence' = 'presence',
 ): void {
-  const now = Date.now()
+  const now = room.readTime()
   const wasConnected = seatConnected(room, seat.side, now)
   room.agents.set(seat.token, now + AGENT_IDLE_MS)
   if (room.seats.canControl(seat)) {
     room.lastActiveAt = now
     if (announcement === 'entry') {
-      broadcast(room)
+      broadcast(room, now)
     } else if (!wasConnected) {
-      broadcastPresence(room)
+      broadcastPresence(room, now)
     }
   }
 }
@@ -191,7 +191,9 @@ function agentRooms(
     }
     const room = findRoom(roomCode)
     const grant =
-      replayToken === undefined ? null : room.replays.authorizeAnalysis(replayToken, Date.now())
+      replayToken === undefined
+        ? null
+        : room.replays.authorizeAnalysis(replayToken, room.readTime())
     if (!grant) {
       throw new Error('유효한 자리 토큰 또는 다시보기 분석 토큰이 필요합니다.')
     }
@@ -223,12 +225,12 @@ function agentRooms(
     },
     leave: (access) => {
       const {room, seat} = authorizeAgent(access, false)
-      const now = Date.now()
+      const now = room.readTime()
       const wasConnected = seatConnected(room, seat.side, now)
       if (room.agents.delete(seat.token) && room.seats.canControl(seat)) {
         room.lastActiveAt = now
         if (wasConnected !== seatConnected(room, seat.side, now)) {
-          broadcastPresence(room)
+          broadcastPresence(room, now)
         }
       }
     },
@@ -315,18 +317,19 @@ function resetMatch(room: Room, seat: RoomTicket, response: ServerResponse): voi
     json(response, 409, {message: '종료한 경기에서 방장만 새 판을 시작할 수 있습니다.'})
     return
   }
+  const now = room.readTime()
   Object.assign(room, {
     duel: createDuel(),
     handoffs: {},
     history: [],
-    lastActiveAt: Date.now(),
+    lastActiveAt: now,
     match: room.match + 1,
     orders: {},
     scripts: {},
     strategies: {},
   })
   room.revision += 1
-  broadcast(room)
+  broadcast(room, now)
   json(response, 200, {ok: true})
 }
 
@@ -379,7 +382,7 @@ async function seatAction(
     case 'POST replay-access': {
       const {id} = await body(request)
       const replayToken =
-        typeof id === 'number' ? room.replays.issueAnalysis(id, seat.side, Date.now()) : null
+        typeof id === 'number' ? room.replays.issueAnalysis(id, seat.side, room.readTime()) : null
       if (replayToken) {
         json(response, 201, {replayToken})
       } else {
@@ -396,7 +399,7 @@ async function seatAction(
         json(response, 409, {message: '진행 중인 결투에서 이어하기 링크를 만들 수 있습니다.'})
         return
       }
-      json(response, 201, {key: issueHandoff(room.handoffs, seat.side, Date.now())})
+      json(response, 201, {key: issueHandoff(room.handoffs, seat.side, room.readTime())})
       return
     case 'POST submit': {
       const {status, value} = await submitFromBrowser(room, seat, request, connection.placeOrder)
@@ -513,8 +516,12 @@ async function serveRoom(
   return true
 }
 
-export function createRoomHandler(workerEntry: URL, resources = new HostResourceBudget()) {
-  const rooms = new Rooms()
+export function createRoomHandler(
+  workerEntry: URL,
+  resources = new HostResourceBudget(),
+  readTime?: () => number,
+) {
+  const rooms = new Rooms(readTime)
   const placeOrder = createOrderPlacement(rooms, workerEntry)
   const admission = new SeatAdmission(rooms)
   const agents = agentRooms(rooms, placeOrder, resources, admission)

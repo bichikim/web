@@ -29,14 +29,14 @@ export class SeatAdmission {
 
   open(code: string, request: EntryRequest): Admission {
     const {agent, caller, key, mode} = request
-    const now = Date.now()
+    const now = this.rooms.readTime()
     if (this.failures.blocked(caller, now)) {
       return {kind: 'tooManyFailures'}
     }
     const room = this.rooms.get(code)
     if (room !== undefined && key !== undefined) {
       if (mode === 'handoff') {
-        const seat = resumeTicket(room, key, agent)
+        const seat = resumeTicket(room, key, now, agent)
         if (seat !== null) {
           return {kind: 'resumed', room, seat}
         }

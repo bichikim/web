@@ -10,10 +10,24 @@ import {RoomChanges} from '../room-changes'
 import {createRoomHandler} from '../server'
 import {CallerFailures} from '../caller-failures'
 
-async function startServer(resources?: HostResourceBudget): Promise<string> {
+function roomClock() {
+  let now = 0
+  return {
+    read: () => now,
+    set: (milliseconds: number) => {
+      now = milliseconds
+    },
+  }
+}
+
+async function startServer(
+  resources?: HostResourceBudget,
+  readTime?: () => number,
+): Promise<string> {
   const handle = createRoomHandler(
     new URL('../../tactics/server-thread.ts', import.meta.url),
     resources,
+    readTime,
   )
   const server = createServer((request, response) => {
     void handle(request, response)
@@ -154,16 +168,14 @@ it('should require a JSON request to open a room', async () => {
 })
 
 it('should require an invitation and share failed admission limits across transports', async () => {
-  const origin = await startServer()
+  const clock = roomClock()
+  const origin = await startServer(undefined, clock.read)
   const created = await openRoom(origin)
   const host: RoomTicket = await created.json()
   const room = `${origin}/api/rooms/${host.code}`
   const agent = new Client({name: 'castline-integration', version: '1.0.0'})
   await agent.connect(new StreamableHTTPClientTransport(new URL('/mcp', origin)))
   onTestFinished(() => agent.close())
-  const now = Date.now()
-  const clock = vi.spyOn(Date, 'now').mockReturnValue(now)
-  onTestFinished(() => clock.mockRestore())
 
   const noKey = await postRoom(`${room}/join`)
   expect(noKey.status).toBe(403)
@@ -197,10 +209,39 @@ it('should require an invitation and share failed admission limits across transp
   expect(agentBlocked.content).toContainEqual(
     expect.objectContaining({text: expect.stringContaining('입장 요청이 너무 많습니다')}),
   )
-  clock.mockReturnValue(now + 10_000)
+  clock.set(10_000)
   const joined = await enterOpponent(origin, host)
   expect(joined.status).toBe(200)
   expect(await joined.json()).toMatchObject({code: host.code, side: 'opponent'})
+})
+
+it('should expire handoff keys according to each room host’s clock', async () => {
+  const clock = roomClock()
+  const otherClock = roomClock()
+  const origins = await Promise.all([
+    startServer(undefined, clock.read),
+    startServer(undefined, otherClock.read),
+  ])
+  const pending = await Promise.all(
+    origins.map(async (origin) => {
+      const created = await openRoom(origin)
+      expect(created.status).toBe(201)
+      const host: RoomTicket = await created.json()
+      const room = `${origin}/api/rooms/${host.code}`
+      const issued = await postRoom(`${room}/handoff`, {
+        headers: {authorization: `Bearer ${host.token}`},
+      })
+      expect(issued.status).toBe(201)
+      const {key} = (await issued.json()) as {key: string}
+      return () => postRoom(`${room}/resume`, {body: JSON.stringify({key})})
+    }),
+  )
+
+  clock.set(10 * 60 * 1000)
+  otherClock.set(10 * 60 * 1000 - 1)
+  const [expired, valid] = await Promise.all(pending.map((resume) => resume()))
+  expect([expired.status, valid.status]).toEqual([410, 200])
+  await Promise.all([expired.body?.cancel(), valid.body?.cancel()])
 })
 
 it('continues serving ordinary requests while retained resource slots are full', async () => {
@@ -268,7 +309,8 @@ it('should reject cross-origin player and spectator stream requests before reser
 })
 
 it('ends the live spectator stream when an idle room expires', async () => {
-  const origin = await startServer()
+  const clock = roomClock()
+  const origin = await startServer(undefined, clock.read)
   const signal = AbortSignal.timeout(3_000)
   const created = await openRoom(origin, signal)
   expect(created.status).toBe(201)
@@ -293,14 +335,10 @@ it('ends the live spectator stream when an idle room expires', async () => {
   reader.releaseLock()
 
   const lifetime = 5 * 60 * 1000
-  const clock = vi.spyOn(Date, 'now').mockReturnValue(Date.now() + lifetime + 1)
-  try {
-    const next = await openRoom(origin, signal)
-    expect(next.status).toBe(201)
-    await next.body?.cancel()
-  } finally {
-    clock.mockRestore()
-  }
+  clock.set(lifetime + 1)
+  const next = await openRoom(origin, signal)
+  expect(next.status).toBe(201)
+  await next.body?.cancel()
   const expired = await fetch(path, {signal})
   expect(expired.status).toBe(404)
   await expired.body?.cancel()
@@ -313,7 +351,8 @@ it('ends the live spectator stream when an idle room expires', async () => {
 })
 
 it('admits room creation again after the waiting-room limit expires', async () => {
-  const origin = await startServer()
+  const clock = roomClock()
+  const origin = await startServer(undefined, clock.read)
   const signal = AbortSignal.timeout(3_000)
   const create = () => openRoom(origin, signal)
   const allocated = await Promise.all(Array.from({length: 8}, create))
@@ -322,14 +361,10 @@ it('admits room creation again after the waiting-room limit expires', async () =
   const limited = await create()
   expect(limited.status).toBe(429)
   await limited.body?.cancel()
-  const clock = vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 5 * 60 * 1000 + 1)
-  try {
-    const next = await create()
-    expect(next.status).toBe(201)
-    await next.body?.cancel()
-  } finally {
-    clock.mockRestore()
-  }
+  clock.set(5 * 60 * 1000 + 1)
+  const next = await create()
+  expect(next.status).toBe(201)
+  await next.body?.cancel()
 })
 
 it('should admit submissions only with permitted JSON requests and header credentials', async () => {
@@ -467,7 +502,8 @@ it('rejects MCP event streams while allowing stateless tool calls', async () => 
 })
 
 it('shares the controller transfer window across browser, agent, and single-use links', async () => {
-  const origin = await startServer()
+  const clock = roomClock()
+  const origin = await startServer(undefined, clock.read)
   const created = await openRoom(origin)
   expect(created.status).toBe(201)
   const host: RoomTicket = await created.json()
@@ -494,58 +530,52 @@ it('shares the controller transfer window across browser, agent, and single-use 
   const call = (name: string, seat: RoomTicket) =>
     agent.callTool({arguments: {roomCode: seat.code, seatToken: seat.token}, name})
 
-  const now = Date.now()
-  const clock = vi.spyOn(Date, 'now').mockReturnValue(now)
-  try {
-    const first = await post('control', viewer)
-    expect(first.status).toBe(200)
-    await first.body?.cancel()
-    const second = await call('take_control', host)
-    expect(second.isError).toBeFalsy()
-    expect(second.structuredContent).toMatchObject({canControl: true})
-    const data = second.structuredContent
-    const cursor =
-      typeof data === 'object' && data !== null && 'cursor' in data ? data.cursor : undefined
-    expect(cursor).toEqual(expect.any(Number))
+  const first = await post('control', viewer)
+  expect(first.status).toBe(200)
+  await first.body?.cancel()
+  const second = await call('take_control', host)
+  expect(second.isError).toBeFalsy()
+  expect(second.structuredContent).toMatchObject({canControl: true})
+  const data = second.structuredContent
+  const cursor =
+    typeof data === 'object' && data !== null && 'cursor' in data ? data.cursor : undefined
+  expect(cursor).toEqual(expect.any(Number))
 
-    const current = await post('control', host)
-    expect(current.status).toBe(200)
-    await current.body?.cancel()
-    const limited = await post('control', viewer)
-    expect(limited.status).toBe(429)
-    await limited.body?.cancel()
-    const denied = await call('take_control', viewer)
-    expect(denied.isError).toBe(true)
-    expect(denied.content).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({text: expect.stringContaining('조작권을 너무 자주')}),
-      ]),
-    )
-    expect((await call('get_state', host)).structuredContent).toMatchObject({
-      canControl: true,
-      cursor,
-    })
+  const current = await post('control', host)
+  expect(current.status).toBe(200)
+  await current.body?.cancel()
+  const limited = await post('control', viewer)
+  expect(limited.status).toBe(429)
+  await limited.body?.cancel()
+  const denied = await call('take_control', viewer)
+  expect(denied.isError).toBe(true)
+  expect(denied.content).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({text: expect.stringContaining('조작권을 너무 자주')}),
+    ]),
+  )
+  expect((await call('get_state', host)).structuredContent).toMatchObject({
+    canControl: true,
+    cursor,
+  })
 
-    const link = await post('handoff', host)
-    expect(link.status).toBe(201)
-    const {key} = (await link.json()) as {key: string}
-    const resume = () => postRoom(`${url}/resume`, {body: JSON.stringify({key})})
-    const delayed = await resume()
-    expect(delayed.status).toBe(429)
-    await delayed.body?.cancel()
-    clock.mockReturnValue(now + 5_000)
-    const recovered = await resume()
-    expect(recovered.status).toBe(200)
-    const newController: RoomTicket = await recovered.json()
-    expect((await call('get_state', newController)).structuredContent).toMatchObject({
-      canControl: true,
-    })
-    const consumed = await resume()
-    expect(consumed.status).toBe(410)
-    await consumed.body?.cancel()
-  } finally {
-    clock.mockRestore()
-  }
+  const link = await post('handoff', host)
+  expect(link.status).toBe(201)
+  const {key} = (await link.json()) as {key: string}
+  const resume = () => postRoom(`${url}/resume`, {body: JSON.stringify({key})})
+  const delayed = await resume()
+  expect(delayed.status).toBe(429)
+  await delayed.body?.cancel()
+  clock.set(5_000)
+  const recovered = await resume()
+  expect(recovered.status).toBe(200)
+  const newController: RoomTicket = await recovered.json()
+  expect((await call('get_state', newController)).structuredContent).toMatchObject({
+    canControl: true,
+  })
+  const consumed = await resume()
+  expect(consumed.status).toBe(410)
+  await consumed.body?.cancel()
 })
 
 it('should coalesce an agent disconnect followed by the same seat returning in a browser', async () => {
@@ -662,7 +692,8 @@ it('returns an MCP tool error for an extra wait on the same seat and admits a la
 })
 
 it('keeps a waiting room for an active MCP controller and expires it after inactivity', async () => {
-  const origin = await startServer()
+  const clock = roomClock()
+  const origin = await startServer(undefined, clock.read)
   const created = await openRoom(origin)
   expect(created.status).toBe(201)
   const host: RoomTicket = await created.json()
@@ -674,45 +705,38 @@ it('keeps a waiting room for an active MCP controller and expires it after inact
       arguments: {roomCode: host.code, seatToken: host.token},
       name: 'get_state',
     })
-  const now = Date.now()
-  const clock = vi.spyOn(Date, 'now').mockReturnValue(now + 5 * 60 * 1000 + 1)
+  const roomLifetime = 5 * 60 * 1000
+  const agentLifetime = 90_000
+  clock.set(roomLifetime + 1)
   const create = () => openRoom(origin)
   const seat = () =>
     fetch(`${origin}/api/rooms/${host.code}/seat`, {
       headers: {authorization: `Bearer ${host.token}`},
     })
-  try {
-    expect((await state()).isError).toBeFalsy()
-    await (await create()).body?.cancel()
-    const active = await seat()
-    expect(active.status).toBe(200)
-    await active.body?.cancel()
+  expect((await state()).isError).toBeFalsy()
+  await (await create()).body?.cancel()
+  const active = await seat()
+  expect(active.status).toBe(200)
+  await active.body?.cancel()
 
-    clock.mockReturnValue(now + 5 * 60 * 1000 + 90_002)
-    await (await create()).body?.cancel()
-    const recovery = await seat()
-    expect(recovery.status).toBe(200)
-    await recovery.body?.cancel()
+  clock.set(roomLifetime + agentLifetime + 2)
+  await (await create()).body?.cancel()
+  const recovery = await seat()
+  expect(recovery.status).toBe(200)
+  await recovery.body?.cancel()
 
-    clock.mockReturnValue(now + 10 * 60 * 1000 + 2)
-    await (await create()).body?.cancel()
-    const inactive = await seat()
-    expect(inactive.status).toBe(404)
-    await inactive.body?.cancel()
-  } finally {
-    clock.mockRestore()
-  }
+  clock.set(2 * roomLifetime + 2)
+  await (await create()).body?.cancel()
+  const inactive = await seat()
+  expect(inactive.status).toBe(404)
+  await inactive.body?.cancel()
 })
 
 it('should share recovery admission across HTTP and MCP without broadcasting viewer changes', async () => {
-  const now = Date.now()
-  const clock = vi.spyOn(Date, 'now').mockReturnValue(now)
   const publish = vi.spyOn(RoomChanges.prototype, 'publish')
-  onTestFinished(() => {
-    clock.mockRestore()
-    publish.mockRestore()
-  })
-  const origin = await startServer()
+  onTestFinished(() => publish.mockRestore())
+  const clock = roomClock()
+  const origin = await startServer(undefined, clock.read)
   const signal = AbortSignal.timeout(4_000)
   const created = await openRoom(origin, signal)
   expect(created.status).toBe(201)
@@ -785,7 +809,7 @@ it('should share recovery admission across HTTP and MCP without broadcasting vie
   expect(evicted.status).toBe(403)
   expect(controlling.status).toBe(200)
   await Promise.all([evicted.body?.cancel(), controlling.body?.cancel()])
-  clock.mockReturnValue(now + 10_000)
+  clock.set(10_000)
   const retry = await claim()
   expect(retry.status).toBe(200)
   await retry.body?.cancel()
@@ -814,35 +838,30 @@ it('rejects another stream for the same seat token before sending SSE headers', 
 })
 
 it('counts retained joined rooms against the caller limit and admits a room after expiry', async () => {
-  const origin = await startServer()
+  const clock = roomClock()
+  const origin = await startServer(undefined, clock.read)
   const signal = AbortSignal.timeout(4_000)
   const create = () => openRoom(origin, signal)
-  const now = Date.now()
-  const clock = vi.spyOn(Date, 'now').mockReturnValue(now)
-  try {
-    for (let group = 0; group < 6; group += 1) {
-      clock.mockReturnValue(now + group * 20_000)
-      // eslint-disable-next-line no-await-in-loop -- Guests join each batch before the next batch starts.
-      await Promise.all(
-        Array.from({length: 4}, async () => {
-          const created = await create()
-          expect(created.status).toBe(201)
-          const host: RoomTicket = await created.json()
-          const joined = await enterOpponent(origin, host, signal)
-          expect(joined.status).toBe(200)
-          await joined.body?.cancel()
-        }),
-      )
-    }
-    const limited = await create()
-    expect(limited.status).toBe(429)
-    await limited.body?.cancel()
-
-    clock.mockReturnValue(now + 5 * 60 * 1000 + 1)
-    const admitted = await create()
-    expect(admitted.status).toBe(201)
-    await admitted.body?.cancel()
-  } finally {
-    clock.mockRestore()
+  for (let group = 0; group < 6; group += 1) {
+    clock.set(group * 20_000)
+    // eslint-disable-next-line no-await-in-loop -- Guests join each batch before the next batch starts.
+    await Promise.all(
+      Array.from({length: 4}, async () => {
+        const created = await create()
+        expect(created.status).toBe(201)
+        const host: RoomTicket = await created.json()
+        const joined = await enterOpponent(origin, host, signal)
+        expect(joined.status).toBe(200)
+        await joined.body?.cancel()
+      }),
+    )
   }
+  const limited = await create()
+  expect(limited.status).toBe(429)
+  await limited.body?.cancel()
+
+  clock.set(5 * 60 * 1000 + 1)
+  const admitted = await create()
+  expect(admitted.status).toBe(201)
+  await admitted.body?.cancel()
 })

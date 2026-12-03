@@ -11,8 +11,8 @@ const lifetime = 12 * 60 * 60 * 1000
 const expires = started + lifetime
 const waitingLifetime = 5 * 60 * 1000
 
-function createRoom() {
-  const rooms = new Rooms()
+function createRoom(readTime = () => started) {
+  const rooms = new Rooms(readTime)
   const host = rooms.create(started)
   const room = host === null ? undefined : rooms.get(host.code)
   if (!host || !room) {
@@ -51,32 +51,27 @@ describe('Rooms', () => {
   })
 
   it('should keep a connected room and give it recovery time after its players disconnect', () => {
-    const {host, room, rooms} = createRoom()
+    let now = started
+    const {host, room, rooms} = createRoom(() => now)
     const guest = room.seats.join('opponent')
     if (guest === null) {
       throw new Error('Expected the opponent to join.')
     }
-    const clock = vi.spyOn(Date, 'now').mockReturnValue(started)
-    try {
-      const connections = [host, guest].map((seat) => {
-        const response = new ServerResponse(new IncomingMessage(new Socket()))
-        expect(connect(response, room, seat)).toBe(true)
-        return response
-      })
-      const disconnected = started + waitingLifetime + 1
-      rooms.create(disconnected)
-      expect(rooms.findByWatchKey(room.watchKey)).toBe(room)
-      clock.mockReturnValue(disconnected)
-      for (const response of connections) {
-        response.emit('close')
-      }
-      expect(rooms.create(disconnected + waitingLifetime)).not.toBeNull()
-      expect(rooms.findByWatchKey(room.watchKey)).toBe(room)
-      expect(rooms.create(disconnected + waitingLifetime + 1)).not.toBeNull()
-      expect(rooms.findByWatchKey(room.watchKey)).toBeUndefined()
-    } finally {
-      clock.mockRestore()
+    const connections = [host, guest].map((seat) => {
+      const response = new ServerResponse(new IncomingMessage(new Socket()))
+      expect(connect(response, room, seat)).toBe(true)
+      return response
+    })
+    now += waitingLifetime + 1
+    rooms.create(now)
+    expect(rooms.findByWatchKey(room.watchKey)).toBe(room)
+    for (const response of connections) {
+      response.emit('close')
     }
+    expect(rooms.create(now + waitingLifetime)).not.toBeNull()
+    expect(rooms.findByWatchKey(room.watchKey)).toBe(room)
+    expect(rooms.create(now + waitingLifetime + 1)).not.toBeNull()
+    expect(rooms.findByWatchKey(room.watchKey)).toBeUndefined()
   })
 
   it('should reclaim the oldest idle room at capacity while preserving an active room', () => {

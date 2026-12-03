@@ -38,6 +38,8 @@ const makeCode = (): string =>
 export class Rooms {
   private readonly rooms = new Map<string, Room>()
 
+  constructor(readonly readTime = Date.now) {}
+
   get(code: string): Room | undefined {
     return this.rooms.get(code)
   }
@@ -87,6 +89,7 @@ export class Rooms {
       orders: {},
       peers: {opponent: new Map(), wizard: new Map()},
       pending: new Set(),
+      readTime: this.readTime,
       replays: new ReplayArchive(),
       revision: 0,
       scripts: {},

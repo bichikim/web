@@ -62,16 +62,16 @@ function presencePublication(room: Room): PresencePublication {
   return publication
 }
 
-export function broadcastPresence(room: Room): boolean {
+export function broadcastPresence(room: Room, now = room.readTime()): boolean {
   const publication = presencePublication(room)
-  const connected = connectedSeats(room, Date.now())
+  const connected = connectedSeats(room, now)
   if (SIDES.every((side) => publication.sent[side] === connected[side])) {
     return false
   }
   const {window} = publication
   if (window === undefined || window.aborted) {
     publication.window = AbortSignal.timeout(PRESENCE_WINDOW_MS)
-    broadcast(room)
+    broadcast(room, now)
     return true
   }
   if (!publication.scheduled) {
@@ -92,8 +92,8 @@ export function snapshot(
   room: Room,
   seat?: RoomTicket,
   history: readonly RecordedPhase[] = room.history,
+  connected = connectedSeats(room, room.readTime()),
 ): RoomSnapshot {
-  const now = Date.now()
   const side = seat?.side
   const joined = room.seats.claimed('opponent')
   const latest = room.history.at(-1)
@@ -101,7 +101,7 @@ export function snapshot(
     ...(side === undefined ? {} : {base: room.strategies[side]}),
     canControl: seat !== undefined && room.seats.canControl(seat),
     code: seat === undefined ? '' : room.code,
-    connected: connectedSeats(room, now),
+    connected,
     duel: publicDuel(room.duel, side),
     hasReplay: seat !== undefined && room.replays.available,
     history: history.map((phase) => recordedLog(phase, side)),
@@ -119,7 +119,7 @@ export function snapshot(
 }
 
 const streamPayload = (room: Room, seat?: RoomTicket): string =>
-  `data: ${JSON.stringify({...snapshot(room, seat), connected: presencePublication(room).sent})}\n\n`
+  `data: ${JSON.stringify(snapshot(room, seat, room.history, presencePublication(room).sent))}\n\n`
 
 interface ControlAudience {
   readonly side: Side
@@ -127,9 +127,8 @@ interface ControlAudience {
   readonly current: string
 }
 
-export function broadcast(room: Room, audience?: ControlAudience): void {
+export function broadcast(room: Room, now = room.readTime(), audience?: ControlAudience): void {
   room.changes.publish()
-  const now = Date.now()
   if (!audience) {
     presencePublication(room).sent = connectedSeats(room, now)
   }
@@ -184,6 +183,7 @@ export function broadcastControl(
   const {now, previous, wasConnected} = change
   broadcast(
     room,
+    now,
     wasConnected === seatConnected(room, side, now) ? {current: token, previous, side} : undefined,
   )
 }
@@ -196,23 +196,24 @@ export function connect(response: ServerResponse, room: Room, seat: RoomTicket):
     return false
   }
 
-  const wasConnected = seatConnected(room, seat.side, Date.now())
+  const now = room.readTime()
+  const wasConnected = seatConnected(room, seat.side, now)
   const stream = openRoomStream(response)
   peers.set(stream, seat.token)
-  room.lastActiveAt = Date.now()
+  room.lastActiveAt = now
   response.once('close', () => {
-    const now = Date.now()
-    const wasConnected = seatConnected(room, seat.side, now)
+    const closedAt = room.readTime()
+    const wasConnected = seatConnected(room, seat.side, closedAt)
     if (peers.delete(stream)) {
-      room.lastActiveAt = now
-      if (wasConnected !== seatConnected(room, seat.side, now)) {
-        broadcastPresence(room)
+      room.lastActiveAt = closedAt
+      if (wasConnected !== seatConnected(room, seat.side, closedAt)) {
+        broadcastPresence(room, closedAt)
       }
     }
   })
 
-  const changed = wasConnected !== seatConnected(room, seat.side, Date.now())
-  if (!changed || !broadcastPresence(room)) {
+  const changed = wasConnected !== seatConnected(room, seat.side, now)
+  if (!changed || !broadcastPresence(room, now)) {
     stream.send(streamPayload(room, seat))
   }
   return true

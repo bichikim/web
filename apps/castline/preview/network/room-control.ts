@@ -33,11 +33,15 @@ function changeController(
   return seat
 }
 
-export function resumeTicket(room: Room, key: unknown, agent = false): RoomTicket | null {
+export function resumeTicket(
+  room: Room,
+  key: unknown,
+  now: number,
+  agent = false,
+): RoomTicket | null {
   if (typeof key !== 'string' || room.duel.phase === 'ended') {
     return null
   }
-  const now = Date.now()
   const side = claimHandoff(room.handoffs, key, now, (side) => reserveTransfer(room, side, now))
   return side === undefined
     ? null
@@ -49,7 +53,7 @@ export function transferControl(room: Room, seat: RoomTicket, agent = false): vo
     return
   }
   const {side} = seat
-  const now = Date.now()
+  const now = room.readTime()
   reserveTransfer(room, side, now)
   changeController(room, {agent, now, side}, () => {
     room.seats.takeControl(seat)

@@ -82,8 +82,9 @@ function submit(
     room.orders = {}
     room.scripts = {}
   }
-  room.lastActiveAt = Date.now()
-  broadcast(room)
+  const now = room.readTime()
+  room.lastActiveAt = now
+  broadcast(room, now)
   return {status: 200, value: {ok: true}}
 }
 
@@ -122,7 +123,7 @@ export function createOrderPlacement(rooms: Rooms, entry: URL): PlaceOrder {
     if (base === undefined && source === '') {
       return submit(room, seat.side, order, {ok: true, orders: [], trace: skippedTactic})
     }
-    if (failures.blocked(caller, Date.now())) {
+    if (failures.blocked(caller, room.readTime())) {
       return limited
     }
     room.pending.add(seat.side)
@@ -132,14 +133,14 @@ export function createOrderPlacement(rooms: Rooms, entry: URL): PlaceOrder {
         context: tacticContext(room.duel, seat.side),
         phase,
       }).catch(() => {
-        failures.record(caller, Date.now())
+        failures.record(caller, room.readTime())
         return null
       })
       if (!result) {
         return unavailable
       }
       if (!result.ok) {
-        failures.record(caller, Date.now())
+        failures.record(caller, room.readTime())
       }
       const current = submissionPhase(room, seat, revision)
       if (typeof current !== 'string') {
@@ -150,7 +151,7 @@ export function createOrderPlacement(rooms: Rooms, entry: URL): PlaceOrder {
       }
       const submitted = submit(room, seat.side, order, result)
       if (result.ok && submitted.status === 422) {
-        failures.record(caller, Date.now())
+        failures.record(caller, room.readTime())
       }
       return submitted
     } catch {
