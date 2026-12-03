@@ -312,7 +312,9 @@ function guardProjectile(
 function blast(combat: Combat, cast: Cast, damage: number, intercepted: string | null): void {
   const {duel} = combat
   const {side, position} = cast.target
-  damageGround(combat, cast.target, damage, cast)
+  for (const id of occupants(duel, cast.target)) {
+    damageUnit(combat, id, id === side ? damage : cast.damage, cast)
+  }
   for (const adjacent of nearby(position)) {
     for (const id of occupants(duel, {position: adjacent, side})) {
       if (id !== intercepted) {

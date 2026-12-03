@@ -25,6 +25,7 @@ import {
 import {applyGround} from './ground'
 import {findSpell, prepare} from './prepare'
 import {applyDirect, support} from './spells'
+import {applyStateTraps} from './state-traps'
 import {
   ADJACENT,
   type BattleEvent,
@@ -100,42 +101,6 @@ function notify(combat: Combat, cast: Cast, line: string, cue?: BattleEvent['mot
   })
 }
 
-function tickStateTraps(combat: Combat): void {
-  const {duel} = combat
-  for (const side of SIDES) {
-    const self = duel.fighters[side]
-    const enemy = duel.fighters[otherSide(side)]
-    for (const trap of self.traps.slice()) {
-      switch (trap.id) {
-        case 'elemental-harmony': {
-          const harmonized = (['fire', 'water', 'wind', 'earth'] as const).every(
-            (element) => self.mana[element] >= 1,
-          )
-          if (harmonized && recordTrap(combat, side, trap)) {
-            self.harmony = true
-          }
-          break
-        }
-        case 'exploit-weak':
-          if (enemy.mana.mana === 0 && enemy.hp < MAX_HP && recordTrap(combat, side, trap)) {
-            damageUnit(combat, enemy.id, 2)
-            heal(combat, side, 2)
-          }
-          break
-        case '666': {
-          const sixes = [enemy.hp, ...Object.values(enemy.mana)].filter(
-            (value) => value === 6,
-          ).length
-          if (sixes >= 3 && recordTrap(combat, side, trap)) {
-            damageUnit(combat, enemy.id, 6)
-          }
-          break
-        }
-      }
-    }
-  }
-}
-
 function settleGround(combat: Combat): void {
   applyGround(combat.duel, combat.fields, combat.events, (location, amount) =>
     damageGround(combat, location, amount),
@@ -148,7 +113,7 @@ function settle(combat: Combat): boolean {
   if (updateOutcome(combat)) {
     return true
   }
-  tickStateTraps(combat)
+  applyStateTraps(combat)
   return updateOutcome(combat)
 }
 

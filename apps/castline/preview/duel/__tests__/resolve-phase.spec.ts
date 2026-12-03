@@ -82,6 +82,21 @@ describe('resolvePhase', () => {
     expect(step(main).winner).toBe('draw')
   })
 
+  it('should settle simultaneous lethal trap damage before trap healing', () => {
+    const duel = createDuel()
+    duel.phase = 'followUp'
+    for (const fighter of Object.values(duel.fighters)) {
+      fighter.hp = 2
+      fighter.mana.mana = 0
+      fighter.traps.push({from: 1, id: 'exploit-weak', through: 2})
+    }
+
+    const next = step(duel)
+    expect(next.fighters.wizard.hp).toBe(0)
+    expect(next.fighters.opponent.hp).toBe(0)
+    expect(next.winner).toBe('draw')
+  })
+
   it('should wait for a legal follow-up after an invalid attack', () => {
     const following = step(createDuel())
     expect(following.phase).toBe('followUp')
@@ -297,6 +312,17 @@ describe('field and mana interactions', () => {
     expect(resolved.duel.fighters.wizard.hp).toBe(16)
     expect(resolved.duel.fighters.opponent.hp).toBe(16)
     expect(main.flying[1]?.target.side).toBe('opponent')
+  })
+
+  it('should apply meteor damage to a co-located dragon despite the caster quick guard', () => {
+    const summon = step(createDuel(), null, cast('summon-dragon', 'self'))
+    const ready = step(summon)
+    const meteor = cast('meteor', 'enemy', 'center', 'diagonal', 'small')
+    const incoming = step(ready, meteor)
+
+    const hit = step(incoming, null, cast('quick-guard'))
+    expect(hit.fighters.opponent.hp).toBe(18)
+    expect(hit.summons.find(({spell}) => spell === 'summon-dragon')?.hp).toBe(3)
   })
 
   it('should intercept a redirected meteor consistently for equivalent ground destinations', () => {
