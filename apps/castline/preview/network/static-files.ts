@@ -18,26 +18,28 @@ const CONTENT_TYPES: Readonly<Record<string, string>> = {
 const MAX_CALLER_DOWNLOADS = 8
 const MAX_TOTAL_DOWNLOADS = 32
 const DOWNLOAD_PROGRESS_WINDOW_MS = 10_000
+const MAX_DOWNLOAD_MS = 5 * 60_000
 
 function message(response: ServerResponse, status: number, text: string): void {
   response.writeHead(status, {'content-type': 'text/plain; charset=utf-8'})
   response.end(text)
 }
 
-async function monitorDownload(response: ServerResponse, deadline: AbortController): Promise<void> {
+async function monitorDownload(
+  response: ServerResponse,
+  lifetime: AbortSignal,
+  stop: AbortController,
+): Promise<void> {
   const {socket} = response
   let previous = socket?.bytesWritten ?? 0
-  while (!deadline.signal.aborted) {
-    const window = AbortSignal.any([
-      deadline.signal,
-      AbortSignal.timeout(DOWNLOAD_PROGRESS_WINDOW_MS),
-    ])
+  while (!lifetime.aborted) {
+    const window = AbortSignal.any([lifetime, AbortSignal.timeout(DOWNLOAD_PROGRESS_WINDOW_MS)])
     // eslint-disable-next-line no-await-in-loop -- Only one progress window is active per transfer.
     await once(window, 'abort')
-    if (!deadline.signal.aborted) {
+    if (!lifetime.aborted) {
       const written = socket?.bytesWritten ?? 0
       if (written === previous) {
-        deadline.abort()
+        stop.abort()
       }
       previous = written
     }
@@ -45,18 +47,19 @@ async function monitorDownload(response: ServerResponse, deadline: AbortControll
 }
 
 async function streamFile(file: string, response: ServerResponse): Promise<void> {
-  const deadline = new AbortController()
-  const monitoring = monitorDownload(response, deadline)
+  const stop = new AbortController()
+  const lifetime = AbortSignal.any([stop.signal, AbortSignal.timeout(MAX_DOWNLOAD_MS)])
+  const monitoring = monitorDownload(response, lifetime, stop)
   try {
-    await pipeline(createReadStream(file), response, {signal: deadline.signal})
+    await pipeline(createReadStream(file), response, {signal: lifetime})
   } catch (error) {
     const closed =
       error instanceof Error && 'code' in error && error.code === 'ERR_STREAM_PREMATURE_CLOSE'
-    if (!closed && !deadline.signal.aborted) {
+    if (!closed && !lifetime.aborted) {
       throw error
     }
   } finally {
-    deadline.abort()
+    stop.abort()
     await monitoring
   }
 }

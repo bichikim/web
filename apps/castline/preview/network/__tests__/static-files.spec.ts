@@ -72,7 +72,9 @@ describe('createStaticFiles', () => {
     const opened = Promise.withResolvers<void>()
     const source = new PassThrough()
     const window = new AbortController()
-    const timeout = vi.spyOn(AbortSignal, 'timeout').mockReturnValueOnce(window.signal)
+    const timeout = vi
+      .spyOn(AbortSignal, 'timeout')
+      .mockImplementation((ms) => (ms === 10_000 ? window.signal : new AbortController().signal))
     vi.mocked(createReadStream).mockImplementationOnce(() => {
       opened.resolve()
       return source as unknown as ReadStream
@@ -102,6 +104,7 @@ describe('createStaticFiles', () => {
     const next = new AbortController()
     const timeout = vi
       .spyOn(AbortSignal, 'timeout')
+      .mockReturnValueOnce(new AbortController().signal)
       .mockReturnValueOnce(first.signal)
       .mockImplementationOnce(() => {
         checked.resolve()
@@ -125,6 +128,58 @@ describe('createStaticFiles', () => {
       await transfer
       expect(destination.writableFinished).toBe(true)
       expect(next.signal.aborted).toBe(false)
+    } finally {
+      timeout.mockRestore()
+    }
+  })
+
+  it('should release an advancing transfer at its absolute deadline', async () => {
+    const resources = new HostResourceBudget()
+    const existing = Array.from({length: 63}, (_, index) =>
+      resources.reserve(`peer-${index}`, 'download'),
+    )
+    const serve = createStaticFiles('/public', resources)
+    const opened = Promise.withResolvers<void>()
+    const checked = Promise.withResolvers<void>()
+    const source = new PassThrough()
+    const deadline = new AbortController()
+    const window = new AbortController()
+    const timeout = vi
+      .spyOn(AbortSignal, 'timeout')
+      .mockReturnValueOnce(deadline.signal)
+      .mockReturnValueOnce(window.signal)
+      .mockImplementationOnce(() => {
+        checked.resolve()
+        return new AbortController().signal
+      })
+    vi.mocked(createReadStream).mockImplementationOnce(() => {
+      opened.resolve()
+      return source as unknown as ReadStream
+    })
+    const {destination, request, response, socket} = requestPair('first')
+    let written = 0
+    Object.defineProperty(socket, 'bytesWritten', {get: () => written})
+    try {
+      expect(existing.every(Boolean)).toBe(true)
+      const transfer = serve(request, response)
+      await opened.promise
+      expect(timeout).toHaveBeenNthCalledWith(1, 5 * 60_000)
+      written = 1
+      window.abort()
+      await checked.promise
+      expect(destination.destroyed).toBe(false)
+      expect(resources.reserve('other', 'download')).toBeNull()
+
+      deadline.abort()
+      await transfer
+      expect(destination.destroyed).toBe(true)
+      expect(source.destroyed).toBe(true)
+      const head = requestPair('first', 'HEAD')
+      await serve(head.request, head.response)
+      expect(head.writeHead).toHaveBeenCalledWith(200, expect.anything())
+      const release = resources.reserve('other', 'download')
+      expect(release).toBeTypeOf('function')
+      release?.()
     } finally {
       timeout.mockRestore()
     }
