@@ -1,10 +1,20 @@
-import {type IncomingHttpHeaders, type IncomingMessage} from 'node:http'
+import {type IncomingHttpHeaders, type IncomingMessage, type ServerResponse} from 'node:http'
 import {isIPv4, isIPv6, SocketAddress} from 'node:net'
 
 const HTTP_FORBIDDEN = 403
 const HTTP_UNSUPPORTED_MEDIA_TYPE = 415
 const IPV6_FIELDS = 8
 const IPV6_CALLER_PREFIX_FIELDS = 4
+
+export const jsonHeaders = {
+  'cache-control': 'no-store',
+  'content-type': 'application/json; charset=utf-8',
+}
+
+export function json(response: ServerResponse, status: number, value: unknown): void {
+  response.writeHead(status, jsonHeaders)
+  response.end(JSON.stringify(value))
+}
 
 export function callerNetwork(address: string | undefined): string {
   if (address === undefined || !isIPv6(address)) {

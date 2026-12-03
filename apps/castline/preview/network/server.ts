@@ -10,6 +10,7 @@ import {HostResourceBudget} from './host-resource-budget'
 import {type AgentAccess, type AgentReplayAccess, type AgentRooms, serveMcp} from './mcp'
 import {type RoomTicket} from './protocol'
 import {recordedLog} from './replay'
+import {replayReadLimited, ReplayResponses} from './replay-responses'
 import {createOrderPlacement, type PlaceOrder, type SubmissionResult} from './room-orders'
 import {ControlTransferLimit, transferControl} from './room-control'
 import {SeatAdmission} from './seat-admission'
@@ -26,7 +27,7 @@ import {
 import {RoomStreamLimits} from './room-stream-limits'
 import {RoomWaits} from './room-waits'
 import {Rooms} from './rooms'
-import {allowsRoomTransport, callerNetwork, roomMutationIssue} from './transport'
+import {allowsRoomTransport, callerNetwork, json, roomMutationIssue} from './transport'
 import {type Room} from './types'
 
 const maxBody = 12_000
@@ -48,14 +49,6 @@ const roomActions = new Set([
   'seat',
   'submit',
 ])
-
-function json(response: ServerResponse, status: number, value: unknown): void {
-  response.writeHead(status, {
-    'cache-control': 'no-store',
-    'content-type': 'application/json; charset=utf-8',
-  })
-  response.end(JSON.stringify(value))
-}
 
 async function body(request: IncomingMessage): Promise<Record<string, unknown>> {
   const chunks: Uint8Array[] = []
@@ -242,10 +235,13 @@ function agentRooms(
       const {room, seat} = authorizeAgent(access)
       return roomLinks(room, seat)
     },
-    replay: (access, selection) => {
+    replay: (access, selection, caller) => {
       const {room, side, id} = authorizeReplay(access)
       if (id !== undefined && selection.id !== undefined && selection.id !== id) {
         throw new Error('이 분석 토큰은 공유된 경기만 읽을 수 있습니다.')
+      }
+      if (!resources.admitReplayRead(caller, performance.now())) {
+        throw new Error(replayReadLimited)
       }
       const replay = room.replays.read(side, {...selection, id: id ?? selection.id})
       if (!replay) {
@@ -340,6 +336,7 @@ interface RoomStreams {
 
 interface RoomRequest {
   request: IncomingMessage
+  replays: ReplayResponses
   response: ServerResponse
   streams: RoomStreams
   url: URL
@@ -372,16 +369,9 @@ async function seatAction(
     case 'GET replays':
       json(response, 200, {replays: room.replays.list()})
       return
-    case 'GET replay': {
-      const match = url.searchParams.get('id')
-      const replay = room.replays.read(seat.side, match === null ? {} : {id: Number(match)})
-      if (replay) {
-        json(response, 200, replay)
-      } else {
-        json(response, 404, {message: '완료된 대결 기록을 찾을 수 없습니다.'})
-      }
+    case 'GET replay':
+      await connection.replays.send(room.replays, seat.side, url.searchParams.get('id'), response)
       return
-    }
     case 'POST replay-access': {
       const {id} = await body(request)
       const replayToken =
@@ -521,6 +511,7 @@ export function createRoomHandler(workerEntry: URL, resources = new HostResource
   const placeOrder = createOrderPlacement(rooms, workerEntry)
   const admission = new SeatAdmission(rooms)
   const agents = agentRooms(rooms, placeOrder, resources, admission)
+  const replays = new ReplayResponses(resources)
   const streams = {
     players: new RoomStreamLimits(resources),
     spectators: new RoomStreamLimits(resources),
@@ -549,7 +540,7 @@ export function createRoomHandler(workerEntry: URL, resources = new HostResource
       serveGuide(request, response)
       return true
     }
-    const connection = {placeOrder, request, response, streams, url}
+    const connection = {placeOrder, replays, request, response, streams, url}
     const watching = watchRoute.exec(url.pathname)?.groups
     if (watching && request.method === 'GET') {
       serveWatch(rooms, watching.key, watching.action, connection)

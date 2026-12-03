@@ -14,6 +14,23 @@ function response(caller: string): ServerResponse {
 }
 
 describe('HostResourceBudget', () => {
+  it('should reset caller and host replay allowances at the next window', () => {
+    const budget = new HostResourceBudget()
+    const now = 5_000
+    expect(Array.from({length: 4}, () => budget.admitReplayRead('one', now)).every(Boolean)).toBe(
+      true,
+    )
+    expect(budget.admitReplayRead('one', now)).toBe(false)
+    expect(
+      Array.from({length: 20}, (_, index) => budget.admitReplayRead(`peer-${index}`, now)).every(
+        Boolean,
+      ),
+    ).toBe(true)
+    expect(budget.admitReplayRead('new-peer', now + 999)).toBe(false)
+    expect(budget.admitReplayRead('one', now + 1_000)).toBe(true)
+    expect(budget.admitReplayRead('new-peer', now + 1_000)).toBe(true)
+  })
+
   it('should share the retained budget across downloads, player and spectator streams, and waits', async () => {
     const budget = new HostResourceBudget()
     const downloads = Array.from({length: 63}, (_, index) =>

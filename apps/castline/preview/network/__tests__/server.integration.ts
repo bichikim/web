@@ -5,6 +5,7 @@ import {createServer} from 'node:http'
 import {expect, it, onTestFinished, vi} from 'vitest'
 import {HostResourceBudget} from '../host-resource-budget'
 import {type RoomLinks, type RoomTicket} from '../protocol'
+import {ReplayArchive} from '../replay'
 import {RoomChanges} from '../room-changes'
 import {createRoomHandler} from '../server'
 import {CallerFailures} from '../caller-failures'
@@ -58,6 +59,73 @@ async function enterOpponent(origin: string, host: RoomTicket, signal?: AbortSig
     ...(signal ? {signal} : {}),
   })
 }
+
+it('should budget replay downloads and reuse only the authorized side’s payload', async () => {
+  const resources = new HostResourceBudget()
+  const origin = await startServer(resources)
+  const created = await openRoom(origin)
+  const host: RoomTicket = await created.json()
+  const entered = await enterOpponent(origin, host)
+  expect(entered.status).toBe(200)
+  const guest: RoomTicket = await entered.json()
+  const room = `${origin}/api/rooms/${host.code}`
+  const volley = "cast('fire-bolt','enemy')\n".repeat(4)
+  const orders = [volley, '', '', volley, '', '', volley, '']
+  for (const [revision, source] of orders.entries()) {
+    // eslint-disable-next-line no-await-in-loop -- Both orders must settle before the following phase.
+    await Promise.all(
+      [host, guest].map(async (seat) => {
+        const result = await postRoom(`${room}/submit`, {
+          body: JSON.stringify({revision, source: seat.side === 'wizard' ? source : ''}),
+          headers: {authorization: `Bearer ${seat.token}`},
+        })
+        expect(result.status).toBe(200)
+        await result.body?.cancel()
+      }),
+    )
+  }
+
+  const read = (seat: RoomTicket, query = '') =>
+    fetch(`${room}/replay${query}`, {headers: {authorization: `Bearer ${seat.token}`}})
+  const materialize = vi.spyOn(ReplayArchive.prototype, 'read')
+  onTestFinished(() => materialize.mockRestore())
+  const reservations = Array.from({length: 12}, () => resources.reserve('127.0.0.1', 'download'))
+  expect(reservations.every(Boolean)).toBe(true)
+  const limited = await read(host)
+  await limited.body?.cancel()
+  for (const release of reservations) {
+    release?.()
+  }
+  expect(limited.status).toBe(429)
+  expect(materialize).not.toHaveBeenCalled()
+
+  const hostReplay = await read(host)
+  expect(hostReplay.status).toBe(200)
+  const payload = await hostReplay.text()
+  expect(JSON.parse(payload)).toMatchObject({
+    frames: expect.arrayContaining([expect.objectContaining({source: volley})]),
+    match: {phaseCount: orders.length, winner: 'wizard'},
+  })
+  const sameReplay = await read(host, '?id=1')
+  expect(sameReplay.status).toBe(200)
+  expect(await sameReplay.text()).toBe(payload)
+  expect(materialize).toHaveBeenCalledExactlyOnceWith('wizard', {id: 1})
+
+  const guestReplay = await read(guest)
+  expect(guestReplay.status).toBe(200)
+  expect(JSON.stringify(await guestReplay.json())).not.toContain("cast('fire-bolt','enemy')")
+  expect(materialize).toHaveBeenLastCalledWith('opponent', {id: 1})
+
+  const agent = new Client({name: 'castline-integration', version: '1.0.0'})
+  await agent.connect(new StreamableHTTPClientTransport(new URL('/mcp', origin)))
+  onTestFinished(() => agent.close())
+  const page = await agent.callTool({
+    arguments: {limit: 1, roomCode: host.code, seatToken: host.token},
+    name: 'get_replay',
+  })
+  expect(page.isError).toBeFalsy()
+  expect(page.structuredContent).toMatchObject({match: {id: 1}, nextOffset: 1})
+})
 
 it('should require a JSON request to open a room', async () => {
   const origin = await startServer()

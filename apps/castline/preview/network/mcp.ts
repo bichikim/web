@@ -62,7 +62,7 @@ export interface AgentRooms {
   state(access: AgentAccess): AgentState
   history(access: AgentAccess, limit: number): readonly ReturnType<typeof agentLog>[]
   replays(access: AgentReplayAccess): readonly ReplaySummary[]
-  replay(access: AgentReplayAccess, selection: ReplaySelection): DuelReplay
+  replay(access: AgentReplayAccess, selection: ReplaySelection, caller: string): DuelReplay
   submit(
     input: AgentSubmission,
     caller: string,
@@ -169,7 +169,7 @@ function castlineServer(
         offset: z.int().nonnegative().default(0),
       },
     },
-    ({id, limit, offset, ...seat}) => result({...rooms.replay(seat, {id, limit, offset})}),
+    ({id, limit, offset, ...seat}) => result({...rooms.replay(seat, {id, limit, offset}, caller)}),
   )
 
   server.registerTool(
