@@ -6,7 +6,7 @@ import type {
   CreatePlayerOptions,
   Player,
   PlayerAlphaCapture,
-  PlayerGpuPresentation,
+  PlayerRenderingOptions,
   PreparedPuppetDocument,
 } from '@winter-love/puppet/player'
 import type {CreateNativePlayerOptions} from '@winter-love/puppet/native'
@@ -58,6 +58,8 @@ export interface PuppetControls extends TouchHandlers {
   readonly ready: Accessor<boolean>
   /** Whether the active renderer delivers requested alpha samples. */
   readonly capturesAlpha?: Accessor<boolean>
+  /** Whether the active renderer can publish hit masks in the Mac app. */
+  readonly nativeAlpha?: Accessor<boolean>
 }
 
 const followMotion = (
@@ -103,9 +105,11 @@ const openNativePlayer = async (
   return undefined
 }
 
-interface BrowserPresentation {
+interface BrowserPresentation extends Pick<
+  PlayerRenderingOptions,
+  'geometryEvaluation' | 'gpuPresentation'
+> {
   readonly renderer: 'wgpu' | 'pixi' | 'pixi-webgl'
-  readonly gpuPresentation?: PlayerGpuPresentation
 }
 
 interface RendererRetry {
@@ -138,7 +142,14 @@ const usePuppetPresentation = (
         !nativeFailed &&
         previous === null &&
         typeof canvas.transferControlToOffscreen === 'function'
-      return {gpuPresentation: direct ? 'worker-canvas' : 'animation-frame', renderer: 'wgpu'}
+      return {
+        // Avoid round-tripping deformed meshes through the WebKit GPU process at widget cadence.
+        ...(props.nativeSurface === true && navigator.platform.startsWith('Mac')
+          ? {geometryEvaluation: 'cpu'}
+          : {}),
+        gpuPresentation: direct ? 'worker-canvas' : 'animation-frame',
+        renderer: 'wgpu',
+      }
     },
     handleFailure(presentation: BrowserPresentation | undefined, ready: boolean, cause: unknown) {
       const previous = retry()
@@ -187,6 +198,7 @@ const observePlayerSize = (
 export const usePuppet = (props: UsePuppetProps): PuppetControls => {
   const source = usePuppetDocument({
     assetId: props.assetId,
+    desktopWidget: props.nativeSurface === true && isTauri(),
     load: (id) => props.load(id),
     onError: (cause) => props.onError(cause),
   })
@@ -194,9 +206,11 @@ export const usePuppet = (props: UsePuppetProps): PuppetControls => {
   const presentation = usePuppetPresentation(props, () => document() ?? source)
   const [active, setActive] = createSignal<Player | null>(null)
   createEffect(() => active()?.setFit(props.fit?.() ?? 'contain'))
-  const capturesAlpha = createMemo(
-    () => props.alphaCapture !== undefined && active()?.getRenderingInfo().runtime === 'wgpu',
+  const renderingInfo = createMemo(() =>
+    props.alphaCapture === undefined ? undefined : active()?.getRenderingInfo(),
   )
+  const capturesAlpha = createMemo(() => renderingInfo()?.runtime === 'wgpu')
+  const nativeAlpha = createMemo(() => renderingInfo()?.nativeSurface === 'metal')
   const [rendered, setRendered] = createSignal<PreparedPuppetDocument | null>(null)
   const ready = createMemo(() => source.ready() && active() !== null && rendered() === document())
   const [parameters, setParameters] = createSignal<readonly TrackingParameter[]>([])
@@ -269,6 +283,7 @@ export const usePuppet = (props: UsePuppetProps): PuppetControls => {
         canvas,
         document: prepared,
         fit: untrack(() => props.fit?.()),
+        ...(props.nativeSurface === true ? {maximumFrameRate: 30} : {}),
         onAfterRender: props.onAfterRender,
         onRenderError: handleRenderError,
         renderGeometryOnly: true,
@@ -324,5 +339,5 @@ export const usePuppet = (props: UsePuppetProps): PuppetControls => {
       player?.destroy()
     })
   })
-  return {...touch, canvasKey: presentation.canvasKey, capturesAlpha, ready}
+  return {...touch, canvasKey: presentation.canvasKey, capturesAlpha, nativeAlpha, ready}
 }

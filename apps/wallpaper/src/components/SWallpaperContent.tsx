@@ -11,22 +11,14 @@ import type {WallpaperLibraryController} from '../features/library'
 import {SPoffoPositionSettings} from './SPoffoPositionSettings'
 import {SPoffoTrackingSettings} from './SPoffoTrackingSettings'
 import type {PoffoTracking} from '@winter-love/wallpaper/settings/tracking'
+import {backgroundModeLabel} from '../features/settings/background-mode-label'
 
-const MODES: readonly {readonly value: WallpaperContent['mode']; readonly label: string}[] = [
-  {
-    get label() {
-      return uiText('앨범')
-    },
-    value: 'album',
+const MODES = (['album', 'website', 'puppet', 'none'] as const).map((value) => ({
+  get label() {
+    return backgroundModeLabel(value)
   },
-  {
-    get label() {
-      return uiText('웹사이트')
-    },
-    value: 'website',
-  },
-  {label: 'Poffo', value: 'puppet'},
-]
+  value,
+}))
 interface SWallpaperContentProps {
   readonly controller: WallpaperController
   readonly library?: WallpaperLibraryController
@@ -92,7 +84,7 @@ export const SWallpaperContent = (props: SWallpaperContentProps) => {
   }
   return (
     <section aria-label={uiText('배경')} class="grid gap-4">
-      <Show when={content().mode !== 'puppet'}>
+      <Show when={content().mode === 'album' || content().mode === 'website'}>
         <SWallpaperPreview controller={props.controller} item={preview()} />
       </Show>
       <SSegmentedControl

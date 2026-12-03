@@ -1,5 +1,5 @@
 import type {PackedBufferResponse, RustBufferRequest} from './buffering/types'
-import type {FrameAlphaSize} from './rendering-options'
+import type {FrameAlphaRequest} from './rendering-options'
 
 export interface NativePlayerResources {
   /** Initial backing resolution in pixels. */
@@ -7,8 +7,8 @@ export interface NativePlayerResources {
   readonly height: number
   /** Serialized static mesh and mask metadata for the wgpu renderer. */
   readonly metadata: string
-  /** Immutable encoded textures in the order referenced by the mesh metadata. */
-  readonly textures: readonly string[]
+  /** Immutable encoded texture blobs or source URLs in the order referenced by the mesh metadata. */
+  readonly textures: readonly (string | Blob)[]
 }
 
 export interface NativePlayerTarget {
@@ -18,7 +18,7 @@ export interface NativePlayerTarget {
   /** Clip-space scale and translation. */
   readonly view: readonly [number, number, number, number]
   /** Small alpha readback for click-through or the loading silhouette, omitted otherwise. */
-  readonly alpha?: FrameAlphaSize
+  readonly alpha?: FrameAlphaRequest
 }
 
 export interface NativePlayerPresentation extends NativePlayerTarget {

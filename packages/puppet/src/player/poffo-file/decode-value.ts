@@ -2,19 +2,57 @@ import {createByteReader} from './create-byte-reader'
 import {MAX_VALUE_DEPTH, VALUE_TAG} from './tags'
 import type {PoffoVersion} from './types'
 
+export type PoffoAssetValue =
+  | string
+  | {
+      readonly dataUrl: () => string
+      readonly textureKey: () => string
+    }
+
 interface DecodeValueOptions {
   /** Borrowed, fully decoded metadata bytes. */
   readonly bytes: Uint8Array
-  /** Original data URLs in the asset index's order. */
-  readonly assets: ReadonlyArray<string>
+  /** Asset references in index order, optionally resolving texture fields to byte-backed keys. */
+  readonly assets: ReadonlyArray<PoffoAssetValue>
   /** Container version; omission reads v1 and rejects numeric array references. */
   readonly version?: PoffoVersion
+  /** Resolves only document texture sources to binary keys. Omitted to keep all strings verbatim. */
+  readonly binaryTextures?: boolean
+}
+
+type TextureField = 'document' | 'parts' | 'part' | 'texture' | 'textureAssets' | 'source'
+
+const readTextureField = (
+  field: TextureField | undefined,
+  key: string,
+): TextureField | undefined => {
+  switch (field) {
+    case 'document':
+      return key === 'parts' || key === 'textureAssets' ? key : undefined
+    case 'part':
+      return key === 'texture' ? 'texture' : undefined
+    case 'texture':
+      return key === 'src' ? 'source' : undefined
+    case 'textureAssets':
+      return 'source'
+    case 'parts':
+    case 'source':
+    case undefined:
+      return undefined
+  }
+}
+
+const resolveString = (value: PoffoAssetValue, field: TextureField | undefined) => {
+  if (typeof value === 'string') {
+    return value
+  }
+  return field === 'source' ? value.textureKey() : value.dataUrl()
 }
 
 /** Reads one complete value, rejecting truncation, invalid references and trailing data. */
 export const decodeValue = (options: DecodeValueOptions): unknown => {
   const reader = createByteReader(options.bytes)
-  const strings: string[] = []
+  const strings: PoffoAssetValue[] = []
   const numberArrays: number[][] = []
   const MAX_NUMERIC_BYTES = 536_870_912
   let numericBytes = 0
@@ -25,13 +63,6 @@ export const decodeValue = (options: DecodeValueOptions): unknown => {
     }
   }
   const decoder = new TextDecoder('utf-8', {fatal: true, ignoreBOM: true})
-  const definedString = (value: unknown) => {
-    if (typeof value !== 'string') {
-      throw new SyntaxError('Invalid Poffo string')
-    }
-    strings.push(value)
-    return value
-  }
   const packedArray = (tag: number) => {
     const format = numberReader(tag)
     const length = reader.length(format.width)
@@ -45,7 +76,33 @@ export const decodeValue = (options: DecodeValueOptions): unknown => {
     numberArrays.push(values)
     return values
   }
-  const read = (depth: number): unknown => {
+  const readString = (tag: number): string => {
+    let text: string
+    try {
+      text = decoder.decode(reader.bytes(reader.length(1)))
+    } catch (cause) {
+      throw new SyntaxError('Invalid Poffo UTF-8', {cause})
+    }
+    const value: unknown = tag === VALUE_TAG.escaped ? JSON.parse(text) : text
+    if (typeof value !== 'string') {
+      throw new SyntaxError('Invalid Poffo string')
+    }
+    strings.push(value)
+    return value
+  }
+  const readObject = (depth: number, field?: TextureField): Record<string, unknown> => {
+    const length = reader.length(2)
+    const value: Record<string, unknown> = {}
+    for (let index = 0; index < length; index += 1) {
+      const key = read(depth + 1)
+      if (typeof key !== 'string' || Object.hasOwn(value, key)) {
+        throw new SyntaxError('Invalid Poffo object key')
+      }
+      setField(value, key, read(depth + 1, readTextureField(field, key)))
+    }
+    return value
+  }
+  function read(depth: number, field?: TextureField): unknown {
     if (depth > MAX_VALUE_DEPTH) {
       throw new SyntaxError('Poffo value nesting is too deep')
     }
@@ -60,17 +117,10 @@ export const decodeValue = (options: DecodeValueOptions): unknown => {
       case VALUE_TAG.number:
         return finiteNumber(reader.float64())
       case VALUE_TAG.string:
-      case VALUE_TAG.escaped: {
-        let text: string
-        try {
-          text = decoder.decode(reader.bytes(reader.length(1)))
-        } catch (cause) {
-          throw new SyntaxError('Invalid Poffo UTF-8', {cause})
-        }
-        return definedString(tag === VALUE_TAG.escaped ? JSON.parse(text) : text)
-      }
+      case VALUE_TAG.escaped:
+        return readString(tag)
       case VALUE_TAG.reference:
-        return definedReference(strings, reader.uint32())
+        return resolveString(definedReference(strings, reader.uint32()), field)
       case VALUE_TAG.numberReference: {
         const values = numberArrays[reader.uint32()]
         if (options.version !== 2 || values === undefined) {
@@ -80,34 +130,29 @@ export const decodeValue = (options: DecodeValueOptions): unknown => {
         // Independent arrays retain JSON-style editing ownership after restoring shared storage.
         return values.slice()
       }
-      case VALUE_TAG.asset:
-        return definedString(definedReference(options.assets, reader.uint32()))
-      case VALUE_TAG.array:
-        return readArray(reader.length(1), () => read(depth + 1))
-      case VALUE_TAG.object: {
-        const length = reader.length(2)
-        const value: Record<string, unknown> = {}
-        for (let index = 0; index < length; index += 1) {
-          const key = read(depth + 1)
-          if (typeof key !== 'string' || Object.hasOwn(value, key)) {
-            throw new SyntaxError('Invalid Poffo object key')
-          }
-          setField(value, key, read(depth + 1))
-        }
-        return value
+      case VALUE_TAG.asset: {
+        const value = definedReference(options.assets, reader.uint32())
+        strings.push(value)
+        return resolveString(value, field)
       }
+      case VALUE_TAG.array:
+        return readArray(reader.length(1), () =>
+          read(depth + 1, field === 'parts' ? 'part' : undefined),
+        )
+      case VALUE_TAG.object:
+        return readObject(depth, field)
       default:
         return packedArray(tag)
     }
   }
-  const value = read(0)
+  const value = read(0, options.binaryTextures === true ? 'document' : undefined)
   if (!reader.ended()) {
     throw new SyntaxError('Trailing Poffo value bytes')
   }
   return value
 }
 
-const definedReference = (values: ReadonlyArray<string>, index: number): string => {
+const definedReference = <Value>(values: ReadonlyArray<Value>, index: number): Value => {
   const value = values[index]
   if (value === undefined) {
     throw new SyntaxError('Invalid Poffo string or asset reference')

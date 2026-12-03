@@ -3,7 +3,7 @@ import {loadTextureImage} from './load-texture-image'
 import {premultiplyPixels} from './premultiply-pixels'
 
 /** The caller owns the texture and its source. */
-export const loadTexture = async (source: string): Promise<Texture> => {
+export const loadTexture = async (source: string | Blob): Promise<Texture> => {
   const image = await loadTextureImage(source)
   const canvas = document.createElement('canvas')
   canvas.width = image.naturalWidth

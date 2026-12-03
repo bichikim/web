@@ -26,42 +26,62 @@ export const encodeWorkerValue = (_key: string, value: unknown): unknown => {
 const isEntries = (value: unknown): value is ReadonlyArray<readonly [unknown, unknown]> =>
   Array.isArray(value) &&
   value.every((entry: unknown) => Array.isArray(entry) && entry.length === 2)
-const decode = (value: unknown): unknown => {
-  if (typeof value === 'object' && value !== null) {
-    if ('__poffoMap' in value && Object.keys(value).length === 1 && isEntries(value.__poffoMap)) {
-      return new Map(value.__poffoMap)
-    }
-    if (
-      '__poffoUndefined' in value &&
-      value.__poffoUndefined === true &&
-      Object.keys(value).length === 1
-    ) {
-      return undefined
-    }
-    if (
-      '__poffoNumber' in value &&
-      value.__poffoNumber === '-0' &&
-      Object.keys(value).length === 1
-    ) {
-      return -0
-    }
+type WireContainer = Record<string, unknown> | unknown[]
+
+const isContainer = (value: unknown): value is WireContainer =>
+  typeof value === 'object' && value !== null
+
+const decodeMarker = (value: Record<string, unknown>): unknown => {
+  if ('__poffoMap' in value && Object.keys(value).length === 1 && isEntries(value.__poffoMap)) {
+    return new Map(value.__poffoMap)
+  }
+  if (
+    '__poffoUndefined' in value &&
+    value.__poffoUndefined === true &&
+    Object.keys(value).length === 1
+  ) {
+    return undefined
+  }
+  if ('__poffoNumber' in value && value.__poffoNumber === '-0' && Object.keys(value).length === 1) {
+    return -0
   }
   return value
 }
 
 export const decodeWorkerResponse = (source: string): PackedBufferResponse => {
-  const undefinedFields: Array<readonly [object, string]> = []
-  const response: PackedBufferResponse = JSON.parse(
-    source,
-    function revive(this: unknown, key: string, value: unknown) {
-      const decoded = decode(value)
-      if (decoded === undefined && typeof this === 'object' && this !== null) {
-        undefinedFields.push([this, key])
+  const undefinedFields: Array<readonly [object, string | number]> = []
+
+  const reviveChild = <Key extends string | number>(target: Record<Key, unknown>, key: Key) => {
+    const value = target[key]
+    if (!isContainer(value)) {
+      return
+    }
+    const decoded = reviveContainer(value)
+    if (decoded === undefined) {
+      delete target[key]
+      undefinedFields.push([target, key])
+    } else if (decoded !== value) {
+      target[key] = decoded
+    }
+  }
+
+  const reviveContainer = (value: WireContainer): unknown => {
+    if (Array.isArray(value)) {
+      for (let index = 0; index < value.length; index += 1) {
+        reviveChild(value, index)
       }
-      return decoded
-    },
-  )
-  // JSON.parse removes undefined fields; checkpoints retain their explicitly undefined keys.
+      return value
+    }
+    for (const key of Object.keys(value)) {
+      reviveChild(value, key)
+    }
+    return decodeMarker(value)
+  }
+
+  // Parse primitive values in the JSON engine and only descend into possible marker objects.
+  const parsed: unknown = JSON.parse(source)
+  const response = isContainer(parsed) ? reviveContainer(parsed) : parsed
+  // Restore explicit undefined keys after marker recognition, matching JSON reviver order.
   for (const [target, key] of undefinedFields) {
     Object.defineProperty(target, key, {
       configurable: true,
@@ -70,5 +90,5 @@ export const decodeWorkerResponse = (source: string): PackedBufferResponse => {
       writable: true,
     })
   }
-  return response
+  return response as PackedBufferResponse
 }

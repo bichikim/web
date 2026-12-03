@@ -81,6 +81,183 @@ test('presents native playback directly and coalesces missed refreshes', async (
   }
 })
 
+test.each([false, true])(
+  'should calculate and display only 30 frames per second (native display: %s)',
+  async (presentDuringPlayback) => {
+    const document = createEmptyDocument()
+    const engine = createBufferEngine(document)
+    const state = engine.step(0, new ArrayBuffer(0)).state
+    const onFrame = vi.fn()
+    const onError = vi.fn()
+    const callbacks = new Set<BufferRefreshCallback>()
+    let now = 0
+    let running = true
+    let input: BufferedInput | undefined
+    const produce = vi.fn<BufferWorker['produce']>(async (request) => ({
+      ...engine.step(request.deltaTime, request.buffer, request.input),
+      deltaTime: request.deltaTime,
+      generation: request.generation,
+      kind: 'frame',
+      time: request.time,
+    }))
+    const session = createBufferSession({
+      createWorker: () => ({
+        destroy: vi.fn(),
+        initialize: vi.fn().mockResolvedValue(0),
+        produce,
+        reset: vi.fn().mockResolvedValue(undefined),
+        updateAudio: vi.fn().mockResolvedValue(undefined),
+      }),
+      document,
+      input: () => input,
+      maximumFrameRate: 30,
+      onError,
+      onFrame,
+      presentDuringPlayback,
+      running: () => running,
+      scheduler: {
+        cancelFrame: vi.fn(),
+        now: () => now,
+        queueMicrotask,
+        requestFrame(callback) {
+          callbacks.add(callback)
+          return 1
+        },
+      },
+    })
+    const refresh = async (time: number) => {
+      now = time
+      const ready = [...callbacks]
+      callbacks.clear()
+      ready.forEach((callback) => callback(time))
+      await Promise.resolve()
+    }
+    try {
+      await session.ready
+      await session.start(state)
+      // The first draw is immediate. Subsequent production follows the 30 FPS budget.
+      for (let index = 1; index < 120; index += 1) {
+        // eslint-disable-next-line no-await-in-loop -- Wait for each simulated Worker response.
+        await refresh((index * 1000) / 120)
+      }
+      expect(produce).toHaveBeenCalledTimes(30)
+      expect(onFrame).toHaveBeenCalledTimes(30)
+      if (presentDuringPlayback) {
+        expect(produce.mock.calls[0]?.[0].maximumFrameRate).toBe(30)
+      } else {
+        expect(produce.mock.calls[0]?.[0].maximumFrameRate).toBeUndefined()
+      }
+      const elapsed = produce.mock.calls.reduce((total, [frame]) => total + frame.deltaTime, 0)
+      expect(elapsed).toBeCloseTo(29 / 30)
+
+      running = false
+      await refresh(1000)
+      expect(callbacks.size).toBe(0)
+      expect(produce).toHaveBeenCalledTimes(30)
+
+      now = 2000
+      input = {revision: 1, settle: false, state}
+      session.refresh()
+      input = {revision: 2, settle: false, state}
+      session.refresh()
+      input = {revision: 3, settle: false, state}
+      session.refresh()
+      await refresh(2016)
+      expect(produce).toHaveBeenCalledTimes(31)
+      expect(produce.mock.lastCall?.[0].input?.revision).toBe(1)
+      await refresh(2034)
+      expect(produce).toHaveBeenCalledTimes(32)
+      expect(produce.mock.lastCall?.[0].input?.revision).toBe(3)
+      expect(callbacks.size).toBe(0)
+
+      now = 4000
+      running = true
+      input = {revision: 4, settle: false, state}
+      session.refresh()
+      await refresh(4008)
+      expect(produce.mock.lastCall?.[0]).toMatchObject({deltaTime: 0, input: {revision: 4}})
+      expect(onError).not.toHaveBeenCalled()
+    } finally {
+      session.destroy()
+    }
+  },
+)
+
+test.each([
+  {cap: 30, refreshRate: 60},
+  {cap: 60, refreshRate: 60},
+  {cap: 60, refreshRate: 120},
+  {cap: 120, refreshRate: 120},
+])(
+  'should sustain $cap FPS on $refreshRate Hz with jitter in frame callbacks',
+  async ({cap, refreshRate}) => {
+    const document = createEmptyDocument()
+    const engine = createBufferEngine(document)
+    const initial = engine.step(0, new ArrayBuffer(0)).state
+    const onFrame = vi.fn<(frame: BufferFrame) => void>()
+    const onError = vi.fn()
+    const callbacks: BufferRefreshCallback[] = []
+    const clockStart = 1_796_000_000_002
+    let now = clockStart
+    const session = createBufferSession({
+      createWorker: () => ({
+        destroy: vi.fn(),
+        initialize: vi.fn().mockResolvedValue(0),
+        async produce(request) {
+          return {
+            ...engine.step(request.deltaTime, request.buffer, request.input),
+            deltaTime: request.deltaTime,
+            generation: request.generation,
+            kind: 'frame',
+            time: request.time,
+          }
+        },
+        reset: vi.fn().mockResolvedValue(undefined),
+        updateAudio: vi.fn().mockResolvedValue(undefined),
+      }),
+      document,
+      maximumFrameRate: cap,
+      onError,
+      onFrame,
+      presentDuringPlayback: true,
+      scheduler: {
+        cancelFrame: vi.fn(),
+        now: () => now,
+        queueMicrotask,
+        requestFrame: (callback) => callbacks.push(callback),
+      },
+    })
+    const jitter = [0, -2, 1, -1, 2]
+    const clockOffset = cap === 30 ? -5 : 0
+    const finish = async () => {
+      await Promise.resolve()
+      await Promise.resolve()
+    }
+    try {
+      await session.ready
+      await session.start(initial)
+      await finish()
+      for (let index = 1; index < refreshRate * 2; index += 1) {
+        const refresh = Math.round((index * 1000) / refreshRate)
+        now = clockStart + refresh + clockOffset + jitter[index % jitter.length]!
+        callbacks.shift()!(refresh)
+        // eslint-disable-next-line no-await-in-loop -- Let the current frame finish before the next refresh.
+        await finish()
+      }
+      expect(onFrame.mock.calls.length).toBeGreaterThanOrEqual(cap * 2 - 1)
+      expect(onFrame.mock.calls.length).toBeLessThanOrEqual(cap * 2)
+      if (cap === 30) {
+        const times = onFrame.mock.calls.map(([frame]) => frame.time)
+        const frameGaps = times.slice(1).map((time, index) => time - times[index]!)
+        expect(Math.min(...frameGaps)).toBeGreaterThan(26)
+      }
+      expect(onError).not.toHaveBeenCalled()
+    } finally {
+      session.destroy()
+    }
+  },
+)
+
 test.each([
   {afterDisplay: [1, 2, 4], beforeDisplay: [1, 2], stage: 'before-physics'},
   {afterDisplay: [1, 2, 3], beforeDisplay: [1, 2, 3], stage: 'interaction'},

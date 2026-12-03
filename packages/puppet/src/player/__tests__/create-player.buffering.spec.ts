@@ -23,6 +23,7 @@ const setup = async (
   randomSeed?: number,
   onBufferingChange?: (info: PlayerBufferingInfo) => void,
   onMotionEvent?: (event: MotionEvent) => void,
+  maximumFrameRate?: number,
 ) => {
   const renderer: RendererController = {
     applyFrame: vi.fn(),
@@ -74,6 +75,7 @@ const setup = async (
   const player = await createPlayer({
     canvas: document.createElement('canvas'),
     document: animation,
+    ...(maximumFrameRate === undefined ? {} : {maximumFrameRate}),
     onBufferingChange,
     onFrame,
     onMotionEvent,
@@ -81,6 +83,36 @@ const setup = async (
   })
   return {animation, onFrame, pending, player, renderer, worker}
 }
+
+test('should limit synchronous playback work and pause it while hidden', async () => {
+  const visibility = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible')
+  const {onFrame, player, renderer} = await setup(undefined, undefined, undefined, 30)
+  const tick = vi.mocked(renderer.subscribeFrame).mock.lastCall![0]
+  try {
+    player.playMotion('walk', {loop: true})
+    onFrame.mockClear()
+    for (let frame = 0; frame < 120; frame += 1) {
+      tick(1 / 120)
+    }
+    expect(onFrame).toHaveBeenCalledTimes(30)
+    expect(onFrame.mock.lastCall?.[0].time).toBeCloseTo(117 / 120)
+
+    visibility.mockReturnValue('hidden')
+    document.dispatchEvent(new Event('visibilitychange'))
+    expect(renderer.setRunning).toHaveBeenLastCalledWith(false)
+    tick(1)
+    expect(onFrame).toHaveBeenCalledTimes(30)
+
+    visibility.mockReturnValue('visible')
+    document.dispatchEvent(new Event('visibilitychange'))
+    expect(renderer.setRunning).toHaveBeenLastCalledWith(true)
+    tick(1 / 120)
+    expect(onFrame.mock.lastCall?.[0].time).toBeCloseTo(118 / 120)
+  } finally {
+    player.destroy()
+    visibility.mockRestore()
+  }
+})
 afterEach(() => {
   vi.restoreAllMocks()
   vi.resetAllMocks()

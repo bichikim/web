@@ -2,7 +2,7 @@ import {createMemo, onCleanup, Show} from 'solid-js'
 import type {ThemeArchive} from '@winter-love/wallpaper/theme'
 import catalog from '../../builtin-assets.json'
 import {text as uiText} from '../features/localization'
-import {backgroundModeLabel} from '../features/themes/background-mode-label'
+import {backgroundModeLabel} from '../features/settings/background-mode-label'
 
 export const SThemePreview = (props: {readonly archive: ThemeArchive}) => {
   const cover = createMemo(() => {

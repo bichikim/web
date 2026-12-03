@@ -6,6 +6,7 @@ import {applyDocumentScene} from './apply-document-scene'
 import {createRuntimePartMask} from './part-mask'
 import type {RuntimeLayer, RuntimePart} from './types'
 import {loadTexture} from './load-texture'
+import {preparedTexture} from '../internal/prepared-document'
 
 // Chromium fails some decodes ("cannot be decoded") when many large images, such as texture
 // atlas pages, decode at once; a few at a time keeps loading parallel without that.
@@ -24,7 +25,9 @@ interface InitializeRuntimePartsOptions {
 export const initializeRuntimeParts = async (options: InitializeRuntimePartsOptions) => {
   // Parts sharing an image (an atlas) share one texture.
   const sources = [...new Set(options.document.parts.map((part) => part.texture.src))]
-  const loaded = await Promise.allSettled(sources.map(decodeTexture))
+  const loaded = await Promise.allSettled(
+    sources.map((source) => decodeTexture(preparedTexture(options.document, source) ?? source)),
+  )
   const resultBySource = new Map(sources.map((source, index) => [source, loaded[index]!]))
   const textureResults = options.document.parts.map((part) => resultBySource.get(part.texture.src)!)
   const failedTexture = textureResults.find(

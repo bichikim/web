@@ -1,9 +1,10 @@
 import {isTauri} from '@tauri-apps/api/core'
-import {type Accessor, createEffect, onCleanup} from 'solid-js'
+import {getCurrentWebview} from '@tauri-apps/api/webview'
+import {type Accessor, createEffect, createSignal, onCleanup} from 'solid-js'
 import {createHitMaskReader, extractAlpha, useNativeHitTest} from '../hit-test'
 import {createHitMask} from './create-hit-mask'
 import type {WidgetHitMask} from './types'
-import type {FrameAlphaSample, PlayerAlphaCapture} from '@winter-love/puppet/player'
+import type {FrameAlphaSample, FrameAlphaSize, PlayerAlphaCapture} from '@winter-love/puppet/player'
 
 interface UseWidgetHitTestProps {
   readonly canvas: Accessor<HTMLCanvasElement | null>
@@ -12,6 +13,8 @@ interface UseWidgetHitTestProps {
   readonly ready?: Accessor<boolean>
   /** Indicates that the player can deliver alpha from the GPU before a Canvas snapshot is needed. */
   readonly capturesAlpha?: Accessor<boolean>
+  /** Indicates that the active Metal surface can update the mask inside the Mac app. */
+  readonly nativeAlpha?: Accessor<boolean>
   /** Supplies the ready character's alpha when a loading image is needed. */
   readonly onRenderedAlpha?: (frame: FrameAlphaSample) => void
   /** Indicates that the selected character still needs a loading image. */
@@ -20,6 +23,75 @@ interface UseWidgetHitTestProps {
 }
 const MAXIMUM_EDGE = 512
 const SAMPLE_INTERVAL = 100
+let nextGeneration = 0
+const allocateGeneration = () => {
+  nextGeneration += 1
+  return nextGeneration
+}
+
+const sampleSize = (canvas: HTMLCanvasElement) => {
+  const width = Math.max(1, Math.ceil(canvas.clientWidth))
+  const height = Math.max(1, Math.ceil(canvas.clientHeight))
+  const scale = Math.min(1, MAXIMUM_EDGE / Math.max(width, height))
+  return {
+    height: Math.max(1, Math.round(height * scale)),
+    width: Math.max(1, Math.round(width * scale)),
+  }
+}
+
+const readCanvas = (
+  canvas: HTMLCanvasElement,
+  sample: HTMLCanvasElement,
+  context: CanvasRenderingContext2D,
+  {width, height}: FrameAlphaSize,
+) => {
+  if (sample.width !== width || sample.height !== height) {
+    sample.width = width
+    sample.height = height
+  }
+  context.clearRect(0, 0, width, height)
+  context.drawImage(canvas, 0, 0, width, height)
+  return context.getImageData(0, 0, width, height)
+}
+
+interface NativeMaskFailure {
+  readonly generation: number
+  readonly message: string
+}
+
+const useNativeMaskListener = (
+  generation: () => number | undefined,
+  report: (error: unknown) => void,
+) => {
+  const [listening, setListening] = createSignal(false)
+  let disposed = false
+  let stop: (() => void) | undefined
+  getCurrentWebview()
+    .listen<NativeMaskFailure>('poffo-native-mask-failed', ({payload}) => {
+      if (!disposed && generation() === payload.generation) {
+        setListening(false)
+        report(new Error(payload.message))
+      }
+    })
+    .then((unlisten) => {
+      if (disposed) {
+        unlisten()
+      } else {
+        stop = unlisten
+        setListening(true)
+      }
+    })
+    .catch((cause: unknown) => {
+      if (!disposed) {
+        report(cause)
+      }
+    })
+  onCleanup(() => {
+    disposed = true
+    stop?.()
+  })
+  return listening
+}
 
 /** Publishes the rendered alpha region while retaining all input during widget operations. */
 export const useWidgetHitTest = (props: UseWidgetHitTestProps) => {
@@ -35,11 +107,20 @@ export const useWidgetHitTest = (props: UseWidgetHitTestProps) => {
   const context = sample.getContext('2d', {willReadFrequently: true})
   let failed = false
   let gpuFailed = false
+  let nativeGeneration: number | undefined
+  const nativeListening =
+    native && props.nativeAlpha !== undefined
+      ? useNativeMaskListener(
+          () => nativeGeneration,
+          (cause) => props.onError(cause),
+        )
+      : undefined
   const publish = () => {
     const ready = props.ready?.() !== false
     region.publish({
       interactive: ready && props.interactive(),
       mask: ready ? mask : null,
+      ...(ready && nativeGeneration !== undefined ? {nativeAlpha: nativeGeneration} : {}),
       ...(ready ? {} : {ready}),
     })
   }
@@ -74,6 +155,12 @@ export const useWidgetHitTest = (props: UseWidgetHitTestProps) => {
     const ready = props.ready?.() !== false
     const completed = ready && previousReady === false
     previousReady = ready
+    const nativeMask =
+      ready && !gpuFailed && nativeListening?.() === true && props.nativeAlpha?.() === true
+    if (nativeMask !== (nativeGeneration !== undefined)) {
+      nativeGeneration = nativeMask ? allocateGeneration() : undefined
+      nextSample = 0
+    }
     if (!ready) {
       reader?.invalidate()
       mask = null
@@ -91,28 +178,31 @@ export const useWidgetHitTest = (props: UseWidgetHitTestProps) => {
       return
     }
     const now = Date.now()
-    if (mask !== null && now < nextSample) {
+    if ((mask !== null || nativeGeneration !== undefined) && now < nextSample) {
       return
     }
     nextSample = now + SAMPLE_INTERVAL
-    const width = Math.max(1, Math.ceil(canvas.clientWidth))
-    const height = Math.max(1, Math.ceil(canvas.clientHeight))
-    const scale = Math.min(1, MAXIMUM_EDGE / Math.max(width, height))
     return {
-      height: Math.max(1, Math.round(height * scale)),
-      width: Math.max(1, Math.round(width * scale)),
+      ...sampleSize(canvas),
+      ...(nativeGeneration === undefined
+        ? {}
+        : {nativeMask: {generation: nativeGeneration, returnPixels: wantsAlpha()}}),
     }
   }
   const alphaCapture: PlayerAlphaCapture | undefined = native
     ? {
         onError(cause) {
           gpuFailed = true
+          nativeGeneration = undefined
           nextSample = 0
           afterRender()
+          publish()
           props.onError(cause)
         },
         onSample(frame) {
-          updateMask(createHitMask({...frame, layout: 'alpha'}))
+          if (nativeGeneration === undefined || mask === null) {
+            updateMask(createHitMask({...frame, layout: 'alpha'}))
+          }
           deliverAlpha(frame)
         },
         requestSize: () => (gpuFailed ? undefined : requestSize()),
@@ -131,22 +221,15 @@ export const useWidgetHitTest = (props: UseWidgetHitTestProps) => {
     if (size === undefined) {
       return
     }
-    const {width: sampledWidth, height: sampledHeight} = size
     if (reader !== undefined) {
-      reader.sample(canvas, sampledWidth, sampledHeight)
+      reader.sample(canvas, size.width, size.height)
       return
     }
     if (context === null) {
       return
     }
-    if (sample.width !== sampledWidth || sample.height !== sampledHeight) {
-      sample.width = sampledWidth
-      sample.height = sampledHeight
-    }
     try {
-      context.clearRect(0, 0, sample.width, sample.height)
-      context.drawImage(canvas, 0, 0, sample.width, sample.height)
-      const image = context.getImageData(0, 0, sample.width, sample.height)
+      const image = readCanvas(canvas, sample, context, size)
       updateMask(createHitMask(image))
       if (wantsAlpha()) {
         props.onRenderedAlpha?.(extractAlpha(image))

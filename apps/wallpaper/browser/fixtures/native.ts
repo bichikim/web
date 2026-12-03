@@ -119,6 +119,8 @@ export const installNative = async (page: Page, label = 'manager') => {
               return {}
             case 'codex_thread_title':
               return null
+            case 'prepare_voice_model':
+              throw new Error('Voice models are unavailable in the browser fixture')
             default:
               state.unexpected.push(command)
               throw new Error(`Unexpected native command: ${command}`)

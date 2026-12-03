@@ -6,6 +6,8 @@ pub(crate) use steps::{Step, compile as compile_steps};
 
 use std::{borrow::Cow, cell::OnceCell, collections::HashMap};
 
+use crate::deform::parent::{CpuGridPreparation, GridPreparation};
+use crate::deform::projection::Projection;
 use crate::deform::skin::{Matrix, blend_rigid};
 use crate::deform::{PosedDeformer, is_rigid_rotation};
 use crate::geometry::Vec2;
@@ -115,26 +117,40 @@ fn skin_matrix(
     blend_rigid(&transforms)
 }
 
-/// Applies every ancestor deformer (innermost first) and skinning to part vertices, in place.
-pub(crate) fn apply_scene_deformers<'m>(
-    model: &'m Model,
-    posed: &PosedScene<'m>,
-    cache: &mut crate::geometry_cache::GeometryCache,
-    vertices: &mut [Vec<f32>],
-    required: Option<&[bool]>,
-) {
-    apply_scene_geometry(model, posed, cache, vertices, None, required);
+pub(crate) enum GeometryExecution<'a> {
+    Cpu(CpuGridPreparation),
+    Deferred(&'a mut crate::deferred::DeferredGeometry),
 }
 
+impl GeometryExecution<'_> {
+    fn prepare_grid<'a>(
+        &self,
+        projection: &'a mut Option<std::rc::Rc<Projection>>,
+    ) -> GridPreparation<'a> {
+        match self {
+            Self::Cpu(preparation) => GridPreparation::Cpu(*preparation),
+            Self::Deferred(_) => GridPreparation::Projection(projection),
+        }
+    }
+
+    fn deferred(&mut self) -> Option<&mut crate::deferred::DeferredGeometry> {
+        match self {
+            Self::Cpu(_) => None,
+            Self::Deferred(batch) => Some(batch),
+        }
+    }
+}
+
+/// Applies every ancestor deformer (innermost first) and skinning to part vertices.
 pub(crate) fn apply_scene_geometry<'m>(
     model: &'m Model,
     posed: &PosedScene<'m>,
     cache: &mut crate::geometry_cache::GeometryCache,
     vertices: &mut [Vec<f32>],
-    mut deferred: Option<&mut crate::deferred::DeferredGeometry>,
+    mut execution: GeometryExecution<'_>,
     required: Option<&[bool]>,
 ) {
-    if let Some(batch) = &mut deferred {
+    if let Some(batch) = execution.deferred() {
         batch.begin(model.parts.iter().map(|part| part.rest.len()));
     }
     {
@@ -152,7 +168,7 @@ pub(crate) fn apply_scene_geometry<'m>(
             coordinate_ids: &model.coordinate_ids,
             transforms: vec![None; coordinate_count],
             projections: vec![None; coordinate_count],
-            deferred,
+            execution,
             active: prepared.active,
             active_deformers: prepared.deformers,
         };
@@ -163,8 +179,8 @@ pub(crate) fn apply_scene_geometry<'m>(
 
 struct SceneEvaluation<'a, 'm> {
     posed: &'a PosedScene<'m>,
-    deferred: Option<&'a mut crate::deferred::DeferredGeometry>,
-    projections: Vec<Option<std::rc::Rc<crate::deform::projection::Projection>>>,
+    execution: GeometryExecution<'a>,
+    projections: Vec<Option<std::rc::Rc<Projection>>>,
     active: &'a [bool],
     active_deformers: &'a [bool],
     frames: &'a HashMap<&'m str, Matrix>,
@@ -332,7 +348,6 @@ mod tests {
         let mut batch = crate::deferred::DeferredGeometry::default();
         batch.begin([2].into_iter());
         let mut vertices = [1., 2.];
-        let mut deferred = Some(&mut batch);
         let identity: crate::deform::parent::Transform<'_> = Rc::new(|point, _| point);
         steps::apply_part(
             0,
@@ -341,7 +356,7 @@ mod tests {
             &frames,
             &identity,
             Some(&projection),
-            &mut deferred,
+            Some(&mut batch),
         );
         assert_eq!(vertices, [8., 11.]);
         assert!(batch.jobs.is_empty());

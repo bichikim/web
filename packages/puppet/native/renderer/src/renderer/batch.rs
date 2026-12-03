@@ -48,7 +48,7 @@ impl Renderer {
             pass.set_bind_group(1, &self.textures[state.texture].group, &[]);
             let clip = state
                 .mask
-                .map(|index| self.masks[index].target.as_ref().unwrap())
+                .map(|index| self.mask_target(index))
                 .unwrap_or(&self.empty);
             pass.set_bind_group(2, &clip.group, &[]);
             for command in commands {

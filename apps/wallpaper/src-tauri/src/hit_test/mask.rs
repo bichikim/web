@@ -11,7 +11,7 @@ pub(crate) struct HitBounds {
     pub(crate) height: f64,
 }
 
-#[derive(Clone, Deserialize)]
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
 pub(crate) struct HitMask {
     pub(crate) width: u16,
     pub(crate) height: u16,
@@ -19,6 +19,35 @@ pub(crate) struct HitMask {
 }
 
 impl HitMask {
+    pub(crate) fn from_alpha([width, height]: [u32; 2], data: &[u8]) -> Result<Self, String> {
+        let dimensions = 1..=u32::from(MAXIMUM_EDGE);
+        if !dimensions.contains(&width)
+            || !dimensions.contains(&height)
+            || data.len() != (width * height) as usize
+        {
+            return Err("Invalid native widget alpha sample".into());
+        }
+        let mut runs = Vec::new();
+        for (row, pixels) in data.chunks_exact(width as usize).enumerate() {
+            let mut start = None;
+            for (column, &alpha) in pixels.iter().chain(std::iter::once(&0)).enumerate() {
+                match (alpha, start) {
+                    (0, Some(first)) => {
+                        runs.push([row as u16, first, column as u16]);
+                        start = None;
+                    }
+                    (1.., None) => start = Some(column as u16),
+                    _ => {}
+                }
+            }
+        }
+        Ok(Self {
+            width: width as u16,
+            height: height as u16,
+            runs,
+        })
+    }
+
     pub(crate) fn bounds(&self) -> Option<HitBounds> {
         let first = self.runs.first()?;
         let last = self.runs.last()?;
@@ -87,6 +116,16 @@ impl HitMask {
 #[cfg(test)]
 mod tests {
     use super::{HitBounds, HitMask};
+
+    #[test]
+    fn converts_every_nonzero_alpha_to_ordered_spans_including_row_edges() {
+        let alpha = [0, 1, 255, 0, 128, 0, 0, 1, 0, 0, 0, 0];
+        let mask = HitMask::from_alpha([4, 3], &alpha).unwrap();
+        assert_eq!(mask.runs, [[0, 1, 3], [1, 0, 1], [1, 3, 4]]);
+        assert!(mask.validate().is_ok());
+        assert!(HitMask::from_alpha([4, 2], &alpha).is_err());
+        assert!(HitMask::from_alpha([513, 1], &[]).is_err());
+    }
 
     #[test]
     fn measures_visible_extent_without_transparent_padding_or_alpha_holes() {

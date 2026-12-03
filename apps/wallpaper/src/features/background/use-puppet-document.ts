@@ -6,6 +6,8 @@ interface UsePuppetDocumentProps {
   readonly assetId: Accessor<string | null>
   readonly load: (id: string) => Promise<string | Blob>
   readonly onError: (cause: unknown) => void
+  /** Desktop widgets keep verified texture bytes and share preparation where the WebView supports it. */
+  readonly desktopWidget?: boolean | undefined
 }
 interface PreparedAsset {
   readonly document: PreparedPuppetDocument
@@ -64,10 +66,18 @@ export const usePuppetDocument = (props: UsePuppetDocumentProps): PuppetDocument
         commit(id, current)
         return
       }
+      const desktopWidget = props.desktopWidget === true
+      // WKWebView can stall when a SharedWorker replies with a large prepared document.
+      const sharePreparation = desktopWidget && !navigator.platform.startsWith('Mac')
       const result = await preparePuppetDocument(
         source === null
           ? {document: createDemoDocument(), signal: cancellation.signal}
-          : {signal: cancellation.signal, source},
+          : {
+              ...(desktopWidget ? {binaryTextures: true} : {}),
+              ...(sharePreparation ? {sharedSourceKey: id} : {}),
+              signal: cancellation.signal,
+              source,
+            },
       )
       if (cancellation.signal.aborted) {
         return

@@ -107,9 +107,8 @@ pub(super) fn apply<'a, 'm: 'a>(
                     parent.map(|index| evaluation.posed.at(index)),
                     parent_weighted,
                     evaluation
-                        .deferred
-                        .as_ref()
-                        .map(|_| &mut evaluation.projections[key]),
+                        .execution
+                        .prepare_grid(&mut evaluation.projections[key]),
                 ));
             }
             Step::Part {
@@ -137,7 +136,7 @@ pub(super) fn apply<'a, 'm: 'a>(
                     evaluation.frames,
                     transform,
                     projection,
-                    &mut evaluation.deferred,
+                    evaluation.execution.deferred(),
                 );
             }
         }
@@ -152,13 +151,11 @@ pub(super) fn apply_part(
     frames: &HashMap<&str, Matrix>,
     transform: &Transform<'_>,
     projection: Option<&Rc<Projection>>,
-    deferred: &mut Option<&mut DeferredGeometry>,
+    deferred: Option<&mut DeferredGeometry>,
 ) {
     if skin.is_none()
         && projection.is_some_and(|projection| {
-            deferred
-                .as_mut()
-                .is_some_and(|batch| batch.push(part, points, projection))
+            deferred.is_some_and(|batch| batch.push(part, points, projection))
         })
     {
         return;
@@ -252,7 +249,9 @@ mod tests {
             crate::apply::PosedScene::new(std::borrow::Cow::Borrowed(&[]), |_| unreachable!());
         let mut evaluation = SceneEvaluation {
             posed: &posed,
-            deferred: None,
+            execution: crate::apply::GeometryExecution::Cpu(
+                crate::deform::parent::CpuGridPreparation::OnDemand,
+            ),
             projections: vec![],
             active: &[true, true, true],
             active_deformers: &[false, false],

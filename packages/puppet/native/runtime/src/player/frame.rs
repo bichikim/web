@@ -5,8 +5,9 @@ use poffo_format::document::MouthShapes;
 use poffo_format::resolve_parameter_value;
 
 use super::{Player, vertices};
-use crate::apply::{apply_glue, apply_scene_deformers};
+use crate::apply::{GeometryExecution, apply_glue, apply_scene_geometry};
 use crate::chain;
+use crate::deform::parent::CpuGridPreparation;
 use crate::effects::apply_lip_sync;
 use crate::layers::LayerPlan;
 use crate::motion::{MixEffects, MotionFrame};
@@ -240,23 +241,22 @@ impl Player {
             &mut self.vertex_scratch,
             required,
         );
-        if let Some(batch) = &mut self.deferred {
-            crate::apply::apply_scene_geometry(
-                &model,
-                &posed,
-                &mut self.geometry_cache,
-                &mut vertices,
-                Some(batch),
-                required,
-            );
-        } else {
-            apply_scene_deformers(
-                &model,
-                &posed,
-                &mut self.geometry_cache,
-                &mut vertices,
-                required,
-            );
+        let geometry = match &mut self.deferred {
+            Some(batch) => GeometryExecution::Deferred(batch),
+            None => GeometryExecution::Cpu(CpuGridPreparation::for_frame(
+                required.is_some(),
+                self.maximum_frame_rate,
+            )),
+        };
+        apply_scene_geometry(
+            &model,
+            &posed,
+            &mut self.geometry_cache,
+            &mut vertices,
+            geometry,
+            required,
+        );
+        if self.deferred.is_none() {
             let glue = self.glue_cache.resolve(&model, &values);
             let connections = glue.connections(&model);
             if let Some(required) = required {
