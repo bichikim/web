@@ -1,3 +1,4 @@
+import {type IncomingHttpHeaders} from 'node:http'
 import {isIPv4} from 'node:net'
 
 function loopback(address: string | undefined): boolean {
@@ -21,4 +22,18 @@ interface RoomSocket {
 
 export function allowsRoomTransport(socket: RoomSocket): boolean {
   return socket.encrypted === true || loopback(socket.localAddress)
+}
+
+export function allowsRoomOrigin(
+  {host, origin}: Pick<IncomingHttpHeaders, 'host' | 'origin'>,
+  socket: RoomSocket,
+): boolean {
+  if (origin === undefined) {
+    return true
+  }
+  if (host === undefined) {
+    return false
+  }
+  const scheme = socket.encrypted === true ? 'https' : 'http'
+  return URL.parse(`${scheme}://${host}`)?.origin === origin
 }

@@ -15,6 +15,14 @@ async function navigateToHash(page: Page, hash: string): Promise<void> {
   )
 }
 
+test('the browser can create a room and show the opponent invitation', async ({page}) => {
+  await page.goto('/')
+  await page.getByRole('button', {name: '대결방 만들기'}).click()
+  await expect(page).toHaveURL(/\?room=[A-Z2-9]{6}$/u)
+  await expect(page.getByRole('button', {name: '상대 참전 링크 복사'})).toBeVisible()
+  await expect(page.getByText('상대의 참가를 기다리는 중')).toBeVisible()
+})
+
 test('a room code opens public observation and an invitation opens the player seat', async ({
   page,
   request,

@@ -34,6 +34,15 @@ async function startServer(resources?: HostResourceBudget): Promise<string> {
   return `http://127.0.0.1:${address.port}`
 }
 
+function openRoom(origin: string, signal?: AbortSignal): Promise<Response> {
+  return fetch(`${origin}/api/rooms`, {
+    body: '{}',
+    headers: {'content-type': 'application/json'},
+    method: 'POST',
+    ...(signal ? {signal} : {}),
+  })
+}
+
 async function enterOpponent(origin: string, host: RoomTicket, signal?: AbortSignal) {
   const room = `${origin}/api/rooms/${host.code}`
   const response = await fetch(`${room}/links`, {
@@ -50,9 +59,35 @@ async function enterOpponent(origin: string, host: RoomTicket, signal?: AbortSig
   })
 }
 
+it('should require a JSON request to open a room', async () => {
+  const origin = await startServer()
+  const invalid = await fetch(`${origin}/api/rooms`, {
+    headers: {origin},
+    method: 'POST',
+  })
+  expect(invalid.status).toBe(415)
+  await invalid.body?.cancel()
+
+  const unrelated = await fetch(`${origin}/api/rooms`, {
+    body: '{}',
+    headers: {'content-type': 'application/json', origin: 'https://other.example'},
+    method: 'POST',
+  })
+  expect(unrelated.status).toBe(403)
+  await unrelated.body?.cancel()
+
+  const opened = await fetch(`${origin}/api/rooms`, {
+    body: '{}',
+    headers: {'content-type': 'application/json; charset=utf-8', origin},
+    method: 'POST',
+  })
+  expect(opened.status).toBe(201)
+  await opened.body?.cancel()
+})
+
 it('should require an invitation and share failed admission limits across transports', async () => {
   const origin = await startServer()
-  const created = await fetch(`${origin}/api/rooms`, {method: 'POST'})
+  const created = await openRoom(origin)
   const host: RoomTicket = await created.json()
   const room = `${origin}/api/rooms/${host.code}`
   const agent = new Client({name: 'castline-integration', version: '1.0.0'})
@@ -113,7 +148,7 @@ it('continues serving ordinary requests while retained resource slots are full',
   expect(guide.status).toBe(200)
   await guide.body?.cancel()
 
-  const created = await fetch(`${origin}/api/rooms`, {method: 'POST', signal})
+  const created = await openRoom(origin, signal)
   expect(created.status).toBe(201)
   const host: RoomTicket = await created.json()
   const url = `${origin}/api/rooms/${host.code}/events`
@@ -132,7 +167,7 @@ it('continues serving ordinary requests while retained resource slots are full',
 it('ends the live spectator stream when an idle room expires', async () => {
   const origin = await startServer()
   const signal = AbortSignal.timeout(3_000)
-  const created = await fetch(`${origin}/api/rooms`, {method: 'POST', signal})
+  const created = await openRoom(origin, signal)
   expect(created.status).toBe(201)
   const host: RoomTicket = await created.json()
   const linksResponse = await fetch(`${origin}/api/rooms/${host.code}/links`, {
@@ -157,7 +192,7 @@ it('ends the live spectator stream when an idle room expires', async () => {
   const lifetime = 5 * 60 * 1000
   const clock = vi.spyOn(Date, 'now').mockReturnValue(Date.now() + lifetime + 1)
   try {
-    const next = await fetch(`${origin}/api/rooms`, {method: 'POST', signal})
+    const next = await openRoom(origin, signal)
     expect(next.status).toBe(201)
     await next.body?.cancel()
   } finally {
@@ -177,7 +212,7 @@ it('ends the live spectator stream when an idle room expires', async () => {
 it('admits room creation again after the waiting-room limit expires', async () => {
   const origin = await startServer()
   const signal = AbortSignal.timeout(3_000)
-  const create = () => fetch(`${origin}/api/rooms`, {method: 'POST', signal})
+  const create = () => openRoom(origin, signal)
   const allocated = await Promise.all(Array.from({length: 8}, create))
   await Promise.all(allocated.map((room) => room.body?.cancel()))
   expect(allocated.map((room) => room.status)).toEqual(Array.from({length: 8}, () => 201))
@@ -197,7 +232,7 @@ it('admits room creation again after the waiting-room limit expires', async () =
 it('returns a tactic diagnostic from the worker and accepts a corrected order', async () => {
   const origin = await startServer()
   const signal = AbortSignal.timeout(4_000)
-  const created = await fetch(`${origin}/api/rooms`, {method: 'POST', signal})
+  const created = await openRoom(origin, signal)
   expect(created.status).toBe(201)
   const host: RoomTicket = await created.json()
   const path = `${origin}/api/rooms/${host.code}`
@@ -221,7 +256,7 @@ it('returns a tactic diagnostic from the worker and accepts a corrected order', 
 
 it('shares tactic failure admission between HTTP and MCP and still accepts passing', async () => {
   const origin = await startServer()
-  const created = await fetch(`${origin}/api/rooms`, {method: 'POST'})
+  const created = await openRoom(origin)
   expect(created.status).toBe(201)
   const host: RoomTicket = await created.json()
   const path = `${origin}/api/rooms/${host.code}`
@@ -289,7 +324,7 @@ it('rejects MCP event streams while allowing stateless tool calls', async () => 
 
 it('shares the controller transfer window across browser, agent, and single-use links', async () => {
   const origin = await startServer()
-  const created = await fetch(`${origin}/api/rooms`, {method: 'POST'})
+  const created = await openRoom(origin)
   expect(created.status).toBe(201)
   const host: RoomTicket = await created.json()
   const url = `${origin}/api/rooms/${host.code}`
@@ -373,7 +408,7 @@ it('shares the controller transfer window across browser, agent, and single-use 
 
 it('should coalesce an agent disconnect followed by the same seat returning in a browser', async () => {
   const origin = await startServer()
-  const created = await fetch(`${origin}/api/rooms`, {method: 'POST'})
+  const created = await openRoom(origin)
   const host: RoomTicket = await created.json()
   const agent = new Client({name: 'castline-integration', version: '1.0.0'})
   await agent.connect(new StreamableHTTPClientTransport(new URL('/mcp', origin)))
@@ -420,7 +455,7 @@ it('should coalesce an agent disconnect followed by the same seat returning in a
 
 it('returns an MCP tool error for an extra wait on the same seat and admits a later wait', async () => {
   const origin = await startServer()
-  const created = await fetch(`${origin}/api/rooms`, {method: 'POST'})
+  const created = await openRoom(origin)
   expect(created.status).toBe(201)
   const host: RoomTicket = await created.json()
   const agent = new Client({name: 'castline-integration', version: '1.0.0'})
@@ -486,7 +521,7 @@ it('returns an MCP tool error for an extra wait on the same seat and admits a la
 
 it('keeps a waiting room for an active MCP controller and expires it after inactivity', async () => {
   const origin = await startServer()
-  const created = await fetch(`${origin}/api/rooms`, {method: 'POST'})
+  const created = await openRoom(origin)
   expect(created.status).toBe(201)
   const host: RoomTicket = await created.json()
   const agent = new Client({name: 'castline-integration', version: '1.0.0'})
@@ -499,7 +534,7 @@ it('keeps a waiting room for an active MCP controller and expires it after inact
     })
   const now = Date.now()
   const clock = vi.spyOn(Date, 'now').mockReturnValue(now + 5 * 60 * 1000 + 1)
-  const create = () => fetch(`${origin}/api/rooms`, {method: 'POST'})
+  const create = () => openRoom(origin)
   const seat = () =>
     fetch(`${origin}/api/rooms/${host.code}/seat`, {
       headers: {authorization: `Bearer ${host.token}`},
@@ -537,7 +572,7 @@ it('should share recovery admission across HTTP and MCP without broadcasting vie
   })
   const origin = await startServer()
   const signal = AbortSignal.timeout(4_000)
-  const created = await fetch(`${origin}/api/rooms`, {method: 'POST', signal})
+  const created = await openRoom(origin, signal)
   expect(created.status).toBe(201)
   const host: RoomTicket = await created.json()
   const room = `${origin}/api/rooms/${host.code}`
@@ -620,7 +655,7 @@ it('should share recovery admission across HTTP and MCP without broadcasting vie
 it('rejects another stream for the same seat token before sending SSE headers', async () => {
   const origin = await startServer()
   const signal = AbortSignal.timeout(4_000)
-  const created = await fetch(`${origin}/api/rooms`, {method: 'POST', signal})
+  const created = await openRoom(origin, signal)
   expect(created.status).toBe(201)
   const host: RoomTicket = await created.json()
   const connect = () =>
@@ -641,7 +676,7 @@ it('rejects another stream for the same seat token before sending SSE headers', 
 it('counts retained joined rooms against the caller limit and admits a room after expiry', async () => {
   const origin = await startServer()
   const signal = AbortSignal.timeout(4_000)
-  const create = () => fetch(`${origin}/api/rooms`, {method: 'POST', signal})
+  const create = () => openRoom(origin, signal)
   const now = Date.now()
   const clock = vi.spyOn(Date, 'now').mockReturnValue(now)
   try {

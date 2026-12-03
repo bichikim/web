@@ -4,7 +4,7 @@ import {type RoomLinks, type RoomTicket} from '../preview/network/protocol'
 export const seatHeaders = (seat: RoomTicket) => ({authorization: `Bearer ${seat.token}`})
 
 export async function createRoom(request: APIRequestContext) {
-  const created = await request.post('/api/rooms')
+  const created = await request.post('/api/rooms', {data: {}})
   await expect(created).toBeOK()
   const wizard: RoomTicket = await created.json()
   const response = await request.get(`/api/rooms/${wizard.code}/links`, {

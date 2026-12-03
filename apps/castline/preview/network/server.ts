@@ -26,7 +26,7 @@ import {
 import {RoomStreamLimits} from './room-stream-limits'
 import {RoomWaits} from './room-waits'
 import {Rooms} from './rooms'
-import {allowsRoomTransport} from './transport'
+import {allowsRoomOrigin, allowsRoomTransport} from './transport'
 import {type Room} from './types'
 
 const maxBody = 12_000
@@ -81,7 +81,21 @@ function authorize(request: IncomingMessage, url: URL, room: Room): RoomTicket |
   return room.seats.authorize(token)
 }
 
-function createRoom(rooms: Rooms, request: IncomingMessage, response: ServerResponse): void {
+async function createRoom(
+  rooms: Rooms,
+  request: IncomingMessage,
+  response: ServerResponse,
+): Promise<void> {
+  if (!allowsRoomOrigin(request.headers, request.socket)) {
+    json(response, 403, {message: 'Castline 페이지에서 대결방을 만드세요.'})
+    return
+  }
+  const mediaType = request.headers['content-type']?.split(';', 1)[0]?.trim().toLowerCase()
+  if (mediaType !== 'application/json') {
+    json(response, 415, {message: '대결방 생성에는 JSON 요청이 필요합니다.'})
+    return
+  }
+  await body(request)
   const now = Date.now()
   const caller = request.socket.remoteAddress ?? ''
   if (rooms.atCallerLimit(caller, now)) {
@@ -472,7 +486,7 @@ async function serveRoom(
   }
   try {
     if (request.method === 'POST' && code === undefined) {
-      createRoom(rooms, request, response)
+      await createRoom(rooms, request, response)
       return true
     }
     if (
