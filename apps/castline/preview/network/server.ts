@@ -3,7 +3,7 @@ import {type IncomingMessage, type ServerResponse} from 'node:http'
 import {type Plugin, type PreviewServer, type ViteDevServer} from 'vite'
 import {createDuel} from '../duel/resolve-phase'
 import {serveGuide} from './agent-guide'
-import {AGENT_IDLE_MS, hasActiveAgent} from './agent-presence'
+import {AGENT_IDLE_MS} from './agent-presence'
 import {agentLog, agentState} from './agent-state'
 import {issueHandoff} from './handoff'
 import {HostResourceBudget} from './host-resource-budget'
@@ -12,7 +12,17 @@ import {type RoomTicket} from './protocol'
 import {recordedLog} from './replay'
 import {createOrderPlacement, type PlaceOrder, type SubmissionResult} from './room-orders'
 import {ControlTransferLimit, resumeTicket, transferControl} from './room-control'
-import {broadcast, connect, roomLinks, snapshot, watch, watchPath} from './room-stream'
+import {type SeatClaim} from './room-seats'
+import {
+  broadcast,
+  closeSeatSession,
+  connect,
+  roomLinks,
+  seatConnected,
+  snapshot,
+  watch,
+  watchPath,
+} from './room-stream'
 import {RoomStreamLimits} from './room-stream-limits'
 import {RoomWaits} from './room-waits'
 import {Rooms} from './rooms'
@@ -97,6 +107,19 @@ function guest(room: Room, response: ServerResponse): void {
   broadcast(room)
 }
 
+const claimErrors = {
+  invalid: {message: '이 대결방의 참전 링크를 확인하세요.', status: 403},
+  limited: {message: '복구 요청이 너무 많습니다. 잠시 뒤 다시 시도하세요.', status: 429},
+}
+
+function claimSeat(room: Room, key: string): SeatClaim {
+  const claim = room.seats.claim(key, Date.now())
+  if (claim.kind === 'recovered' && claim.evicted !== undefined) {
+    closeSeatSession(room, claim.seat.side, claim.evicted)
+  }
+  return claim
+}
+
 async function resume(
   room: Room,
   request: IncomingMessage,
@@ -124,14 +147,35 @@ function readAgent(room: Room, seat: RoomTicket) {
 
 function attachAgent({room, seat}: {room: Room; seat: RoomTicket}): void {
   const now = Date.now()
-  const active = hasActiveAgent(room, seat.token, now)
+  const wasConnected = seatConnected(room, seat.side, now)
   room.agents.set(seat.token, now + AGENT_IDLE_MS)
   if (room.seats.canControl(seat)) {
     room.lastActiveAt = now
+    if (!wasConnected) {
+      broadcast(room)
+    }
   }
-  if (!active) {
-    broadcast(room)
+}
+
+function enterAgent(room: Room, handoffCode: string | undefined): RoomTicket {
+  const seat =
+    handoffCode === undefined ? room.seats.join('opponent') : resumeTicket(room, handoffCode, true)
+  if (seat === null) {
+    throw new Error(
+      handoffCode === undefined
+        ? '이 대결방에는 이미 두 명이 있습니다.'
+        : '이어하기 코드가 만료됐거나 이미 사용됐습니다.',
+    )
   }
+  return seat
+}
+
+function claimAgentSeat(room: Room, playerKey: string): RoomTicket {
+  const claim = claimSeat(room, playerKey)
+  if ('seat' in claim) {
+    return claim.seat
+  }
+  throw new Error(claimErrors[claim.kind].message)
 }
 
 function agentRooms(
@@ -182,22 +226,8 @@ function agentRooms(
     },
     join: (code, {handoffCode, playerKey}) => {
       const room = findRoom(code)
-      if (handoffCode === undefined && playerKey === undefined && room.seats.claimed('opponent')) {
-        throw new Error('이 대결방에는 이미 두 명이 있습니다.')
-      }
       const seat =
-        playerKey === undefined
-          ? handoffCode === undefined
-            ? room.seats.join('opponent')
-            : resumeTicket(room, handoffCode, true)
-          : room.seats.recover(playerKey)
-      if (!seat) {
-        throw new Error(
-          playerKey === undefined
-            ? '이어하기 코드가 만료됐거나 이미 사용됐습니다.'
-            : '이 대결방의 참전 링크를 확인하세요.',
-        )
-      }
+        playerKey === undefined ? enterAgent(room, handoffCode) : claimAgentSeat(room, playerKey)
       attachAgent({room, seat})
       return {
         access: {roomCode: code, seatToken: seat.token},
@@ -207,11 +237,13 @@ function agentRooms(
     },
     leave: (access) => {
       const {room, seat} = authorizeAgent(access, false)
-      if (room.agents.delete(seat.token)) {
-        if (room.seats.canControl(seat)) {
-          room.lastActiveAt = Date.now()
+      const now = Date.now()
+      const wasConnected = seatConnected(room, seat.side, now)
+      if (room.agents.delete(seat.token) && room.seats.canControl(seat)) {
+        room.lastActiveAt = now
+        if (wasConnected !== seatConnected(room, seat.side, now)) {
+          broadcast(room)
         }
-        broadcast(room)
       }
     },
     links: (access) => {
@@ -406,12 +438,15 @@ async function roomAction(
       return
     case 'POST claim': {
       const {key} = await body(request)
-      const seat = typeof key === 'string' ? room.seats.recover(key) : null
-      if (seat) {
-        json(response, 200, seat)
-        broadcast(room)
+      const claim: SeatClaim = typeof key === 'string' ? claimSeat(room, key) : {kind: 'invalid'}
+      if ('seat' in claim) {
+        json(response, 200, claim.seat)
+        if (claim.kind === 'joined') {
+          broadcast(room)
+        }
       } else {
-        json(response, 403, {message: '이 대결방의 참전 링크를 확인하세요.'})
+        const {message, status} = claimErrors[claim.kind]
+        json(response, status, {message})
       }
       return
     }

@@ -4,16 +4,47 @@ import {type RoomTicket} from './protocol'
 
 const KEY_BYTES = 24
 const MAX_SESSIONS_PER_SIDE = 8
-const MAX_TRANSFERS_PER_WINDOW = 2
-const TRANSFER_WINDOW_MS = 5_000
+const TRANSFER_WINDOW = {duration: 5_000, limit: 2}
+const RECOVERY_WINDOW = {duration: 10_000, limit: 8}
 const key = (): string => randomBytes(KEY_BYTES).toString('base64url')
+
+interface RecoverySession {
+  readonly seat: RoomTicket
+  readonly evicted: string | undefined
+}
+
+interface RecoveredSeat extends RecoverySession {
+  readonly kind: 'recovered'
+}
+
+export type SeatClaim =
+  | {readonly kind: 'invalid' | 'limited'}
+  | {readonly kind: 'joined'; readonly seat: RoomTicket}
+  | RecoveredSeat
+
+type SeatAdmissions = Partial<Record<Side, readonly number[]>>
+
+function admit(
+  admissions: SeatAdmissions,
+  side: Side,
+  now: number,
+  {duration, limit}: {duration: number; limit: number},
+): boolean {
+  const recent = (admissions[side] ?? []).filter((time) => time > now - duration)
+  if (recent.length >= limit) {
+    return false
+  }
+  admissions[side] = [...recent, now]
+  return true
+}
 
 export class RoomSeats {
   private invitation: string | undefined = key()
   private readonly recoveryKeys: Partial<Record<Side, string>> = {}
   private readonly readers = new Map<string, RoomTicket>()
   private readonly controllers: Partial<Record<Side, string>> = {}
-  private readonly transfers: Partial<Record<Side, readonly number[]>> = {}
+  private readonly transfers: SeatAdmissions = {}
+  private readonly recoveries: SeatAdmissions = {}
 
   constructor(private readonly code: string) {}
 
@@ -55,12 +86,7 @@ export class RoomSeats {
   }
 
   reserveTransfer(side: Side, now: number): boolean {
-    const recent = (this.transfers[side] ?? []).filter((time) => time > now - TRANSFER_WINDOW_MS)
-    if (recent.length >= MAX_TRANSFERS_PER_WINDOW) {
-      return false
-    }
-    this.transfers[side] = [...recent, now]
-    return true
+    return admit(this.transfers, side, now, TRANSFER_WINDOW)
   }
 
   join(side: Side): RoomTicket | null {
@@ -72,29 +98,37 @@ export class RoomSeats {
       this.invitation = undefined
     }
     this.recoveryKeys[side] ??= key()
-    const ticket = this.issue(side)
-    this.takeControl(ticket)
-    return ticket
+    const {seat} = this.issue(side)
+    this.takeControl(seat)
+    return seat
   }
 
-  recover(playerKey: string): RoomTicket | null {
+  claim(playerKey: string, now: number): SeatClaim {
     if (this.invitation === playerKey) {
-      return this.join('opponent')
+      const seat = this.join('opponent')
+      return seat === null ? {kind: 'invalid'} : {kind: 'joined', seat}
     }
     const side = SIDES.find((candidate) => this.recoveryKeys[candidate] === playerKey)
-    return side === undefined ? null : this.issue(side)
+    if (side === undefined) {
+      return {kind: 'invalid'}
+    }
+    return admit(this.recoveries, side, now, RECOVERY_WINDOW)
+      ? {kind: 'recovered', ...this.issue(side)}
+      : {kind: 'limited'}
   }
 
-  private issue(side: Side): RoomTicket {
+  private issue(side: Side): RecoverySession {
     const sessions = [...this.readers.values()].filter((seat) => seat.side === side)
-    if (sessions.length >= MAX_SESSIONS_PER_SIDE) {
-      const oldestViewer = sessions.find((seat) => !this.canControl(seat))
-      if (oldestViewer) {
-        this.readers.delete(oldestViewer.token)
-      }
+    const oldestViewer =
+      sessions.length >= MAX_SESSIONS_PER_SIDE
+        ? sessions.find((seat) => !this.canControl(seat))
+        : undefined
+    const evicted = oldestViewer?.token
+    if (evicted !== undefined) {
+      this.readers.delete(evicted)
     }
-    const ticket = {code: this.code, side, token: key()}
-    this.readers.set(ticket.token, ticket)
-    return ticket
+    const seat = {code: this.code, side, token: key()}
+    this.readers.set(seat.token, seat)
+    return {evicted, seat}
   }
 }

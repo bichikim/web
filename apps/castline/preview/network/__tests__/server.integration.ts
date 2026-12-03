@@ -413,7 +413,14 @@ it('keeps a waiting room for an active MCP controller and expires it after inact
   }
 })
 
-it('closes an evicted recovery session and keeps the controlling connection', async () => {
+it('should share recovery admission across HTTP and MCP without broadcasting viewer changes', async () => {
+  const now = Date.now()
+  const clock = vi.spyOn(Date, 'now').mockReturnValue(now)
+  const publish = vi.spyOn(RoomChanges.prototype, 'publish')
+  onTestFinished(() => {
+    clock.mockRestore()
+    publish.mockRestore()
+  })
   const origin = await startServer()
   const signal = AbortSignal.timeout(4_000)
   const created = await fetch(`${origin}/api/rooms`, {method: 'POST', signal})
@@ -432,6 +439,17 @@ it('closes an evicted recovery session and keeps the controlling connection', as
       method: 'POST',
       signal,
     })
+  const invite = new URLSearchParams(new URL(own.invitationPath ?? '', origin).hash.slice(1)).get(
+    'player',
+  )
+  const joined = await fetch(`${room}/claim`, {
+    body: JSON.stringify({key: invite}),
+    method: 'POST',
+    signal,
+  })
+  expect(joined.status).toBe(200)
+  await joined.body?.cancel()
+  expect(publish).toHaveBeenCalledTimes(1)
   const first = await claim()
   expect(first.status).toBe(200)
   const viewer: RoomTicket = await first.json()
@@ -448,16 +466,41 @@ it('closes an evicted recovery session and keeps the controlling connection', as
   expect((await reader.read()).done).toBe(false)
   reader.releaseLock()
 
-  const more = await Promise.all(Array.from({length: 7}, claim))
+  const agent = new Client({name: 'castline-integration', version: '1.0.0'})
+  await agent.connect(new StreamableHTTPClientTransport(new URL('/mcp', origin)))
+  onTestFinished(() => agent.close())
+  const recoverWithAgent = () =>
+    agent.callTool({arguments: {playerKey: key, roomCode: host.code}, name: 'join_room'})
+  const restored = await recoverWithAgent()
+  expect(restored.isError).toBeFalsy()
+  expect(restored.structuredContent).toMatchObject({state: {canControl: false, cursor: 1}})
+
+  const more = await Promise.all(Array.from({length: 6}, claim))
   expect(more.every((response) => response.status === 200)).toBe(true)
   await Promise.all(more.map((response) => response.body?.cancel()))
-  await stream.pipeTo(new WritableStream())
+  expect(await stream.getReader().read()).toEqual({done: true, value: undefined})
+  const limited = await claim()
+  expect(limited.status).toBe(429)
+  await limited.body?.cancel()
+  const denied = await recoverWithAgent()
+  expect(denied.isError).toBe(true)
+  expect(denied.content).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({text: expect.stringContaining('복구 요청이 너무 많습니다')}),
+    ]),
+  )
+  expect(publish).toHaveBeenCalledTimes(1)
   const check = (ticket: RoomTicket) =>
     fetch(`${room}/seat`, {headers: {authorization: `Bearer ${ticket.token}`}, signal})
   const [evicted, controlling] = await Promise.all([check(viewer), check(host)])
   expect(evicted.status).toBe(403)
   expect(controlling.status).toBe(200)
   await Promise.all([evicted.body?.cancel(), controlling.body?.cancel()])
+  clock.mockReturnValue(now + 10_000)
+  const retry = await claim()
+  expect(retry.status).toBe(200)
+  await retry.body?.cancel()
+  expect(publish).toHaveBeenCalledTimes(1)
 })
 
 it('rejects another stream for the same seat token before sending SSE headers', async () => {

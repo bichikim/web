@@ -38,11 +38,11 @@ describe('room stream admission', () => {
       throw new Error('Expected the first room')
     }
     const recover = () => {
-      const ticket = room.seats.recover(room.seats.recoveryKey(host))
-      if (ticket === null) {
+      const claim = room.seats.claim(room.seats.recoveryKey(host), now)
+      if (claim.kind !== 'recovered') {
         throw new Error('Expected a recovered seat')
       }
-      return ticket
+      return claim.seat
     }
     const attach = (seat: RoomTicket) => {
       const peer = {close: vi.fn(), send: vi.fn()}

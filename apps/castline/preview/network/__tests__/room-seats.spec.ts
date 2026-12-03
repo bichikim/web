@@ -5,28 +5,29 @@ describe('RoomSeats', () => {
   it('should consume the invitation and let the claimant recover in view mode', () => {
     const seats = new RoomSeats('ABCDEF')
     const invitation = seats.invitationKey()
-    const first = invitation === undefined ? null : seats.recover(invitation)
+    const claim = invitation === undefined ? null : seats.claim(invitation, 0)
+    const first = claim?.kind === 'joined' ? claim.seat : null
     if (!first || invitation === undefined) {
       throw new Error('Expected an invitation and a claimed seat')
     }
     const recovery = seats.recoveryKey(first)
     expect(seats.invitationKey()).toBeUndefined()
     expect(recovery).not.toBe(invitation)
-    expect(seats.recover(invitation)).toBeNull()
+    expect(seats.claim(invitation, 0)).toEqual({kind: 'invalid'})
 
-    const restored = seats.recover(recovery)
-    if (!restored) {
+    const restored = seats.claim(recovery, 0)
+    if (restored.kind !== 'recovered') {
       throw new Error('Expected the claimant to recover their seat')
     }
     expect(first.side).toBe('opponent')
-    expect(restored.side).toBe('opponent')
-    expect(restored.token).not.toBe(first.token)
+    expect(restored.seat.side).toBe('opponent')
+    expect(restored.seat.token).not.toBe(first.token)
     expect(seats.canControl(first)).toBe(true)
-    expect(seats.canControl(restored)).toBe(false)
+    expect(seats.canControl(restored.seat)).toBe(false)
 
-    seats.takeControl(restored)
+    seats.takeControl(restored.seat)
     expect(seats.canControl(first)).toBe(false)
-    expect(seats.canControl(restored)).toBe(true)
+    expect(seats.canControl(restored.seat)).toBe(true)
     expect(seats.authorize(first.token)).toEqual(first)
   })
 
@@ -38,7 +39,7 @@ describe('RoomSeats', () => {
     }
     expect(seats.claimed('opponent')).toBe(false)
     expect(seats.authorize(seats.invitationKey())).toBeNull()
-    expect(seats.recover(host.token)).toBeNull()
+    expect(seats.claim(host.token, 0)).toEqual({kind: 'invalid'})
     expect(() => seats.recoveryKey({...host, side: 'opponent'})).toThrow()
     expect(seats.join('wizard')).toBeNull()
     expect(seats.claimed('opponent')).toBe(false)
@@ -49,17 +50,37 @@ describe('RoomSeats', () => {
     expect(seats.join('opponent')).not.toBeNull()
     expect(seats.invitationKey()).toBeUndefined()
   })
-  it('should keep the controller and most recent viewers within the per-seat limit', () => {
+  it('should limit recovery issuance per seat before evicting a session', () => {
     const seats = new RoomSeats('ABCDEF')
     const controller = seats.handoff('wizard')
     const opponent = seats.handoff('opponent')
     const recovery = seats.recoveryKey(controller)
-    const viewers = Array.from({length: 8}, () => seats.recover(recovery))
-    const oldest = viewers[0]
-    expect(oldest).not.toBeNull()
-    expect(seats.authorize(oldest?.token)).toBeNull()
-    expect(viewers.slice(1).every((seat) => seats.authorize(seat?.token) !== null)).toBe(true)
+    const viewers = Array.from({length: 8}, () => seats.claim(recovery, 0))
+    const [oldest, nextOldest] = viewers.flatMap((claim) =>
+      claim.kind === 'recovered' ? [claim.seat] : [],
+    )
+    if (!oldest || !nextOldest) {
+      throw new Error('Expected recovered viewer sessions')
+    }
+    expect(viewers.every(({kind}) => kind === 'recovered')).toBe(true)
+    expect(viewers.at(-1)).toMatchObject({evicted: oldest.token, kind: 'recovered'})
+    expect(seats.authorize(oldest.token)).toBeNull()
+    expect(
+      viewers
+        .slice(1)
+        .every((claim) => claim.kind === 'recovered' && seats.authorize(claim.seat.token) !== null),
+    ).toBe(true)
+
+    expect(seats.claim(recovery, 9_999)).toEqual({kind: 'limited'})
+    expect(seats.authorize(nextOldest.token)).toEqual(nextOldest)
     expect(seats.canControl(controller)).toBe(true)
+    expect(seats.claim(seats.recoveryKey(opponent), 9_999)).toMatchObject({kind: 'recovered'})
+
+    expect(seats.claim(recovery, 10_000)).toMatchObject({
+      evicted: nextOldest.token,
+      kind: 'recovered',
+    })
+    expect(seats.authorize(nextOldest.token)).toBeNull()
     expect(seats.authorize(opponent.token)).toEqual(opponent)
   })
 

@@ -112,6 +112,17 @@ export function broadcast(room: Room, audience?: ControlAudience): void {
   }
 }
 
+export function closeSeatSession(room: Room, side: Side, token: string): void {
+  room.agents.delete(token)
+  const peers = room.peers[side]
+  for (const [peer, session] of peers) {
+    if (session === token) {
+      peers.delete(peer)
+      peer.close()
+    }
+  }
+}
+
 export function broadcastControl(
   room: Room,
   seat: RoomTicket,
