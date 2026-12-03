@@ -16,8 +16,8 @@ import {
 
 const createResponseSchema = z.object({created: z.boolean(), job: aiJobSchema})
 const jobResponseSchema = z.object({job: aiJobSchema})
-const resultResponseSchema = aiJobResultSchema.transform((result) => ({result}))
-const saveResponseSchema = aiJobResultSchema.transform((result) => ({result, saved: true}))
+const resultResponseSchema = z.object({result: aiJobResultSchema})
+const saveResponseSchema = resultResponseSchema.extend({saved: z.literal(true)})
 
 export interface AiJobArtifactDeleteResult {
   readonly deleted: boolean

@@ -1,0 +1,1 @@
+export const MAX_FILE_SEARCH_RESULTS = 100

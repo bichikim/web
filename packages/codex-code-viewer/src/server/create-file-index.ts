@@ -1,18 +1,22 @@
-import {type FSWatcher, realpathSync, watch} from 'node:fs'
+import {type BigIntStats, type FSWatcher, lstatSync, statSync, watch} from 'node:fs'
 import {basename, dirname, relative, resolve, sep} from 'node:path'
 import type {ScanBatch, WorkspaceTree} from '../shared/contracts'
 import {type DirectoryListing} from './read-directory'
 import {createDirectoryCache} from './create-directory-cache'
-import {isWithin} from './file-access'
+import {canonicalPath, isWithin} from './file-access'
 import {isBrowsablePath} from './is-browsable-path'
+import {MAX_FILE_SEARCH_RESULTS} from '../shared/file-search-limits'
+import {findFilePaths} from './find-file-paths'
+import {fileRevision} from './file-revision'
 
 export interface FileChange {
   readonly path: string | null
   readonly event: string
+  readonly tree: boolean
 }
 export interface FileIndex {
   dispose(): void
-  list(query: string): Promise<string[]>
+  list(query: string, limit?: number): Promise<string[]>
   observe(directories: readonly string[]): void
   open(path: string): void
   scan(
@@ -20,13 +24,74 @@ export interface FileIndex {
     signal: AbortSignal,
     versions?: Readonly<Record<string, string>>,
   ): AsyncGenerator<ScanBatch>
-  subscribe(listener: () => void): () => void
   subscribeChanges(listener: (change: FileChange) => void): () => void
   tree(): Promise<WorkspaceTree>
 }
 const BATCH_SIZE = 256
-const MAX_RESULTS = 100
 const normalize = (root: string, path: string): string => relative(root, path).split(sep).join('/')
+
+const isOriginalRoot = (path: string, original: BigIntStats): boolean => {
+  try {
+    const current = statSync(path, {bigint: true, throwIfNoEntry: false})
+    return current?.dev === original.dev && current.ino === original.ino
+  } catch {
+    return false
+  }
+}
+
+const watchChanges = (root: string, receive: (event: string, path: string | null) => void) => {
+  const name = basename(root)
+  const original = statSync(root, {bigint: true})
+  const child = resolve(root, name)
+  const readChild = () => {
+    try {
+      const entry = lstatSync(child, {bigint: true, throwIfNoEntry: false})
+      return entry === undefined
+        ? undefined
+        : {dev: entry.dev, ino: entry.ino, revision: fileRevision(entry)}
+    } catch {
+      return undefined
+    }
+  }
+  let previous = readChild()
+  return (event: string, filename: string | Buffer | null): void => {
+    const path = filename?.toString() ?? ''
+    if (path === '' || (path === name && !isOriginalRoot(root, original))) {
+      receive(event, null)
+    } else if (path === name) {
+      const next = readChild()
+      if (next?.revision !== previous?.revision) {
+        const entryChanged = next?.dev !== previous?.dev || next?.ino !== previous?.ino
+        previous = next
+        receive(entryChanged ? 'rename' : event, child)
+      }
+    } else {
+      receive(event, resolve(root, path))
+    }
+  }
+}
+
+interface DirectoryEntryChange {
+  readonly path: string
+  readonly parent: string
+  readonly marker: boolean
+}
+
+const updateDirectory = (
+  cache: ReturnType<typeof createDirectoryCache>,
+  change: DirectoryEntryChange,
+): boolean => {
+  const {marker, parent, path} = change
+  const entriesChanged = marker || cache.changedEntry(parent, path)
+  if (entriesChanged) {
+    cache.invalidate(parent)
+  }
+  cache.invalidate(path)
+  if (marker) {
+    cache.resetPolicy(parent)
+  }
+  return entriesChanged
+}
 
 function* batches(root: string, listing: DirectoryListing): Generator<ScanBatch> {
   const directory = normalize(root, listing.directories[0].path)
@@ -49,75 +114,62 @@ function* batches(root: string, listing: DirectoryListing): Generator<ScanBatch>
 const collectFilePaths = async (
   source: AsyncIterable<ScanBatch>,
   query: string,
+  limit: number,
 ): Promise<string[]> => {
-  const listings = await Array.fromAsync(source)
-  if (listings.some((listing) => listing.failed)) {
+  const result = await findFilePaths(source, query, limit)
+  if (result.failed) {
     throw new Error('Some workspace directories could not be read')
   }
-  const needle = query.toLowerCase()
-  return listings
-    .flatMap((listing) => listing.files)
-    .filter((file) => file.openable && file.path.toLowerCase().includes(needle))
-    .map((file) => file.path)
-    .sort()
-    .slice(0, MAX_RESULTS)
+  return result.paths
 }
 
-/** Discovers paths asynchronously and limits live invalidation to observed directories and the opened file. */
+/** Discovers paths asynchronously and reports which changes invalidate observed directory listings. */
 export const createFileIndex = (root: string): FileIndex => {
-  const canonical = realpathSync(root)
+  const canonical = canonicalPath(root)
   const cache = createDirectoryCache(canonical)
-  const listeners = new Set<() => void>()
-  const changes = new Set<(change: FileChange) => void>()
+  const changes = new Set<Parameters<FileIndex['subscribeChanges']>[0]>()
   const lifetime = new AbortController()
   let observed = new Set<string>()
   let opened: string | null = null
   let watcher: FSWatcher | null = null
   const ignored = (path: string): boolean =>
     !isBrowsablePath(normalize(canonical, path)) || cache.excluded(path)
-  const notify = (path: string | null, parent: string | null, event: string): void => {
-    const currentChanged =
-      opened !== null && path !== null && (path === opened || opened.startsWith(`${path}${sep}`))
-    const entriesChanged = event === 'rename' && parent !== null && observed.has(parent)
-    if (path === null || currentChanged || entriesChanged) {
-      listeners.forEach((listener) => listener())
-    }
+  const notify = (path: string | null, event: string, tree: boolean): void => {
+    const relativePath = path === null ? null : normalize(canonical, path) || null
+    const change = {event, path: relativePath, tree}
+    changes.forEach((listener) => listener(change))
   }
   const changed = (event: string, path: string | null): void => {
-    const marker = path !== null && event === 'rename' && basename(path) === 'pyvenv.cfg'
-    if (path !== null && path !== opened && !marker && ignored(path)) {
+    if (path === null) {
+      cache.clear()
+      notify(null, event, true)
       return
     }
-    changes.forEach((listener) =>
-      listener({event, path: path === null ? null : normalize(canonical, path)}),
-    )
-    // A virtual environment becoming ordinary source changes its parent's visible entry.
-    const parent = path === null ? null : marker ? dirname(dirname(path)) : dirname(path)
-    if (parent === null) {
-      cache.clear()
-    } else if (event === 'rename') {
-      cache.invalidate(parent)
-      if (path !== null) {
-        cache.invalidate(path)
-      }
-      if (marker) {
-        cache.resetPolicy(parent)
-      }
+    const marker = event === 'rename' && basename(path) === 'pyvenv.cfg'
+    if (path !== opened && !marker && ignored(path)) {
+      return
     }
-    notify(path, parent, event)
+    // A virtual environment becoming ordinary source changes its parent's visible entry.
+    const parent = marker ? dirname(dirname(path)) : dirname(path)
+    const entriesChanged = event === 'rename' && updateDirectory(cache, {marker, parent, path})
+    notify(
+      path,
+      event,
+      (entriesChanged && observed.has(parent)) || (event === 'rename' && observed.has(path)),
+    )
   }
   try {
-    watcher = watch(root, {persistent: false, recursive: true}, (event, filename) => {
+    const receive = watchChanges(canonical, changed)
+    watcher = watch(canonical, {persistent: false, recursive: true}, (event, filename) => {
       if (!lifetime.signal.aborted) {
-        changed(event, filename === null ? null : resolve(canonical, filename.toString()))
+        receive(event, filename)
       }
     })
     watcher.on('error', () => {
       cache.clear()
       watcher?.close()
       watcher = null
-      changes.forEach((listener) => listener({event: 'change', path: null}))
-      listeners.forEach((listener) => listener())
+      notify(null, 'change', true)
     })
   } catch {
     watcher = null
@@ -167,12 +219,12 @@ export const createFileIndex = (root: string): FileIndex => {
   return {
     dispose: () => {
       lifetime.abort()
-      listeners.clear()
       changes.clear()
       watcher?.close()
       cache.clear()
     },
-    list: (query) => collectFilePaths(scan(undefined, lifetime.signal), query),
+    list: (query, limit = MAX_FILE_SEARCH_RESULTS) =>
+      collectFilePaths(scan(undefined, lifetime.signal), query, limit),
     observe: (directories) => {
       const next = new Set(
         directories
@@ -190,16 +242,10 @@ export const createFileIndex = (root: string): FileIndex => {
       opened = resolve(canonical, path)
     },
     scan,
-    subscribe: (listener) => {
-      if (!lifetime.signal.aborted) {
-        listeners.add(listener)
-      }
-      return () => {
-        listeners.delete(listener)
-      }
-    },
     subscribeChanges: (listener) => {
-      changes.add(listener)
+      if (!lifetime.signal.aborted) {
+        changes.add(listener)
+      }
       return () => changes.delete(listener)
     },
     tree: async () => {

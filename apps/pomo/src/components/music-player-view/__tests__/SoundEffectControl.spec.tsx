@@ -30,6 +30,7 @@ const EFFECT: SoundEffect = {
 
 const controller: SoundEffectsController = {
   activate: vi.fn(),
+  activatePlayback: vi.fn(),
   effects: () => [EFFECT],
   getPlayback: () => playback,
   isStopped: () => false,
@@ -54,7 +55,7 @@ afterEach(() => {
 it('should activate the global playback controller when it mounts', () => {
   renderControl()
 
-  expect(playback.activate).toHaveBeenCalledOnce()
+  expect(controller.activatePlayback).toHaveBeenCalledExactlyOnceWith(EFFECT.id)
 })
 
 it('should turn vertical dragging into an accessible volume change', () => {

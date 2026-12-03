@@ -15,6 +15,7 @@ export const tokenSchema = z.object({
   text: z.string(),
 })
 export const documentSchema = z.object({
+  fileRevision: z.string().optional(),
   lineCount: z.number().int().positive().optional(),
   lines: z.array(z.array(tokenSchema)),
   location: locationSchema,

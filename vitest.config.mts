@@ -37,6 +37,7 @@ export default {
             ...configDefaults.exclude,
             '**/.cache/**',
             'apps/castline/**',
+            'apps/to-the-x/**',
             'apps/wallpaper-web/**',
             ...poffoTestSources.map((directory) => `${directory}/**`),
           ],
@@ -47,6 +48,7 @@ export default {
       createPoffoTestProject('unit'),
       './apps/castline/vitest.config.ts',
       './apps/wallpaper-web/vitest.config.ts',
+      './apps/to-the-x/vitest.config.ts',
     ],
   },
 } satisfies ViteUserConfig

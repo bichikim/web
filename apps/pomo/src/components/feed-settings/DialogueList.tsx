@@ -15,7 +15,7 @@ interface FeedIssueMessageSource {
 
 const getFeedIssueMessage = (item: FeedIssueMessageSource) =>
   item.status === 'too-long'
-    ? m.settings_feed_issue_too_long({count: item.contentLength})
+    ? m.settings_feed_issue_too_long({count: item.contentLength.toLocaleString(getLocale())})
     : m.settings_feed_issue_failed()
 
 const CLASSES = {
@@ -148,10 +148,36 @@ const formatRemaining = (value: string) => {
 const formatLoadMore = (count: number) =>
   count === 1 ? m.settings_feed_load_more_one() : m.settings_feed_load_more({count})
 
+const FeedIssueList = (props: {readonly issues: ReturnType<PFeedController['issues']>}) => (
+  <Show when={props.issues.length > 0}>
+    <div class={CLASSES.feedSettingsIssueHeading}>
+      <h4 id="pomo-feed-issues-title">{m.settings_feed_issues()}</h4>
+      <span>{m.settings_count({count: props.issues.length})}</span>
+    </div>
+    <ul aria-labelledby="pomo-feed-issues-title" class={CLASSES.feedSettingsIssueList}>
+      <For each={props.issues}>
+        {(item) => (
+          <li>
+            <span>
+              <strong>{item.itemTitle}</strong>
+              <small>{getFeedIssueMessage(item)}</small>
+            </span>
+            <a href={item.sourceUrl} rel="noreferrer" target="_blank">
+              {m.settings_feed_open_source()}
+            </a>
+          </li>
+        )}
+      </For>
+    </ul>
+  </Show>
+)
+
 export const PFeedDialogueList = (props: PFeedDialogueListProps) => {
   const [visibleDialogueCount, setVisibleDialogueCount] = createSignal(DIALOGUE_PAGE_SIZE)
   const deletion = usePendingDeleteConfirmation()
   const [deleteError, setDeleteError] = createSignal<string | null>(null)
+  const [refreshButton, setRefreshButton] = createSignal<HTMLButtonElement>()
+  const [dialogueList, setDialogueList] = createSignal<HTMLUListElement>()
   const visibleDialogues = createMemo(() =>
     props.controller.dialogues().slice(0, visibleDialogueCount()),
   )
@@ -167,12 +193,21 @@ export const PFeedDialogueList = (props: PFeedDialogueListProps) => {
     deletion.cancel()
     setDeleteError(null)
   }
-  const handleDelete = async (dialogueId: string) => {
+  const handleDelete = async (dialogueId: string, confirmButton: HTMLButtonElement) => {
     setDeleteError(null)
+    const rowIndex = visibleDialogues().findIndex((item) => item.dialogue.id === dialogueId)
+    const document = confirmButton.ownerDocument
+    const restoreFocus = document.activeElement === confirmButton
 
     try {
       await props.controller.onDeleteDialogue(dialogueId)
       deletion.cancel()
+      if (restoreFocus && document.activeElement === document.body) {
+        const rows = dialogueList()?.children
+        const row = rows?.item(rowIndex) ?? rows?.item(rowIndex - 1)
+        const nextButton = row?.querySelector('button') ?? refreshButton()
+        nextButton?.focus()
+      }
     } catch (error: unknown) {
       console.error('Failed to delete saved feed dialogue.', error)
       setDeleteError(m.settings_feed_dialogue_delete_failed())
@@ -187,6 +222,7 @@ export const PFeedDialogueList = (props: PFeedDialogueListProps) => {
         <button
           class={CLASSES.feedSettingsRefresh}
           onClick={() => props.controller.syncNow()}
+          ref={setRefreshButton}
           type="button"
         >
           <span aria-hidden="true" class="i-tabler-refresh size-4" />
@@ -197,7 +233,11 @@ export const PFeedDialogueList = (props: PFeedDialogueListProps) => {
         when={props.controller.dialogues().length > 0}
         fallback={<p class={CLASSES.feedSettingsEmpty}>{m.settings_feed_empty()}</p>}
       >
-        <ul aria-labelledby="pomo-feed-dialogues-title" class={CLASSES.feedSettingsDialogueList}>
+        <ul
+          aria-labelledby="pomo-feed-dialogues-title"
+          class={CLASSES.feedSettingsDialogueList}
+          ref={setDialogueList}
+        >
           <KeyedList each={visibleDialogues()} by={(item) => item.dialogue.id}>
             {(item) => (
               <li>
@@ -248,7 +288,7 @@ export const PFeedDialogueList = (props: PFeedDialogueListProps) => {
                         title: item().metadata.itemTitle,
                       })}
                       data-pomo-feed-delete-confirm=""
-                      onClick={() => handleDelete(item().dialogue.id)}
+                      onClick={(event) => handleDelete(item().dialogue.id, event.currentTarget)}
                       type="button"
                     >
                       {m.settings_feed_delete_confirm()}
@@ -276,27 +316,7 @@ export const PFeedDialogueList = (props: PFeedDialogueListProps) => {
           </p>
         )}
       </Show>
-      <Show when={props.controller.issues().length > 0}>
-        <div class={CLASSES.feedSettingsIssueHeading}>
-          <h4 id="pomo-feed-issues-title">{m.settings_feed_issues()}</h4>
-          <span>{m.settings_count({count: props.controller.issues().length})}</span>
-        </div>
-        <ul aria-labelledby="pomo-feed-issues-title" class={CLASSES.feedSettingsIssueList}>
-          <For each={props.controller.issues()}>
-            {(item) => (
-              <li>
-                <span>
-                  <strong>{item.itemTitle}</strong>
-                  <small>{getFeedIssueMessage(item)}</small>
-                </span>
-                <a href={item.sourceUrl} rel="noreferrer" target="_blank">
-                  {m.settings_feed_open_source()}
-                </a>
-              </li>
-            )}
-          </For>
-        </ul>
-      </Show>
+      <FeedIssueList issues={props.controller.issues()} />
     </>
   )
 }

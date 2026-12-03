@@ -273,6 +273,7 @@ it('should resume sound for the next timer event without clearing a manual stop'
   expect(controller?.isStopped()).toBe(false)
   expect(localStorage.getItem(STOP_STORAGE_KEY)).toBeNull()
   document.dispatchEvent(new Event('keydown'))
+  controller?.activatePlayback(EFFECT.id)
   expect(playback.activate).not.toHaveBeenCalled()
   runSoundEffectsEventAction(controller!, 'sound-effects-start')
   expect(playback.activate).toHaveBeenCalledOnce()

@@ -1,0 +1,30 @@
+TO_THE_X_LLM_PROVIDER=ollama
+TO_THE_X_LLM_MODEL=orcarouter/Qwen3.8-27B-Uncensored:mlx-4bit
+TO_THE_X_OLLAMA_URL=http://127.0.0.1:11434
+TO_THE_X_OLLAMA_MODELS=orcarouter/Qwen3.8-27B-Uncensored:mlx-4bit
+
+# OpenAI can also read the server's OPENAI_API_KEY. An app key takes precedence.
+TO_THE_X_OPENAI_API_KEY=
+TO_THE_X_OPENAI_MODELS=gpt-6-luna,gpt-6.1-sol,gpt-6-astra
+
+# OpenRouter requires an explicit model and a separate server-only key.
+# TO_THE_X_LLM_PROVIDER=openrouter
+# TO_THE_X_LLM_MODEL=
+# TO_THE_X_OPENROUTER_API_KEY=
+# TO_THE_X_OPENROUTER_MODELS=
+
+# Set the public frontend origin when serving the API behind a production reverse proxy.
+# TO_THE_X_ORIGIN=https://game.example
+# Set this only when the loopback reverse proxy replaces X-Real-IP with the client address.
+# TO_THE_X_TRUST_PROXY=true
+# Paid story generation divides the UTC daily budget among approved journeys.
+# Set the total limit to at least the number of approved journeys.
+# TO_THE_X_PAID_JOURNEYS=
+# TO_THE_X_PAID_STORY_DAILY_LIMIT=20
+
+# Ollama generation also requires a journey approved by the server operator.
+# TO_THE_X_OLLAMA_JOURNEYS=
+# TO_THE_X_OLLAMA_STORY_DAILY_LIMIT=10
+
+# Maximum retained journeys in one session data directory.
+# TO_THE_X_MAX_JOURNEYS=512

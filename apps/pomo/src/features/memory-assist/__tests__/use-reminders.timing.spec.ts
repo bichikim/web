@@ -65,6 +65,44 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
+it('should let a later memo play after another memo’s repeat window has expired', async () => {
+  const now = new Date()
+  const expired = createMemoryMemo({
+    exactReminderAt: '2026-09-04T02:00:00.000Z',
+    exactReminderRepeatIntervalMinutes: 10,
+    exactReminderRepeatUntilMinutes: 20,
+    id: 'expired',
+    now,
+    random: () => 0,
+    recallMode: 'none',
+    text: 'Expired reminder',
+  })
+  const next = createMemoryMemo({
+    exactReminderAt: '2026-09-04T03:05:00.000Z',
+    id: 'next',
+    now,
+    random: () => 0,
+    recallMode: 'none',
+    text: 'Next reminder',
+  })
+  mocks.memos = [expired, {...next, dialogueId: 'next-dialogue'}]
+  const playDialogue = vi.fn().mockResolvedValue(true)
+  const events = {
+    playDialogue,
+    refreshDialogues: vi.fn().mockResolvedValue(undefined),
+  } as unknown as PEventContextValue
+  const view = renderReminders(() => useMemoryReminders({events, random: () => 0}))
+
+  try {
+    await vi.advanceTimersToNextTimerAsync()
+    expect(playDialogue).toHaveBeenCalledExactlyOnceWith('next-dialogue')
+    expect(mocks.memos.find((memo) => memo.id === 'expired')?.reminderEvents).toEqual([])
+    expect(vi.getTimerCount()).toBe(0)
+  } finally {
+    view.cleanup()
+  }
+})
+
 it.each([
   ['model preparation', '2026-09-04T03:35:00.000Z', '2026-09-04T03:40:00.000Z'],
   ['generation', '2026-09-04T03:35:00.000Z', '2026-09-04T03:40:00.000Z'],

@@ -31,39 +31,37 @@ describe('SFilePicker', () => {
     }
   })
 
-  it('should dismiss the result popup on native light dismiss without discarding the query', () => {
+  it('should dismiss the result popup on an outside pointer press without discarding the query', () => {
     render(() => (
-      <SFilePicker onOpen={vi.fn()} onFind={vi.fn()} searchable files={['src/editor.tsx']} />
+      <SFilePicker
+        onOpen={vi.fn()}
+        onFind={vi.fn()}
+        searchable
+        files={['src/editor.tsx']}
+        actions={<button type="button">파일 트리</button>}
+      />
     ))
     const input = screen.getByRole('combobox', {name: '파일 경로 또는 검색어'})
     fireEvent.input(input, {target: {value: 'editor'}})
     expect(input.getAttribute('aria-expanded')).toBe('true')
-    const list = screen.getByRole('listbox', {name: '파일 검색 결과'})
-    const popup = list.closest('[popover]')
-    expect(popup).not.toBeNull()
-    const closed = new Event('beforetoggle')
-    Object.defineProperty(closed, 'newState', {value: 'closed'})
-    fireEvent(popup!, closed)
+    fireEvent.pointerDown(screen.getByRole('button', {name: '파일 트리'}))
     expect(input.getAttribute('aria-expanded')).toBe('false')
     expect(screen.queryByRole('listbox')).toBeNull()
     expect((input as HTMLInputElement).value).toBe('editor')
   })
 
-  it('should open after pointer focus completes and reopen after native dismissal', () => {
+  it('should keep the result and active option when clicking inside the search input', () => {
+    const onFind = vi.fn()
     render(() => (
-      <SFilePicker onOpen={vi.fn()} onFind={vi.fn()} searchable files={['src/editor.tsx']} />
+      <SFilePicker onOpen={vi.fn()} onFind={onFind} searchable files={['src/editor.tsx']} />
     ))
     const input = screen.getByRole('combobox', {name: '파일 경로 또는 검색어'})
+    fireEvent.input(input, {target: {value: 'editor'}})
+    fireEvent.keyDown(input, {key: 'ArrowDown'})
     fireEvent.pointerDown(input)
-    fireEvent.focusIn(input)
-    expect(screen.queryByRole('listbox')).toBeNull()
     fireEvent.click(input)
-    const popup = screen.getByRole('listbox').closest('[popover]')!
-    const closed = new Event('beforetoggle')
-    Object.defineProperty(closed, 'newState', {value: 'closed'})
-    fireEvent(popup, closed)
-    fireEvent.click(input)
-    expect(screen.getByRole('listbox')).toBeDefined()
+    expect(screen.getByRole('option').getAttribute('aria-selected')).toBe('true')
+    expect(onFind).toHaveBeenCalledExactlyOnceWith('editor')
   })
 
   it('should keep keyboard selection and consume Escape within the result popup', () => {

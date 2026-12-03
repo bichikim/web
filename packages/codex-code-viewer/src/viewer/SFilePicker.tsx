@@ -1,5 +1,5 @@
 import {useTranslations} from './locale/use-translations'
-import {createEffect, createSignal, createUniqueId, type JSX, on, Show} from 'solid-js'
+import {createEffect, createSignal, createUniqueId, type JSX, on, onCleanup, Show} from 'solid-js'
 import type {NavigationOptions} from './types'
 import type {CodeLocation} from '../shared/contracts'
 import {SFileResults} from './SFileResults'
@@ -31,13 +31,6 @@ const navigateFiles = (event: KeyboardEvent, picker: ReturnType<typeof useFilePi
       event.preventDefault()
       picker.move(-1)
       break
-    case 'Escape':
-      if (picker.expanded()) {
-        event.preventDefault()
-        event.stopPropagation()
-        picker.dismiss()
-      }
-      break
   }
 }
 
@@ -46,7 +39,6 @@ export const SFilePicker = (props: SFilePickerProps) => {
   const anchor = `--file-picker-${createUniqueId()}`
   const [input, setInput] = createSignal<HTMLInputElement | null>(null)
   const [popup, setPopup] = createSignal<HTMLDivElement | null>(null)
-  const [pointerFocus, setPointerFocus] = createSignal(false)
   const picker = useFilePicker({
     busy: () => props.busy === true,
     files: () => props.files ?? [],
@@ -57,10 +49,19 @@ export const SFilePicker = (props: SFilePickerProps) => {
   })
   createEffect(() => {
     const panel = popup()
-    const source = input()
-    if (panel !== null && source !== null) {
-      panel.showPopover({source})
+    const form = panel?.closest('form') ?? null
+    if (!picker.expanded() || panel === null || form === null) {
+      return
     }
+    panel.showPopover()
+    const handleOutside = (event: PointerEvent): void => {
+      if (event.target instanceof Node && !form.contains(event.target)) {
+        picker.dismiss()
+      }
+    }
+    const document = form.ownerDocument
+    document.addEventListener('pointerdown', handleOutside, true)
+    onCleanup(() => document.removeEventListener('pointerdown', handleOutside, true))
   })
   createEffect(
     on(
@@ -78,15 +79,6 @@ export const SFilePicker = (props: SFilePickerProps) => {
     event.preventDefault()
     picker.submit()
   }
-  const handleFocus = (): void => {
-    if (!pointerFocus()) {
-      picker.show()
-    }
-  }
-  const handleClick = (): void => {
-    setPointerFocus(false)
-    picker.show()
-  }
   const handleInput = (event: InputEvent & {currentTarget: HTMLInputElement}): void => {
     if (!event.isComposing) {
       picker.change(event.currentTarget.value)
@@ -95,20 +87,31 @@ export const SFilePicker = (props: SFilePickerProps) => {
   const handleComposition = (event: CompositionEvent & {currentTarget: HTMLInputElement}): void => {
     picker.change(event.currentTarget.value)
   }
-  const handleBlur = (event: FocusEvent & {currentTarget: HTMLElement}): void => {
+  const handleFocusOut = (event: FocusEvent & {currentTarget: HTMLFormElement}): void => {
     const target = event.relatedTarget
     if (!(target instanceof Node) || !event.currentTarget.contains(target)) {
-      setPointerFocus(false)
+      picker.dismiss()
+    }
+  }
+  const handleKeyDown = (event: KeyboardEvent): void => {
+    if (event.key === 'Escape' && !event.isComposing && picker.expanded()) {
+      event.preventDefault()
+      event.stopPropagation()
       picker.dismiss()
     }
   }
   return (
-    <section class="shrink-0" onFocusOut={handleBlur} style={{'--file-picker-anchor': anchor}}>
+    <section
+      class="flex shrink-0 items-center gap-2 px-4 pt-3 pb-2 [--icon-size:16px] [--toolbar-control-height:33px]"
+      style={{'--file-picker-anchor': anchor}}
+    >
+      {props.children}
       <form
-        class="flex items-center gap-2 px-4 pt-3 pb-2 [--icon-size:16px] [--toolbar-control-height:33px]"
+        class="contents"
+        onFocusOut={handleFocusOut}
+        onKeyDown={handleKeyDown}
         onSubmit={handleSubmit}
       >
-        {props.children}
         <div
           class="ui-field h-[var(--toolbar-control-height)] min-w-0 flex-1 rounded-pill px-4
             text-muted shadow-toolbar [anchor-name:var(--file-picker-anchor)]"
@@ -124,12 +127,10 @@ export const SFilePicker = (props: SFilePickerProps) => {
             aria-label={t('파일 경로 또는 검색어')}
             class="h-full min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-muted"
             onCompositionEnd={handleComposition}
-            onClick={handleClick}
-            onFocus={handleFocus}
+            onClick={picker.show}
+            onFocus={picker.show}
             onInput={handleInput}
             onKeyDown={(event) => navigateFiles(event, picker)}
-            onPointerCancel={() => setPointerFocus(false)}
-            onPointerDown={() => setPointerFocus(true)}
             placeholder={
               props.searchable ? t('파일 경로 또는 검색어…') : t('파일의 절대 경로 입력…')
             }
@@ -145,29 +146,24 @@ export const SFilePicker = (props: SFilePickerProps) => {
         >
           {picker.input().kind === 'path' ? t('파일 열기') : t('검색')}
         </button>
-        {props.actions}
+        <Show when={picker.expanded()}>
+          <div
+            class="fixed m-0 rounded-panel border border-divider bg-canvas p-0 font-sans text-foreground shadow-panel
+              [position-anchor:var(--file-picker-anchor)] [top:calc(anchor(bottom)+6px)]
+              [left:anchor(left)] [right:auto] [bottom:auto] [width:anchor-size(width)]"
+            popover="manual"
+            ref={setPopup}
+          >
+            <SFileResults
+              activeIndex={picker.activeIndex()}
+              files={props.files ?? []}
+              onChoose={picker.choose}
+              pending={props.finding}
+            />
+          </div>
+        </Show>
       </form>
-      <Show when={picker.expanded()}>
-        <div
-          class="fixed m-0 rounded-panel border border-divider bg-canvas p-0 font-sans text-foreground shadow-panel
-            [position-anchor:var(--file-picker-anchor)] [top:calc(anchor(bottom)+6px)]
-            [left:anchor(left)] [right:auto] [bottom:auto] [width:anchor-size(width)]"
-          onBeforeToggle={(event) => {
-            if (event.newState === 'closed' && event.currentTarget.isConnected) {
-              picker.dismiss()
-            }
-          }}
-          popover="auto"
-          ref={setPopup}
-        >
-          <SFileResults
-            activeIndex={picker.activeIndex()}
-            files={props.files ?? []}
-            onChoose={picker.choose}
-            pending={props.finding}
-          />
-        </div>
-      </Show>
+      {props.actions}
     </section>
   )
 }

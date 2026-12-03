@@ -460,34 +460,29 @@ const publishHistoryResponseWithDatabase = async (
 
     for (const moment of options.generation.moments) {
       const stableKey = createStableKey(moment)
+      const publishedMoment = {
+        contentHtml: renderHistoryContentHtml(moment),
+        eventDay: moment.eventDay,
+        eventMonth: moment.eventMonth,
+        eventYear: moment.eventYear,
+        generationModel: options.model,
+        historicalEra: moment.historicalEra,
+        publishedAt,
+        status: 'published' as const,
+        summary: moment.summary,
+        title: moment.title,
+      }
       // Each source row depends on the generated moment ID in the same transaction.
       // eslint-disable-next-line no-await-in-loop
       const [storedMoment] = await transaction
         .insert(historicalMoments)
         .values({
           channelId: run.channelId,
-          contentHtml: renderHistoryContentHtml(moment),
-          eventDay: moment.eventDay,
-          eventMonth: moment.eventMonth,
-          eventYear: moment.eventYear,
-          generationModel: options.model,
-          historicalEra: moment.historicalEra,
-          publishedAt,
+          ...publishedMoment,
           stableKey,
-          status: 'published',
-          summary: moment.summary,
-          title: moment.title,
         })
         .onConflictDoUpdate({
-          set: {
-            contentHtml: renderHistoryContentHtml(moment),
-            generationModel: options.model,
-            publishedAt,
-            status: 'published',
-            summary: moment.summary,
-            title: moment.title,
-            updatedAt: publishedAt,
-          },
+          set: {...publishedMoment, updatedAt: publishedAt},
           target: [historicalMoments.channelId, historicalMoments.stableKey],
         })
         .returning({id: historicalMoments.id})

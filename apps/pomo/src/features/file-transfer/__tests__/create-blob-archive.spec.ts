@@ -149,3 +149,14 @@ it('should replace forbidden Windows characters before resolving ZIP name collis
     ['한글.txt', '한글.txt'],
   ])
 })
+
+it('should replace control characters before resolving ZIP name collisions', async () => {
+  const archive = await createBlobArchive([
+    {blob: new Blob(['first']), name: 'line\r\nbreak.txt'},
+    {blob: new Blob(['second']), name: 'line__break.txt'},
+  ])
+  expect(await readArchive(archive)).toEqual([
+    ['line__break.txt', 'first'],
+    ['1-line__break.txt', 'second'],
+  ])
+})

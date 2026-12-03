@@ -14,6 +14,7 @@ import {
   failure,
   type NavigationResult,
   type Result,
+  type ScanBatch,
   success,
 } from '../shared/contracts'
 import {createSessions} from './create-sessions'
@@ -35,6 +36,9 @@ import {restoreTreeState} from './restore-tree-state'
 import {registerTreeState} from './register-tree-state'
 import type {createThreadMemos} from './create-thread-memos'
 import {registerMemos} from './register-memos'
+import {readFileRevision} from './file-access'
+import {MAX_FILE_SEARCH_RESULTS} from '../shared/file-search-limits'
+import {findFilePaths} from './find-file-paths'
 
 const appOnly = {ui: {visibility: ['app']}}
 const MAX_ENTRY_NAME_LENGTH = 255
@@ -158,6 +162,26 @@ const registerTree = (
   )
 }
 
+async function* searchFiles(
+  source: AsyncIterable<ScanBatch>,
+  query: string,
+  limit?: number,
+): AsyncGenerator<ScanBatch> {
+  if (limit === undefined) {
+    // oxlint-disable-next-line eslint-js/yield-star-spacing -- Oxfmt formats generator delegation with this spacing.
+    yield* filterScan(source, query, true)
+    return
+  }
+  const {failed, paths} = await findFilePaths(source, query, limit)
+  yield {
+    complete: true,
+    directories: [],
+    directory: '',
+    failed,
+    files: paths.map((path) => ({openable: true, path})),
+  }
+}
+
 const registerList = (
   server: McpServer,
   withSession: ReturnType<typeof createSessions>['withSession'],
@@ -170,6 +194,7 @@ const registerList = (
       _meta: appOnly,
       annotations,
       inputSchema: {
+        limit: z.number().int().min(1).max(MAX_FILE_SEARCH_RESULTS).optional(),
         query: z.string().default(''),
         session: z.string(),
         stream: z.boolean().default(false),
@@ -177,18 +202,20 @@ const registerList = (
       },
       title: 'Find workspace files',
     },
-    async ({session, query, stream, transport}) =>
+    async ({session, query, stream, transport, limit}) =>
       stream
         ? withSession(session, async (workspace) => {
             return success({
               url: await (transport === 'mcp' ? streams.open : updates.scan)(
                 session,
                 'search',
-                (signal) => filterScan(workspace.scan(undefined, signal), query, true),
+                (signal) => searchFiles(workspace.scan(undefined, signal), query, limit),
               ),
             })
           })
-        : withSession(session, async (workspace) => success({paths: await workspace.list(query)})),
+        : withSession(session, async (workspace) =>
+            success({paths: await workspace.list(query, limit)}),
+          ),
   )
 }
 
@@ -252,8 +279,14 @@ const registerEditing = (
     },
     async ({session, path, source, revision}) =>
       withSession(session, (workspace) => {
-        const result = workspace.write(path, source, revision)
-        return result.ok ? success({document: result.value}) : result
+        const saved = workspace.write(path, source, revision)
+        if (!saved.ok) {
+          return saved
+        }
+        const document = saved.value
+        const metadata = readFileRevision(workspace.root, document.location.path)
+        const fileRevision = metadata.ok ? metadata.value.revision : null
+        return success({document: fileRevision === null ? document : {...document, fileRevision}})
       }),
   )
 }
@@ -343,6 +376,12 @@ const registerRead = (
 ): void => {
   const pathInput = {path: z.string(), session: z.string()}
   server.registerTool(
+    'code.file-revision',
+    {_meta: appOnly, annotations, inputSchema: pathInput, title: 'Check file revision'},
+    async ({session, path}) =>
+      withSession(session, (workspace) => readFileRevision(workspace.root, path)),
+  )
+  server.registerTool(
     'code.source',
     {
       _meta: appOnly,
@@ -403,21 +442,19 @@ export const createServer = (html: string, options: ServerOptions = {}) => {
       : undefined,
   )
   registerUpdateTools(server, options.integration === 'standard' ? 'claude' : 'codex')
-  const updates = createWorkspaceEvents()
-  const streams = createMcpStreams()
   const notifications = createWorkspaceNotifications()
+  const updates = createWorkspaceEvents(notifications)
+  const streams = createMcpStreams()
   const contexts = new Map<string, readonly string[]>()
   const sessions = createSessions({
-    onChange: (session) => {
-      updates.changed(session)
-      notifications.changed(session)
-    },
+    onChange: notifications.changed,
     onClose: (session) => {
       contexts.delete(session)
       updates.closed(session)
       streams.closeSession(session)
       notifications.close(session)
     },
+    onOpen: notifications.watch,
     workspaceRoot: options.workspaceRoot,
   })
   const {withSession} = sessions
@@ -482,30 +519,42 @@ export const createServer = (html: string, options: ServerOptions = {}) => {
     {
       _meta: appOnly,
       annotations,
-      inputSchema: {session: z.string(), transport: z.enum(['http', 'mcp']).default('http')},
+      inputSchema: {
+        scoped: z.boolean().default(false),
+        session: z.string(),
+        transport: z.enum(['http', 'mcp']).default('http'),
+      },
       title: 'Subscribe to workspace changes',
     },
-    async ({session, transport}) =>
-      withSession(
-        session,
-        async (): Promise<Result<{revision: number} | {url: string}>> =>
-          transport === 'mcp'
-            ? success({revision: notifications.watch(session)})
-            : success({url: await updates.watch(session)}),
-      ),
+    async ({session, scoped, transport}) =>
+      transport === 'mcp'
+        ? withSession(session, () => {
+            const update = notifications.update(session, 0)
+            return success({revision: update.revision, ...(scoped ? {update} : {})})
+          })
+        : withSession(session, async () => success({url: await updates.watch(session, scoped)})),
   )
   server.registerTool(
     'code.watch.next',
     {
       _meta: appOnly,
       annotations,
-      inputSchema: {revision: z.number().int().nonnegative(), session: z.string()},
+      inputSchema: {
+        revision: z.number().int().nonnegative(),
+        scoped: z.boolean().default(false),
+        session: z.string(),
+      },
       title: 'Wait for a workspace change',
     },
-    async ({session, revision}, context) =>
-      withSession(session, async () =>
-        success({revision: await notifications.wait(session, revision, context.signal)}),
-      ),
+    async ({session, revision, scoped}, context) =>
+      withSession(session, async () => {
+        const next = await notifications.wait(session, revision, context.signal)
+        if (scoped) {
+          const update = notifications.update(session, revision)
+          return success({revision: update.revision, update})
+        }
+        return success({revision: next})
+      }),
   )
   registerScanTools(server, streams)
   registerTree(server, withSession, updates, streams)

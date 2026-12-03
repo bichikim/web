@@ -31,6 +31,7 @@ import {useDocumentRefresh} from './use-document-refresh'
 import {useFileNavigation} from './use-file-navigation'
 
 const documentReadSchema = z.object({document: documentSchema})
+const fileRevisionSchema = z.object({revision: z.string().nullable()})
 
 const sameDocument = (previous: CodeDocument, next: CodeDocument): boolean =>
   previous.revision === next.revision &&
@@ -119,7 +120,8 @@ const receiveDocument = (options: NavigatedViewOptions): CodeDocument => {
     )
     if (
       !('document' in options.connection) ||
-      !sameDocument(options.connection.document, document)
+      !sameDocument(options.connection.document, document) ||
+      options.connection.document.fileRevision !== document.fileRevision
     ) {
       options.setConnection(next)
     }
@@ -225,14 +227,13 @@ export const useViewer = (port: ViewerPort) => {
   })
   const view = {codeSelection, editing, setConnection, viewState}
   const navigation = useLatestRequest(report)
-  const search = useFileSearch({onError: report, port, session: connection})
-  const synchronizeLocation = createLocationSynchronizer({port, report})
+  const {reset, ...search} = useFileSearch({onError: report, port, session: connection})
   const receive = createConnectionReceiver({
     confirmLeave: editing.confirmLeave,
     connection,
     onReceive: (value, options) => {
       navigation.cancel()
-      search.reset()
+      reset()
       receiveConnection(value, options, documentView)
     },
     pending: () => editing.pendingFiles().length > 0 || editing.saving(),
@@ -244,7 +245,7 @@ export const useViewer = (port: ViewerPort) => {
     history,
     onNavigate: () => definitions.reset(),
     onReset: () => refreshing.reset(),
-    synchronize: synchronizeLocation,
+    synchronize: createLocationSynchronizer({port, report}),
   }
   const showDocument = createDocumentReceiver(documentView)
   const read = (location: CodeLocation) => request('code.read', location, documentReadSchema)
@@ -256,7 +257,7 @@ export const useViewer = (port: ViewerPort) => {
     read,
     report,
     retained: editing.draftDocument,
-    revision: () => workspaceRevision(),
+    revision: () => workspaceUpdates.workspaceRevision(),
     show: showDocument,
   })
   const definitions = useDefinitionNavigation({
@@ -280,12 +281,13 @@ export const useViewer = (port: ViewerPort) => {
     onPresent: editing.accept,
     onRefresh: history.retryMissing,
     read,
+    readRevision: (path) => request('code.file-revision', {path}, fileRevisionSchema),
     report,
     saving: editing.saving,
     session,
   })
   const opening = useOpenFile(port, receive, report)
-  const workspaceRevision = useViewerConnection({
+  const workspaceUpdates = useViewerConnection({
     beforeClose: editing.confirmLeave,
     blocked: () => navigation.pending() || editing.saving(),
     port,
@@ -315,15 +317,13 @@ export const useViewer = (port: ViewerPort) => {
       onMove: editing.accept,
       session: connection,
     }),
-    files: search.files,
-    find: search.find,
-    finding: search.finding,
+    ...search,
     go: files.go,
     move: files.move,
+    navigating: navigation.foregroundPending,
     openLocation: createLocationOpener({go: files.go, open: opening.open, session}),
     refresh: refreshing.refresh,
     reportError: report,
-    search: search.search,
     selection: codeSelection.selection,
     selectLines: codeSelection.selectLines,
     selectText: codeSelection.selectText,
@@ -332,7 +332,7 @@ export const useViewer = (port: ViewerPort) => {
     shareChanges: editing.shareChanges,
     sharePath: codeSelection.sharePath,
     viewState,
-    workspaceRevision,
+    ...workspaceUpdates,
     workspaceSession: connection,
   }
 }

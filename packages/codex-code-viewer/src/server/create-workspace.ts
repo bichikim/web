@@ -1,7 +1,7 @@
 import {createSourceSynchronization} from './create-source-synchronization'
 import {createProjectLanguages} from './create-project-languages'
 import {createWorkspaceSymbols} from './create-workspace-symbols'
-import {realpathSync, statSync} from 'node:fs'
+import {statSync} from 'node:fs'
 import {join, resolve} from 'node:path'
 import {homedir} from 'node:os'
 import {createPathNavigation} from './create-path-navigation'
@@ -11,7 +11,7 @@ import {createEntry} from './create-entry'
 import {createFileOperations} from './file-operations'
 import {createSyntaxNavigation} from './create-syntax-navigation'
 import {fileFormat} from '../shared/file-formats'
-import {findWorkspace} from './file-access'
+import {canonicalPath, findWorkspace} from './file-access'
 import {createDocumentReader} from './create-document-reader'
 import {createFileIndex, type FileIndex} from './create-file-index'
 import {readMedia} from './read-media'
@@ -32,6 +32,7 @@ import {createWorkerSymbols} from './create-worker-symbols'
 import {readChanges} from './git/read-changes'
 import {readBaseline} from './git/read-baseline'
 import {observeGit} from './git/observe-git'
+import type {WorkspaceChange} from '../shared/workspace-update'
 
 const navigationStorageDirectory = (): string =>
   join(
@@ -121,9 +122,13 @@ const createWorkspaceScan = ({background, cache, reset}: WorkspaceScanOptions) =
 
 const subscribeWorkspace =
   (index: FileIndex, git: ReturnType<typeof observeGit>) =>
-  (listener: () => void): (() => void) => {
-    const files = index.subscribeChanges(listener)
-    const metadata = git.subscribe(listener)
+  (listener: (change: WorkspaceChange) => void): (() => void) => {
+    const files = index.subscribeChanges(({path, tree}) => {
+      listener({baseline: false, paths: path === null ? null : [path], status: true, tree})
+    })
+    const metadata = git.subscribe((baseline) => {
+      listener({baseline, paths: [], status: true, tree: false})
+    })
     return () => {
       files()
       metadata()
@@ -131,7 +136,7 @@ const subscribeWorkspace =
   }
 
 export const createWorkspace = (anchor: string, options: {readonly worker?: boolean} = {}) => {
-  const canonical = realpathSync(anchor)
+  const canonical = canonicalPath(anchor)
   const root = statSync(canonical).isDirectory() ? canonical : findWorkspace(canonical)
   const languages = createProjectLanguages(root)
   const navigation = createSyntaxNavigation(root)

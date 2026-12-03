@@ -55,6 +55,7 @@ const allowed = new Set([
   'code.open',
   'code.attach',
   'code.read',
+  'code.file-revision',
   'code.source',
   'code.write',
   'code.create',

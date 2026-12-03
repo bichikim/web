@@ -267,6 +267,22 @@ describe('editMemoryMemo', () => {
 })
 
 describe('getDueMemoryReminder', () => {
+  it('should stop returning due repeated reminders after the configured end', () => {
+    const memo = createMemoryMemo({
+      exactReminderAt: '2026-09-04T04:00:00.000Z',
+      exactReminderRepeatIntervalMinutes: 10,
+      exactReminderRepeatUntilMinutes: 30,
+      id: 'memo-1',
+      now: NOW,
+      random: () => 0,
+      recallMode: 'none',
+      text: 'Meeting materials',
+    })
+
+    expect(getDueMemoryReminder(memo, new Date('2026-09-04T04:30:00.000Z'))).toBe('exact')
+    expect(getDueMemoryReminder(memo, new Date('2026-09-04T04:30:00.001Z'))).toBeNull()
+  })
+
   it('should prefer an overdue exact reminder before an overdue recall', () => {
     const memo = createMemoryMemo({
       exactReminderAt: '2026-09-04T03:30:00.000Z',
