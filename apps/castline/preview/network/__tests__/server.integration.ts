@@ -34,13 +34,14 @@ async function startServer(resources?: HostResourceBudget): Promise<string> {
   return `http://127.0.0.1:${address.port}`
 }
 
+function postRoom(url: string, options: RequestInit = {}): Promise<Response> {
+  const headers = new Headers(options.headers)
+  headers.set('content-type', 'application/json')
+  return fetch(url, {body: '{}', ...options, headers, method: 'POST'})
+}
+
 function openRoom(origin: string, signal?: AbortSignal): Promise<Response> {
-  return fetch(`${origin}/api/rooms`, {
-    body: '{}',
-    headers: {'content-type': 'application/json'},
-    method: 'POST',
-    ...(signal ? {signal} : {}),
-  })
+  return postRoom(`${origin}/api/rooms`, signal ? {signal} : {})
 }
 
 async function enterOpponent(origin: string, host: RoomTicket, signal?: AbortSignal) {
@@ -52,9 +53,8 @@ async function enterOpponent(origin: string, host: RoomTicket, signal?: AbortSig
   const links: RoomLinks = await response.json()
   const invitation = new URL(links.invitationPath ?? '', origin)
   const key = new URLSearchParams(invitation.hash.slice(1)).get('player')
-  return fetch(`${room}/claim`, {
+  return postRoom(`${room}/claim`, {
     body: JSON.stringify({key}),
-    method: 'POST',
     ...(signal ? {signal} : {}),
   })
 }
@@ -97,7 +97,7 @@ it('should require an invitation and share failed admission limits across transp
   const clock = vi.spyOn(Date, 'now').mockReturnValue(now)
   onTestFinished(() => clock.mockRestore())
 
-  const noKey = await fetch(`${room}/join`, {method: 'POST'})
+  const noKey = await postRoom(`${room}/join`)
   expect(noKey.status).toBe(403)
   const diagnostic = await noKey.json()
   const agentWithoutKey = await agent.callTool({
@@ -109,14 +109,13 @@ it('should require an invitation and share failed admission limits across transp
     expect.objectContaining({text: expect.stringContaining(diagnostic.message)}),
   )
   const missingCode = host.code === 'ZZZZZZ' ? 'YYYYYY' : 'ZZZZZZ'
-  const denied = await fetch(`${origin}/api/rooms/${missingCode}/claim`, {
+  const denied = await postRoom(`${origin}/api/rooms/${missingCode}/claim`, {
     body: JSON.stringify({key: 'invalid'}),
-    method: 'POST',
   })
   expect(denied.status).toBe(403)
   expect(await denied.json()).toEqual(diagnostic)
   for (const attempt of await Promise.all(
-    Array.from({length: 3}, () => fetch(`${room}/join`, {method: 'POST'})),
+    Array.from({length: 3}, () => postRoom(`${room}/join`)),
   )) {
     expect(attempt.status).toBe(403)
     // eslint-disable-next-line no-await-in-loop -- Close each response body after its assertion.
@@ -229,6 +228,47 @@ it('admits room creation again after the waiting-room limit expires', async () =
   }
 })
 
+it('should admit submissions only with permitted JSON requests and header credentials', async () => {
+  const origin = await startServer()
+  const created = await openRoom(origin)
+  const seat: RoomTicket = await created.json()
+  const joined = await enterOpponent(origin, seat)
+  expect(joined.status).toBe(200)
+  await joined.body?.cancel()
+
+  const request = `${origin}/api/rooms/${seat.code}/submit`
+  const authorization = `Bearer ${seat.token}`
+  const order = JSON.stringify({revision: 0, source: ''})
+  const denied = await fetch(request, {
+    body: order,
+    headers: {authorization, 'content-type': 'text/plain', origin},
+    method: 'POST',
+  })
+  expect(denied.status).toBe(415)
+  await denied.body?.cancel()
+
+  const unrelated = await postRoom(request, {
+    body: order,
+    headers: {authorization, origin: 'https://other.example'},
+  })
+  expect(unrelated.status).toBe(403)
+  await unrelated.body?.cancel()
+
+  const legacy = new URL(request)
+  legacy.searchParams.set('session', seat.token)
+  const queryOnly = await postRoom(legacy.href, {body: order})
+  expect(queryOnly.status).toBe(403)
+  await queryOnly.body?.cancel()
+
+  const accepted = await fetch(request, {
+    body: order,
+    headers: {authorization, 'content-type': 'application/json', origin},
+    method: 'POST',
+  })
+  expect(accepted.status).toBe(200)
+  await accepted.body?.cancel()
+})
+
 it('returns a tactic diagnostic from the worker and accepts a corrected order', async () => {
   const origin = await startServer()
   const signal = AbortSignal.timeout(4_000)
@@ -334,9 +374,8 @@ it('shares the controller transfer window across browser, agent, and single-use 
   const links: RoomLinks = await linksResponse.json()
   const path = new URL(links.playerPath, origin)
   const playerKey = new URLSearchParams(path.hash.slice(1)).get('player')
-  const claimed = await fetch(`${url}/claim`, {
+  const claimed = await postRoom(`${url}/claim`, {
     body: JSON.stringify({key: playerKey}),
-    method: 'POST',
   })
   expect(claimed.status).toBe(200)
   const viewer: RoomTicket = await claimed.json()
@@ -345,9 +384,8 @@ it('shares the controller transfer window across browser, agent, and single-use 
   onTestFinished(() => agent.close())
 
   const post = (action: string, seat: RoomTicket) =>
-    fetch(`${url}/${action}`, {
+    postRoom(`${url}/${action}`, {
       headers: {authorization: `Bearer ${seat.token}`},
-      method: 'POST',
     })
   const call = (name: string, seat: RoomTicket) =>
     agent.callTool({arguments: {roomCode: seat.code, seatToken: seat.token}, name})
@@ -387,7 +425,7 @@ it('shares the controller transfer window across browser, agent, and single-use 
     const link = await post('handoff', host)
     expect(link.status).toBe(201)
     const {key} = (await link.json()) as {key: string}
-    const resume = () => fetch(`${url}/resume`, {body: JSON.stringify({key}), method: 'POST'})
+    const resume = () => postRoom(`${url}/resume`, {body: JSON.stringify({key})})
     const delayed = await resume()
     expect(delayed.status).toBe(429)
     await delayed.body?.cancel()
@@ -583,17 +621,15 @@ it('should share recovery admission across HTTP and MCP without broadcasting vie
   const own: RoomLinks = await links.json()
   const key = new URLSearchParams(new URL(own.playerPath, origin).hash.slice(1)).get('player')
   const claim = () =>
-    fetch(`${room}/claim`, {
+    postRoom(`${room}/claim`, {
       body: JSON.stringify({key}),
-      method: 'POST',
       signal,
     })
   const invite = new URLSearchParams(new URL(own.invitationPath ?? '', origin).hash.slice(1)).get(
     'player',
   )
-  const joined = await fetch(`${room}/claim`, {
+  const joined = await postRoom(`${room}/claim`, {
     body: JSON.stringify({key: invite}),
-    method: 'POST',
     signal,
   })
   expect(joined.status).toBe(200)

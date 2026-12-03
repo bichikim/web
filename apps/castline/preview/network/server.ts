@@ -75,10 +75,22 @@ async function body(request: IncomingMessage): Promise<Record<string, unknown>> 
   return value as Record<string, unknown>
 }
 
-function authorize(request: IncomingMessage, url: URL, room: Room): RoomTicket | null {
-  const token =
-    request.headers.authorization?.replace(/^Bearer /u, '') ?? url.searchParams.get('session')
-  return room.seats.authorize(token)
+function authorize(
+  request: IncomingMessage,
+  room: Room,
+  session: string | null,
+): RoomTicket | null {
+  return room.seats.authorize(request.headers.authorization?.replace(/^Bearer /u, '') ?? session)
+}
+
+function roomMutationIssue(request: IncomingMessage) {
+  if (!allowsRoomOrigin(request.headers, request.socket)) {
+    return {message: 'Castline 페이지에서 요청하세요.', status: 403}
+  }
+  const mediaType = request.headers['content-type']?.split(';', 1)[0]?.trim().toLowerCase()
+  return mediaType === 'application/json'
+    ? null
+    : {message: '대결방 변경에는 JSON 요청이 필요합니다.', status: 415}
 }
 
 async function createRoom(
@@ -86,15 +98,6 @@ async function createRoom(
   request: IncomingMessage,
   response: ServerResponse,
 ): Promise<void> {
-  if (!allowsRoomOrigin(request.headers, request.socket)) {
-    json(response, 403, {message: 'Castline 페이지에서 대결방을 만드세요.'})
-    return
-  }
-  const mediaType = request.headers['content-type']?.split(';', 1)[0]?.trim().toLowerCase()
-  if (mediaType !== 'application/json') {
-    json(response, 415, {message: '대결방 생성에는 JSON 요청이 필요합니다.'})
-    return
-  }
   await body(request)
   const now = Date.now()
   const caller = request.socket.remoteAddress ?? ''
@@ -439,7 +442,8 @@ async function roomAction(
       serveGuide(request, response, room.code)
       return
     default: {
-      const seat = authorize(request, url, room)
+      const session = route === 'GET events' ? url.searchParams.get('session') : null
+      const seat = authorize(request, room, session)
       if (seat) {
         await seatAction(route, room, seat, connection)
       } else {
@@ -483,6 +487,13 @@ async function serveRoom(
   const {request, response} = connection
   if (action && !roomActions.has(action)) {
     return false
+  }
+  if (request.method === 'POST') {
+    const issue = roomMutationIssue(request)
+    if (issue !== null) {
+      json(response, issue.status, {message: issue.message})
+      return true
+    }
   }
   try {
     if (request.method === 'POST' && code === undefined) {

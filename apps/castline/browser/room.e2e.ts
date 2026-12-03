@@ -241,7 +241,7 @@ test('the browser loads the saved base tactic when it regains control of its sea
   const recovered = await request.post(`${room}/claim`, {data: {key}})
   await expect(recovered).toBeOK()
   const headers = seatHeaders(await recovered.json())
-  await expect(await request.post(`${room}/control`, {headers})).toBeOK()
+  await expect(await request.post(`${room}/control`, {data: {}, headers})).toBeOK()
   const takeControl = page.getByRole('button', {name: '조작 이어받기'})
   await expect(takeControl).toBeEnabled()
 

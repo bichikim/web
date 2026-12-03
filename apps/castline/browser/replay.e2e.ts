@@ -96,6 +96,7 @@ test('closing a prior replay returns to the live summon with the same unit ID', 
     opponentOpening: "cast('summon-boulder','self','back')",
   })
   const reset = await request.post(`/api/rooms/${wizard.code}/reset`, {
+    data: {},
     headers: seatHeaders(wizard),
   })
   await expect(reset).toBeOK()
