@@ -1,5 +1,5 @@
 import {type Accessor, createMemo, createSignal} from 'solid-js'
-import type {TouchParameter} from './types'
+import type {TouchParameter} from '@winter-love/poffo-player/touch/types'
 import {interfaceLanguage} from '../localization'
 import {parameterName} from '../builtin-assets/parameter-name'
 

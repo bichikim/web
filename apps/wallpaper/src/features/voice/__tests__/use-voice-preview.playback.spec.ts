@@ -6,7 +6,7 @@ import {DEFAULT_POFFO_VOICE} from '@winter-love/wallpaper/settings/voice'
 import {createSynthesis, type SynthesisClient, type VoiceAudio} from '../synthesis'
 import {createLiveSynthesis} from '../live-synthesis'
 import {useVoicePreview} from '../use-voice-preview'
-import {AudioRuntime} from './fixtures/audio-runtime'
+import {AudioRuntime} from '@winter-love/voice-readout/__tests__/fixtures/audio-runtime'
 
 vi.mock('../synthesis', () => ({createSynthesis: vi.fn()}))
 vi.mock('../live-synthesis', () => ({createLiveSynthesis: vi.fn()}))

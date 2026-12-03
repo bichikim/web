@@ -3,9 +3,9 @@ import {
   DEFAULT_TRACKING_OPTIONS,
   type PoffoTrackingOptions,
   TRACKING_LIMITS,
-} from '@winter-love/wallpaper/settings/tracking'
-import {TRACKING_RANGE_FIELDS} from '@winter-love/wallpaper/settings/tracking-range'
-import {TRACKING_RESPONSE_FIELDS} from '@winter-love/wallpaper/settings/tracking-response'
+} from '@winter-love/poffo-player/tracking/settings'
+import {TRACKING_RANGE_FIELDS} from '@winter-love/poffo-player/tracking/range'
+import {TRACKING_RESPONSE_FIELDS} from '@winter-love/poffo-player/tracking/response'
 import {SPoffoMotionPad} from './SPoffoMotionPad'
 import {SPoffoMotionRange} from './SPoffoMotionRange'
 import {SPoffoMotionResponse} from './SPoffoMotionResponse'

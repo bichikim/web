@@ -5,7 +5,7 @@
   "outputDirectory": "dist",
   "installCommand": "pnpm install --frozen-lockfile",
   "git": {"deploymentEnabled": false},
-  "redirects": [{"source": "/", "destination": "/editor", "permanent": false}],
+  "functions": {"api/**/*.ts": {"maxDuration": 70}},
   "rewrites": [
     {"source": "/editor", "destination": "/index.html"},
     {"source": "/studio", "destination": "/index.html"},

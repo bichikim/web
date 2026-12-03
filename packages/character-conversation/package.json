@@ -1,0 +1,15 @@
+{
+  "name": "@winter-love/character-conversation",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "mdast-util-from-markdown": "2.0.3"
+  },
+  "peerDependencies": {
+    "solid-js": "catalog:"
+  }
+}

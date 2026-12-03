@@ -5,9 +5,9 @@ import {
 } from './scripts/prepare-semantic-assets.mjs'
 import {fileURLToPath} from 'node:url'
 import {prepareWhisperRuntime} from './scripts/prepare-whisper-runtime.mjs'
-import {dictationAssets} from './scripts/dictation-assets.mjs'
+import {dictationAssets} from '@winter-love/speech-input/assets'
 import {conversationAssets} from './scripts/conversation-assets.mjs'
-import {prepareTrackingAssets, trackingAssets} from './scripts/prepare-tracking-assets.mjs'
+import {prepareTrackingAssets, trackingAssets} from '@winter-love/vision-tracking/assets'
 import {
   prepareVoiceAssets,
   voiceAssets,

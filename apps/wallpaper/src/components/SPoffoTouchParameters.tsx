@@ -2,7 +2,7 @@ import {interfaceLanguage, localizeMessage, text as uiText} from '../features/lo
 import {parameterName} from '../features/builtin-assets/parameter-name'
 
 import {createMemo, Show} from 'solid-js'
-import type {TouchParameterBinding} from '@winter-love/wallpaper/settings/touch'
+import type {TouchParameterBinding} from '@winter-love/poffo-player/touch/settings'
 import type {ParameterSource} from '../features/tracking/use-parameters'
 import {SPoffoTouchParameterPicker} from './SPoffoTouchParameterPicker'
 import {SPoffoTouchParameter} from './SPoffoTouchParameter'

@@ -1,3 +1,5 @@
+import type {PoffoDecodeLimits} from '../poffo-file/types'
+
 interface PreparePuppetDocumentSourceRequest {
   readonly source: string
   readonly type: 'source'
@@ -9,6 +11,7 @@ interface PreparePuppetDocumentValueRequest {
 }
 
 interface PreparePuppetDocumentBlobRequest {
+  readonly limits?: PoffoDecodeLimits | undefined
   readonly source: Blob
   readonly type: 'blob'
 }

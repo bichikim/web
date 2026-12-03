@@ -5,10 +5,12 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./settings/builtin/*.json": "./src/settings/builtin/*.json",
     "./*": "./src/*.ts",
     "./frame-renderer": "./src/frame-renderer/index.ts"
   },
   "dependencies": {
+    "@winter-love/poffo-player": "workspace:*",
     "@winter-love/supertonic": "workspace:*",
     "dexie": "^4.4.4",
     "es-toolkit": "catalog:",

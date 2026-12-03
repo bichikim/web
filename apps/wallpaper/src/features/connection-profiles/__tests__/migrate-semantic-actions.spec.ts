@@ -1,7 +1,7 @@
 import legacy from '../legacy-bindings.json'
 import previous from '../previous-bindings.json'
 import examples from '../examples/ko.json'
-import {builtinConnectionProfile} from '../builtin-profile'
+import {builtinConnectionProfile} from '@winter-love/wallpaper/settings/builtin/profile'
 import {
   type SemanticBinding,
   semanticBindingsSchema,

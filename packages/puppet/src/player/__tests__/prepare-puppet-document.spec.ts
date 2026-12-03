@@ -67,9 +67,10 @@ afterEach(() => {
 describe('preparePuppetDocument', () => {
   test('should send file content to the Worker without reading its full text', async () => {
     const source = new Blob(['{}'], {type: 'application/json'})
-    const promise = preparePuppetDocument({source})
+    const limits = {sectionBytes: 10, totalBytes: 20}
+    const promise = preparePuppetDocument({limits, source})
     const worker = getWorker()
-    expect(worker.postMessage).toHaveBeenCalledWith({source, type: 'blob'})
+    expect(worker.postMessage).toHaveBeenCalledWith({limits, source, type: 'blob'})
     const result: ParseDocumentResult = {error: {code: 'invalid-document'}, ok: false}
     worker.emitMessage(result)
     expect(await promise).toEqual(result)

@@ -13,7 +13,7 @@
     "build:desktop:mac": "tauri build --bundles dmg",
     "build:desktop:windows": "tauri build --bundles nsis",
     "dev:desktop": "tauri dev",
-    "lint": "oxlint src vite.config.ts uno.config.ts",
+    "lint": "oxlint src api vite.config.ts uno.config.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
@@ -22,6 +22,9 @@
     "@kobalte/core": "2.0.0-alpha.5",
     "@mediapipe/tasks-vision": "^1.1.0",
     "@modelcontextprotocol/sdk": "^1.32.2",
+    "@neon/config": "^1.14.8",
+    "@neon/env": "^2.1.11",
+    "@neondatabase/serverless": "^1.1.0",
     "@solid-primitives/focus": "1.0.0",
     "@solidjs/web": "2.0.3",
     "@tauri-apps/api": "2.12.4",

@@ -12,7 +12,7 @@ vi.mock('../repositories', () => ({
   withThemeRepositories: (operation: (value: typeof repositories) => Promise<unknown>) =>
     operation(repositories),
 }))
-vi.mock('../../connection-profiles/builtin-profile', () => ({
+vi.mock('@winter-love/wallpaper/settings/builtin/profile', () => ({
   builtinConnectionProfile: () => undefined,
 }))
 vi.mock('../../settings/read-puppet-file', () => ({readPuppetFile: vi.fn()}))

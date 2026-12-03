@@ -2,6 +2,7 @@ import {localizeMessage, text as uiText} from '../features/localization'
 
 import {createMemo, createSignal, type JSX, onCleanup, Show, untrack} from 'solid-js'
 import {useDictation, useMicrophoneShortcut, useVoiceConversation} from '../features/dictation'
+import {transcribeAudio} from '../features/dictation/transcribe-audio'
 import {SMicrophoneButton} from './SMicrophoneButton'
 import {SSpeechSendButton} from './SSpeechSendButton'
 const COMPOSITION_KEY_CODE = 229
@@ -35,6 +36,7 @@ interface SSpeechComposerProps {
   readonly onEdit?: (value: string) => void
   readonly onSend?: () => void | Promise<void>
   readonly onRecording?: (active: boolean) => void
+  readonly transcribe?: typeof transcribeAudio | undefined
   readonly continuous?: boolean
   readonly voiceBusy?: boolean
   /** Ends reply generation and narration on microphone takeover; omission leaves external work unchanged. */
@@ -74,6 +76,8 @@ export const SSpeechComposer = (props: SSpeechComposerProps) => {
       field.focus({preventScroll: true})
     }
   }
+  const transcribe: typeof transcribeAudio = (options) =>
+    (props.transcribe ?? transcribeAudio)(options)
   const dictation = untrack(() => props.continuous)
     ? useVoiceConversation({
         enabled: () => props.active !== false,
@@ -81,11 +85,13 @@ export const SSpeechComposer = (props: SSpeechComposerProps) => {
         onInterrupt: () => props.onInterrupt?.(),
         onSend: sendVoice,
         paused: () => props.disabled === true || props.voiceBusy === true,
+        transcribe,
       })
     : useDictation({
         enabled: () => props.active !== false && !props.disabled,
         onActive: onRecording,
         onText: handleText,
+        transcribe,
       })
   const capturing = createMemo(() => {
     const state = dictation.state()

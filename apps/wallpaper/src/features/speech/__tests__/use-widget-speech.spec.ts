@@ -16,7 +16,7 @@ const {repository} = vi.hoisted(() => ({
     subscribe: vi.fn(),
   },
 }))
-vi.mock('@winter-love/wallpaper/settings/library-repository', () => ({
+vi.mock('../../library/repository', () => ({
   createLibraryRepository: () => repository,
 }))
 afterEach(() => vi.resetAllMocks())

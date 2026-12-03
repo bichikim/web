@@ -1,7 +1,7 @@
 import {
   DEFAULT_TRACKING_OPTIONS,
   type PoffoTrackingOptions,
-} from '@winter-love/wallpaper/settings/tracking'
+} from '@winter-love/poffo-player/tracking/settings'
 import {SNumberInput} from './SNumberInput'
 
 export interface TrackingAdjustmentField {

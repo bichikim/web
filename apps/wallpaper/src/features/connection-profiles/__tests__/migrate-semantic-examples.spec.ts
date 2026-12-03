@@ -1,5 +1,5 @@
 import {expect, it} from 'vitest'
-import {builtinConnectionProfile} from '../builtin-profile'
+import {builtinConnectionProfile} from '@winter-love/wallpaper/settings/builtin/profile'
 import {migrateSemanticExamples} from '../migrate-semantic-examples'
 const preset = builtinConnectionProfile('builtin:ash')!.connections.semanticBindings![0]!
 const legacy = {...preset, examples: undefined}

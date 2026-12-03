@@ -1,5 +1,5 @@
 import type {SemanticBinding} from '@winter-love/wallpaper/settings/semantics'
-import type {TrackingParameter} from '../tracking/types'
+import type {TrackingParameter} from '@winter-love/poffo-player/tracking/types'
 
 export interface SemanticParametersOptions {
   /** Seconds since the matched gesture began; omitted samples the starting pose. */

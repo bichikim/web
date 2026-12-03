@@ -1,0 +1,7 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "types": ["vite/client"]
+  },
+  "include": ["src", "e2e", "playwright.config.ts", "vite.config.ts", "uno.config.ts"]
+}

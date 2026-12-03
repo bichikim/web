@@ -1,10 +1,8 @@
 import {expect, it, onTestFinished} from 'vitest'
+import {createCameraWorker} from '@winter-love/vision-tracking'
 
 it('should load the packaged head, eye and body models and neutralize an empty camera frame', async () => {
-  const worker = new Worker(
-    new URL('../../src/features/tracking/face-worker.ts', import.meta.url),
-    {type: 'module'},
-  )
+  const worker = createCameraWorker()
   onTestFinished(() => worker.terminate())
   const output = Promise.withResolvers<unknown>()
   worker.onerror = (event) => output.reject(new Error(event.message))
@@ -23,10 +21,7 @@ it('should load the packaged head, eye and body models and neutralize an empty c
 }, 20_000)
 
 it('should load the packaged face model and process an image without a camera', async () => {
-  const worker = new Worker(
-    new URL('../../src/features/tracking/face-worker.ts', import.meta.url),
-    {type: 'module'},
-  )
+  const worker = createCameraWorker()
   onTestFinished(() => worker.terminate())
   const output = Promise.withResolvers<{readonly detected: boolean}>()
   worker.onerror = (event) => output.reject(new Error(event.message))

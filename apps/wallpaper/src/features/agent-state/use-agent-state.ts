@@ -1,7 +1,7 @@
 import {type Accessor, createEffect, createMemo, onCleanup, untrack} from 'solid-js'
 import type {Player} from '@winter-love/puppet/player'
 import type {AgentStateBindings} from '@winter-love/wallpaper/settings/agent-state'
-import type {TrackingParameter} from '../tracking/types'
+import type {TrackingParameter} from '@winter-love/poffo-player/tracking/types'
 import {agentParameters} from './parameters'
 import {useAgentSignals} from './use-agent-signals'
 import {selectAgentActions} from './select-actions'

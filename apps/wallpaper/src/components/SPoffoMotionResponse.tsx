@@ -1,10 +1,13 @@
 import {text as uiText} from '../features/localization'
 import {For} from 'solid-js'
-import {type PoffoTrackingOptions, TRACKING_LIMITS} from '@winter-love/wallpaper/settings/tracking'
+import {
+  type PoffoTrackingOptions,
+  TRACKING_LIMITS,
+} from '@winter-love/poffo-player/tracking/settings'
 import {
   resolveTrackingResponse,
   TRACKING_RESPONSE_FIELDS,
-} from '@winter-love/wallpaper/settings/tracking-response'
+} from '@winter-love/poffo-player/tracking/response'
 import {SNumberInput} from './SNumberInput'
 import {SSlider} from './SSlider'
 

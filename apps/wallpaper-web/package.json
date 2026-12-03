@@ -12,6 +12,7 @@
   "dependencies": {
     "@breezystack/lamejs": "1.2.7",
     "@solidjs/web": "2.0.3",
+    "@winter-love/poffo-player": "workspace:*",
     "@winter-love/puppet": "workspace:*",
     "@winter-love/supertonic": "workspace:*",
     "@winter-love/wallpaper": "workspace:*",

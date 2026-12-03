@@ -4,7 +4,7 @@ Puppet의 Solid 컴포넌트를 직접 사용하는 서비스 앱이다. Poffo �
 
 ## 개발
 
-저장소 루트에서 `pnpm --filter @winter-love/poffo dev`로 실행한다. 개발 서버는 기존 캐릭터 예제를 제공하고, 프로덕션은 빈 문서 또는 Editor 복구 문서로 시작한다. `/`는 `/editor`로 이동한다. `/editor`, `/studio`, `/viewer`, `/converter`를 직접 열 수 있다.
+저장소 루트에서 `pnpm --filter @winter-love/poffo dev`로 실행한다. 개발 서버는 기존 캐릭터 예제를 제공하고, 프로덕션 편집기는 빈 문서 또는 복구 문서로 시작한다. 웹의 `/`는 소개 페이지이며 데스크톱 앱은 편집기를 바로 연다. `/editor`, `/studio`, `/viewer`, `/converter`를 직접 열 수 있다.
 
 macOS 데스크톱 앱은 `pnpm --filter @winter-love/poffo dev:desktop`으로 실행하고, 설치 파일은 `pnpm --filter @winter-love/poffo build:desktop:mac`으로 만든다. Windows NSIS 설치 파일은 Windows에서 `pnpm --filter @winter-love/poffo build:desktop:windows`로 만든다. 두 macOS 아키텍처와 Windows x64 빌드는 수동 실행 가능한 [데스크톱 빌드 워크플로](../../.github/workflows/poffo-desktop-build.yml)에서 각각 내려받을 수 있다.
 
@@ -48,7 +48,25 @@ GitHub Actions만 배포 경로로 사용한다. PR 검증은 자동 실행하�
 - 빌드·출력·라우트·Git 자동 배포 비활성화: [vercel.json](vercel.json).
 - CLI는 [Vercel의 모노레포 지침](https://vercel.com/docs/monorepos)에 따라 저장소 루트에서 실행한다. [build](https://vercel.com/docs/cli/build) 후 [prebuilt 배포](https://vercel.com/docs/cli/deploy)를 사용한다.
 
-현재 소스 검증은 원격 Actions 성공이나 `poffo.io`의 HTTPS 동작을 증명하지 않는다. 2026-10-26 조회에서 도메인은 프로젝트에 등록되어 있으나 Porkbun DNS가 다른 IP를 가리켜 Vercel이 `misconfigured: true`를 반환했다. 최초 Actions 배포 확인 후 당시 Vercel이 제시하는 DNS 값으로 연결하고 직접 검증한다.
+운영 배포를 승격한 뒤 `https://poffo.io/`와 `https://poffo.io/api/health`의 HTTPS 응답을 확인한다.
+
+## Companion API
+
+Vercel 프로젝트의 [API 함수](src/server/companion/vercel.ts)가 `/api/v1`의 이메일 인증, 대화, 로그아웃을 처리한다. Android 앱은 기본으로 `https://poffo.io/api`를 사용한다. 검증용 APK는 빌드 시 `POFFO_COMPANION_API_ORIGIN`에 테스트 주소를 지정한다.
+
+Vercel의 대상 환경에 아래 값을 설정한 뒤 배포한다. `neon deploy`에서 생성한 환경 변수를 Vercel 환경에도 설정한다.
+DB에 [요청 제한 마이그레이션](neon/migrations/001-companion-rate-limits.sql)을 적용하고 Neon Auth의 Trusted Domains에 앱이 호출할 HTTPS 출처를 등록한다.
+
+| 환경 변수                                                | 용도                                                |
+| -------------------------------------------------------- | --------------------------------------------------- |
+| `NEON_AUTH_BASE_URL`                                     | Companion 전용 Neon Auth URL                        |
+| `DATABASE_URL`                                           | Neon Postgres 요청 제한                             |
+| `COMPANION_OPENAI_KEY`                                   | OpenAI Responses API 키                             |
+| `COMPANION_OPENAI_MODEL`                                 | OpenAI 모델 지정. 기본값은 `gpt-4.1-mini`           |
+| `COMPANION_MODEL_PROVIDER`                               | `openai`가 기본값이며 `openrouter`로 전환할 수 있다 |
+| `COMPANION_OPENROUTER_KEY`, `COMPANION_OPENROUTER_MODEL` | OpenRouter를 선택할 때 사용하는 키와 모델 ID        |
+
+`GET /api/health`는 배포된 함수에 접근할 수 있는지 확인한다. 이메일 인증, 선택한 모델의 답변, 로그아웃은 Android 앱에서 확인한다.
 
 ## 외부 호스트
 

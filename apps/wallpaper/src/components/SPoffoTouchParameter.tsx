@@ -1,6 +1,6 @@
 import {interfaceLanguage, text as uiText} from '../features/localization'
 import {parameterName} from '../features/builtin-assets/parameter-name'
-import type {TouchAxis, TouchParameterBinding} from '@winter-love/wallpaper/settings/touch'
+import type {TouchAxis, TouchParameterBinding} from '@winter-love/poffo-player/touch/settings'
 import type {TouchParameter} from '../features/touch'
 import {SSelect} from './SSelect'
 import {SNumberInput} from './SNumberInput'

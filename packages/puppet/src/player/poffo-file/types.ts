@@ -3,6 +3,34 @@ export interface PoffoAsset {
   readonly bytes: Uint8Array<ArrayBuffer>
 }
 
+export interface PoffoDecodeLimits {
+  readonly sectionBytes: number
+  readonly totalBytes: number
+  readonly masks?: PoffoMaskLimits
+  /** When set, Blob imports require embedded WAV motion sounds. */
+  readonly sound?: PoffoSoundLimits
+  /** When set, Blob imports require embedded PNG or static WebP textures. */
+  readonly texture?: PoffoTextureLimits
+}
+
+export interface PoffoMaskLimits {
+  readonly depth: number
+  /** Expanded mask source references across all parts and offscreen groups. */
+  readonly sources: number
+}
+
+export interface PoffoSoundLimits {
+  readonly assetBytes: number
+  /** Total WAV bytes for distinct motion sound sources. */
+  readonly totalBytes: number
+}
+
+export interface PoffoTextureLimits {
+  readonly edge: number
+  /** Total decoded pixels for distinct texture sources. */
+  readonly pixels: number
+}
+
 export interface EncodedValue {
   readonly parts: ReadonlyArray<Uint8Array<ArrayBuffer>>
   readonly byteLength: number

@@ -5,7 +5,7 @@ import {
   type MonitorWallpaper,
   type WallpaperContent,
 } from '@winter-love/wallpaper/settings/model'
-import type {PuppetAsset} from '@winter-love/wallpaper/settings/repository'
+import type {PuppetAsset} from './repository'
 import {createBuiltinMedia, createBuiltinSettings, localizeBuiltinAsset} from '../builtin-assets'
 import {interfaceLanguage} from '../localization'
 import type {BackgroundMedia} from '@winter-love/wallpaper/model'

@@ -3,9 +3,9 @@ import {cleanup, renderHook} from '@solidjs/testing-library'
 import {createSignal} from 'solid-js'
 import {afterEach, expect, test, vi} from 'vitest'
 import {useVoice} from '../use-voice'
-import {createReadout} from '../readout'
+import {createReadout} from '@winter-love/voice-readout/readout'
 import {createVoiceClient} from '../client'
-vi.mock('../readout', () => ({createReadout: vi.fn()}))
+vi.mock('@winter-love/voice-readout/readout', () => ({createReadout: vi.fn()}))
 vi.mock('../client', () => ({createVoiceClient: vi.fn()}))
 afterEach(() => {
   cleanup()

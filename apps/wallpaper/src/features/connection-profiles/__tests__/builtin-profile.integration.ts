@@ -1,7 +1,7 @@
 import {execFile} from 'node:child_process'
 import {promisify} from 'node:util'
 import {expect, it} from 'vitest'
-import {builtinConnectionProfile} from '../builtin-profile'
+import {builtinConnectionProfile} from '@winter-love/wallpaper/settings/builtin/profile'
 import {semanticTargets} from '@winter-love/wallpaper/settings/semantic-targets'
 
 it('should bind the bundled preset to actual character actions', async () => {

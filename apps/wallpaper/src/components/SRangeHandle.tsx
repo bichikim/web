@@ -1,8 +1,8 @@
 import {text as uiText} from '../features/localization'
 import {createMemo} from 'solid-js'
-import type {TrackingRange} from '@winter-love/wallpaper/settings/tracking-range'
+import type {TrackingRange} from '@winter-love/poffo-player/tracking/range'
 import {usePointDrag} from '../features/tracking/use-point-drag'
-import type {TrackingPoint} from '../features/tracking/types'
+import type {TrackingPoint} from '@winter-love/vision-tracking'
 
 interface SRangeHandleProps {
   readonly label: string

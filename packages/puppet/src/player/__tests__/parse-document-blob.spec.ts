@@ -1,7 +1,160 @@
 /** @vitest-environment node */
 import {createRequire} from 'node:module'
 import {afterEach, expect, test, vi} from 'vitest'
-import {createEmptyDocument, parseDocumentBlob, serializeDocument} from '..'
+import {createDemoDocument, createEmptyDocument, parseDocumentBlob, serializeDocument} from '..'
+import {encodeWav} from '../audio/__tests__/support/encode-wav'
+
+const png =
+  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAACXBIWXMAAAABAAAAAQBPJcTW' +
+  'AAAAEElEQVR4nGP8wwACLGCSAQANBAECv1AVswAAAABJRU5ErkJggg=='
+const webp = 'data:image/webp;base64,UklGRhwAAABXRUJQVlA4TA8AAAAvAUAAAAcQ5Y/+ByKi/wEA'
+const textureDocument = (first: string, next = first) => {
+  const document = createDemoDocument()
+  return {
+    ...document,
+    parts: document.parts.map((part, index) => ({
+      ...part,
+      texture: {height: 1, src: index === 0 ? first : next, width: 1},
+    })),
+  }
+}
+const textureLimits = {sectionBytes: 100_000, texture: {edge: 2, pixels: 4}, totalBytes: 200_000}
+
+const wav = (sample: number) => {
+  const bytes = encodeWav({channels: [[sample]], sampleRate: 8000})
+  return {
+    length: bytes.length,
+    src: `data:audio/wav;base64,${Buffer.from(bytes).toString('base64')}`,
+  }
+}
+
+const motionDocument = (...sounds: string[]) => ({
+  ...createEmptyDocument(),
+  motions: sounds.map((src, index) => ({
+    duration: 1,
+    id: `motion-${index}`,
+    sound: {src},
+    tracks: [],
+  })),
+})
+
+test('should reject remote motion sound URLs before returning the document', async () => {
+  const limits = {sectionBytes: 2000, sound: {assetBytes: 100, totalBytes: 100}, totalBytes: 4000}
+  const source = new Blob([serializeDocument(motionDocument('https://assets.example/voice.wav'))])
+  expect(await parseDocumentBlob({limits, source})).toEqual({
+    error: {code: 'invalid-sound'},
+    ok: false,
+  })
+  expect(await parseDocumentBlob({source})).toMatchObject({ok: true})
+})
+
+test('should enforce embedded WAV limits per file and across distinct sounds in native imports', async () => {
+  const {serializePoffoDocument} = await import('../serialize-poffo-document')
+  const first = wav(0)
+  const second = wav(0.5)
+  const limits = {
+    sectionBytes: 2000,
+    sound: {assetBytes: first.length, totalBytes: first.length},
+    totalBytes: 4000,
+  }
+  const shared = await serializePoffoDocument(motionDocument(first.src, first.src))
+  const distinct = await serializePoffoDocument(motionDocument(first.src, second.src))
+  const tooLarge = {...limits, sound: {...limits.sound, assetBytes: first.length - 1}}
+
+  expect(await parseDocumentBlob({limits, source: shared})).toMatchObject({ok: true})
+  expect(await parseDocumentBlob({limits: tooLarge, source: shared})).toEqual({
+    error: {code: 'invalid-sound'},
+    ok: false,
+  })
+  expect(await parseDocumentBlob({limits, source: distinct})).toEqual({
+    error: {code: 'invalid-sound'},
+    ok: false,
+  })
+})
+
+test('should reject embedded bytes with a WAV media type but no WAV header', async () => {
+  const limits = {sectionBytes: 2000, sound: {assetBytes: 100, totalBytes: 100}, totalBytes: 4000}
+  const document = motionDocument('data:audio/wav;base64,AAEC')
+  expect(
+    await parseDocumentBlob({limits, source: new Blob([serializeDocument(document)])}),
+  ).toEqual({
+    error: {code: 'invalid-sound'},
+    ok: false,
+  })
+})
+
+test.each([png, webp])(
+  'should use the embedded image edge rather than document metadata',
+  async (image) => {
+    const limits = {...textureLimits, texture: {...textureLimits.texture, edge: 1}}
+    const source = new Blob([serializeDocument(textureDocument(image))], {type: 'application/json'})
+    expect(await parseDocumentBlob({limits, source})).toEqual({
+      error: {code: 'invalid-texture'},
+      ok: false,
+    })
+  },
+)
+
+test('should bound unique decoded textures when reading a native model', async () => {
+  const {serializePoffoDocument} = await import('../serialize-poffo-document')
+  const shared = await serializePoffoDocument(textureDocument(png))
+  const separate = await serializePoffoDocument(textureDocument(png, webp))
+  expect(await parseDocumentBlob({limits: textureLimits, source: shared})).toMatchObject({ok: true})
+  expect(await parseDocumentBlob({limits: textureLimits, source: separate})).toEqual({
+    error: {code: 'invalid-texture'},
+    ok: false,
+  })
+})
+
+test('should require an embedded texture with readable dimensions when pixels are limited', async () => {
+  const document = textureDocument('https://assets.example/character.png')
+  const source = new Blob([serializeDocument(document)], {type: 'application/json'})
+  expect(await parseDocumentBlob({limits: textureLimits, source})).toEqual({
+    error: {code: 'invalid-texture'},
+    ok: false,
+  })
+})
+
+test('should bound nested mask sources across part and offscreen group plans', async () => {
+  const document = createDemoDocument()
+  const [shape, middle, leaf] = document.parts
+  const source = new Blob([
+    serializeDocument({
+      ...document,
+      parts: [
+        {...shape!, properties: {clippingMaskIds: [middle!.id, leaf!.id]}},
+        {...middle!, properties: {clippingMaskIds: [leaf!.id]}},
+        {...leaf!, properties: {...leaf!.properties, clippingMaskIds: []}},
+      ],
+      scene: {
+        roots: [
+          {
+            children: document.scene!.roots,
+            id: 'mask-group',
+            kind: 'group',
+            locked: false,
+            name: 'Masked group',
+            properties: {clippingMaskIds: [shape!.id], offscreen: true},
+            visible: true,
+          },
+        ],
+      },
+    }),
+  ])
+  const limits = {masks: {depth: 3, sources: 8}, sectionBytes: 100_000, totalBytes: 200_000}
+
+  expect(await parseDocumentBlob({limits, source})).toMatchObject({ok: true})
+  const tooDeep = {depth: 2, sources: 8}
+  const tooMany = {depth: 3, sources: 7}
+  const results = await Promise.all([
+    parseDocumentBlob({limits: {...limits, masks: tooDeep}, source}),
+    parseDocumentBlob({limits: {...limits, masks: tooMany}, source}),
+  ])
+  expect(results).toEqual([
+    {error: {code: 'invalid-mask'}, ok: false},
+    {error: {code: 'invalid-mask'}, ok: false},
+  ])
+})
 
 vi.mock('brotli-wasm', () => ({
   default: Promise.resolve(createRequire(import.meta.url)('brotli-wasm')),

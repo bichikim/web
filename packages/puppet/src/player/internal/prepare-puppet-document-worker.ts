@@ -13,7 +13,7 @@ const prepareDocument = async (
     case 'source':
       return parseDocument(request.source)
     case 'blob':
-      return parseDocumentBlob({source: request.source})
+      return parseDocumentBlob({limits: request.limits, source: request.source})
     default: {
       const exhaustiveRequest: never = request
       return exhaustiveRequest
