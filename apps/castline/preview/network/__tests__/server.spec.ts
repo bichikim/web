@@ -19,6 +19,32 @@ type Middleware = (
 ) => void
 
 describe('Castline request handling', () => {
+  it('should share the room creation limit between addresses in the same IPv6 network', async () => {
+    const handle = createRoomHandler(workerEntry)
+    const createRoom = async (remoteAddress: string) => {
+      const socket = new Socket()
+      Object.defineProperties(socket, {
+        localAddress: {value: '::1'},
+        remoteAddress: {value: remoteAddress},
+      })
+      const request = new IncomingMessage(socket)
+      request.method = 'POST'
+      request.url = '/api/rooms'
+      request.headers['content-type'] = 'application/json'
+      request.push('{}')
+      request.push(null)
+      const response = new ServerResponse(request)
+      await handle(request, response)
+      return response.statusCode
+    }
+
+    const waitingLimit = 8
+    const initialRequests = Array.from({length: waitingLimit}, () => createRoom('2001:db8::1'))
+    expect(await Promise.all(initialRequests)).toEqual(Array<number>(waitingLimit).fill(201))
+    expect(await createRoom('2001:0DB8:0:0::2')).toBe(429)
+    expect(await createRoom('2001:db8:0:1::1')).toBe(201)
+  })
+
   it('should return a completed bad request response when the URL parser rejects a target', async () => {
     const handle = createRoomHandler(workerEntry)
     const {request, response} = requestPair()

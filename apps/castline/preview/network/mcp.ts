@@ -8,6 +8,7 @@ import {agentGuide} from './agent-guide'
 import {type agentLog, type agentState} from './agent-state'
 import {type DuelReplay, type ReplaySummary, type RoomLinks, type RoomResponse} from './protocol'
 import {type ReplaySelection} from './replay'
+import {callerNetwork} from './transport'
 
 const code = z
   .string()
@@ -266,7 +267,7 @@ export async function serveMcp(
     rooms,
     controller.signal,
     `${scheme}://${request.headers.host}`,
-    request.socket.remoteAddress ?? '',
+    callerNetwork(request.socket.remoteAddress),
   )
   const transport = new StreamableHTTPServerTransport({enableJsonResponse: true})
   response.once('close', () => {

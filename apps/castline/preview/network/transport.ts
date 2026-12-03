@@ -1,8 +1,28 @@
 import {type IncomingHttpHeaders, type IncomingMessage} from 'node:http'
-import {isIPv4} from 'node:net'
+import {isIPv4, isIPv6, SocketAddress} from 'node:net'
 
 const HTTP_FORBIDDEN = 403
 const HTTP_UNSUPPORTED_MEDIA_TYPE = 415
+const IPV6_FIELDS = 8
+const IPV6_CALLER_PREFIX_FIELDS = 4
+
+export function callerNetwork(address: string | undefined): string {
+  if (address === undefined || !isIPv6(address)) {
+    return address ?? ''
+  }
+  const {address: canonical} = new SocketAddress({address, family: 'ipv6'})
+  const mappedIPv4 = canonical.replace(/^::ffff:/u, '')
+  if (isIPv4(mappedIPv4)) {
+    return mappedIPv4
+  }
+
+  const [start, end] = canonical.split('::')
+  const first = start ? start.split(':') : []
+  const last = end ? end.split(':') : []
+  const zeros = Array<string>(IPV6_FIELDS - first.length - last.length).fill('0')
+  const prefix = [...first, ...zeros, ...last].slice(0, IPV6_CALLER_PREFIX_FIELDS).join(':')
+  return `${prefix}::/64`
+}
 
 function loopback(address: string | undefined): boolean {
   if (address === undefined) {

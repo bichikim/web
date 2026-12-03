@@ -1,7 +1,19 @@
 import {describe, expect, it} from 'vitest'
-import {allowsRoomOrigin, allowsRoomTransport, requireTlsForBind} from '../transport'
+import {allowsRoomOrigin, allowsRoomTransport, callerNetwork, requireTlsForBind} from '../transport'
 
 describe('room transport', () => {
+  it.each([
+    ['192.0.2.1', '192.0.2.1'],
+    ['::ffff:192.0.2.1', '192.0.2.1'],
+    ['0:0:0:0:0:FFFF:C000:201', '192.0.2.1'],
+    ['2001:db8:1:2:3:4:5:6', '2001:db8:1:2::/64'],
+    ['2001::a:1:2:3:4', '2001:0:0:a::/64'],
+    ['2001:0DB8:0:0::2', '2001:db8:0:0::/64'],
+    ['fe80::1%en0', 'fe80:0:0:0::/64'],
+  ])('should resolve %s to the caller network %s', (address, network) => {
+    expect(callerNetwork(address)).toBe(network)
+  })
+
   it.each(['127.0.0.1', '::1', 'localhost'])('should allow a local HTTP bind at %s', (host) => {
     expect(() => requireTlsForBind(host, false)).not.toThrow()
   })

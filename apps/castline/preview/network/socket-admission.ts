@@ -1,4 +1,5 @@
 import {type Server} from 'node:net'
+import {callerNetwork} from './transport'
 
 const MAX_HOST_CONNECTIONS = 160
 const MAX_CALLER_CONNECTIONS = 16
@@ -16,7 +17,7 @@ export function limitHostSockets(server: Server): void {
   const callers = new Map<string, number>()
   server.maxConnections = MAX_HOST_CONNECTIONS
   server.prependListener('connection', (socket) => {
-    const caller = socket.remoteAddress ?? ''
+    const caller = callerNetwork(socket.remoteAddress)
     const occupied = callers.get(caller) ?? 0
     if (occupied >= MAX_CALLER_CONNECTIONS) {
       socket.destroy()

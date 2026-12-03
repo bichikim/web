@@ -6,6 +6,7 @@ import {type IncomingMessage, type ServerResponse} from 'node:http'
 import {extname, isAbsolute, relative, resolve} from 'node:path'
 import {pipeline} from 'node:stream/promises'
 import {HostResourceBudget} from './host-resource-budget'
+import {callerNetwork} from './transport'
 
 const CONTENT_TYPES: Readonly<Record<string, string>> = {
   '.css': 'text/css; charset=utf-8',
@@ -107,7 +108,7 @@ export function createStaticFiles(root: string, resources = new HostResourceBudg
       message(response, 404, '파일을 찾을 수 없습니다.')
       return
     }
-    const caller = request.socket.remoteAddress ?? ''
+    const caller = callerNetwork(request.socket.remoteAddress)
     const occupied = callers.get(caller) ?? 0
     const headOnly = request.method === 'HEAD'
     const full = occupied >= MAX_CALLER_DOWNLOADS || downloads >= MAX_TOTAL_DOWNLOADS

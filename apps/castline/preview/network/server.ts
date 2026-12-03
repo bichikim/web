@@ -26,7 +26,7 @@ import {
 import {RoomStreamLimits} from './room-stream-limits'
 import {RoomWaits} from './room-waits'
 import {Rooms} from './rooms'
-import {allowsRoomTransport, roomMutationIssue} from './transport'
+import {allowsRoomTransport, callerNetwork, roomMutationIssue} from './transport'
 import {type Room} from './types'
 
 const maxBody = 12_000
@@ -90,7 +90,7 @@ async function createRoom(
 ): Promise<void> {
   await body(request)
   const now = Date.now()
-  const caller = request.socket.remoteAddress ?? ''
+  const caller = callerNetwork(request.socket.remoteAddress)
   if (rooms.atCallerLimit(caller, now)) {
     json(response, 429, {message: '대결방을 너무 많이 만들었습니다. 잠시 뒤 다시 시도하세요.'})
     return
@@ -121,7 +121,7 @@ async function admitBrowser(
 ): Promise<void> {
   const {key} = await body(request)
   const admitted = admission.open(code, {
-    caller: request.socket.remoteAddress ?? '',
+    caller: callerNetwork(request.socket.remoteAddress),
     key: typeof key === 'string' ? key : undefined,
     mode: action === 'resume' ? 'handoff' : 'player',
   })
@@ -307,7 +307,7 @@ async function submitFromBrowser(
   }
   return placeOrder(room, seat, {
     base,
-    caller: request.socket.remoteAddress ?? '',
+    caller: callerNetwork(request.socket.remoteAddress),
     revision,
     source,
   })
