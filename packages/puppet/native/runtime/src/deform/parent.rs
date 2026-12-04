@@ -273,6 +273,11 @@ pub(crate) fn compose<'a, 'm: 'a>(
                     .collect()
             };
             let shape = &node.compiled.node.shape;
+            if !batched && let Some(grid) = super::warp_grid::PreparedGrid::new(shape, &corners) {
+                return Rc::new(move |point, _| {
+                    Vec2::lerp(point, grid.sample(shape, point, interpolation), 1.0)
+                });
+            }
             return Rc::new(move |point, _| {
                 let mapped =
                     super::warp_grid::sample_points(shape, point, interpolation, |index| {
