@@ -67,6 +67,7 @@ describe('PStudioEvents', () => {
   it('should register sound-effect controls for event actions', () => {
     vi.mocked(useOptionalSoundEffects).mockReturnValue({
       activate: soundEffectsMocks.activate,
+      activatePlayback: vi.fn(),
       effects: () => [],
       getPlayback: () => undefined,
       isStopped: () => false,
@@ -110,6 +111,7 @@ describe('PStudioEvents', () => {
   it('should not activate sound effects from events when all effects are stopped', () => {
     vi.mocked(useOptionalSoundEffects).mockReturnValue({
       activate: soundEffectsMocks.activate,
+      activatePlayback: vi.fn(),
       effects: () => [],
       getPlayback: () => undefined,
       isStopped: () => true,

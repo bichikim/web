@@ -9,6 +9,7 @@ interface UseTreeChangesProps {
   readonly session: Accessor<ViewerConnection | null>
   readonly revision: Accessor<number>
   readonly sources: Accessor<readonly CodeSource[]>
+  readonly visible?: Accessor<boolean>
   readonly files: Accessor<readonly ChangedFile[] | undefined>
   readonly available: Accessor<boolean | undefined>
   readonly base: Accessor<string | undefined>

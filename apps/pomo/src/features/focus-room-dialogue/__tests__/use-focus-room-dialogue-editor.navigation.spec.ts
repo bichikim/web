@@ -1,10 +1,28 @@
 // oxlint-disable require-yield -- Rejection coverage needs an async generator that fails before its first value.
 import {describe, expect, it, vi} from 'vitest'
+import {getAppLocale, setAppLocale} from 'src/features/locale'
 
 import type {PDialogue} from '../schema'
 import {createEditorRoot, createStoredDialogue, repositoryMocks} from './support/editor'
 
 describe('usePDialogueEditor', () => {
+  it('should use the app locale for a new dialogue and retain a saved dialogue language', async () => {
+    const locale = getAppLocale()
+    await setAppLocale('en', {reload: false})
+    repositoryMocks.getDialogue.mockResolvedValue(createStoredDialogue())
+    const editor = createEditorRoot(null)
+    try {
+      expect(editor.controller.language()).toBe('en')
+      editor.navigate('stored-dialogue')
+      await vi.waitFor(() => expect(editor.controller.language()).toBe('ko'), {interval: 1})
+      editor.navigate(null)
+      expect(editor.controller.language()).toBe('en')
+    } finally {
+      editor.dispose()
+      await setAppLocale(locale, {reload: false})
+    }
+  })
+
   it('should switch saved dialogues and keep drafts scoped to the selected route', async () => {
     repositoryMocks.getDialogue.mockImplementation(async (id) =>
       createStoredDialogue(id, `text-${id}`),

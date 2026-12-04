@@ -1,6 +1,6 @@
 import {PInput} from 'src/components/p-input/PInput'
 import {FIELD_DESCRIPTION, FIELD_LABEL, FIELD_VALUE} from 'src/components/field-classes'
-import {Combobox} from '@kobalte/core/combobox'
+import {Combobox, type ComboboxRootProps} from '@kobalte/core/combobox'
 import {createSignal, createUniqueId, Show} from 'solid-js'
 import {
   DEFAULT_WEATHER_LOCATION,
@@ -67,6 +67,27 @@ const isDefaultDuplicate = (
   return getLocationNames(defaultLocation).some((name) => selectedNames.has(name))
 }
 
+const WeatherLocationOption: NonNullable<ComboboxRootProps<WeatherLocation>['itemComponent']> = (
+  props,
+) => (
+  <Combobox.Item
+    class={
+      'grid min-h-11 min-w-0 cursor-pointer gap-0.5 rounded-3 px-3 py-2 outline-none ' +
+      'text-sm leading-5 text-muted-foreground transition-colors ' +
+      'ui-highlighted:bg-secondary-soft ui-highlighted:text-foreground ' +
+      'ui-selected:bg-primary-soft ui-selected:text-foreground motion-reduce:transition-none'
+    }
+    item={props.item}
+  >
+    <Combobox.ItemLabel class="overflow-hidden text-ellipsis whitespace-nowrap font-650">
+      {getLocationName(props.item.rawValue)}
+    </Combobox.ItemLabel>
+    <Combobox.ItemDescription class="overflow-hidden text-ellipsis whitespace-nowrap text-xs">
+      {getWeatherLocationDescription(props.item.rawValue)}
+    </Combobox.ItemDescription>
+  </Combobox.Item>
+)
+
 export const PWeatherLocationSearch = (props: PWeatherLocationSearchProps) => {
   const search = useWeatherLocationSearch()
   const descriptionId = createUniqueId()
@@ -106,6 +127,32 @@ export const PWeatherLocationSearch = (props: PWeatherLocationSearchProps) => {
     setSearchQuery(normalizedQuery)
     search.onQueryChange(query)
   }
+  const selectLocation = (location: WeatherLocation | null) => {
+    if (location !== null) {
+      setSearchQuery('')
+      search.onSelect(location)
+      props.onChange?.(location)
+    }
+  }
+  const handleSearchKeyDown = (event: KeyboardEvent & {currentTarget: HTMLInputElement}) => {
+    if (
+      event.key !== 'Enter' ||
+      event.isComposing ||
+      !isOpen() ||
+      searchQuery() === '' ||
+      search.status() !== 'ready' ||
+      event.currentTarget.getAttribute('aria-activedescendant')
+    ) {
+      return
+    }
+    const results = options()
+    const [result] = results
+    if (results.length === 1 && result !== undefined) {
+      event.preventDefault()
+      selectLocation(result)
+      setIsOpen(false)
+    }
+  }
 
   return (
     <Combobox<WeatherLocation>
@@ -115,31 +162,8 @@ export const PWeatherLocationSearch = (props: PWeatherLocationSearchProps) => {
       defaultFilter={() => true}
       disallowEmptySelection
       gutter={6}
-      itemComponent={(itemProps) => (
-        <Combobox.Item
-          class={
-            'grid min-h-11 min-w-0 cursor-pointer gap-0.5 rounded-3 px-3 py-2 outline-none ' +
-            'text-sm leading-5 text-muted-foreground transition-colors ' +
-            'ui-highlighted:bg-secondary-soft ui-highlighted:text-foreground ' +
-            'ui-selected:bg-primary-soft ui-selected:text-foreground motion-reduce:transition-none'
-          }
-          item={itemProps.item}
-        >
-          <Combobox.ItemLabel class="overflow-hidden text-ellipsis whitespace-nowrap font-650">
-            {getLocationName(itemProps.item.rawValue)}
-          </Combobox.ItemLabel>
-          <Combobox.ItemDescription class="overflow-hidden text-ellipsis whitespace-nowrap text-xs">
-            {getWeatherLocationDescription(itemProps.item.rawValue)}
-          </Combobox.ItemDescription>
-        </Combobox.Item>
-      )}
-      onChange={(location) => {
-        if (location !== null) {
-          setSearchQuery('')
-          search.onSelect(location)
-          props.onChange?.(location)
-        }
-      }}
+      itemComponent={WeatherLocationOption}
+      onChange={selectLocation}
       onInputChange={onInputChange}
       onOpenChange={(open) => setIsOpen(open)}
       open={isOpen()}
@@ -169,6 +193,7 @@ export const PWeatherLocationSearch = (props: PWeatherLocationSearchProps) => {
           aria-describedby={descriptionId}
           class={`min-w-0 flex-1 border-0 bg-transparent p-0 ${FIELD_VALUE} outline-none`}
           onFocus={() => setIsOpen(true)}
+          onKeyDown={handleSearchKeyDown}
         />
         <Show
           fallback={

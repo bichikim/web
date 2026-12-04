@@ -25,7 +25,7 @@ export const useWorkspaceDocuments = (props: UseWorkspaceDocumentsProps) => {
     onOpen: viewer.openLocation,
     onRefresh: viewer.refresh,
     port: props.port,
-    revision: viewer.workspaceRevision,
+    revision: viewer.baselineRevision,
     session: viewer.workspaceSession,
   })
   const search = useDocumentSearch({
@@ -86,8 +86,13 @@ export const useWorkspaceDocuments = (props: UseWorkspaceDocumentsProps) => {
     onSearch: props.onSearch,
   })
   if (typeof globalThis.addEventListener === 'function') {
-    globalThis.addEventListener('focus', deleted.refresh)
-    onCleanup(() => globalThis.removeEventListener('focus', deleted.refresh))
+    const checkOnFocus = (): void => {
+      if (deleted.document() === null) {
+        viewer.refresh('check')
+      }
+    }
+    globalThis.addEventListener('focus', checkOnFocus)
+    onCleanup(() => globalThis.removeEventListener('focus', checkOnFocus))
   }
   const deletedView = createMemo<DeletedDocumentView | null>(() => {
     const document = deleted.document()

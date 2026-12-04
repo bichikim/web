@@ -3,8 +3,13 @@ import {existsSync, readFileSync, realpathSync, statSync} from 'node:fs'
 import {dirname, isAbsolute, relative, resolve, sep} from 'node:path'
 import {failure, type Result, success} from '../shared/contracts'
 import {fileFormat} from '../shared/file-formats'
+import {fileRevision} from './file-revision'
 
 const PRIVATE_DIRECTORIES = new Set(['.git', '.codex', '.aws', '.ssh'])
+export const canonicalPath = (path: string): string =>
+  process.platform === 'darwin' || process.platform === 'win32'
+    ? realpathSync.native(path)
+    : realpathSync(path)
 
 export const isWithin = (root: string, path: string): boolean => {
   const distance = relative(root, path)
@@ -12,7 +17,7 @@ export const isWithin = (root: string, path: string): boolean => {
 }
 
 export const findWorkspace = (path: string): string => {
-  const initial = dirname(realpathSync(path))
+  const initial = dirname(canonicalPath(path))
   const ancestors: string[] = []
   let directory = initial
   while (dirname(directory) !== directory) {
@@ -49,7 +54,7 @@ export const resolveFile = (root: string, path: string): Result<string> => {
     return failure('unsupported-file')
   }
   try {
-    const canonical = realpathSync(candidate)
+    const canonical = canonicalPath(candidate)
     if (!isWithin(root, canonical)) {
       return failure('outside-workspace')
     }
@@ -64,6 +69,19 @@ export const resolveFile = (root: string, path: string): Result<string> => {
     return success(canonical)
   } catch {
     return failure('not-found')
+  }
+}
+
+export const readFileRevision = (root: string, path: string): Result<{revision: string | null}> => {
+  const resolved = resolveFile(root, path)
+  if (!resolved.ok) {
+    return resolved.error.code === 'not-found' ? success({revision: null}) : resolved
+  }
+  try {
+    const stats = statSync(resolved.value, {bigint: true, throwIfNoEntry: false})
+    return success({revision: stats === undefined ? null : fileRevision(stats)})
+  } catch {
+    return failure('read-failed')
   }
 }
 

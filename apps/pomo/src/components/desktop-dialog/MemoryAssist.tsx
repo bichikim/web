@@ -4,6 +4,7 @@ import {createSignal, ErrorBoundary, lazy, Suspense} from 'solid-js'
 import * as m from '@paraglide/message'
 
 import {closeDesktopDialog} from '../../features/desktop-mode/dialogs'
+import type {CalendarMonthView} from '../calendar-month/use-month'
 import {PMemoryAssistTabList} from '../memory-assist/TabList'
 import {PLoadingStatus} from '../p-loading-status/PLoadingStatus'
 import {DesktopDialogFrame} from './Frame'
@@ -30,6 +31,7 @@ export const DesktopMemoryAssistDialog = () => {
   })
   const [activeTab, setActiveTab] = createSignal('sentences')
   const [calendarRevision, setCalendarRevision] = createSignal(0)
+  const [calendarView, setCalendarView] = createSignal<CalendarMonthView>()
   const refreshCalendar = () => setCalendarRevision((revision) => revision + 1)
   const handleClose = () => {
     tarot.cancel()
@@ -59,6 +61,8 @@ export const DesktopMemoryAssistDialog = () => {
               tarotSpeech={tarotSpeech}
               saju={saju}
               calendarRevision={calendarRevision()}
+              calendarView={calendarView()}
+              onCalendarViewChange={setCalendarView}
               onRefreshCalendar={refreshCalendar}
             />
           </Suspense>

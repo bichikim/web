@@ -223,6 +223,9 @@ export const createResponseTransaction = (
   const claimed = options.claimed ?? true
   const storeMoment = options.storeMoment ?? true
   const momentValues = vi.fn()
+  const conflictUpdate = vi.fn(() => ({
+    returning: vi.fn(async () => (storeMoment ? [{id: 'moment-1'}] : [])),
+  }))
   const sourceValues = vi.fn(async () => undefined)
   const insert = vi.fn((table: unknown) => {
     if (table === processedOpenAiWebhookEvents) {
@@ -240,9 +243,7 @@ export const createResponseTransaction = (
         values: vi.fn((values: unknown) => {
           momentValues(values)
           return {
-            onConflictDoUpdate: vi.fn(() => ({
-              returning: vi.fn(async () => (storeMoment ? [{id: 'moment-1'}] : [])),
-            })),
+            onConflictDoUpdate: conflictUpdate,
           }
         }),
       }
@@ -262,7 +263,7 @@ export const createResponseTransaction = (
     update,
   }
 
-  return {insert, momentValues, sourceValues, transaction, update}
+  return {conflictUpdate, insert, momentValues, sourceValues, transaction, update}
 }
 
 export const asTransactionalDatabase = (transaction: object) =>

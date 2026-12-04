@@ -1,4 +1,4 @@
-import {createEffect, createSignal, onCleanup} from 'solid-js'
+import {createEffect, createMemo, createSignal, on, onCleanup} from 'solid-js'
 import {usePreference} from 'src/hooks/use-preference'
 import {replaceBlobObjectUrl} from '../../features/blob-object-url'
 
@@ -89,7 +89,10 @@ const createAudioPublisher = (options: AudioPublisherOptions) => {
   const requestAutoplay = (key: string) => {
     options.setAutoplayKey(null)
     queueMicrotask(() => {
-      if (options.isDisposed()) {
+      if (
+        options.isDisposed() ||
+        options.getAudioResources()[getAudioResourceKey(key)] === undefined
+      ) {
         return
       }
 
@@ -205,6 +208,7 @@ const generatePronunciation = (options: GeneratePronunciationOptions) => {
                   options.request.word,
                   pronunciation.audio,
                   options.request.audioOwner,
+                  options.request,
                 )
               } catch (reason: unknown) {
                 if (options.isCurrent()) {
@@ -257,6 +261,10 @@ export interface LanguageLearningWordPronunciationState {
 export const useLanguageLearningWordPronunciation = (): LanguageLearningWordPronunciationState => {
   const modelAssets = useModelAssetManager()
   const [automaticSettings] = usePreference(createAutomaticDialoguePreferenceOptions())
+  const speechKey = createMemo(() => {
+    const settings = automaticSettings()
+    return settings === null ? null : `${settings.modelId}:${settings.voiceId}`
+  })
   const [audioResources, setAudioResources] = createSignal<AudioResourceMap>({})
   const [autoplayKey, setAutoplayKey] = createSignal<string | null>(null)
   const [error, setError] = createSignal<string | null>(null)
@@ -294,6 +302,21 @@ export const useLanguageLearningWordPronunciation = (): LanguageLearningWordPron
     setPendingSettingsRequest(null)
     setLoadingKey(null)
   }
+  const clearAudioResources = () => {
+    for (const resource of Object.values(audioResources())) {
+      replaceBlobObjectUrl(resource.url, () => null)
+    }
+    setAudioResources({})
+    setAutoplayKey(null)
+  }
+  createEffect(
+    on(speechKey, (_, previous) => {
+      if (previous !== null && previous !== undefined) {
+        cancelActiveRequest()
+        clearAudioResources()
+      }
+    }),
+  )
 
   const generate = (request: PendingPronunciation, downloadIfMissing: boolean) => {
     generatePronunciation({
@@ -323,6 +346,16 @@ export const useLanguageLearningWordPronunciation = (): LanguageLearningWordPron
     settings: AutomaticDialogueSettings,
   ) => {
     try {
+      const storedAudio = await getAudioRepository().get(request.word, settings)
+      if (disposed || request.signal.aborted) {
+        return
+      }
+      if (storedAudio !== null) {
+        setLoadingKey(null)
+        publisher.publish(request.word, storedAudio)
+        return
+      }
+
       const downloaded = await isSupertonicModelDownloaded({modelId: settings.modelId})
       if (disposed || request.signal.aborted) {
         return
@@ -368,32 +401,12 @@ export const useLanguageLearningWordPronunciation = (): LanguageLearningWordPron
 
     setError(null)
     setLoadingKey(key)
-    Promise.resolve()
-      .then(async () => {
-        const storedAudio = await getAudioRepository().get(word)
-        if (disposed || signal.aborted) {
-          return
-        }
-
-        if (storedAudio !== null) {
-          setLoadingKey(null)
-          publisher.publish(word, storedAudio)
-          return
-        }
-
-        const settings = automaticSettings()
-        if (settings === null) {
-          setPendingSettingsRequest({signal, word})
-          return
-        }
-        await preparePronunciation({signal, word}, settings)
-      })
-      .catch((reason: unknown) => {
-        if (!disposed && !signal.aborted) {
-          setLoadingKey(null)
-          setError(getFailureMessage(reason))
-        }
-      })
+    const settings = automaticSettings()
+    if (settings === null) {
+      setPendingSettingsRequest({signal, word})
+      return
+    }
+    preparePronunciation({signal, word}, settings).catch(() => undefined)
   }
 
   createEffect(() => {
@@ -465,9 +478,7 @@ export const useLanguageLearningWordPronunciation = (): LanguageLearningWordPron
   onCleanup(() => {
     disposed = true
     abortActiveRequest()
-    for (const resource of Object.values(audioResources())) {
-      replaceBlobObjectUrl(resource.url, () => null)
-    }
+    clearAudioResources()
   })
 
   return {

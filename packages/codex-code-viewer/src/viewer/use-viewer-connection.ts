@@ -7,14 +7,14 @@ import {createPendingTasks} from './create-pending-tasks'
 interface UseViewerConnectionProps {
   port: ViewerPort
   receive: Parameters<ViewerPort['start']>[0]
-  refresh: () => Promise<void>
+  refresh: (mode?: 'check') => Promise<void>
   report: (error: unknown) => void
   session: Accessor<ViewerConnection | null>
   blocked?: Accessor<boolean>
   beforeClose?: () => Promise<boolean>
 }
 
-export const useViewerConnection = (props: UseViewerConnectionProps): Accessor<number> => {
+export const useViewerConnection = (props: UseViewerConnectionProps) => {
   const [ready, setReady] = createSignal(false)
   let disposed = false
   let disposePort: (() => void) | null = null

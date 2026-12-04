@@ -71,3 +71,11 @@ it('should load and render the language learning word sets page', async () => {
   expect(componentProps?.onAddSet?.('english-b1')).toEqual({addedCount: 1, skippedCount: 0})
   expect(appendLanguageLearningWords).toHaveBeenCalledWith('en', ['achieve'])
 })
+
+it('should show the failure message when the catalog request rejects', async () => {
+  vi.mocked(loadLanguageLearningWordSets).mockRejectedValueOnce(new TypeError('Failed to fetch'))
+
+  render(() => <LanguageLearningWordSetsPage />)
+
+  expect(await screen.findByRole('alert')).toHaveTextContent('단어 세트를 불러오지 못했어요.')
+})

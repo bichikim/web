@@ -5,12 +5,14 @@ import {failure, type Result, success} from '../shared/contracts'
 import {createWorkspace} from './create-workspace'
 import {toolResult} from './tool-result'
 import {isWithin} from './file-access'
+import type {WorkspaceChange} from '../shared/workspace-update'
 const MAX_SESSIONS = 16
 
 interface SessionEvents {
   workspaceRoot?: string
-  onChange?: (session: string) => void
+  onChange?: (session: string, change: WorkspaceChange) => void
   onClose?: (session: string) => void
+  onOpen?: (session: string) => void
 }
 
 export const createSessions = (events: SessionEvents = {}) => {
@@ -29,7 +31,8 @@ export const createSessions = (events: SessionEvents = {}) => {
     }
     const session = randomUUID()
     sessions.set(session, workspace)
-    workspace.subscribe(() => events.onChange?.(session))
+    events.onOpen?.(session)
+    workspace.subscribe((change) => events.onChange?.(session, change))
     return {session, workspace: workspace.root}
   }
   const connect = (path: string) => {

@@ -33,6 +33,7 @@ interface SFileTreeProps {
   pendingPaths?: readonly string[]
   saving?: boolean
   revision?: number
+  changesRevision?: number
 }
 
 const focusTreeItem = (element: HTMLElement | null, path: string | null): void => {
@@ -79,6 +80,7 @@ export const SFileTree = (props: SFileTreeProps) => {
       return props.onDeleted
     },
     onOpen: (location) => props.onOpen?.(location),
+    revision: () => props.changesRevision ?? props.revision ?? 0,
     sources: () => props.sources ?? [],
   })
   const tree = useFileTree({
@@ -102,7 +104,7 @@ export const SFileTree = (props: SFileTreeProps) => {
     active: tree.activePath,
     current: tree.currentPath,
     element: viewportElement,
-    paths: tree.paths,
+    paths: tree.rows,
   })
   const revealSelection = useTreeSelectionScroll({
     element,

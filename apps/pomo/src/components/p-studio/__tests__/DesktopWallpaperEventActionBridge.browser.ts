@@ -30,6 +30,7 @@ it('should keep sound local while native BroadcastChannels deliver queued music 
       },
       value: {
         activate,
+        activatePlayback: vi.fn(),
         effects: () => [],
         getPlayback: () => undefined,
         isStopped: stopped,

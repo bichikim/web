@@ -1,6 +1,7 @@
 /** @vitest-environment jsdom */
 
-import {cleanup, render} from '@solidjs/testing-library'
+import {cleanup, fireEvent, render, screen} from '@solidjs/testing-library'
+import * as m from '@paraglide/message'
 import {createSignal} from 'solid-js'
 import {afterEach, expect, it, vi} from 'vitest'
 
@@ -51,3 +52,19 @@ it.each(['random', 'reinforcement'] as const)(
     expect(draft()).toMatchObject({exactEnabled: false, recallMode})
   },
 )
+
+it.each([
+  ['exactReminderAdvanceMinutes', m.memory_memo_exact_advance],
+  ['exactReminderRepeatIntervalMinutes', m.memory_memo_exact_repeat_interval],
+  ['exactReminderRepeatUntilMinutes', m.memory_memo_exact_repeat_until],
+] as const)('should reject scientific notation in %s', (field, label) => {
+  const initial = {...createDraft('none'), exactEnabled: true, exactReminderRepeatEnabled: true}
+  const [draft, setDraft] = createSignal(initial)
+  render(() => <ReminderFields draft={draft} onChange={setDraft} />)
+
+  const input = screen.getByRole('spinbutton', {name: label()})
+  fireEvent.input(input, {target: {value: '1e2'}})
+  fireEvent.blur(input)
+  expect(draft()[field]).toBe(initial[field])
+  expect(input).toHaveValue(initial[field])
+})

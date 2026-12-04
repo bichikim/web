@@ -406,3 +406,15 @@ it('should announce saving success only after persistence confirms the interval'
   await vi.advanceTimersByTimeAsync(0)
   expect(screen.getByRole('status')).toHaveTextContent('랜덤 이벤트 설정을 저장했어요.')
 })
+
+it.each(['1e2', '0x10'])('should reject the nondecimal interval %s', async (literal) => {
+  render(() => <RandomEventSettings />, {wrapper: PreferenceProvider})
+  await vi.advanceTimersByTimeAsync(0)
+
+  const input = screen.getByRole('spinbutton', {name: '랜덤 이벤트 최대 간격(분)'})
+  fireEvent.input(input, {target: {value: literal}})
+  expect(input).toHaveAttribute('aria-invalid', 'true')
+  expect(input).not.toHaveAttribute('aria-valuenow')
+  await vi.advanceTimersByTimeAsync(500)
+  expect(settingsMocks.write).not.toHaveBeenCalled()
+})

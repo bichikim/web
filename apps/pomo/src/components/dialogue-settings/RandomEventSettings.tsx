@@ -2,7 +2,7 @@ import {createPreferenceSaveQueue} from 'src/features/preference-save-queue'
 import {createPendingSave} from 'src/features/pending-save'
 import {PNumberInput} from 'src/components/p-number-input/PNumberInput'
 import {usePreference} from 'src/hooks/use-preference'
-import {normalizePasteNumericInput} from '@winter-love/supertonic/normalize-paste-numeric-input'
+import {parseDecimalInteger} from 'src/utils/parse-decimal-integer'
 import {
   type Accessor,
   createEffect,
@@ -56,12 +56,12 @@ const logPreferenceError = (isSaveError: boolean, error: unknown) => {
 }
 
 const parseInterval = (draft: IntervalDraft): RandomEventInterval | null => {
-  const maximumMinutes = Number(normalizePasteNumericInput(draft.maximum))
-  const minimumMinutes = Number(normalizePasteNumericInput(draft.minimum))
+  const maximumMinutes = parseDecimalInteger(draft.maximum)
+  const minimumMinutes = parseDecimalInteger(draft.minimum)
 
   if (
-    !Number.isInteger(maximumMinutes) ||
-    !Number.isInteger(minimumMinutes) ||
+    maximumMinutes === undefined ||
+    minimumMinutes === undefined ||
     minimumMinutes < MINIMUM_INTERVAL_MINUTES ||
     maximumMinutes > MAXIMUM_INTERVAL_MINUTES ||
     minimumMinutes > maximumMinutes
@@ -95,6 +95,7 @@ const RandomEventIntervalFields = (props: RandomEventIntervalFieldsProps): JSX.E
         min={MINIMUM_INTERVAL_MINUTES}
         onInputValueChange={props.onMinimumChange}
         onValueChange={(value) => props.onMinimumChange(String(value))}
+        parseInput={parseDecimalInteger}
         size="small"
         type="text"
         value={props.draft().minimum}
@@ -113,6 +114,7 @@ const RandomEventIntervalFields = (props: RandomEventIntervalFieldsProps): JSX.E
         min={MINIMUM_INTERVAL_MINUTES}
         onInputValueChange={props.onMaximumChange}
         onValueChange={(value) => props.onMaximumChange(String(value))}
+        parseInput={parseDecimalInteger}
         size="small"
         type="text"
         value={props.draft().maximum}

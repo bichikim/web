@@ -11,6 +11,7 @@ export interface StopSoundEffectsOptions {
 
 export interface SoundEffectsController {
   readonly activate: () => void
+  readonly activatePlayback: (effectId: string) => void
   readonly effects: Accessor<readonly SoundEffect[]>
   readonly getPlayback: (effectId: string) => SoundEffectPlayback | undefined
   readonly isStopped: Accessor<boolean>

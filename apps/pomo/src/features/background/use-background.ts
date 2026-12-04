@@ -37,6 +37,7 @@ const getSupportedExtensionKind = (name: string): MediaKind | null => {
     case '.jpg':
     case '.jpeg':
     case '.png':
+    case '.webp':
       return 'photo'
     case '.mp4':
       return 'video'

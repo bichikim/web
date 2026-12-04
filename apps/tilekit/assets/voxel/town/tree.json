@@ -1,0 +1,117 @@
+{
+  "resolution": 16,
+  "size": [1.375, 2.25, 1.375],
+  "materials": {
+    "bark": {
+      "color": "#745436"
+    },
+    "bark-light": {
+      "color": "#987348"
+    },
+    "deep": {
+      "color": "#3E6648"
+    },
+    "leaf": {
+      "color": "#597E44"
+    },
+    "outer": {
+      "color": "#70934E"
+    },
+    "sun": {
+      "color": "#8BA75A"
+    }
+  },
+  "operations": [
+    {
+      "shape": "box",
+      "center": [0.0, 0.46875, -0.03125],
+      "size": [0.375, 0.9375, 0.4375],
+      "material": "bark"
+    },
+    {
+      "shape": "box",
+      "center": [-0.09375, 0.3125, 0.15625],
+      "size": [0.1875, 0.625, 0.1875],
+      "material": "bark-light"
+    },
+    {
+      "shape": "box",
+      "center": [-0.03125, 0.0625, 0.0],
+      "size": [0.6875, 0.125, 0.25],
+      "material": "bark"
+    },
+    {
+      "shape": "box",
+      "center": [0.0625, 0.71875, -0.03125],
+      "size": [0.625, 0.3125, 0.3125],
+      "material": "bark"
+    },
+    {
+      "shape": "box",
+      "center": [-0.03125, 0.84375, 0.0],
+      "size": [0.6875, 0.3125, 0.75],
+      "material": "deep"
+    },
+    {
+      "shape": "box",
+      "center": [0.0, 1.09375, 0.0],
+      "size": [1.0, 0.4375, 0.875],
+      "material": "deep"
+    },
+    {
+      "shape": "box",
+      "center": [0.0, 1.28125, 0.0],
+      "size": [1.125, 0.3125, 0.625],
+      "material": "leaf"
+    },
+    {"shape": "box", "center": [0.0, 1.3125, 0.0], "size": [0.875, 0.375, 1.0], "material": "leaf"},
+    {
+      "shape": "box",
+      "center": [0.09375, 1.59375, -0.03125],
+      "size": [0.8125, 0.3125, 0.8125],
+      "material": "outer"
+    },
+    {
+      "shape": "box",
+      "center": [0.15625, 1.8125, -0.03125],
+      "size": [0.5625, 0.375, 0.5625],
+      "material": "outer"
+    },
+    {
+      "shape": "box",
+      "center": [0.125, 2.03125, -0.0625],
+      "size": [0.375, 0.1875, 0.375],
+      "material": "sun"
+    },
+    {
+      "shape": "box",
+      "center": [-0.28125, 1.5625, 0.25],
+      "size": [0.3125, 0.25, 0.375],
+      "material": "sun"
+    },
+    {
+      "shape": "box",
+      "center": [0.375, 1.59375, 0.21875],
+      "size": [0.375, 0.1875, 0.3125],
+      "material": "outer"
+    },
+    {
+      "shape": "box",
+      "center": [-0.03125, 1.75, 0.25],
+      "size": [0.3125, 0.25, 0.25],
+      "material": "sun"
+    },
+    {
+      "shape": "box",
+      "center": [-0.375, 1.1875, -0.03125],
+      "size": [0.25, 0.25, 0.3125],
+      "material": "outer"
+    },
+    {
+      "shape": "box",
+      "center": [0.28125, 1.21875, 0.375],
+      "size": [0.3125, 0.1875, 0.25],
+      "material": "outer"
+    }
+  ]
+}

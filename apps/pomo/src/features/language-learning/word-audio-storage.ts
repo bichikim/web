@@ -1,9 +1,12 @@
 import {createModelStorage, type ModelStorage, type ModelStorageError} from '../model-storage'
 import {createKeyedTaskQueue, type KeyedTaskQueue} from 'src/utils/create-keyed-task-queue'
 import {type LanguageLearningWord, normalizeLanguageLearningWordUnicodeValue} from './word-schema'
+import type {SupertonicModelId, SupertonicVoiceId} from '@winter-love/supertonic/model'
 
 const AUDIO_CACHE_NAME = 'pomo-language-learning-word-audio-v1'
 const AUDIO_OWNER_HEADER = 'X-Pomo-Word-Audio-Owner'
+const AUDIO_VOICE_HEADER = 'X-Pomo-Word-Audio-Voice'
+const AUDIO_MODEL_HEADER = 'X-Pomo-Word-Audio-Model'
 const AUDIO_PATH_PREFIX = '/__pomo/language-learning-word-audio'
 
 const defaultAudioCoordinator = createKeyedTaskQueue()
@@ -23,8 +26,18 @@ export interface LanguageLearningWordAudioRepository {
     owner?: string,
     options?: LanguageLearningWordAudioDeleteOptions,
   ) => Promise<void>
-  readonly get: (word: LanguageLearningWord) => Promise<Blob | null>
-  readonly save: (word: LanguageLearningWord, audio: Blob, owner: string) => Promise<void>
+  readonly get: (word: LanguageLearningWord, speech?: WordAudioSpeech) => Promise<Blob | null>
+  readonly save: (
+    word: LanguageLearningWord,
+    audio: Blob,
+    owner: string,
+    speech?: WordAudioSpeech,
+  ) => Promise<void>
+}
+
+interface WordAudioSpeech {
+  readonly modelId: SupertonicModelId
+  readonly voiceId: SupertonicVoiceId
 }
 
 export class LanguageLearningWordAudioStorageError extends Error {
@@ -105,7 +118,7 @@ export const createLanguageLearningWordAudioRepository = (
         }, Promise.resolve())
       })
     },
-    get(word) {
+    get(word, speech) {
       const paths = getAudioPaths(word)
       return resolvedCoordinator.run(paths[0]!, async () => {
         return paths.reduce<Promise<Blob | null>>(async (previous, path) => {
@@ -120,14 +133,19 @@ export const createLanguageLearningWordAudioRepository = (
             return throwStorageError(result.error)
           }
 
-          if (result.value !== null) {
+          if (
+            result.value !== null &&
+            (speech === undefined ||
+              (result.value.headers.get(AUDIO_MODEL_HEADER) === speech.modelId &&
+                result.value.headers.get(AUDIO_VOICE_HEADER) === speech.voiceId))
+          ) {
             return result.value.blob()
           }
           return null
         }, Promise.resolve(null))
       })
     },
-    save(word, audio, owner) {
+    save(word, audio, owner, speech) {
       const path = getAudioPath(word)
       return resolvedCoordinator.run(path, async () => {
         const result = await resolvedStorage.set(
@@ -136,6 +154,9 @@ export const createLanguageLearningWordAudioRepository = (
             headers: {
               [AUDIO_OWNER_HEADER]: owner,
               'Content-Type': 'audio/ogg; codecs=opus',
+              ...(speech === undefined
+                ? {}
+                : {[AUDIO_MODEL_HEADER]: speech.modelId, [AUDIO_VOICE_HEADER]: speech.voiceId}),
             },
           }),
         )

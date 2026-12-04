@@ -66,6 +66,7 @@ export interface PNumberInputProps extends NativeInputProps {
   readonly onInputValueChange?: (value: string) => void
   readonly onKeyDown?: JSX.EventHandler<HTMLInputElement, KeyboardEvent>
   readonly onValueChange?: (value: number) => void
+  readonly parseInput?: (value: string) => number | undefined
   readonly readOnly?: boolean
   readonly size?: 'medium' | 'small'
   readonly step?: number
@@ -80,6 +81,7 @@ const toFiniteNumber = (value: number | undefined): number | undefined =>
 const parseValue = (
   value: number | string | undefined,
   normalizeFullwidth = false,
+  parseInput?: PNumberInputProps['parseInput'],
 ): number | undefined => {
   if (typeof value === 'number') {
     return Number.isFinite(value) ? value : undefined
@@ -87,6 +89,10 @@ const parseValue = (
 
   if (value === undefined || value.trim() === '') {
     return undefined
+  }
+
+  if (parseInput !== undefined) {
+    return toFiniteNumber(parseInput(value))
   }
 
   const parsed = Number(normalizeFullwidth ? normalizePasteNumericInput(value) : value)
@@ -173,6 +179,7 @@ export const PNumberInput = (props: PNumberInputProps) => {
     'onInputValueChange',
     'onKeyDown',
     'onValueChange',
+    'parseInput',
     'readOnly',
     'size',
     'step',
@@ -183,17 +190,12 @@ export const PNumberInput = (props: PNumberInputProps) => {
   const [uncontrolledValue, setUncontrolledValue] = createSignal(
     untrack(() => (local.value === undefined ? String(local.min ?? 0) : String(local.value))),
   )
+  const parseDraft = (value: string | number | undefined) =>
+    parseValue(value, local.type === 'text', local.parseInput)
+  const getInputValue = () => parseDraft(local.value ?? uncontrolledValue())
   const [lastValue, setLastValue] = createSignal<number | null>(
-    untrack(
-      () =>
-        parseValue(
-          local.value === undefined ? uncontrolledValue() : local.value,
-          local.type === 'text',
-        ) ?? null,
-    ),
+    untrack(() => getInputValue() ?? null),
   )
-  const getInputValue = () =>
-    parseValue(local.value === undefined ? uncontrolledValue() : local.value, local.type === 'text')
   createEffect(() => {
     const currentValue = getInputValue()
     if (currentValue !== undefined) {
@@ -230,7 +232,7 @@ export const PNumberInput = (props: PNumberInputProps) => {
 
   const handleInput: JSX.EventHandler<HTMLInputElement, InputEvent> = (event) => {
     const nextValue = event.currentTarget.value
-    const parsedValue = parseValue(nextValue, local.type === 'text')
+    const parsedValue = parseDraft(nextValue)
     if (parsedValue !== undefined) {
       setLastValue(parsedValue)
     }

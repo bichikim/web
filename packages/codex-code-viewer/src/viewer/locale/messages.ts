@@ -149,6 +149,7 @@ export const english = {
   '불러오는 중…': 'Loading…',
   붙여넣기: 'Paste',
   '붙여넣는 중…': 'Pasting…',
+  '빈 폴더': 'Empty folder',
   사용처: 'References',
   삭제: 'Delete',
   '삭제 변경 보기': 'View deleted lines',

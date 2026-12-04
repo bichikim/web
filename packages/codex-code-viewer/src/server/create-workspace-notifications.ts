@@ -1,27 +1,56 @@
 import {addAbortListener} from 'node:events'
+import {
+  allWorkspaceChanges,
+  type WorkspaceChange,
+  type WorkspaceUpdate,
+} from '../shared/workspace-update'
 
 const MAX_WAIT_MS = 20_000
+const MAX_CHANGES = 64
 
 interface WorkspaceRevision {
   revision: number
   readonly listeners: Set<(revision: number | null) => void>
+  readonly changes: WorkspaceChange[]
 }
 
 interface WorkspaceNotifications {
-  readonly changed: (session: string) => void
+  readonly changed: (session: string, change?: WorkspaceChange) => void
   readonly close: (session: string) => void
+  readonly subscribe: (session: string, receive: (revision: number) => void) => () => void
+  readonly update: (session: string, since: number) => WorkspaceUpdate
   readonly wait: (session: string, revision: number, signal: AbortSignal) => Promise<number>
   readonly watch: (session: string) => number
+}
+
+const summarize = ({revision, changes}: WorkspaceRevision, since: number): WorkspaceUpdate => {
+  if (since < revision - changes.length) {
+    return {...allWorkspaceChanges, revision}
+  }
+  const recent = changes.slice(changes.length - Math.max(0, revision - since))
+  return {
+    baseline: recent.some((change) => change.baseline),
+    paths: recent.some((change) => change.paths === null)
+      ? null
+      : [...new Set(recent.flatMap((change) => change.paths ?? []))],
+    revision,
+    status: recent.some((change) => change.status),
+    tree: recent.some((change) => change.tree),
+  }
 }
 
 /** Retains revisions and finishes waits on changes, cancellation, closure or an idle deadline. */
 export const createWorkspaceNotifications = (): WorkspaceNotifications => {
   const workspaces = new Map<string, WorkspaceRevision>()
   return {
-    changed: (session: string): void => {
+    changed: (session, change = allWorkspaceChanges): void => {
       const current = workspaces.get(session)
       if (current !== undefined) {
         current.revision += 1
+        current.changes.push(change)
+        if (current.changes.length > MAX_CHANGES) {
+          current.changes.shift()
+        }
         for (const receive of current.listeners) {
           receive(current.revision)
         }
@@ -33,6 +62,25 @@ export const createWorkspaceNotifications = (): WorkspaceNotifications => {
       for (const receive of current?.listeners ?? []) {
         receive(null)
       }
+    },
+    subscribe: (session, receive) => {
+      const listeners = workspaces.get(session)?.listeners
+      const listener = (revision: number | null): void => {
+        if (revision !== null) {
+          receive(revision)
+        }
+      }
+      listeners?.add(listener)
+      return () => {
+        listeners?.delete(listener)
+      }
+    },
+    update: (session, since) => {
+      const current = workspaces.get(session)
+      if (current === undefined) {
+        throw new Error('Workspace session expired')
+      }
+      return summarize(current, since)
     },
     wait: async (session: string, revision: number, signal: AbortSignal): Promise<number> => {
       signal.throwIfAborted()
@@ -71,7 +119,7 @@ export const createWorkspaceNotifications = (): WorkspaceNotifications => {
     watch: (session: string): number => {
       let current = workspaces.get(session)
       if (current === undefined) {
-        current = {listeners: new Set(), revision: 0}
+        current = {changes: [], listeners: new Set(), revision: 0}
         workspaces.set(session, current)
       }
       return current.revision

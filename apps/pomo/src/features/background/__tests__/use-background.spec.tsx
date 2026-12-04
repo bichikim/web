@@ -76,7 +76,7 @@ it('should reject empty and unsupported files and continue after one storage fai
   cleanup()
 })
 
-it('should classify empty-MIME PNG, JPEG, and MP4 files by case-insensitive extension', async () => {
+it('should classify empty-MIME PNG, JPEG, WebP, and MP4 files by case-insensitive extension', async () => {
   const {result, cleanup} = renderHook(useBackground)
   await waitFor(() => expect(result.ready()).toBe(true))
   const files = [
@@ -86,6 +86,7 @@ it('should classify empty-MIME PNG, JPEG, and MP4 files by case-insensitive exte
     new File(['mp4'], 'CLIP.MP4', {type: ''}),
     new File(['jpeg'], 'vacation.jpg', {type: ''}),
     new File(['jpeg'], 'VACATION.JPEG', {type: ''}),
+    new File(['webp'], 'VACATION.WEBP', {type: ''}),
   ]
 
   await result.add(files)
@@ -96,6 +97,7 @@ it('should classify empty-MIME PNG, JPEG, and MP4 files by case-insensitive exte
   expect(repository.add).toHaveBeenNthCalledWith(4, files[3], 'video')
   expect(repository.add).toHaveBeenNthCalledWith(5, files[4], 'photo')
   expect(repository.add).toHaveBeenNthCalledWith(6, files[5], 'photo')
+  expect(repository.add).toHaveBeenNthCalledWith(7, files[6], 'photo')
   expect(result.error()).toBeNull()
   cleanup()
 })

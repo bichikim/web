@@ -33,7 +33,7 @@ export const historicalMoments = pgTable(
     eventDay: smallint().notNull(),
     eventMonth: smallint().notNull(),
     eventYear: integer().notNull(),
-    generationModel: varchar({length: 128}),
+    generationModel: text(),
     historicalEra: historicalEraEnum().notNull().default('ce'),
     id: uuid().primaryKey().defaultRandom(),
     publishedAt: timestamp({withTimezone: true}),

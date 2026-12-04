@@ -1,0 +1,62 @@
+{
+  "resolution": 16,
+  "size": [1, 1, 1],
+  "materials": {
+    "wood": {
+      "color": "#89614A"
+    },
+    "trim": {
+      "color": "#B98C5E"
+    },
+    "shadow": {
+      "color": "#533E38"
+    },
+    "cloth": {
+      "color": "#557F86"
+    },
+    "linen": {
+      "color": "#DAD6B6"
+    },
+    "paper": {
+      "color": "#ECD6A1"
+    },
+    "red": {
+      "color": "#A45F4F"
+    },
+    "gold": {
+      "color": "#D4AC62"
+    },
+    "leaf": {
+      "color": "#688653"
+    },
+    "metal": {
+      "color": "#436D74"
+    }
+  },
+  "operations": [
+    {
+      "shape": "box",
+      "material": "shadow",
+      "center": [0, 0.09375, 0],
+      "size": [0.625, 0.1875, 0.5]
+    },
+    {
+      "shape": "box",
+      "material": "metal",
+      "center": [0, 0.25, 0],
+      "size": [0.75, 0.1875, 0.5625]
+    },
+    {
+      "shape": "box",
+      "material": "gold",
+      "center": [0, 0.25, 0.3125],
+      "size": [0.25, 0.1875, 0.0625]
+    },
+    {
+      "shape": "box",
+      "material": "trim",
+      "center": [0, 0.375, 0],
+      "size": [0.6875, 0.0625, 0.5]
+    }
+  ]
+}

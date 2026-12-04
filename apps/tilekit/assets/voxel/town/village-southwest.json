@@ -1,0 +1,212 @@
+{
+  "resolution": 8,
+  "size": [16, 0.5, 8],
+  "materials": {
+    "orchard-base": {
+      "color": "#91A85F"
+    },
+    "orchard-soil": {
+      "color": "#9E7551"
+    },
+    "orchard-soil-light": {
+      "color": "#B0875B"
+    },
+    "orchard-sprout": {
+      "color": "#51773C"
+    }
+  },
+  "operations": [
+    {
+      "shape": "box",
+      "center": [-2.0, 0.0625, 1.0],
+      "size": [4.0, 0.125, 4.0],
+      "material": "orchard-base"
+    },
+    {
+      "shape": "box",
+      "center": [-2.0, 0.0625, 1.0],
+      "size": [3.25, 0.125, 3.25],
+      "material": "orchard-soil"
+    },
+    {
+      "shape": "box",
+      "center": [-3.0, 0.0625, 1.0],
+      "size": [0.25, 0.125, 3.25],
+      "material": "orchard-soil-light"
+    },
+    {
+      "shape": "box",
+      "center": [-2.25, 0.0625, 1.0],
+      "size": [0.25, 0.125, 3.25],
+      "material": "orchard-soil-light"
+    },
+    {
+      "shape": "box",
+      "center": [-1.5, 0.0625, 1.0],
+      "size": [0.25, 0.125, 3.25],
+      "material": "orchard-soil-light"
+    },
+    {
+      "shape": "box",
+      "center": [-0.75, 0.0625, 1.0],
+      "size": [0.25, 0.125, 3.25],
+      "material": "orchard-soil-light"
+    },
+    {
+      "shape": "box",
+      "center": [-3.0, 0.1875, -0.25],
+      "size": [0.25, 0.125, 0.25],
+      "material": "orchard-sprout"
+    },
+    {
+      "shape": "box",
+      "center": [-3.0, 0.1875, 0.5],
+      "size": [0.25, 0.125, 0.25],
+      "material": "orchard-sprout"
+    },
+    {
+      "shape": "box",
+      "center": [-3.0, 0.1875, 1.25],
+      "size": [0.25, 0.125, 0.25],
+      "material": "orchard-sprout"
+    },
+    {
+      "shape": "box",
+      "center": [-3.0, 0.1875, 2.0],
+      "size": [0.25, 0.125, 0.25],
+      "material": "orchard-sprout"
+    },
+    {
+      "shape": "box",
+      "center": [-2.25, 0.1875, -0.25],
+      "size": [0.25, 0.125, 0.25],
+      "material": "orchard-sprout"
+    },
+    {
+      "shape": "box",
+      "center": [-2.25, 0.1875, 0.5],
+      "size": [0.25, 0.125, 0.25],
+      "material": "orchard-sprout"
+    },
+    {
+      "shape": "box",
+      "center": [-2.25, 0.1875, 1.25],
+      "size": [0.25, 0.125, 0.25],
+      "material": "orchard-sprout"
+    },
+    {
+      "shape": "box",
+      "center": [-2.25, 0.1875, 2.0],
+      "size": [0.25, 0.125, 0.25],
+      "material": "orchard-sprout"
+    },
+    {
+      "shape": "box",
+      "center": [-1.5, 0.1875, -0.25],
+      "size": [0.25, 0.125, 0.25],
+      "material": "orchard-sprout"
+    },
+    {
+      "shape": "box",
+      "center": [-1.5, 0.1875, 0.5],
+      "size": [0.25, 0.125, 0.25],
+      "material": "orchard-sprout"
+    },
+    {
+      "shape": "box",
+      "center": [-1.5, 0.1875, 1.25],
+      "size": [0.25, 0.125, 0.25],
+      "material": "orchard-sprout"
+    },
+    {
+      "shape": "box",
+      "center": [-1.5, 0.1875, 2.0],
+      "size": [0.25, 0.125, 0.25],
+      "material": "orchard-sprout"
+    },
+    {
+      "shape": "box",
+      "center": [-0.75, 0.1875, -0.25],
+      "size": [0.25, 0.125, 0.25],
+      "material": "orchard-sprout"
+    },
+    {
+      "shape": "box",
+      "center": [-0.75, 0.1875, 0.5],
+      "size": [0.25, 0.125, 0.25],
+      "material": "orchard-sprout"
+    },
+    {
+      "shape": "box",
+      "center": [-0.75, 0.1875, 1.25],
+      "size": [0.25, 0.125, 0.25],
+      "material": "orchard-sprout"
+    },
+    {
+      "shape": "box",
+      "center": [-0.75, 0.1875, 2.0],
+      "size": [0.25, 0.125, 0.25],
+      "material": "orchard-sprout"
+    },
+    {
+      "shape": "box",
+      "center": [2.0, 0.0625, 1.0],
+      "size": [4.0, 0.125, 4.0],
+      "material": "orchard-base"
+    },
+    {
+      "shape": "box",
+      "center": [2.0, 0.0625, 1.0],
+      "size": [3.25, 0.125, 3.25],
+      "material": "orchard-soil"
+    },
+    {
+      "shape": "box",
+      "center": [1.0, 0.0625, 1.0],
+      "size": [0.25, 0.125, 3.25],
+      "material": "orchard-soil-light"
+    },
+    {
+      "shape": "box",
+      "center": [1.75, 0.0625, 1.0],
+      "size": [0.25, 0.125, 3.25],
+      "material": "orchard-soil-light"
+    },
+    {
+      "shape": "box",
+      "center": [2.5, 0.0625, 1.0],
+      "size": [0.25, 0.125, 3.25],
+      "material": "orchard-soil-light"
+    },
+    {
+      "shape": "box",
+      "center": [3.25, 0.0625, 1.0],
+      "size": [0.25, 0.125, 3.25],
+      "material": "orchard-soil-light"
+    },
+    {
+      "shape": "box",
+      "center": [1.0, 0.1875, -0.25],
+      "size": [0.25, 0.125, 0.25],
+      "material": "orchard-sprout"
+    },
+    {
+      "shape": "box",
+      "center": [1.0, 0.1875, 0.5],
+      "size": [0.25, 0.125, 0.25],
+      "material": "orchard-sprout"
+    },
+    {
+      "shape": "box",
+      "center": [1.0, 0.1875, 1.25],
+      "size": [0.25, 0.125, 0.25],
+      "material": "orchard-sprout"
+    },
+    {
+      "shape": "box",
+      "center": [1.0, 0.1875, 2.0],
+      "size": [0.25, 0.125, 0.25],
+      "material": "orchard-sprout"
+    }
+  ]
+}

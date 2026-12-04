@@ -4,6 +4,7 @@ import {join} from 'node:path'
 import {Client} from '@modelcontextprotocol/sdk/client/index.js'
 import {InMemoryTransport} from '@modelcontextprotocol/sdk/inMemory.js'
 import {afterEach, beforeEach, describe, expect, it} from 'vitest'
+import {z} from 'zod'
 import {entrySchema, entrySnapshotSchema, sessionSchema, treeSchema} from '../../shared/contracts'
 import {createServer} from '../create-server'
 
@@ -152,8 +153,18 @@ describe('createServer file operations', () => {
         session: opened.session,
         source: 'export const value = 2\n',
       }
-      expect(await client.callTool({arguments: input, name: 'code.write'})).toMatchObject({
-        structuredContent: {document: {source: input.source}},
+      const saved = await client.callTool({arguments: input, name: 'code.write'})
+      const metadata = await client.callTool({
+        arguments: {path: input.path, session: opened.session},
+        name: 'code.file-revision',
+      })
+      const {revision: fileRevision} = z
+        .object({revision: z.string()})
+        .parse(metadata.structuredContent)
+      expect(saved).toMatchObject({
+        structuredContent: {
+          document: {fileRevision, source: input.source},
+        },
       })
       expect(readFileSync(path, 'utf8')).toBe(input.source)
       expect(

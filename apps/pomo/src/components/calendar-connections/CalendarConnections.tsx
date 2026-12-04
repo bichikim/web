@@ -1,5 +1,5 @@
 import {cx} from 'class-variance-authority'
-import {createMemo, createResource, createSignal, createUniqueId, Show} from 'solid-js'
+import {createResource, createSignal, createUniqueId, Show} from 'solid-js'
 import * as m from '@paraglide/message'
 import {
   authorizeCalendarConnection,
@@ -19,11 +19,7 @@ export const CalendarConnections = (props: CalendarConnectionsProps) => {
   const popoverId = `pomo-calendar-settings-${createUniqueId()}`
   const titleId = `${popoverId}-title`
   const popoverAnchor = `--${popoverId}`
-  const account = createMemo(() => {
-    const session = authentication.session()
-    return session?.provider === 'email' ? session.email : (session?.provider ?? false)
-  })
-  const [connections, {refetch}] = createResource(account, listCalendarConnections)
+  const [connections, {refetch}] = createResource(authentication.session, listCalendarConnections)
   const [confirmingId, setConfirmingId] = createSignal<string | null>(null)
   const [errorMessage, setErrorMessage] = createSignal<string | null>(null)
   const [pendingAction, setPendingAction] = createSignal<string | null>(null)

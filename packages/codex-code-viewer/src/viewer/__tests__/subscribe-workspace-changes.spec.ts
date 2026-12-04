@@ -62,7 +62,7 @@ describe('subscribeWorkspaceChanges', () => {
     expect(receive).toHaveBeenCalledTimes(2)
     expect(call).toHaveBeenLastCalledWith(
       'code.watch.next',
-      {revision: 3, session: 'first'},
+      {revision: 3, scoped: true, session: 'first'},
       expect.objectContaining({signal: expect.any(AbortSignal), timeout: 30_000}),
     )
     await stop()

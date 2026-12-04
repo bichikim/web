@@ -160,6 +160,13 @@ it('should publish through the default transaction wrapper without replacing the
       searchSourceUrls: SOURCE_URLS,
     }),
   ).resolves.toBe(true)
+  const {eventDay, eventMonth, eventYear, historicalEra} = GENERATION.moments[0]
+  expect(response.conflictUpdate).toHaveBeenNthCalledWith(
+    1,
+    expect.objectContaining({
+      set: expect.objectContaining({eventDay, eventMonth, eventYear, historicalEra}),
+    }),
+  )
 })
 
 it('should reject replacement without moments and failed moment persistence', async () => {

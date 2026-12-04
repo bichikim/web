@@ -1,0 +1,67 @@
+[package]
+name = "tilekit-dispatch-benchmark"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+crate-type = ["rlib", "cdylib"]
+test = false
+doctest = false
+
+[[bin]]
+name = "dispatch-benchmark"
+path = "src/main.rs"
+test = false
+bench = false
+
+[features]
+baseline = []
+diagnostic = []
+previous = []
+reference = []
+stress = []
+
+[dependencies]
+bevy = { version = "=0.19.0", default-features = false, features = [
+  "std",
+  "async_executor",
+  "bevy_asset",
+  "bevy_log",
+  "bevy_winit",
+  "bevy_camera",
+  "bevy_color",
+  "bevy_core_pipeline",
+  "bevy_light",
+  "bevy_mesh",
+  "bevy_pbr",
+  "bevy_render",
+  "bevy_shader",
+  "bevy_window",
+  "bevy_picking",
+  "mesh_picking",
+  "keyboard",
+  "mouse",
+  "touch",
+  "webgl2",
+] }
+# This commit includes the documented wasm32-unknown-unknown integration.
+mlua = { git = "https://github.com/mlua-rs/mlua.git", rev = "a0ad4535fc72ba89967a931c5be57b162b5f0f3f", features = [
+  "luau",
+  "async",
+] }
+futures-channel = "0.3"
+futures-util = "0.3"
+
+web-time = "=1.1.0"
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wasm-bindgen = "=0.2.129"
+wasm-bindgen-futures = "=0.4.79"
+web-sys = { version = "0.3", features = ["Document", "Element", "Window"] }
+
+[profile.release]
+opt-level = "s"
+strip = "debuginfo"
+
+[workspace]
