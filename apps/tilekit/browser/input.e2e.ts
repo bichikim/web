@@ -56,6 +56,68 @@ test('uses the Luau gamepad mapping to talk and move in Birdnaru', async ({page}
   await expect(page.getByRole('alert')).toBeHidden()
 })
 
+for (const panel of ['settings', 'source', 'confirmation']) {
+  test(`pauses gamepad movement while the Birdnaru ${panel} is open`, async ({page}) => {
+    await connectVirtualPad(page)
+    await page.goto('/')
+    await page.getByRole('button', {exact: true, name: '새 게임'}).click()
+    const status = page.locator('#example-state')
+    await expect(status).toContainText('위치 (6, 7)')
+    const startingPosition = panel === 'confirmation' ? '위치 (6, 8)' : '위치 (6, 7)'
+    if (panel === 'confirmation') {
+      await page.keyboard.press('ArrowDown')
+      await expect(status).toContainText(startingPosition)
+      await expect(status).not.toContainText('이동 중')
+    }
+    await page.getByRole('button', {exact: true, name: '설정'}).click()
+    if (panel === 'source') {
+      await page.getByRole('button', {exact: true, name: 'Luau 코드'}).click()
+      await expect(page.getByRole('dialog', {name: 'Luau 코드'})).toBeVisible()
+    }
+    if (panel === 'confirmation') {
+      await page.getByRole('button', {exact: true, name: '첫 화면으로'}).click()
+      await expect(page.getByRole('dialog', {name: '첫 화면으로 돌아갈까요?'})).toBeVisible()
+    }
+
+    await page.evaluate(() => {
+      document.documentElement.dataset.pad = 'stick-up'
+      // Allow Bevy to sample the new axis and dispatch it across animation frames.
+      return new Promise<void>((resolve) => {
+        let remaining = 4
+        const afterFrame = () => {
+          remaining -= 1
+          if (remaining === 0) {
+            resolve()
+          } else {
+            requestAnimationFrame(afterFrame)
+          }
+        }
+        requestAnimationFrame(afterFrame)
+      })
+    })
+    await expect(status).toContainText(startingPosition)
+    await expect(status).not.toContainText('이동 중')
+    await page.evaluate(() => {
+      document.documentElement.dataset.pad = 'neutral'
+    })
+
+    if (panel !== 'settings') {
+      await page.keyboard.press('Escape')
+    }
+    const settings = page.getByRole('region', {name: '게임 설정'})
+    if (await settings.isVisible()) {
+      await page.getByRole('button', {exact: true, name: '설정'}).click()
+    }
+    await expect(settings).toBeHidden()
+    await page.evaluate(() => {
+      document.documentElement.dataset.pad = 'stick-up'
+    })
+    const resumedPosition = panel === 'confirmation' ? /위치 \(6, [567]\)/u : /위치 \(6, [56]\)/u
+    await expect(status).toContainText(resumedPosition)
+    await expect(page.getByRole('alert')).toBeHidden()
+  })
+}
+
 test('delivers arbitrary keys and unmapped joystick axes to Luau', async ({page}) => {
   await connectVirtualPad(page)
   await page.route('**/assets/frames.luau', (route) =>

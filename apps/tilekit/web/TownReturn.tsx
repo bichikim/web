@@ -1,7 +1,6 @@
 interface TownReturnProps {
   readonly running: boolean
   readonly hasUnsavedChanges: () => boolean
-  readonly onPauseGamepad: (paused: boolean) => void
   readonly onReturnToTitle: () => void
 }
 
@@ -20,7 +19,6 @@ export function TownReturn(props: TownReturnProps) {
     }
     if (dialog !== undefined) {
       dialog.showModal()
-      props.onPauseGamepad(true)
     }
   }
   const setDialog = (element: HTMLDialogElement) => {
@@ -47,7 +45,6 @@ export function TownReturn(props: TownReturnProps) {
         aria-describedby="return-title-description"
         class="box-border w-[min(24rem,calc(100%-2rem))] rounded-xl border border-solid border-[#53675c]
           bg-[#172820] p-5 text-[#fff7e6] shadow-xl [&::backdrop]:bg-[#101e19]/65"
-        onClose={() => props.onPauseGamepad(false)}
       >
         <h2 id="return-title-heading" class="m-0 text-lg font-semibold">
           첫 화면으로 돌아갈까요?

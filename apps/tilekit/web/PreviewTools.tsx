@@ -27,7 +27,6 @@ interface PreviewToolsProps {
   readonly onStop: () => void
   readonly onReturnToTitle: () => void
   readonly hasUnsavedChanges: () => boolean
-  readonly onPauseGamepad: (paused: boolean) => void
   readonly onProps: () => void
   readonly onAudio: () => void
   readonly onPair: () => void
@@ -131,7 +130,6 @@ export function PreviewTools(props: PreviewToolsProps) {
         <TownReturn
           running={running()}
           hasUnsavedChanges={props.hasUnsavedChanges}
-          onPauseGamepad={props.onPauseGamepad}
           onReturnToTitle={props.onReturnToTitle}
         />
       </Show>

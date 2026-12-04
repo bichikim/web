@@ -157,6 +157,22 @@ function bindGameControls(controls, scriptDialog) {
   const keyOptions = {...options, capture: true}
   const scrollKeys = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'])
   const screenDialog = document.getElementById('game-screen')
+  const returnDialog = document.getElementById('return-title-dialog')
+  const hostDialogsOpen = () => scriptDialog.open || returnDialog?.open === true
+  const hostInputBlocked = () => hostDialogsOpen() || townSettings.matches(':popover-open')
+  let gamepadPaused = false
+  const setGamepadPaused = (paused) => {
+    if (gamepadPaused !== paused) {
+      suspendGamepadInput(paused)
+      gamepadPaused = paused
+    }
+  }
+  const dialogObserver = new MutationObserver(() => setGamepadPaused(hostInputBlocked()))
+  const dialogOptions = {attributeFilter: ['open']}
+  dialogObserver.observe(scriptDialog, dialogOptions)
+  if (returnDialog !== null) {
+    dialogObserver.observe(returnDialog, dialogOptions)
+  }
   const send = (action) => {
     try {
       request_game_action(action)
@@ -177,12 +193,7 @@ function bindGameControls(controls, scriptDialog) {
   globalThis.addEventListener(
     'keydown',
     (event) => {
-      if (
-        event.code === '' ||
-        townSettings.matches(':popover-open') ||
-        scriptDialog.open ||
-        !acceptsGameKey(event)
-      ) {
+      if (event.code === '' || hostInputBlocked() || !acceptsGameKey(event)) {
         return
       }
       if (handleFocusedActivation(event, controls, screenDialog)) {
@@ -213,11 +224,7 @@ function bindGameControls(controls, scriptDialog) {
   globalThis.addEventListener('blur', clear_game_input, options)
   townSettings.addEventListener(
     'beforetoggle',
-    (event) => {
-      if (event.newState === 'open') {
-        clear_game_input()
-      }
-    },
+    (event) => setGamepadPaused(event.newState === 'open' || hostDialogsOpen()),
     options,
   )
   document.addEventListener(
@@ -239,10 +246,12 @@ function bindGameControls(controls, scriptDialog) {
     options,
   )
   controls.disabled = false
+  setGamepadPaused(hostInputBlocked())
   return () => {
     controls.disabled = true
     listeners.abort()
-    clear_game_input()
+    dialogObserver.disconnect()
+    suspendGamepadInput(true)
   }
 }
 
@@ -445,15 +454,9 @@ try {
         onAudio: toggleAudio,
         onOverlays: () => reportFailure(applyOverlays),
         onPair: () => requestPreview('pair', request_preview_click_pair),
-        onPauseGamepad: suspendGamepadInput,
         onProps: () => requestPreview('props', request_preview_click),
         onReturnToTitle: restartGame,
-        onShowScript: () => {
-          if (running()) {
-            clear_game_input()
-          }
-          scriptDialog.showModal()
-        },
+        onShowScript: () => scriptDialog.showModal(),
         onStop: stopGame,
         get pending() {
           return pending()

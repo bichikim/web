@@ -150,8 +150,8 @@ declare engine: {
     load_model: (string) -> TilekitModel,
     load_sound: (string) -> TilekitSound,
     play_sound: (TilekitSound) -> (),
-    on_action: ((string) -> ()) -> TilekitDispose,
-    on_input: ((TilekitInput) -> ()) -> TilekitDispose,
+    on_action: ((string) -> ()) -> (),
+    on_input: ((TilekitInput) -> ()) -> (),
     input: {
         queue_action: (string) -> (),
         hold_action: (string?) -> (),

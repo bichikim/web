@@ -58,6 +58,10 @@ fn town_script(source: String) -> GameScript {
             "town/shop.luau",
             include_str!("../../../../assets/town/shop.luau"),
         ),
+        (
+            "town/structures.luau",
+            include_str!("../../../../assets/town/structures.luau"),
+        ),
     ];
     GameScript::with_modules(
         source,
