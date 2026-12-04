@@ -1,12 +1,26 @@
+#[path = "script/budget.rs"]
+mod budget;
 #[path = "script/commands.rs"]
 mod commands;
 #[path = "script/diagnostics.rs"]
 mod diagnostics;
+#[path = "script/hud.rs"]
+mod hud;
+#[cfg(target_arch = "wasm32")]
+pub(crate) use hud::present_hud;
+#[path = "script/minimap.rs"]
+mod minimap;
+#[cfg(target_arch = "wasm32")]
+pub(crate) use minimap::present as present_minimap;
 #[path = "script/lifecycle.rs"]
 mod lifecycle;
+#[path = "script/modules.rs"]
+mod modules;
+#[path = "script/save.rs"]
+pub(crate) mod save;
 #[path = "script/vm.rs"]
 mod vm;
-pub use commands::{BlockMove, BlockOrder, BlockVisual, ColorChange, WorldChanges};
+pub use commands::{BlockMove, BlockOrder, BlockVisual, ColorChange, NodeChanges, WorldChanges};
 use commands::{GameCommand, initial_changes, push_command, world_changes};
 #[path = "script/blocks.rs"]
 mod blocks;
@@ -42,6 +56,9 @@ pub use scenes::{SceneId, SceneSnapshot};
 #[cfg(test)]
 #[path = "script/tests/blocks.rs"]
 mod block_tests;
+#[cfg(test)]
+#[path = "script/tests/budget.rs"]
+mod budget_tests;
 pub use events::{ClickInput, ClickQueries, RayHit, SurfaceHit};
 
 use std::cell::{Cell, RefCell};
@@ -62,10 +79,9 @@ use mlua::{
     UserDataMethods, VmState, chunk::ChunkMode,
 };
 
-use crate::{
-    Action,
-    input::{Actions, GameInput},
-};
+#[cfg(any(target_arch = "wasm32", test))]
+use crate::Action;
+use crate::input::{Actions, GameInput, devices::Devices};
 
 const MAX_SOURCE_BYTES: usize = 64 * 1024;
 const MAX_MEMORY_BYTES: usize = 8 * 1024 * 1024;
@@ -135,6 +151,8 @@ impl EventNode {
 struct ScriptOwner(Rc<()>);
 
 struct HostState {
+    input_actions: Rc<RefCell<Actions>>,
+    hud: hud::Hud,
     nodes: nodes::NodeState,
     phase: Phase,
     failure: Option<String>,
@@ -144,6 +162,7 @@ struct HostState {
     chunk_work_pending: bool,
     chunk_budget: frames::ChunkBudget,
     frame_stats: frames::Stats,
+    preview_chunks: Option<usize>,
     owner: Rc<()>,
     model_count: usize,
     terrain_models: models::TerrainModels,
@@ -171,6 +190,9 @@ struct HostState {
     evaluating: usize,
     effect_depth: usize,
     scenes: BTreeSet<SceneId>,
+    next_scene: u32,
+    unloading_scenes: BTreeSet<SceneId>,
+    scene_preparations: scenes::Preparations,
     active_scene: SceneId,
     instances: BTreeMap<String, blocks::BlockInstance>,
     placements: BTreeMap<String, BlockPlacement>,
@@ -428,7 +450,8 @@ pub struct GameScript {
     compact: Function,
     components: components::Runtime,
     preview_status: Option<diagnostics::PreviewStatus>,
-    actions: Actions,
+    actions: Rc<RefCell<Actions>>,
+    devices: Rc<RefCell<Devices>>,
     screen: screen::Screen,
     entry: Option<RegistryKey>,
     cleanup: Option<RegistryKey>,
@@ -450,6 +473,13 @@ impl GameScript {
     }
 
     pub fn start_layout(&mut self) -> Result<WorldChanges, String> {
+        self.start_layout_with(())
+    }
+
+    pub(crate) fn start_layout_with(
+        &mut self,
+        argument: impl mlua::IntoLuaMulti,
+    ) -> Result<WorldChanges, String> {
         let key = self
             .entry
             .take()
@@ -461,13 +491,36 @@ impl GameScript {
             self.interrupts.set(0);
             self.state.borrow_mut().phase = Phase::Starting;
             let cleanup = if let Some(preview) = &mut self.preview_status {
-                let (cleanup, status): (Option<Function>, mlua::Value) = entry.call(())?;
+                let (cleanup, status, minimap, unsaved): (
+                    mlua::Value,
+                    mlua::Value,
+                    mlua::Value,
+                    mlua::Value,
+                ) = entry.call(argument)?;
                 if let mlua::Value::Function(read) = status {
                     preview.read = Some(read);
                 }
+                if let mlua::Value::Function(read) = minimap {
+                    preview.minimap.read = Some(read);
+                }
+                if let mlua::Value::Function(read) = unsaved {
+                    preview.unsaved = Some(read);
+                }
                 cleanup
             } else {
-                entry.call::<Option<Function>>(())?
+                entry.call(argument)?
+            };
+            let cleanup = match cleanup {
+                mlua::Value::Nil => None,
+                mlua::Value::Function(function) => Some(function),
+                mlua::Value::String(message) => {
+                    return Err(mlua::Error::runtime(message.to_str()?.to_owned()));
+                }
+                _ => {
+                    return Err(mlua::Error::runtime(
+                        "진입 함수는 종료 콜백을 반환해야 합니다.",
+                    ));
+                }
             };
             self.components.flush.call::<()>(())?;
             self.sync_screen()?;
@@ -604,42 +657,65 @@ impl GameScript {
             .unwrap_or_else(|| "스크립트가 실행 중이 아닙니다.".into())
     }
 
+    #[cfg(any(target_arch = "wasm32", test))]
     pub(crate) fn queue_action(&mut self, action: Action) {
         if self.is_running() {
-            self.actions.push(GameInput::Action(action));
+            self.actions.borrow_mut().push(GameInput::Action(action));
         }
     }
 
+    #[cfg(test)]
     pub(crate) fn set_movement_key(&mut self, key: KeyCode, pressed: bool) {
         if self.is_running() {
-            self.actions.set_movement_key(key, pressed);
+            self.actions.borrow_mut().set_movement_key(key, pressed);
         }
+    }
+
+    pub(crate) fn set_input_key(&mut self, code: String, pressed: bool) {
+        if self.is_running() {
+            self.devices.borrow_mut().key(code, pressed);
+        }
+    }
+
+    pub(crate) fn input_devices(&self) -> &RefCell<Devices> {
+        &self.devices
     }
 
     pub(crate) fn clear_input(&mut self) {
-        self.actions.clear();
+        self.actions.borrow_mut().clear();
+        self.devices.borrow_mut().reset();
     }
 
     pub(crate) fn dispatch_next_action(&mut self) -> Result<(), String> {
         if !self.is_running() {
-            self.clear_input();
             return Ok(());
         }
-        if !self.actions.has_pending() {
+        if !self.actions.borrow().has_pending() && !self.devices.borrow().has_events() {
             return Ok(());
         }
         let result = (|| {
             self.begin_update()?;
             self.update_input_focus()?;
-            match self.actions.next() {
+            let events = self.devices.borrow_mut().take_events();
+            for event in events {
+                self.components
+                    .dispatch_input
+                    .call::<()>(event.into_table(&self.lua)?)?;
+            }
+            let input = self.actions.borrow_mut().next();
+            match input {
+                #[cfg(any(target_arch = "wasm32", test))]
                 Some(GameInput::Action(action)) => {
                     self.components.dispatch_action.call(action.name())
                 }
+                Some(GameInput::Named(action)) => self.components.dispatch_action.call(action),
                 #[cfg(any(target_arch = "wasm32", test))]
                 Some(GameInput::Choice { revision, index }) if revision == self.screen.revision => {
                     self.components.dispatch_action.call((mlua::Nil, index))
                 }
-                _ => Ok(()),
+                #[cfg(any(target_arch = "wasm32", test))]
+                Some(GameInput::Choice { .. }) => Ok(()),
+                None => Ok(()),
             }
         })();
         self.finish(result)

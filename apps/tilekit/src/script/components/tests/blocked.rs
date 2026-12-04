@@ -350,7 +350,12 @@ fn alternate_blocked_destinations_stop_at_the_reactive_round_limit() {
     ))
     .unwrap();
     script.spawn().unwrap();
-    let error = click(&mut script, "block-1").unwrap_err();
+    frames::dispatch(&mut script, "block-1", 0.).unwrap();
+    // The expired-deadline test covers the time limit separately.
+    script
+        .recovery_deadline
+        .set(Some(Instant::now() + Duration::from_secs(60)));
+    let error = script.flush_frame().unwrap_err();
     assert!(error.contains("반응성 갱신 한도"), "{error}");
     assert_eq!(script.state.borrow().placements["block-1"].world_cell.x, 0);
     assert!(!script.has_pending_frame());
@@ -646,11 +651,13 @@ fn a_blocked_tick_can_replace_scene_nodes_at_the_full_layout_limit() {
         "#,
     ))
     .unwrap();
-    assert_eq!(script.start_layout().unwrap().nodes.unwrap().len(), 14);
+    assert_eq!(script.start_layout().unwrap().nodes.iter().count(), 14);
     for first_x in [15., 29., 43.] {
         let changes = click(&mut script, "block-1").unwrap();
         assert!(changes.moves.is_empty());
-        let nodes = changes.nodes.unwrap();
+        let NodeChanges::Replace(nodes) = changes.nodes else {
+            panic!("expected a replacement for the new list")
+        };
         assert_eq!(nodes.len(), 14);
         assert_eq!(nodes[0].position.x, first_x);
         assert_eq!(script.state.borrow().list_entries, 14);

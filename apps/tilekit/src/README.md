@@ -17,7 +17,7 @@
 | [script/components/tree.luau](script/components/tree.luau) | component·block·for_each·when 선언, 트리 대조, 배치 수명                                                                                                     |
 | [scene.rs](scene.rs)                                       | 장면 초기화, 실제 입력과 프레임 결과 전달. 월드 변경은 [layout.rs](scene/layout.rs), 개발 입력·표시는 [diagnostics.rs](scene/diagnostics.rs)                 |
 
-반응성 코어와 트리는 Rust가 공개 샌드박스를 설치하기 전에 만든다. 트리는 소유 범위·바인딩 연산과 수렴 요청 함수만 받으며, signal getter의 의존 추적은 코어의 기존 lexical 상태를 사용한다. 일반 스크립트에 모듈 로더나 내부 컨텍스트를 노출하지 않는다.
+반응성 코어와 트리는 Rust가 공개 샌드박스를 설치하기 전에 만든다. 트리는 소유 범위·바인딩 연산과 수렴 요청 함수만 받으며, signal getter의 의존 추적은 코어의 기존 lexical 상태를 사용한다. [프로젝트 모듈 로더](script/modules.rs)는 호스트가 전달한 게임 소스의 상대 경로와 VM별 캐시를 관리한다.
 
 테스트는 실행 코드의 inline 모듈에서 분리했다. [script/tests.rs](script/tests.rs)는 공통 fixture를 제공하고 전파·구독·이벤트 조회·종료·오류·예제 시나리오를 나눈다. [scene/tests.rs](scene/tests.rs)는 프레임·렌더링·배치·컴포넌트 통합 검사를 묶는다. [모델 소속 검증](script/models/tests.rs)과 [컴포넌트 회귀 검사](script/components/tests.rs)는 각 모듈에 연결한다.
 

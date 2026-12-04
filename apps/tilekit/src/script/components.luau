@@ -1,7 +1,7 @@
 -- Trusted ownership and reactivity runtime; instantiated before the public sandbox.
 local kind, fail, protect, next_key, same = type, error, pcall, next, rawequal
 local remove = table.remove
-return function(host, create_tree, create_tweens, create_grid, create_physics, create_screens, create_props, create_scene_events,
+return function(host, create_tree, create_tweens, create_grid, create_physics, create_screens, create_ui, create_hud, create_props, create_scene_events,
         create_chunk_grid, world_limit)
     local getters = host.weak_table()
     local dirty, effect_queue = {}, {}
@@ -15,7 +15,7 @@ return function(host, create_tree, create_tweens, create_grid, create_physics, c
     local preparing = false
     local api = {}
     local flush
-    local action_listener
+    local action_listener, input_listener
     local frame = 0
     local function current_frame() return frame end
 
@@ -153,6 +153,18 @@ return function(host, create_tree, create_tweens, create_grid, create_physics, c
         local owner = current_scope or app
         own(function() action_listener = nil end)
         action_listener = function(action) invoke(owner, callback, action) end
+    end
+
+    function api.on_input(callback)
+        host.lifecycle()
+        if kind(callback) ~= "function" then fail("on_input에는 함수를 지정하세요.", 0) end
+        if input_listener then fail("이미 장치 입력 처리기가 등록되어 있습니다.", 0) end
+        local owner = current_scope or app
+        own(function()
+            input_listener = nil
+            host.release_held_action()
+        end)
+        input_listener = function(event) invoke(owner, callback, event) end
     end
 
     local function dispose_binding(binding)
@@ -474,8 +486,11 @@ return function(host, create_tree, create_tweens, create_grid, create_physics, c
         if #events >= 128 then fail("프레임의 이벤트 한도를 초과했습니다.", 0) end
         events[#events + 1] = run
     end
-    local screens = create_screens(host, api, props, owner, invoke, enqueue)
-    local collect_scene_events = create_scene_events(host, api, props, owner, invoke, enqueue)
+    local ui, render_ui, ui_callback = create_ui(host, props)
+    api.UI = ui
+    local screens = create_screens(host, api, props, owner, invoke, enqueue, render_ui, ui_callback)
+    create_hud(host, api)
+    local collect_scene_events = create_scene_events(host, api, props, owner, invoke, enqueue, tree.unmount_scene)
     local flushing = false
     local function status()
         host.status(tree.runs(), signal_count, binding_count, effect_count, effect_runs, effect_cleanups,
@@ -578,10 +593,13 @@ return function(host, create_tree, create_tweens, create_grid, create_physics, c
             action_listener(action)
         end
     end
+    local function dispatch_input(event)
+        if input_listener then input_listener(event) end
+    end
     local function tick_motion(seconds)
         tick_tweens(seconds)
         physics.tick(seconds)
     end
-    return api, flush, close, begin_frame, tick_motion, dispatch_action,
+    return api, flush, close, begin_frame, tick_motion, dispatch_action, dispatch_input,
         screens.focus, screens.view, tree.animation_handler
 end

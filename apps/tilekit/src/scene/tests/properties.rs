@@ -1,6 +1,84 @@
 use super::*;
 
 #[test]
+fn camera_motion_leaves_unchanged_lights_and_environment_untouched() {
+    let mut script = GameScript::new(
+        r#"return function()
+            local x, set_x = engine.create_signal(4)
+            return engine.mount({
+                engine.Block({occupied_size = {x=1,y=1,z=1}, on_click = function() set_x(5) end}),
+                engine.PointLight({intensity = 500000}),
+                engine.SceneEnvironment({fog = {density = 0.1}}),
+                engine.Camera({position = function() return {x=x(),y=3,z=6} end}),
+            })
+        end"#
+            .into(),
+    )
+    .unwrap();
+    let mut changes = script.start_layout().unwrap();
+    let mut world = World::new();
+    world.init_resource::<SceneRegistry>();
+    world.init_resource::<Assets<StandardMaterial>>();
+    changes.scenes = script.scene_snapshot().scenes;
+    apply_changes(&mut world, changes).unwrap();
+    let light = world
+        .query_filtered::<Entity, With<PointLight>>()
+        .single(&world)
+        .unwrap();
+    let camera = world
+        .query_filtered::<Entity, With<Camera3d>>()
+        .single(&world)
+        .unwrap();
+    world.clear_trackers();
+
+    let changes = script
+        .click(
+            ClickInput {
+                target: "block-1".into(),
+                button: bevy::picking::pointer::PointerButton::Primary,
+                screen_position: Vec2::ZERO,
+                hit: None,
+            },
+            ClickQueries {
+                local_position: &mut |_, point| Ok(point),
+                raycast_all: &mut || Ok(Vec::new()),
+            },
+        )
+        .unwrap();
+    let NodeChanges::Update(updates) = &changes.nodes else {
+        panic!("expected a camera update only");
+    };
+    assert_eq!(updates.len(), 1);
+    assert!(matches!(
+        updates.values().next().unwrap().value,
+        crate::script::NodeValue::Camera { .. }
+    ));
+    apply_changes(&mut world, changes).unwrap();
+
+    assert_eq!(world.get::<Transform>(camera).unwrap().translation.x, 5.);
+    assert!(
+        !world
+            .entity(light)
+            .get_ref::<PointLight>()
+            .unwrap()
+            .is_changed()
+    );
+    assert!(
+        !world
+            .entity(camera)
+            .get_ref::<DistanceFog>()
+            .unwrap()
+            .is_changed()
+    );
+    assert!(
+        !world
+            .get_resource_ref::<GlobalAmbientLight>()
+            .unwrap()
+            .is_changed()
+    );
+}
+
+#[test]
 fn daylight_scrub_uses_latest_request_and_disables_sun_shadows_at_night() {
     use bevy::light::CascadeShadowConfig;
 
@@ -27,6 +105,31 @@ fn daylight_scrub_uses_latest_request_and_disables_sun_shadows_at_night() {
         .last()
         .unwrap();
     assert!((far_bound - 40.).abs() < 0.001);
+    assert!(
+        world
+            .get::<DirectionalLight>(sun)
+            .unwrap()
+            .shadow_maps_enabled
+    );
+    crate::scene::set_shadows(&mut world, false);
+    assert_eq!(
+        world.get::<DirectionalLight>(sun).unwrap().illuminance,
+        crate::script::DEFAULT_SUN_INTENSITY
+    );
+    assert!(
+        !world
+            .get::<DirectionalLight>(sun)
+            .unwrap()
+            .shadow_maps_enabled
+    );
+    crate::scene::set_preview_sun_time(&mut world, 13.);
+    assert!(
+        !world
+            .get::<DirectionalLight>(sun)
+            .unwrap()
+            .shadow_maps_enabled
+    );
+    crate::scene::set_shadows(&mut world, true);
     assert!(
         world
             .get::<DirectionalLight>(sun)
@@ -64,7 +167,7 @@ fn props_update_existing_visual_light_camera_and_guide_assets_without_rerunning_
         WorldChanges {
             scenes: script.scene_snapshot().scenes,
             spawns: blocks,
-            nodes: Some(script.scene_nodes()),
+            nodes: NodeChanges::Replace(script.scene_nodes()),
             ..default()
         },
     )
@@ -150,19 +253,27 @@ fn props_update_existing_visual_light_camera_and_guide_assets_without_rerunning_
 
 #[test]
 fn scene_activation_selects_one_declared_camera_and_restores_defaults_after_unmount() {
-    let mut script=GameScript::new(r#"return function()
+    let mut script = GameScript::new(
+        r#"return function()
         local model=engine.create_box_model({size={x=1,y=1,z=1},color={r=1,g=1,b=1}})
         local room=engine.create_scene()
+        local intensity,set_intensity=engine.create_signal(2000)
         engine.mount({engine.point_light({intensity=1000}),engine.camera({}),
-            engine.block(model,{occupied_cells={{x=0,y=0,z=0}},on_click=function() room.activate() end})})
+            engine.block(model,{occupied_cells={{x=0,y=0,z=0}},on_click=function()
+                set_intensity(3000)
+                room.activate()
+            end})})
         return engine.mount({
-            engine.point_light({intensity=2000}),engine.camera({}),
+            engine.point_light({intensity=intensity}),engine.camera({}),
             engine.SceneEnvironment({sun_intensity=400,sun_shadows=true,ambient_brightness=32,
                 fog={color={r=0.1,g=0.2,b=0.3},density=0.12}}),
             engine.SpotLight({position={x=1,y=3,z=0},target={x=1,y=0,z=0},
                 intensity=12000,inner_angle=15,outer_angle=35,shadows=true}),
         },{scene=room})
-    end"#.into()).unwrap();
+    end"#
+            .into(),
+    )
+    .unwrap();
     let blocks = script.spawn().unwrap();
     let mut world = World::new();
     world.insert_resource(Assets::<Mesh>::default());
@@ -179,7 +290,7 @@ fn scene_activation_selects_one_declared_camera_and_restores_defaults_after_unmo
         WorldChanges {
             scenes: script.scene_snapshot().scenes,
             spawns: blocks,
-            nodes: Some(script.scene_nodes()),
+            nodes: NodeChanges::Replace(script.scene_nodes()),
             ..default()
         },
     )
@@ -210,6 +321,7 @@ fn scene_activation_selects_one_declared_camera_and_restores_defaults_after_unmo
             },
         )
         .unwrap();
+    assert!(matches!(&changes.nodes, NodeChanges::Update(updates) if updates.len() == 1));
     apply_changes(&mut world, changes).unwrap();
     assert_eq!(
         world
@@ -224,7 +336,7 @@ fn scene_activation_selects_one_declared_camera_and_restores_defaults_after_unmo
         .iter(&world)
         .map(|light| light.intensity)
         .sum::<f32>();
-    assert_eq!(intensity, 2000.);
+    assert_eq!(intensity, 3000.);
     assert_eq!(world.resource::<GlobalAmbientLight>().brightness, 32.);
     let sun = world.get::<DirectionalLight>(sunlight).unwrap();
     assert_eq!(sun.illuminance, 400.);
@@ -247,7 +359,7 @@ fn scene_activation_selects_one_declared_camera_and_restores_defaults_after_unmo
     apply_changes(
         &mut world,
         WorldChanges {
-            nodes: Some(Vec::new()),
+            nodes: NodeChanges::Replace(Vec::new()),
             ..default()
         },
     )
@@ -278,7 +390,7 @@ fn grouped_props_move_existing_entities_and_keep_the_occupancy_overlay_shape() {
         WorldChanges {
             scenes: script.scene_snapshot().scenes,
             spawns: blocks,
-            nodes: Some(script.scene_nodes()),
+            nodes: NodeChanges::Replace(script.scene_nodes()),
             ..default()
         },
     )

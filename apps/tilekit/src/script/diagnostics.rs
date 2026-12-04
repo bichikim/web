@@ -3,12 +3,16 @@ use super::*;
 #[derive(Default)]
 pub(super) struct PreviewStatus {
     pub(super) read: Option<Function>,
+    pub(super) minimap: minimap::PreviewMinimap,
+    pub(super) unsaved: Option<Function>,
     text: String,
 }
 
 impl GameScript {
     pub fn enable_frame_metrics(&mut self) {
-        self.state.borrow_mut().frame_stats.enable();
+        let mut state = self.state.borrow_mut();
+        state.frame_stats.enable();
+        state.preview_chunks.get_or_insert(0);
         self.preview_status
             .get_or_insert_with(PreviewStatus::default);
     }
@@ -17,21 +21,35 @@ impl GameScript {
         let Some(preview) = &mut self.preview_status else {
             return;
         };
-        let Some(read) = &preview.read else { return };
-        self.state.borrow_mut().evaluating += 1;
-        let result = read.call::<mlua::LuaString>(());
-        self.state.borrow_mut().evaluating -= 1;
-        if let Ok(value) = result
-            && let Ok(text) = value.to_str()
-            && text.len() <= 1024
-        {
-            preview.text = text.to_string();
-        } else {
-            preview.read = None;
-            preview.text = "Luau 미리보기 상태를 읽지 못했습니다.".into();
+        if preview.read.is_none() && preview.minimap.read.is_none() {
+            return;
         }
+        self.state.borrow_mut().evaluating += 1;
+        if let Some(read) = &preview.read {
+            let result = read.call::<mlua::LuaString>(());
+            if let Ok(value) = result
+                && let Ok(text) = value.to_str()
+                && text.len() <= 1024
+            {
+                preview.text = text.to_string();
+            } else {
+                preview.read = None;
+                preview.text = "Luau 미리보기 상태를 읽지 못했습니다.".into();
+            }
+        }
+        // Leave the optional preview for a later frame when the game uses its budget.
+        let limit = self.interrupt_limit.get();
+        let used = self.interrupts.get();
+        if preview.minimap.read.is_some() && limit.saturating_sub(used) >= minimap::INTERRUPT_LIMIT
+        {
+            self.interrupt_limit.set(used + minimap::INTERRUPT_LIMIT);
+            preview.minimap.refresh();
+            self.interrupt_limit.set(limit);
+        }
+        self.state.borrow_mut().evaluating -= 1;
     }
 
+    #[cfg(any(test, target_arch = "wasm32"))]
     pub(crate) fn example_preview(&self) -> String {
         self.preview_status
             .as_ref()
@@ -39,10 +57,35 @@ impl GameScript {
             .unwrap_or_default()
     }
 
+    #[cfg(any(test, target_arch = "wasm32"))]
+    pub(crate) fn preview_has_unsaved_changes(&self) -> Result<bool, String> {
+        let Some(read) = self
+            .preview_status
+            .as_ref()
+            .and_then(|preview| preview.unsaved.as_ref())
+        else {
+            return Ok(false);
+        };
+        let interrupts = self.interrupts.replace(0);
+        let limit = self.interrupt_limit.replace(1_500);
+        self.state.borrow_mut().evaluating += 1;
+        let result = read.call::<mlua::Value>(());
+        self.state.borrow_mut().evaluating -= 1;
+        self.interrupt_limit.set(limit);
+        self.interrupts.set(interrupts);
+        match result {
+            Ok(mlua::Value::Boolean(unsaved)) => Ok(unsaved),
+            Ok(_) => Err("저장 상태 조회는 불리언을 반환해야 합니다.".into()),
+            Err(error) => Err(error.to_string()),
+        }
+    }
+
+    #[cfg(any(test, target_arch = "wasm32"))]
     pub fn frame_preview(&self) -> String {
         self.state.borrow().frame_stats.preview()
     }
 
+    #[cfg(any(test, target_arch = "wasm32"))]
     pub fn component_preview(&self) -> String {
         let state = self.state.borrow();
         if state.component_runs == 0 {
@@ -82,6 +125,7 @@ impl GameScript {
         )
     }
 
+    #[cfg(any(test, target_arch = "wasm32"))]
     pub fn effect_preview(&self) -> String {
         let state = self.state.borrow();
         format!(
@@ -90,6 +134,7 @@ impl GameScript {
         )
     }
 
+    #[cfg(any(test, target_arch = "wasm32"))]
     pub fn spawn_preview(&self) -> String {
         let state = self.state.borrow();
         format!(
@@ -98,6 +143,7 @@ impl GameScript {
         )
     }
 
+    #[cfg(any(test, target_arch = "wasm32"))]
     pub fn memo_preview(&self) -> String {
         let state = self.state.borrow();
         format!(
@@ -106,6 +152,7 @@ impl GameScript {
         )
     }
 
+    #[cfg(target_arch = "wasm32")]
     pub fn list_preview(&self) -> String {
         let state = self.state.borrow();
         format!(

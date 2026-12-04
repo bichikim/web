@@ -229,9 +229,31 @@ fn top(x: f32, z: f32, end_x: f32, end_z: f32, y: f32, color: [f32; 3]) -> Terra
     )
 }
 
+fn append_flat_top(
+    quads: &mut Vec<TerrainQuad>,
+    last_top: &mut Option<usize>,
+    x: std::ops::Range<usize>,
+    z: usize,
+    (height, color): (i32, [f32; 3]),
+) {
+    let (start_x, end_x) = (x.start as f32, x.end as f32);
+    let (z, y) = (z as f32, height as f32);
+    if let Some(previous) = last_top.map(|index| &mut quads[index])
+        && previous.corners[2] == [end_x, y, z]
+        && previous.color == color
+    {
+        previous.corners[1][2] = z + 1.;
+        previous.corners[2][2] = z + 1.;
+        return;
+    }
+    *last_top = Some(quads.len());
+    quads.push(top(start_x, z, end_x, z + 1., y, color));
+}
+
 fn mesh(columns: &[Option<Column>], size: usize, depth: usize, origin: [i32; 2]) -> TerrainMesh {
     let stride = size + 2;
     let mut quads = Vec::new();
+    let mut last_tops = [None; MAX_SIZE];
     for z in 0..depth {
         let mut run = None;
         for x in 0..size {
@@ -274,18 +296,11 @@ fn mesh(columns: &[Option<Column>], size: usize, depth: usize, origin: [i32; 2])
                     trim.is_none() && road.is_none() && shore.is_none()
                 })
                 .map(|(column, _, _, _, _)| (column.height, column.surface.top));
-            // Merge consecutive tops of equal height and color, even if they have exposed sides.
+            // Equal runs in adjacent rows can share a quad even when they have exposed sides.
             if let Some((start, value)) = run
                 && Some(value) != flat
             {
-                quads.push(top(
-                    start as f32,
-                    z as f32,
-                    x as f32,
-                    z as f32 + 1.,
-                    value.0 as f32,
-                    value.1,
-                ));
+                append_flat_top(&mut quads, &mut last_tops[start], start..x, z, value);
                 run = None;
             }
             if let Some(value) = flat
@@ -306,15 +321,8 @@ fn mesh(columns: &[Option<Column>], size: usize, depth: usize, origin: [i32; 2])
                 }
             }
         }
-        if let Some((start, (height, color))) = run {
-            quads.push(top(
-                start as f32,
-                z as f32,
-                size as f32,
-                z as f32 + 1.,
-                height as f32,
-                color,
-            ));
+        if let Some((start, value)) = run {
+            append_flat_top(&mut quads, &mut last_tops[start], start..size, z, value);
         }
     }
     TerrainMesh { quads }
@@ -490,6 +498,36 @@ fn trim(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn flat_tops_merge_across_rows_and_stop_at_gaps_and_palette_changes() {
+        let ground = Column {
+            height: 0,
+            surface: Surface {
+                top: [0.5; 3],
+                side: [0.5; 3],
+                edge: None,
+                shore: None,
+            },
+            road: None,
+        };
+        let different = Column {
+            surface: Surface {
+                top: [0.75; 3],
+                ..ground.surface
+            },
+            ..ground
+        };
+        let mut columns = [Some(ground); 4 * 7];
+        columns[13..15].fill(None);
+        columns[21..23].fill(Some(different));
+        let result = mesh(&columns, 2, 5, [0, 0]);
+        assert_eq!(result.quads.len(), 3);
+        assert_eq!(result.quads[0].corners[2], [2., 0., 2.]);
+        assert_eq!(result.quads[1].corners[0], [0., 0., 3.]);
+        assert_eq!(result.quads[1].corners[2], [2., 0., 4.]);
+        assert_eq!(result.quads[2].color, [0.75; 3]);
+    }
 
     #[test]
     fn road_tiles_join_every_combination_of_the_four_edges() {

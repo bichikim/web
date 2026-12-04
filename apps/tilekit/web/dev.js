@@ -1,3 +1,5 @@
+import {isProjectScript, readProject} from './script-project'
+
 function openUpdates() {
   const url = new URL('./__tilekit_events', document.baseURI)
   url.searchParams.set('since', document.querySelector('meta[name="tilekit-dev"]').content)
@@ -55,19 +57,19 @@ export function bindDevUpdates({
           } else if (update.kind === 'restart') {
             close()
             await restart()
-          } else if (update.kind === 'script' && update.path === scriptPath) {
+          } else if (
+            (update.kind === 'script' && isProjectScript(scriptPath, update.path)) ||
+            (update.kind === 'scripts' &&
+              update.paths.some((path) => isProjectScript(scriptPath, path)))
+          ) {
             try {
-              const response = await fetch(`./${scriptPath}`, {cache: 'no-store', signal})
-              if (!response.ok) {
-                throw new Error(`Luau · HTTP ${response.status}`)
-              }
-              const source = await response.text()
+              const project = await readProject(scriptPath, signal)
               if (!signal.aborted) {
-                await replaceScript(source)
-                showError(update.path)
+                await replaceScript(project)
+                showError(scriptPath)
               }
             } catch (error) {
-              showError(update.path, error)
+              showError(scriptPath, error)
             }
           } else if (
             update.kind === 'model' ||

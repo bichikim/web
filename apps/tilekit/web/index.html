@@ -11,10 +11,11 @@
     </script>
   </head>
   <body
-    data-view="game"
-    class="group data-[view=game]:m-0 data-[view=game]:overflow-hidden data-[view=game]:bg-[#101e19] data-[view=game]:font-sans"
+    data-view="title"
+    class="group data-[view=title]:m-0 data-[view=title]:bg-[#101e19] data-[view=title]:font-sans data-[view=game]:m-0 data-[view=game]:overflow-hidden data-[view=game]:bg-[#101e19] data-[view=game]:font-sans"
   >
-    <main>
+    <div id="town-title-root"></div>
+    <main id="play-view" hidden>
       <header id="example-header" class="group-data-[view=game]:hidden">
         <div class="flex flex-wrap items-baseline gap-x-5">
           <h1>Tilekit 예제</h1>
@@ -36,6 +37,7 @@
           <a id="mesh-example" href="?example=mesh">메시 애니메이션</a>
           <a id="voxel-example" href="?example=voxel">조명·복셀</a>
           <a id="terrain-example" href="?example=terrain">해안·언덕</a>
+          <a id="save-example" href="?example=save">저장·불러오기</a>
         </nav>
         <p id="example-help"></p>
       </header>
@@ -85,10 +87,13 @@
           </div>
         </header>
 
+        <div id="minimap-root" class="group-data-[view=examples]:hidden"></div>
+        <div id="hud-root"></div>
+
         <p
           id="error"
           role="alert"
-          class="group-data-[view=game]:absolute group-data-[view=game]:inset-x-4 group-data-[view=game]:top-18 group-data-[view=game]:mx-auto group-data-[view=game]:max-w-md group-data-[view=game]:rounded-xl group-data-[view=game]:bg-[#50251d] group-data-[view=game]:p-3 group-data-[view=game]:text-[#fff7e6]"
+          class="max-h-[60dvh] overflow-auto whitespace-pre-line break-anywhere group-data-[view=game]:absolute group-data-[view=game]:inset-x-4 group-data-[view=game]:top-18 group-data-[view=game]:mx-auto group-data-[view=game]:max-w-md group-data-[view=game]:rounded-xl group-data-[view=game]:bg-[#50251d] group-data-[view=game]:p-3 group-data-[view=game]:text-[#fff7e6]"
           hidden
         ></p>
         <div
@@ -165,6 +170,18 @@
       class="fixed inset-auto right-[max(1rem,env(safe-area-inset-right))] top-[calc(max(1rem,env(safe-area-inset-top))+3.5rem)] m-0 box-border w-[min(22rem,calc(100%-2rem))] max-h-[calc(100dvh-6rem)] overflow-auto rounded-xl border border-[#53675c] bg-[#172820] p-4 text-[#fff7e6] shadow-xl"
     >
       <div id="sun-time-root"></div>
+      <label class="mb-1 flex min-h-10 items-center justify-between gap-3 text-sm">
+        안티앨리어싱
+        <select
+          id="anti-aliasing"
+          class="rounded-md border border-[#53675c] bg-[#21372e] px-2 py-1.5 text-[#fff7e6] disabled:opacity-60"
+          disabled
+        ></select>
+      </label>
+      <label class="mb-3 flex min-h-10 items-center gap-2 text-sm">
+        <input id="render-shadows" type="checkbox" checked />
+        그림자 표시
+      </label>
       <div id="preview-tools-root"></div>
     </div>
     <div id="game-screen-root"></div>

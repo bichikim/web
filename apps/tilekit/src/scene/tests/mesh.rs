@@ -81,7 +81,7 @@ fn managed_mesh_is_recreated_when_its_block_is_replaced_in_the_same_flush() {
             .unwrap();
     let mut initial = script.start_layout().unwrap();
     initial.scenes = script.scene_snapshot().scenes;
-    let mesh_id = initial.nodes.as_ref().unwrap()[0].id;
+    let mesh_id = initial.nodes.iter().next().unwrap().id;
     let mut app = App::new();
     app.add_plugins(TransformPlugin)
         .insert_resource(Assets::<Mesh>::default())
@@ -188,7 +188,9 @@ fn nested_mesh_tweens_keep_entities_bounded_through_completion() {
             script.tick_tweens(1. / 64.).unwrap();
             assert!(script.has_pending_frame());
             let changes = script.flush_frame().unwrap();
-            assert_eq!(changes.nodes.as_ref().unwrap().len(), count);
+            assert!(
+                matches!(&changes.nodes, NodeChanges::Update(updates) if updates.len() == count)
+            );
             apply_changes(app.world_mut(), changes).unwrap();
             app.update();
             assert_eq!(app.world().entities().count_spawned(), entities);
@@ -310,13 +312,7 @@ fn every_child_mesh_routes_to_its_block_and_the_animation_keeps_scene_identity()
     let mut initial = script.start_layout().unwrap();
     assert!(initial.spawns[0].definition.model.is_none());
     initial.scenes = script.scene_snapshot().scenes;
-    let handles = initial
-        .nodes
-        .as_ref()
-        .unwrap()
-        .iter()
-        .map(|node| node.id)
-        .collect::<Vec<_>>();
+    let handles = initial.nodes.iter().map(|node| node.id).collect::<Vec<_>>();
     let script = std::rc::Rc::new(std::cell::RefCell::new(script));
     let mut app = App::new();
     app.add_plugins(TransformPlugin)

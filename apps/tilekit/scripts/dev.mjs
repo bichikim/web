@@ -18,6 +18,7 @@ import {dirname, extname, join, resolve, sep} from 'node:path'
 import {pipeline} from 'node:stream/promises'
 import {fileURLToPath} from 'node:url'
 import {promisify} from 'node:util'
+import {syncLuauAssets} from './luau-assets.mjs'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const dist = resolve(root, 'dist')
@@ -153,9 +154,6 @@ async function readIfPresent(file) {
 }
 
 function assetKind(path) {
-  if (path.endsWith('.luau')) {
-    return 'script'
-  }
   if (path.startsWith('assets/sounds/')) {
     return 'sound'
   }
@@ -273,9 +271,7 @@ async function publishChanges(paths) {
   const engineChanged = paths.some((path) => path.startsWith('src/') || engineSources.has(path))
   const webChanged = paths.some((path) => path.startsWith('web/') || webSources.has(path))
   const files = paths.filter((path) =>
-    /^assets\/(?:[^/]+\.luau|(?:models|sounds)\/.+\.(?:glb|png|jpeg|jpg|webp|wav|mp3|ogg))$/u.test(
-      path,
-    ),
+    /^assets\/(?:models|sounds)\/.+\.(?:glb|png|jpeg|jpg|webp|wav|mp3|ogg)$/u.test(path),
   )
   const copied = await Promise.all(
     files.map(async (path) => {
@@ -288,13 +284,17 @@ async function publishChanges(paths) {
     }),
   )
   for (const update of copied) {
-    if (update && update.kind !== 'script') {
+    if (update) {
       publish(update)
     }
   }
   if (paths.some((path) => path.startsWith('assets/voxel/') || voxelSources.has(path))) {
     await bake().catch((error) => report(error, 'bake'))
   }
+  const scriptsChanged = paths.some(
+    (path) => path.startsWith('assets/') && (path.endsWith('.luau') || extname(path) === ''),
+  )
+  const scripts = scriptsChanged ? await syncLuauAssets() : []
   if (engineChanged || webChanged) {
     try {
       if (engineChanged) {
@@ -309,10 +309,8 @@ async function publishChanges(paths) {
       report(error, 'build')
     }
   }
-  for (const update of copied) {
-    if (update?.kind === 'script') {
-      publish(update)
-    }
+  if (scripts.length > 0) {
+    publish({kind: 'scripts', paths: scripts})
   }
 }
 
