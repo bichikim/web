@@ -66,29 +66,29 @@ export const useWorkspaceChanges = (props: UseWorkspaceChangesProps) => {
       setSnapshot(EMPTY)
     }),
   )
-  createEffect(
-    on([session, props.revision, visible], ([current, , shown]) => {
-      const read = props.port.readChanges
-      if (current === undefined || read === undefined) {
+  const requestRefresh = (): void => {
+    const current = session()
+    const read = props.port.readChanges
+    if (current === undefined || read === undefined) {
+      cancel()
+      setSnapshot(EMPTY)
+      return
+    }
+    if (!visible()) {
+      if (active !== null && active.session !== current) {
         cancel()
-        setSnapshot(EMPTY)
-        return
       }
-      if (!shown) {
-        if (active !== null && active.session !== current) {
-          cancel()
-        }
-        return
-      }
-      if (active?.session === current) {
-        active.changed = true
-      } else {
-        const job = {changed: false, session: current}
-        active = job
-        refresh(job, read).catch(props.onError)
-      }
-    }),
-  )
+      return
+    }
+    if (active?.session === current) {
+      active.changed = true
+    } else {
+      const job = {changed: false, session: current}
+      active = job
+      refresh(job, read).catch(props.onError)
+    }
+  }
+  createEffect(on([session, props.revision, visible], requestRefresh))
   const files = createMemo<readonly ChangedFile[]>(() => {
     if (!snapshot().available) {
       return []
@@ -105,5 +105,7 @@ export const useWorkspaceChanges = (props: UseWorkspaceChangesProps) => {
     available: () => snapshot().available,
     base: () => snapshot().base,
     files,
+    pending: listing.pending,
+    refresh: requestRefresh,
   }
 }

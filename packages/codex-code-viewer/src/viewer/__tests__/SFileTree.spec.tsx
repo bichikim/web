@@ -27,26 +27,14 @@ const createPort = (): ViewerPort => ({
   context: vi.fn(),
   start: vi.fn().mockResolvedValue(() => {}),
 })
-const originalPopover = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'showPopover')
 const originalScroll = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'scrollIntoView')
 const scrollIntoView = vi.fn()
-beforeEach(() =>
-  Object.defineProperty(HTMLElement.prototype, 'showPopover', {
-    configurable: true,
-    value: vi.fn(),
-  }),
-)
 afterEach(() => {
   cleanup()
   if (originalScroll === undefined) {
     Reflect.deleteProperty(HTMLElement.prototype, 'scrollIntoView')
   } else {
     Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', originalScroll)
-  }
-  if (originalPopover === undefined) {
-    Reflect.deleteProperty(HTMLElement.prototype, 'showPopover')
-  } else {
-    Object.defineProperty(HTMLElement.prototype, 'showPopover', originalPopover)
   }
 })
 
@@ -238,6 +226,13 @@ describe('SFileTree', () => {
     )
   })
 
+  it('should disable the file view selector when Git is unavailable', () => {
+    render(() => (
+      <SFileTree port={createPort()} session={session} visible changesAvailable={false} />
+    ))
+    expect(screen.getByRole('combobox', {name: '파일 보기'})).toBeDisabled()
+  })
+
   it('should preserve scroll when folders toggle and the filter changes after revealing the file', async () => {
     recordScroll()
     render(() => <SFileTree port={createPort()} session={session} visible />)
@@ -300,82 +295,102 @@ describe('SFileTree', () => {
     expect(screen.getByRole('treeitem', {name: 'main.ts'}).tabIndex).toBe(0)
   })
 
-  it.each([
-    ['editor.tsx', '/project/src/editor.tsx'],
-    ['src', '/project/src'],
-  ])('should copy the absolute path for %s without opening or toggling it', async (name, path) => {
-    const copy = vi.fn()
-    const open = vi.fn()
-    const share = vi.fn()
-    render(() => (
-      <SFileTree
-        port={createPort()}
-        session={session}
-        visible
-        onCopy={copy}
-        onOpen={open}
-        onShare={share}
-      />
-    ))
-    const item = await screen.findByRole('treeitem', {name})
-    const expanded = item.getAttribute('aria-expanded')
-    fireEvent.contextMenu(item)
-    fireEvent.click(screen.getByRole('menuitem', {name: /^경로 복사/u}))
-    expect(copy).toHaveBeenCalledWith(path)
-    expect(open).not.toHaveBeenCalled()
-    expect(share).not.toHaveBeenCalled()
-    expect(item.getAttribute('aria-expanded')).toBe(expanded)
-    expect(screen.queryByRole('menu')).toBeNull()
-    expect(document.activeElement).toBe(item)
-  })
+  describe('context menu', () => {
+    const originalPopover = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'showPopover')
+    beforeEach(() => {
+      Object.defineProperty(HTMLElement.prototype, 'showPopover', {
+        configurable: true,
+        value: vi.fn(),
+      })
+    })
+    afterEach(() => {
+      if (originalPopover === undefined) {
+        Reflect.deleteProperty(HTMLElement.prototype, 'showPopover')
+      } else {
+        Object.defineProperty(HTMLElement.prototype, 'showPopover', originalPopover)
+      }
+    })
 
-  it.each([
-    ['file', 'editor.tsx', 'src/editor.tsx'],
-    ['directory', 'src', 'src'],
-    ['file', 'README.md', 'README.md'],
-  ])('should add the %s path for %s without opening or toggling it', async (kind, name, path) => {
-    const open = vi.fn()
-    const share = vi.fn()
-    render(() => (
-      <SFileTree port={createPort()} session={session} visible onOpen={open} onShare={share} />
-    ))
-    const item = await screen.findByRole('treeitem', {name})
-    const expanded = item.getAttribute('aria-expanded')
-    fireEvent.contextMenu(item, {clientX: 100, clientY: 200})
-    const action = screen.getByRole('menuitem', {name: '채팅창에 추가'})
-    expect(document.activeElement).toBe(screen.getByRole('menuitem', {name: /^복사/u}))
-    fireEvent.click(action)
-    expect(share).toHaveBeenCalledWith({kind, path: `/project/${path}`})
-    expect(open).not.toHaveBeenCalled()
-    expect(item.getAttribute('aria-expanded')).toBe(expanded)
-    expect(screen.getByRole('treeitem', {name: 'main.ts'}).getAttribute('aria-selected')).toBe(
-      'true',
+    it.each([
+      ['editor.tsx', '/project/src/editor.tsx'],
+      ['src', '/project/src'],
+    ])(
+      'should copy the absolute path for %s without opening or toggling it',
+      async (name, path) => {
+        const copy = vi.fn()
+        const open = vi.fn()
+        const share = vi.fn()
+        render(() => (
+          <SFileTree
+            port={createPort()}
+            session={session}
+            visible
+            onCopy={copy}
+            onOpen={open}
+            onShare={share}
+          />
+        ))
+        const item = await screen.findByRole('treeitem', {name})
+        const expanded = item.getAttribute('aria-expanded')
+        fireEvent.contextMenu(item)
+        fireEvent.click(screen.getByRole('menuitem', {name: /^경로 복사/u}))
+        expect(copy).toHaveBeenCalledWith(path)
+        expect(open).not.toHaveBeenCalled()
+        expect(share).not.toHaveBeenCalled()
+        expect(item.getAttribute('aria-expanded')).toBe(expanded)
+        expect(screen.queryByRole('menu')).toBeNull()
+        expect(document.activeElement).toBe(item)
+      },
     )
-    expect(screen.queryByRole('menu')).toBeNull()
-    expect(document.activeElement).toBe(item)
-  })
 
-  it('should open the folder menu with Shift+F10 and restore row focus on Escape', async () => {
-    render(() => <SFileTree port={createPort()} session={session} visible onShare={vi.fn()} />)
-    const item = await screen.findByRole('treeitem', {name: 'src'})
-    fireEvent.keyDown(item, {key: 'F10', shiftKey: true})
-    const action = screen.getByRole('menuitem', {name: '채팅창에 추가'})
-    fireEvent.keyDown(action, {key: 'Escape'})
-    expect(screen.queryByRole('menu')).toBeNull()
-    expect(document.activeElement).toBe(item)
-    expect(item.getAttribute('aria-expanded')).toBe('true')
-  })
+    it.each([
+      ['file', 'editor.tsx', 'src/editor.tsx'],
+      ['directory', 'src', 'src'],
+      ['file', 'README.md', 'README.md'],
+    ])('should add the %s path for %s without opening or toggling it', async (kind, name, path) => {
+      const open = vi.fn()
+      const share = vi.fn()
+      render(() => (
+        <SFileTree port={createPort()} session={session} visible onOpen={open} onShare={share} />
+      ))
+      const item = await screen.findByRole('treeitem', {name})
+      const expanded = item.getAttribute('aria-expanded')
+      fireEvent.contextMenu(item, {clientX: 100, clientY: 200})
+      const action = screen.getByRole('menuitem', {name: '채팅창에 추가'})
+      expect(document.activeElement).toBe(screen.getByRole('menuitem', {name: /^복사/u}))
+      fireEvent.click(action)
+      expect(share).toHaveBeenCalledWith({kind, path: `/project/${path}`})
+      expect(open).not.toHaveBeenCalled()
+      expect(item.getAttribute('aria-expanded')).toBe(expanded)
+      expect(screen.getByRole('treeitem', {name: 'main.ts'}).getAttribute('aria-selected')).toBe(
+        'true',
+      )
+      expect(screen.queryByRole('menu')).toBeNull()
+      expect(document.activeElement).toBe(item)
+    })
 
-  it('should close the tree menu when the workspace changes', async () => {
-    const [current, setCurrent] = createSignal(session)
-    const share = vi.fn()
-    render(() => <SFileTree port={createPort()} session={current()} visible onShare={share} />)
-    const item = await screen.findByRole('treeitem', {name: 'src'})
-    fireEvent.contextMenu(item)
-    expect(screen.getByRole('menu')).toBeDefined()
-    setCurrent({...session, session: 'other', workspace: '/other'})
-    expect(screen.queryByRole('menu')).toBeNull()
-    expect(share).not.toHaveBeenCalled()
+    it('should open the folder menu with Shift+F10 and restore row focus on Escape', async () => {
+      render(() => <SFileTree port={createPort()} session={session} visible onShare={vi.fn()} />)
+      const item = await screen.findByRole('treeitem', {name: 'src'})
+      fireEvent.keyDown(item, {key: 'F10', shiftKey: true})
+      const action = screen.getByRole('menuitem', {name: '채팅창에 추가'})
+      fireEvent.keyDown(action, {key: 'Escape'})
+      expect(screen.queryByRole('menu')).toBeNull()
+      expect(document.activeElement).toBe(item)
+      expect(item.getAttribute('aria-expanded')).toBe('true')
+    })
+
+    it('should close the tree menu when the workspace changes', async () => {
+      const [current, setCurrent] = createSignal(session)
+      const share = vi.fn()
+      render(() => <SFileTree port={createPort()} session={current()} visible onShare={share} />)
+      const item = await screen.findByRole('treeitem', {name: 'src'})
+      fireEvent.contextMenu(item)
+      expect(screen.getByRole('menu')).toBeDefined()
+      setCurrent({...session, session: 'other', workspace: '/other'})
+      expect(screen.queryByRole('menu')).toBeNull()
+      expect(share).not.toHaveBeenCalled()
+    })
   })
 
   it('should open current ancestors, select the current file, and filter without losing input focus', async () => {

@@ -68,7 +68,7 @@
 
 8개 정의 사례도 보완 TS7의 정확한 원본 위치가 맞았다. 결과 수만 같은 .d.ts 목적지 차이는 성공으로 취급하지 않았다. 단위 테스트 7개는 별칭 후보 판독과 선언 소유자 구분을 검증했다. [Wallaby 실행 결과](results/2026-10-14/linking/units.txt).
 
-이전 실험의 package-source 기대 8개 중 `packages/core/dist/index.d.ts` 재내보내기 1개는 [isBrowsablePath](../../src/server/is-browsable-path.ts)가 제외하는 경로였다. 이번에는 생성 시 같은 범위 계약을 적용해 기대값을 7개로 정정했다. 기존 구현을 고쳐 8개를 찾게 한 것이 아니며 이전 원시 자료는 변경하지 않았다.
+이전 실험의 package-source 기대 8개 중 `packages/core/dist/index.d.ts` 재내보내기 1개는 [isBrowsablePath](../../src/shared/is-browsable-path.ts)가 제외하는 경로였다. 이번에는 생성 시 같은 범위 계약을 적용해 기대값을 7개로 정정했다. 기존 구현을 고쳐 8개를 찾게 한 것이 아니며 이전 원시 자료는 변경하지 않았다.
 
 새 복합 CommonJS 사례에서 기존 TS6의 추가 1개는 `packages/core/src/entry.ts:1:17`, 조회한 함수 자신의 정의다. 관련 없는 다른 함수·가려진 매개변수·재할당 후 별칭 호출은 두 엔진 모두 추가하지 않았다. 보완 TS7은 자기 정의를 제외해 독립 기대값 17개와 일치한다. 검색 범위 안의 typings/entry.d.ts를 통한 소비자도 별도 조회하여 선언 자체를 사용처에 넣지 않고 소비자 import·호출만 포함함을 확인했다. [추가 범위 조회](results/2026-10-14/linking/scope.txt).
 

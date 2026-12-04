@@ -2,7 +2,7 @@ import {lstat, realpath} from 'node:fs/promises'
 import {relative, resolve, sep} from 'node:path'
 import {failure, type Result, success} from '../../shared/contracts'
 import {isWithin} from '../file-access'
-import {isBrowsablePath} from '../is-browsable-path'
+import {isBrowsablePath} from '../../shared/is-browsable-path'
 import type {EntryPath, ReadEntryProps} from './types'
 
 interface ResolveEntryProps extends ReadEntryProps {
