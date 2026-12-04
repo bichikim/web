@@ -1,5 +1,5 @@
 import {execFile} from 'node:child_process'
-import {chmod, readFile, rename, writeFile} from 'node:fs/promises'
+import {chmod, mkdir, readFile, rename, rm, writeFile} from 'node:fs/promises'
 import {join} from 'node:path'
 import {promisify} from 'node:util'
 import {chromium, webkit} from 'playwright'
@@ -17,8 +17,36 @@ const openFile = async (viewer: ViewerFixture, path: string): Promise<void> => {
     .fill(join(viewer.workspace, path))
   await viewer.app.getByRole('button', {exact: true, name: '파일 열기'}).click()
 }
+const selectFileView = async (app: ViewerFixture['app'], name: string): Promise<void> => {
+  await app.getByRole('combobox', {name: '파일 보기'}).click()
+  await app.getByRole('option', {exact: true, name}).click()
+}
+const initializeGit = async (workspace: string) => {
+  const execute = promisify(execFile)
+  const git = (...arguments_: string[]) =>
+    execute('git', [
+      '-C',
+      workspace,
+      '-c',
+      'user.name=Fixture',
+      '-c',
+      'user.email=fixture@example.invalid',
+      '-c',
+      'core.hooksPath=/dev/null',
+      '-c',
+      'commit.gpgsign=false',
+      ...arguments_,
+    ])
+  await git('init', '-q')
+  await git('add', '.')
+  await git('commit', '-qm', 'Initial files')
+  return git
+}
 
-it('should expand a folder and show a skeleton while the directory response is pending', async () => {
+it.each([
+  {name: 'a response before the delay', slow: false},
+  {name: 'a response after the delay', slow: true},
+])('should expand a folder and delay its skeleton for $name', async ({slow}) => {
   await withViewer({files: {'src/child.txt': 'child file'}}, async ({app, page, url}) => {
     await page.goto(url)
     const tree = app.getByRole('tree', {name: '프로젝트 파일'})
@@ -40,11 +68,35 @@ it('should expand a folder and show a skeleton while the directory response is p
       await browserExpect(label).toHaveCSS('width', '1px')
       await browserExpect(label).toHaveCSS('overflow', 'hidden')
       const skeleton = loading.locator('[aria-hidden="true"]')
-      await browserExpect(skeleton).toBeVisible()
-      await browserExpect(skeleton.locator('span').last()).not.toHaveCSS(
-        'background-color',
-        'rgba(0, 0, 0, 0)',
-      )
+      const reveal = await skeleton.evaluate((element, play) => {
+        const [animation] = element.getAnimations()
+        if (animation === undefined) {
+          return null
+        }
+        animation.pause()
+        const visibility = [0, 250, 499, 500].map((time) => {
+          animation.currentTime = time
+          return getComputedStyle(element).visibility
+        })
+        animation.currentTime = play ? 0 : 499
+        if (play) {
+          animation.play()
+        }
+        return {duration: animation.effect?.getComputedTiming().duration, visibility}
+      }, slow)
+      expect(reveal).toEqual({
+        duration: 500,
+        visibility: ['hidden', 'hidden', 'hidden', 'visible'],
+      })
+      if (slow) {
+        await browserExpect(skeleton).toBeVisible()
+        await browserExpect(skeleton.locator('span').last()).not.toHaveCSS(
+          'background-color',
+          'rgba(0, 0, 0, 0)',
+        )
+      } else {
+        await browserExpect(skeleton).toBeHidden()
+      }
       await browserExpect(tree.getByRole('treeitem', {name: 'child.txt'})).toHaveCount(0)
     } finally {
       release.resolve()
@@ -127,6 +179,7 @@ it('should keep one Git status read active while reopening the file tree', async
       await toggleTree('true')
       expect(calls).toBe(1)
       release.resolve()
+      await selectFileView(app, 'Git 변경 파일만 보기')
       await browserExpect(app.getByRole('treeitem', {name: 'main.txt'})).toHaveAttribute(
         'aria-description',
         '수정된 파일',
@@ -139,35 +192,162 @@ it('should keep one Git status read active while reopening the file tree', async
   })
 })
 
+it('should retain the newest folder scope when an earlier listing starts late', async () => {
+  await withViewer(
+    {files: {'docs/readme.txt': 'docs', 'src/module.txt': 'src'}},
+    async ({app, page, url, workspace}) => {
+      await page.goto(url)
+      const tree = app.getByRole('tree', {name: '프로젝트 파일'})
+      const source = tree.getByRole('treeitem', {name: 'src'})
+      const docs = tree.getByRole('treeitem', {name: 'docs'})
+      await browserExpect(source).toBeVisible()
+      await browserExpect(tree).toHaveAttribute('aria-busy', 'false')
+      const blocked = Promise.withResolvers<void>()
+      const release = Promise.withResolvers<void>()
+      const scopes: string[][] = []
+      await page.route('**/tool', async (route) => {
+        const {name, arguments: input} = route.request().postDataJSON()
+        if (name === 'code.tree' && input.directories?.includes('src')) {
+          if (!input.directories.includes('docs')) {
+            blocked.resolve()
+            await release.promise
+          }
+          scopes.push(input.directories)
+        }
+        await route.continue()
+      })
+      try {
+        await source.click()
+        await blocked.promise
+        await docs.click()
+        await browserExpect(docs).toHaveAttribute('aria-expanded', 'true')
+        await browserExpect(tree).toHaveAttribute('aria-busy', 'true')
+        release.resolve()
+        await browserExpect(tree).toHaveAttribute('aria-busy', 'false')
+        expect(scopes).toEqual([
+          ['', 'src'],
+          ['', 'docs', 'src'],
+        ])
+        await browserExpect(tree.getByRole('treeitem', {name: 'module.txt'})).toBeVisible()
+        await browserExpect(tree.getByRole('treeitem', {name: 'readme.txt'})).toBeVisible()
+
+        await writeFile(join(workspace, 'docs/after.txt'), 'new file in docs')
+        await browserExpect(tree.getByRole('treeitem', {name: 'after.txt'})).toBeVisible()
+      } finally {
+        release.resolve()
+        await page.unrouteAll({behavior: 'wait'})
+      }
+    },
+  )
+})
+
+it('should keep watching files after leaving the change-only view with a delayed stop', async () => {
+  await withViewer({files: {'before.txt': 'before'}}, async ({app, page, url, workspace}) => {
+    await initializeGit(workspace)
+    const stopped = Promise.withResolvers<void>()
+    const release = Promise.withResolvers<void>()
+    const operations: string[] = []
+    let restoring = false
+    await page.route('**/tool', async (route) => {
+      const {name, arguments: input} = route.request().postDataJSON()
+      if (name === 'code.tree' && input.directories?.length === 0) {
+        stopped.resolve()
+        await release.promise
+        operations.push('stop')
+      } else if (name === 'code.tree' && restoring) {
+        operations.push('resume')
+      }
+      await route.continue()
+    })
+    try {
+      await page.goto(url)
+      const tree = app.getByRole('tree', {name: '프로젝트 파일'})
+      await browserExpect(tree.getByRole('treeitem', {name: 'before.txt'})).toBeVisible()
+      await browserExpect(tree).toHaveAttribute('aria-busy', 'false')
+      await selectFileView(app, 'Git 변경 파일만 보기')
+      await stopped.promise
+
+      restoring = true
+      await selectFileView(app, '모두 보기')
+      await browserExpect(tree).toHaveAttribute('aria-busy', 'true')
+      release.resolve()
+      await browserExpect(tree).toHaveAttribute('aria-busy', 'false')
+      expect(operations).toEqual(['stop', 'resume'])
+      await browserExpect(
+        app.getByText('일부 폴더를 읽지 못했습니다.', {exact: false}),
+      ).toHaveCount(0)
+
+      await writeFile(join(workspace, 'after.txt'), 'after')
+      await browserExpect(tree.getByRole('treeitem', {name: 'after.txt'})).toBeVisible()
+    } finally {
+      release.resolve()
+      await page.unrouteAll({behavior: 'wait'})
+    }
+  })
+})
+
+it.each([
+  {scanDisk: true, view: '모든 파일 + 변경 사항'},
+  {scanDisk: false, view: 'Git 변경 파일만 보기'},
+])('should refresh the visible Git statuses in $view', async ({scanDisk, view}) => {
+  await withViewer(
+    {files: {'after.txt': 'after', 'before.txt': 'before'}},
+    async ({app, page, url}) => {
+      let changedPath = 'before.txt'
+      let diskScans = 0
+      await page.route('**/tool', async (route) => {
+        const {name, arguments: input} = route.request().postDataJSON()
+        if (name === 'code.changes' && input.path === undefined) {
+          await route.fulfill({
+            json: {
+              content: [],
+              structuredContent: {
+                available: true,
+                base: 'HEAD',
+                files: [{kind: 'modified', openable: true, path: changedPath}],
+              },
+            },
+          })
+          return
+        }
+        if (name === 'code.tree' && input.directories?.length !== 0) {
+          diskScans += 1
+        }
+        await route.continue()
+      })
+      await page.goto(url)
+      await selectFileView(app, view)
+      const tree = app.getByRole('tree', {name: '프로젝트 파일'})
+      const before = tree.getByRole('treeitem', {name: 'before.txt'})
+      const after = tree.getByRole('treeitem', {name: 'after.txt'})
+      const refresh = app.getByRole('button', {name: '파일 트리 새로고침'})
+      await browserExpect(before).toHaveAttribute('aria-description', '수정된 파일')
+      await browserExpect(tree).toHaveAttribute('aria-busy', 'false')
+
+      diskScans = 0
+      changedPath = 'after.txt'
+      await refresh.click()
+      await browserExpect(after).toHaveAttribute('aria-description', '수정된 파일')
+      await browserExpect(refresh).toBeEnabled()
+      expect(diskScans > 0).toBe(scanDisk)
+    },
+  )
+})
+
 it('should update Git and tree indicators without reading an unrelated open document', async () => {
   await withViewer(
     {files: {'other.txt': 'other document', 'src/main.txt': 'open document'}},
     async (viewer) => {
       const {app, page, url, workspace} = viewer
-      const execute = promisify(execFile)
-      const git = (...arguments_: string[]) =>
-        execute('git', [
-          '-C',
-          workspace,
-          '-c',
-          'user.name=Fixture',
-          '-c',
-          'user.email=fixture@example.invalid',
-          '-c',
-          'core.hooksPath=/dev/null',
-          '-c',
-          'commit.gpgsign=false',
-          ...arguments_,
-        ])
-      await git('init', '-q')
-      await git('add', '.')
-      await git('commit', '-qm', 'Initial files')
+      const git = await initializeGit(workspace)
       await page.goto(url)
       await openFile(viewer, 'src/main.txt')
       await browserExpect(app.getByText('open document', {exact: true})).toBeVisible()
       await browserExpect(app.getByRole('treeitem', {name: 'main.txt'})).toBeVisible()
       const other = app.getByRole('treeitem', {name: 'other.txt'})
       await browserExpect(other).toBeVisible()
+      await selectFileView(app, 'Git 변경 파일만 보기')
+      await browserExpect(other).toHaveCount(0)
       const input = app.getByRole('combobox', {name: '파일 경로 또는 검색어'})
       await input.fill('main')
       const result = app.getByRole('option', {name: 'src/main.txt'})
@@ -209,10 +389,19 @@ it('should update Git and tree indicators without reading an unrelated open docu
 
       await git('add', 'other.txt')
       await git('commit', '-qm', 'Update other file')
-      await browserExpect(other).not.toHaveAttribute('aria-description', '수정된 파일')
+      await browserExpect(other).toHaveCount(0)
       expect(requests).not.toContain('code.tree')
       expect(requests).not.toContain('code.read')
 
+      await input.press('Escape')
+      await browserExpect(result).toHaveCount(0)
+      await selectFileView(app, '모두 보기')
+      await browserExpect(other).toBeVisible()
+      await browserExpect(app.getByRole('tree', {name: '프로젝트 파일'})).toHaveAttribute(
+        'aria-busy',
+        'false',
+      )
+      requests.length = 0
       await writeFile(join(workspace, 'new.txt'), 'new entry')
       await browserExpect(app.getByRole('treeitem', {name: 'new.txt'})).toBeVisible()
       expect(requests).toContain('code.tree')
@@ -227,6 +416,182 @@ it('should update Git and tree indicators without reading an unrelated open docu
     },
   )
 })
+
+it('should offer clean, annotated and changed-only file views', async () => {
+  await withViewer(
+    {files: {'clean.txt': 'clean', 'old/gone.txt': 'removed baseline', 'src/modified.txt': 'old'}},
+    async ({app, page, url, workspace}) => {
+      await initializeGit(workspace)
+      await writeFile(join(workspace, 'added.txt'), 'added')
+      await writeFile(join(workspace, 'src/modified.txt'), 'modified')
+      await rm(join(workspace, 'old'), {recursive: true})
+      await page.setViewportSize({height: 700, width: 760})
+      await page.emulateMedia({reducedMotion: 'reduce'})
+      const scannedDirectories = new Set<string>()
+      page.on('request', (request) => {
+        if (request.method() === 'POST' && request.url() === `${url}tool`) {
+          const {name, arguments: input} = request.postDataJSON()
+          if (name === 'code.tree') {
+            for (const directory of input.directories ?? []) {
+              scannedDirectories.add(directory)
+            }
+          }
+        }
+      })
+      await page.goto(url)
+      const view = app.getByRole('combobox', {name: '파일 보기'})
+      const tree = app.getByRole('tree', {name: '프로젝트 파일'})
+      const source = tree.getByRole('treeitem', {name: 'src'})
+      const history = tree.getByRole('treeitem', {name: 'old'})
+      const deleted = tree.getByRole('treeitem', {name: 'gone.txt'})
+      const clean = tree.getByRole('treeitem', {name: 'clean.txt'})
+      const added = tree.getByText('added.txt', {exact: true})
+      const modified = tree.getByText('modified.txt', {exact: true})
+      const transparent = 'rgba(0, 0, 0, 0)'
+      await browserExpect(view).toBeEnabled()
+      await browserExpect(view).toHaveCSS('background-color', transparent)
+      await view.hover()
+      await browserExpect(app.getByRole('tooltip')).toHaveText('모두 보기')
+      await browserExpect(clean).toBeVisible()
+      await browserExpect(deleted).toHaveCount(0)
+
+      await view.press('ArrowDown')
+      await browserExpect(
+        app.getByRole('option', {name: '모두 보기', selected: true}),
+      ).toBeVisible()
+      await view.press('Escape')
+      await browserExpect(view).toHaveAttribute('aria-expanded', 'false')
+      await browserExpect(view).toBeFocused()
+
+      await view.press('ArrowDown')
+      await browserExpect(app.getByRole('tooltip')).toHaveCount(0)
+      await view.press('ArrowDown')
+      await view.press('Enter')
+      await browserExpect(view).toBeFocused()
+      await page.mouse.move(0, 0)
+      await browserExpect(view).not.toHaveCSS('background-color', transparent)
+      await history.click()
+      await source.click()
+      await browserExpect(deleted).toBeVisible()
+      await browserExpect(tree).toHaveAttribute('aria-busy', 'false')
+      await browserExpect(
+        app.getByText('일부 폴더를 읽지 못했습니다.', {exact: false}),
+      ).toHaveCount(0)
+      expect(scannedDirectories.has('old')).toBe(false)
+      await browserExpect(clean).toBeVisible()
+      await browserExpect(added).toHaveCSS('text-decoration-line', 'underline')
+      await browserExpect(modified).toHaveCSS('text-decoration-line', 'underline')
+      await source.click()
+      await browserExpect(modified).toHaveCount(0)
+      await added.hover()
+      await view.hover()
+      await browserExpect(app.getByRole('tooltip')).toHaveText('모든 파일 + 변경 사항 · HEAD')
+
+      await selectFileView(app, 'Git 변경 파일만 보기')
+      await page.mouse.move(0, 0)
+      await browserExpect(view).not.toHaveCSS('background-color', transparent)
+      await browserExpect(deleted).toBeVisible()
+      await browserExpect(clean).toHaveCount(0)
+      await browserExpect(modified).toBeVisible()
+      await deleted.click({modifiers: ['Meta']})
+      await app.getByRole('button', {name: '삭제된 내용 펼치기'}).click()
+      await browserExpect(app.getByRole('table', {name: '변경 내용 비교'})).toContainText(
+        'removed baseline',
+      )
+      await browserExpect(deleted).toHaveAttribute('aria-selected', 'true')
+      await app.getByRole('button', {exact: true, name: '닫기'}).click()
+      await browserExpect(deleted).toHaveAttribute('aria-selected', 'false')
+
+      await selectFileView(app, '모두 보기')
+      await browserExpect(view).toBeFocused()
+      await page.mouse.move(0, 0)
+      await browserExpect(view).toHaveCSS('background-color', transparent)
+      await browserExpect(clean).toBeVisible()
+      await browserExpect(history).toHaveCount(0)
+      await browserExpect(deleted).toHaveCount(0)
+      await browserExpect(added).toHaveCSS('text-decoration-line', 'none')
+      await browserExpect(source).toHaveAttribute('aria-expanded', 'false')
+      await browserExpect(modified).toHaveCount(0)
+      await source.click()
+      await browserExpect(modified).toHaveCSS('text-decoration-line', 'none')
+
+      await selectFileView(app, '모든 파일 + 변경 사항')
+      await browserExpect(history).toHaveAttribute('aria-expanded', 'true')
+      await mkdir(join(workspace, 'old'))
+      await writeFile(join(workspace, 'old/current.txt'), 'restored folder')
+      await browserExpect(tree.getByRole('treeitem', {name: 'current.txt'})).toBeVisible()
+      expect(scannedDirectories.has('old')).toBe(true)
+    },
+  )
+})
+
+it.each(['clean.txt', 'nested/clean.txt'])(
+  'should reveal an unchanged open file from the change-only view (%s)',
+  async (cleanPath) => {
+    await withViewer(
+      {
+        files: {
+          [cleanPath]: 'clean document',
+          'dist/hidden.txt': 'hidden document',
+          'modified.txt': 'modified document',
+        },
+      },
+      async (viewer) => {
+        const {app, page, url} = viewer
+        await page.route('**/tool', async (route) => {
+          const request = route.request().postDataJSON()
+          if (request.name !== 'code.changes' || request.arguments.path !== undefined) {
+            await route.continue()
+            return
+          }
+          await route.fulfill({
+            json: {
+              content: [],
+              structuredContent: {
+                available: true,
+                base: 'HEAD',
+                files: [{kind: 'modified', openable: true, path: 'modified.txt'}],
+              },
+            },
+          })
+        })
+        await page.goto(url)
+        const tree = app.getByRole('tree', {name: '프로젝트 파일'})
+        const clean = tree.getByRole('treeitem', {name: 'clean.txt'})
+        const reveal = app.getByRole('button', {name: '현재 파일 위치로 이동'})
+        await browserExpect(
+          tree.getByRole('treeitem', {name: cleanPath.split('/')[0]}),
+        ).toBeVisible()
+        await selectFileView(app, 'Git 변경 파일만 보기')
+        await openFile(viewer, cleanPath)
+        await browserExpect(app.getByText('clean document', {exact: true})).toBeVisible()
+        await browserExpect(clean).toHaveCount(0)
+        await browserExpect(reveal).toBeEnabled()
+        await reveal.click()
+        await browserExpect(clean).toBeVisible()
+        await browserExpect(clean).toHaveAttribute('aria-selected', 'true')
+        await browserExpect(tree.getByText('modified.txt', {exact: true})).toHaveCSS(
+          'text-decoration-line',
+          'underline',
+        )
+
+        await openFile(viewer, 'modified.txt')
+        await browserExpect(app.getByText('modified document', {exact: true})).toBeVisible()
+        await selectFileView(app, 'Git 변경 파일만 보기')
+        await reveal.click()
+        await browserExpect(clean).toHaveCount(0)
+        await browserExpect(tree.getByRole('treeitem', {name: 'modified.txt'})).toHaveAttribute(
+          'aria-selected',
+          'true',
+        )
+
+        await openFile(viewer, 'dist/hidden.txt')
+        await browserExpect(app.getByText('hidden document', {exact: true})).toBeVisible()
+        await browserExpect(reveal).toBeDisabled()
+      },
+    )
+  },
+)
 
 it('should refresh an opened file when the typed path differs in case', async ({skip}) => {
   let acceptsAlias = true
@@ -249,6 +614,26 @@ it('should refresh an opened file when the typed path differs in case', async ({
   if (!acceptsAlias) {
     skip('Requires a case-insensitive workspace filesystem')
   }
+})
+
+it('should keep the workspace root visible when opening a file after the tree loads', async () => {
+  await withViewer(
+    {files: {'main.txt': 'main document', 'neighbor.txt': 'neighbor document'}},
+    async (viewer) => {
+      const {app, page, url} = viewer
+      await page.goto(url)
+      const tree = app.getByRole('tree', {name: '프로젝트 파일'})
+      const main = tree.getByRole('treeitem', {name: 'main.txt'})
+      const neighbor = tree.getByRole('treeitem', {name: 'neighbor.txt'})
+      await browserExpect(neighbor).toBeVisible()
+      await browserExpect(tree).toHaveAttribute('aria-busy', 'false')
+
+      await openFile(viewer, 'main.txt')
+      await browserExpect(app.getByText('main document', {exact: true})).toBeVisible()
+      await browserExpect(main).toHaveAttribute('aria-selected', 'true')
+      await browserExpect(neighbor).toBeVisible()
+    },
+  )
 })
 
 it.each(engines)(
@@ -289,6 +674,49 @@ it.each(engines)(
     )
   },
 )
+
+it('should keep the latest search results when an earlier query starts late', async () => {
+  await withViewer(
+    {files: {'first.txt': 'first file', 'second.txt': 'second file'}},
+    async (viewer) => {
+      const {app, page, url} = viewer
+      await page.goto(url)
+      const input = app.getByRole('combobox', {name: '파일 경로 또는 검색어'})
+      const search = app.getByRole('button', {exact: true, name: '검색'})
+      const list = app.getByRole('listbox', {name: '파일 검색 결과'})
+      const blocked = Promise.withResolvers<void>()
+      const release = Promise.withResolvers<void>()
+      const queries: string[] = []
+      await page.route('**/tool', async (route) => {
+        const {name, arguments: request} = route.request().postDataJSON()
+        if (name === 'code.list' && (request.query === 'first' || request.query === 'second')) {
+          if (request.query === 'first') {
+            blocked.resolve()
+            await release.promise
+          }
+          queries.push(request.query)
+        }
+        await route.continue()
+      })
+      try {
+        await browserExpect(search).toBeEnabled()
+        await input.fill('first')
+        await blocked.promise
+        await input.fill('second')
+        await browserExpect(app.getByText('파일을 찾는 중…', {exact: true})).toBeVisible()
+        release.resolve()
+        await browserExpect(list.getByRole('option', {name: 'second.txt'})).toBeVisible()
+        expect(queries).toEqual(['first', 'second'])
+        await browserExpect(list.getByRole('option', {name: 'first.txt'})).toHaveCount(0)
+        await browserExpect(search).toBeEnabled()
+        await browserExpect(input).toBeFocused()
+      } finally {
+        release.resolve()
+        await page.unrouteAll({behavior: 'wait'})
+      }
+    },
+  )
+})
 
 it('should let a search result open while the current file is refreshing', async () => {
   await withViewer(

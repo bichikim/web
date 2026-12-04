@@ -1,6 +1,6 @@
 /** @vitest-environment jsdom */
 import {cleanup, fireEvent, render, screen, waitFor, within} from '@solidjs/testing-library'
-import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
+import {afterEach, beforeEach, describe, expect, it, onTestFinished, vi} from 'vitest'
 import type {ViewerConnection} from '../../shared/contracts'
 import type {ViewerPort} from '../types'
 import {SFileTree} from '../SFileTree'
@@ -56,42 +56,52 @@ const createPort = (): ViewerPort => {
     start: vi.fn().mockResolvedValue(() => {}),
   }
 }
-const originals = new Map([
-  ['showPopover', Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'showPopover')],
-  ['showModal', Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, 'showModal')],
-  ['close', Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, 'close')],
-])
 beforeEach(() => {
+  const original = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'showPopover')
   Object.defineProperty(HTMLElement.prototype, 'showPopover', {configurable: true, value: vi.fn()})
-  Object.defineProperty(HTMLDialogElement.prototype, 'showModal', {
+  return () => {
+    if (original === undefined) {
+      Reflect.deleteProperty(HTMLElement.prototype, 'showPopover')
+    } else {
+      Object.defineProperty(HTMLElement.prototype, 'showPopover', original)
+    }
+  }
+})
+afterEach(cleanup)
+
+const stubDialogs = (): void => {
+  const prototype = HTMLDialogElement.prototype
+  const originals = ['showModal', 'close'].map(
+    (name) => [name, Object.getOwnPropertyDescriptor(prototype, name)] as const,
+  )
+  onTestFinished(() => {
+    for (const [name, descriptor] of originals) {
+      if (descriptor === undefined) {
+        Reflect.deleteProperty(prototype, name)
+      } else {
+        Object.defineProperty(prototype, name, descriptor)
+      }
+    }
+  })
+  Object.defineProperty(prototype, 'showModal', {
     configurable: true,
     value(this: HTMLDialogElement) {
       this.open = true
     },
   })
-  Object.defineProperty(HTMLDialogElement.prototype, 'close', {
+  Object.defineProperty(prototype, 'close', {
     configurable: true,
     value(this: HTMLDialogElement) {
       this.open = false
       this.dispatchEvent(new Event('close'))
     },
   })
-})
-afterEach(() => {
-  cleanup()
-  for (const [name, descriptor] of originals) {
-    const prototype = name === 'showPopover' ? HTMLElement.prototype : HTMLDialogElement.prototype
-    if (descriptor === undefined) {
-      Reflect.deleteProperty(prototype, name)
-    } else {
-      Object.defineProperty(prototype, name, descriptor)
-    }
-  }
-})
+}
 const menu = (name: string) => fireEvent.contextMenu(screen.getByRole('treeitem', {name}))
 
 describe('SFileTree file operations', () => {
   it('should rename through the context menu and reveal the renamed entry', async () => {
+    stubDialogs()
     const port = createPort()
     const changed = vi.fn().mockResolvedValue(undefined)
     render(() => <SFileTree port={port} session={session} visible onMutation={changed} />)
@@ -121,6 +131,7 @@ describe('SFileTree file operations', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
   })
   it('should cancel renaming without changing the entry', async () => {
+    stubDialogs()
     const port = createPort()
     render(() => <SFileTree port={port} session={session} visible />)
     await screen.findByRole('treeitem', {name: 'main.ts'})
@@ -132,6 +143,7 @@ describe('SFileTree file operations', () => {
     expect(port.call).not.toHaveBeenCalledWith('code.rename', expect.anything())
   })
   it('should copy an entry through its context menu and paste into a closed folder', async () => {
+    stubDialogs()
     const port = createPort()
     const changed = vi.fn().mockResolvedValue(undefined)
     render(() => <SFileTree port={port} session={session} visible onMutation={changed} />)
@@ -187,6 +199,7 @@ describe('SFileTree file operations', () => {
     expect(screen.queryByRole('button', {name: '알림 닫기'})).toBeNull()
   })
   it('should cut and paste with keyboard shortcuts and consume the clipboard after the move', async () => {
+    stubDialogs()
     const port = createPort()
     render(() => <SFileTree port={port} session={session} visible />)
     const source = await screen.findByRole('treeitem', {name: 'main.ts'})
@@ -207,6 +220,7 @@ describe('SFileTree file operations', () => {
     })
   })
   it('should require explicit confirmation and allow cancel before deleting and refreshing the tree', async () => {
+    stubDialogs()
     const port = createPort()
     const changed = vi.fn().mockResolvedValue(undefined)
     render(() => <SFileTree port={port} session={session} visible onMutation={changed} />)

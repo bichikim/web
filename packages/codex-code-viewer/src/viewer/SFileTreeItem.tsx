@@ -129,7 +129,10 @@ export const SFileTreeItem = (props: SFileTreeItemProps) => {
           >
             <Show when={status() === 'loading'} fallback={t('빈 폴더')}>
               <span class="sr-only">{t('불러오는 중…')}</span>
-              <span aria-hidden="true" class="flex min-w-0 items-center gap-2">
+              <span
+                aria-hidden="true"
+                class="flex min-w-0 animate-folder-skeleton items-center gap-2"
+              >
                 <span class="h-4 w-4 shrink-0 rounded bg-divider" />
                 <span class="h-2.5 w-20 rounded bg-divider" />
               </span>

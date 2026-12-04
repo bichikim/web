@@ -8,6 +8,8 @@ import {type BoundedCache, createBoundedCache} from '../shared/create-bounded-ca
 import type {ChangedFile} from '../shared/change-contracts'
 import {mergeChangedTree} from './file-tree/merge-changed-tree'
 import {useFolderRows} from './file-tree/use-folder-rows'
+import {isBrowsablePath} from '../shared/is-browsable-path'
+import {isAbsolutePath} from './is-absolute-path'
 
 interface UseFileTreeProps {
   documentPath?: Accessor<string | undefined>
@@ -29,6 +31,19 @@ const parents = (path: string): string[] =>
 
 const documentPath = (session: ViewerConnection | null): string =>
   session !== null && 'document' in session ? session.document.location.path : ''
+
+const canRevealPath = (
+  path: string,
+  listing: Pick<ReturnType<typeof useTreeListing>, 'node'>,
+  props: UseFileTreeProps,
+): boolean =>
+  listing.node(path)?.kind === 'file' ||
+  (props.changes?.().some((file) => file.path === path) ?? false) ||
+  (props.changedOnly?.() === true &&
+    path !== '' &&
+    path === documentPath(props.session()) &&
+    !isAbsolutePath(path) &&
+    isBrowsablePath(path))
 
 const restoreExpansion = (
   session: ViewerConnection | null,
@@ -119,13 +134,18 @@ export const useFileTree = (props: UseFileTreeProps) => {
     session: sessionId,
     visible: createMemo(() => props.visible() && props.changedOnly?.() !== true),
   })
-  const roots = createMemo(() =>
-    mergeChangedTree(
-      listing.tree(),
-      props.changes?.() ?? [],
-      props.changedOnly?.() === true,
-      query(),
-    ),
+  const roots = createMemo(
+    () => {
+      const nodes = listing.tree()
+      const changes = props.changes?.() ?? []
+      const changedOnly = props.changedOnly?.() === true
+      return changedOnly || changes.length > 0
+        ? mergeChangedTree(nodes, changes, changedOnly, query())
+        : nodes
+    },
+    undefined,
+    // The streaming tree can update a nested folder without replacing its root array.
+    {equals: false},
   )
   const isExpanded = (path: string): boolean =>
     browsing() ? expanded().has(path) : !collapsed().has(path)
@@ -137,14 +157,12 @@ export const useFileTree = (props: UseFileTreeProps) => {
   const activePath = createMemo(() =>
     visibleSelection({current: currentPath(), focused: focused(), paths: paths()}),
   )
+  const canReveal = createMemo(() => canRevealPath(currentPath(), listing, props))
   const expand = (paths: readonly string[]): void => {
     const previous = expanded()
-    if (paths.every((path) => previous.has(path))) {
-      return
+    if (paths.some((path) => !previous.has(path))) {
+      persist(setExpanded(new Set([...previous, ...paths])))
     }
-    const next = new Set([...previous, ...paths])
-    setExpanded(next)
-    persist(next)
   }
   const persist = createExpansionWriter({...props, cache: local, report: props.onError})
   createEffect(
@@ -195,7 +213,7 @@ export const useFileTree = (props: UseFileTreeProps) => {
     return true
   }
   const reveal = (path = currentPath()): void => {
-    if (listing.node(path) === undefined) {
+    if (path === currentPath() ? !canReveal() : listing.node(path) === undefined) {
       return
     }
     batch(() => {
@@ -207,7 +225,7 @@ export const useFileTree = (props: UseFileTreeProps) => {
   return {
     activate,
     activePath,
-    canReveal: createMemo(() => listing.node(currentPath())?.kind === 'file'),
+    canReveal,
     change,
     currentPath,
     focus: setFocused,

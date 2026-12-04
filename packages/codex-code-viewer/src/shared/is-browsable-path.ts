@@ -1,4 +1,4 @@
-import {HIDDEN_TEXT_FILES} from '../shared/file-formats'
+import {HIDDEN_TEXT_FILES} from './file-formats'
 
 const IGNORED = new Set([
   'node_modules',

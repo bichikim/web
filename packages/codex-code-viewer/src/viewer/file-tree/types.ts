@@ -13,3 +13,5 @@ export interface FileTreeFile {
   path: string
 }
 export type FileTreeNode = FileTreeFolder | FileTreeFile
+export const FILE_TREE_VIEWS = ['all', 'all-with-changes', 'changes-only'] as const
+export type FileTreeView = (typeof FILE_TREE_VIEWS)[number]

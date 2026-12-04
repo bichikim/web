@@ -1,6 +1,7 @@
 import {type Accessor, createEffect, createMemo, createSignal, on} from 'solid-js'
 import type {CodeLocation, CodeSource, ViewerConnection} from '../shared/contracts'
 import type {ChangedFile} from '../shared/change-contracts'
+import type {FileTreeView} from './file-tree/types'
 import type {ViewerPort} from './types'
 import {useWorkspaceChanges} from './use-workspace-changes'
 
@@ -21,31 +22,54 @@ interface UseTreeChangesProps {
 /** Owns changed-only filtering and deleted-file previews separately from the cached disk tree. */
 export const useTreeChanges = (props: UseTreeChangesProps) => {
   const git = useWorkspaceChanges(props)
-  const [changedOnly, setChangedOnly] = createSignal(false)
+  const [selected, setSelected] = createSignal<FileTreeView>('all')
   const files = createMemo(() => props.files() ?? git.files())
   const available = () => props.available() ?? git.available()
+  const view = createMemo<FileTreeView>(() => (available() ? selected() : 'all'))
+  const showsChanges = () => view() !== 'all'
+  const visibleFiles = createMemo(() => (showsChanges() ? files() : []))
   const workspace = createMemo(() => props.session()?.workspace)
-  createEffect(on(workspace, () => setChangedOnly(false)))
+  createEffect(on(workspace, () => setSelected('all')))
   const open = (location: CodeLocation): void => {
-    if (files().some((file) => file.path === location.path && file.kind === 'deleted')) {
+    if (
+      showsChanges() &&
+      files().some((file) => file.path === location.path && file.kind === 'deleted')
+    ) {
       props.onDeleted?.(location.path)
     } else {
       props.onOpen(location)
     }
   }
   return {
-    ...git,
     available,
     base: () => props.base() ?? git.base(),
-    changedOnly: () => available() && changedOnly(),
+    changedOnly: () => view() === 'changes-only',
     deletedPaths: () =>
-      files()
-        .filter((file) => file.kind === 'deleted')
-        .map((file) => `${props.session()?.workspace.replace(/\/$/u, '')}/${file.path}`),
-    files,
-    open,
-    toggle: (): void => {
-      setChangedOnly((value) => !value)
+      showsChanges()
+        ? files()
+            .filter((file) => file.kind === 'deleted')
+            .map((file) => `${props.session()?.workspace.replace(/\/$/u, '')}/${file.path}`)
+        : [],
+    files: visibleFiles,
+    includePath: (path: string): void => {
+      if (view() === 'changes-only' && !files().some((file) => file.path === path)) {
+        setSelected('all-with-changes')
+      }
     },
+    open,
+    refreshing: () => showsChanges() && git.pending(),
+    refreshTree: (reload: () => Promise<void>): void => {
+      const current = view()
+      if (current !== 'all') {
+        git.refresh()
+      }
+      if (current !== 'changes-only') {
+        reload()
+      }
+    },
+    select: (value: FileTreeView): void => {
+      setSelected(value)
+    },
+    view,
   }
 }
