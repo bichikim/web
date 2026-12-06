@@ -73,11 +73,30 @@ fn aim(position: Vec3, target: Vec3) -> Transform {
 
 pub(super) fn validate(
     registry: &SceneRegistry,
-    items: &Option<Vec<SceneNode>>,
+    changes: &NodeChanges,
+    refresh_all: bool,
     scenes: &std::collections::BTreeSet<SceneId>,
-    known: &BTreeMap<String, SceneId>,
+    scene_of: impl Fn(&str) -> Option<SceneId>,
 ) -> Result<(), String> {
-    let items = items.as_deref().unwrap_or(&registry.node_layout);
+    let items = match changes {
+        NodeChanges::Replace(items) => items,
+        NodeChanges::Unchanged => &registry.node_layout,
+        NodeChanges::Update(updates) => {
+            for (index, node) in updates {
+                if registry
+                    .node_layout
+                    .get(*index)
+                    .is_none_or(|old| !old.same_placement(node))
+                {
+                    return Err("씬 노드의 기존 배치와 갱신 대상이 일치하지 않습니다.".into());
+                }
+            }
+            if !refresh_all {
+                return Ok(());
+            }
+            &registry.node_layout
+        }
+    };
     let mut ids = std::collections::BTreeSet::new();
     let mut cameras = std::collections::BTreeSet::new();
     let mut environments = std::collections::BTreeSet::new();
@@ -88,7 +107,7 @@ pub(super) fn validate(
                 && node
                     .parent
                     .as_ref()
-                    .is_some_and(|parent| known.get(parent) != Some(&node.scene)))
+                    .is_some_and(|parent| scene_of(parent) != Some(node.scene)))
         {
             return Err("씬 노드의 씬·부모·식별자가 유효하지 않습니다.".into());
         }
@@ -110,14 +129,44 @@ pub(super) fn validate(
 pub(super) fn apply(
     world: &mut World,
     registry: &mut SceneRegistry,
-    items: Option<Vec<SceneNode>>,
+    changes: NodeChanges,
     active: SceneId,
+    refresh_all: bool,
 ) {
-    if let Some(items) = items {
-        registry.node_layout = items;
+    let mut sync = NodeSync {
+        active,
+        render_shadows: world
+            .get_resource::<super::ShadowRendering>()
+            .is_none_or(|quality| quality.0),
+        used_groups: std::collections::BTreeSet::new(),
+    };
+    match changes {
+        NodeChanges::Unchanged => {}
+        NodeChanges::Replace(layout) => registry.node_layout = layout,
+        NodeChanges::Update(updates) if !refresh_all => {
+            let mut environment_changed = false;
+            for (index, node) in updates {
+                if node != registry.node_layout[index] && node.placed {
+                    sync.node(world, registry, &node);
+                    environment_changed |=
+                        node.scene == active && matches!(node.value, NodeValue::Environment { .. });
+                }
+                registry.node_layout[index] = node;
+            }
+            if environment_changed {
+                apply_environment(world, environment(&registry.node_layout, active));
+            }
+            return;
+        }
+        NodeChanges::Update(updates) => {
+            for (index, node) in updates {
+                registry.node_layout[index] = node;
+            }
+        }
     }
-    let wanted = registry
-        .node_layout
+
+    let layout = std::mem::take(&mut registry.node_layout);
+    let wanted = layout
         .iter()
         .filter(|node| node.placed)
         .map(|node| node.id)
@@ -131,11 +180,35 @@ pub(super) fn apply(
         }
         false
     });
-    let mut used_groups = std::collections::BTreeSet::new();
-    for node in &registry.node_layout {
-        if !node.placed {
-            continue;
+    for node in layout.iter().filter(|node| node.placed) {
+        sync.node(world, registry, node);
+    }
+    registry.mesh_groups.retain_used(world, &sync.used_groups);
+    let camera = layout.iter().any(|node| {
+        node.placed
+            && node.scene == active
+            && matches!(node.value, NodeValue::Camera { active: true, .. })
+    });
+    for mut value in world
+        .query_filtered::<&mut Camera, With<DefaultCamera>>()
+        .iter_mut(world)
+    {
+        if value.is_active == camera {
+            value.is_active = !camera;
         }
+    }
+    apply_environment(world, environment(&layout, active));
+    registry.node_layout = layout;
+}
+
+struct NodeSync {
+    active: SceneId,
+    render_shadows: bool,
+    used_groups: std::collections::BTreeSet<groups::GroupKey>,
+}
+
+impl NodeSync {
+    fn node(&mut self, world: &mut World, registry: &mut SceneRegistry, node: &SceneNode) {
         let parent = node
             .parent
             .as_ref()
@@ -145,7 +218,7 @@ pub(super) fn apply(
             NodeValue::Mesh { groups, .. } => {
                 registry
                     .mesh_groups
-                    .parent(world, parent, groups, &mut used_groups)
+                    .parent(world, parent, groups, &mut self.used_groups)
             }
             _ => parent,
         };
@@ -168,9 +241,15 @@ pub(super) fn apply(
                 world.entity_mut(*entity).insert((
                     PointLight {
                         color: Color::srgb(r, g, b),
-                        intensity: if node.scene == active { intensity } else { 0. },
+                        intensity: if node.scene == self.active {
+                            intensity
+                        } else {
+                            0.
+                        },
                         range,
-                        shadow_maps_enabled: node.scene == active && shadows,
+                        shadow_maps_enabled: self.render_shadows
+                            && node.scene == self.active
+                            && shadows,
                         ..default()
                     },
                     Transform::from_translation(node.position),
@@ -188,11 +267,17 @@ pub(super) fn apply(
                 world.entity_mut(*entity).insert((
                     SpotLight {
                         color: Color::srgb(r, g, b),
-                        intensity: if node.scene == active { intensity } else { 0. },
+                        intensity: if node.scene == self.active {
+                            intensity
+                        } else {
+                            0.
+                        },
                         range,
                         inner_angle: inner_angle.to_radians(),
                         outer_angle: outer_angle.to_radians(),
-                        shadow_maps_enabled: node.scene == active && shadows,
+                        shadow_maps_enabled: self.render_shadows
+                            && node.scene == self.active
+                            && shadows,
                         ..default()
                     },
                     aim(node.position, target),
@@ -205,7 +290,7 @@ pub(super) fn apply(
                 max_horizontal_fov,
                 active: is_active,
             } => {
-                let enabled = node.scene == active && is_active;
+                let enabled = node.scene == self.active && is_active;
                 let fov = fov.to_radians();
                 let fit = max_horizontal_fov.map(|limit| CameraFit {
                     vertical: fov,
@@ -252,6 +337,7 @@ pub(super) fn apply(
                         Tonemapping::Reinhard,
                         transform,
                     ));
+                    crate::graphics::configure_camera(world, *entity);
                 }
             }
             NodeValue::Sound(ref settings) => {
@@ -286,19 +372,6 @@ pub(super) fn apply(
             }
         }
     }
-    registry.mesh_groups.retain_used(world, &used_groups);
-    let camera = registry.node_layout.iter().any(|node| {
-        node.placed
-            && node.scene == active
-            && matches!(node.value, NodeValue::Camera { active: true, .. })
-    });
-    for mut value in world
-        .query_filtered::<&mut Camera, With<DefaultCamera>>()
-        .iter_mut(world)
-    {
-        value.is_active = !camera;
-    }
-    apply_environment(world, &registry.node_layout, active);
 }
 
 fn environment(layout: &[SceneNode], active: SceneId) -> Option<&NodeValue> {
@@ -326,6 +399,9 @@ pub(super) fn refresh_lighting(world: &mut World, registry: &SceneRegistry) {
 }
 
 fn apply_lighting(world: &mut World, environment: Option<&NodeValue>) {
+    let render_shadows = world
+        .get_resource::<super::ShadowRendering>()
+        .is_none_or(|quality| quality.0);
     let (mut ambient, intensity, shadows, time, distance) = match environment {
         Some(NodeValue::Environment {
             ambient_color: [r, g, b],
@@ -374,7 +450,7 @@ fn apply_lighting(world: &mut World, environment: Option<&NodeValue>) {
         .iter_mut(world)
     {
         let illuminance = intensity * daylight;
-        let shadows = shadows && illuminance > 0.;
+        let shadows = render_shadows && shadows && illuminance > 0.;
         let rotation = sun_pose.map_or(settings.rotation, |(rotation, _)| rotation);
         if sun.illuminance != illuminance {
             sun.illuminance = illuminance;
@@ -397,8 +473,7 @@ fn apply_lighting(world: &mut World, environment: Option<&NodeValue>) {
     }
 }
 
-fn apply_environment(world: &mut World, layout: &[SceneNode], active: SceneId) {
-    let environment = environment(layout, active);
+fn apply_environment(world: &mut World, environment: Option<&NodeValue>) {
     apply_lighting(world, environment);
     let fog = match environment {
         Some(NodeValue::Environment { fog, .. }) => *fog,

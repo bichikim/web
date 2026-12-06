@@ -160,8 +160,7 @@ fn voxel_preview_changes_lighting_props_without_moving_or_recreating_models() {
     let changes = click(&mut script, "block-1").unwrap();
     assert_eq!(script.example_preview(), "밤");
     assert!(changes.spawns.is_empty() && changes.moves.is_empty() && changes.models.is_empty());
-    let nodes = changes.nodes.unwrap();
-    assert!(nodes.iter().any(|node| matches!(
+    assert!(changes.nodes.iter().any(|node| matches!(
         node.value,
         NodeValue::Environment {
             sun_intensity: 350.,
@@ -169,7 +168,7 @@ fn voxel_preview_changes_lighting_props_without_moving_or_recreating_models() {
             ..
         }
     )));
-    assert!(nodes.iter().any(|node| matches!(
+    assert!(changes.nodes.iter().any(|node| matches!(
         node.value,
         NodeValue::SpotLight {
             intensity: 55000.,

@@ -88,12 +88,35 @@ pub async fn reload_preview_asset(path: String) -> Result<(), String> {
 
 #[wasm_bindgen]
 pub async fn replace_preview_script(source: String, name: String) -> Result<(), String> {
+    replace_script(move || GameScript::with_name(source, &name), None).await
+}
+
+#[wasm_bindgen]
+pub async fn replace_preview_project(
+    source: String,
+    name: String,
+    paths: Vec<String>,
+    sources: Vec<String>,
+    argument: Option<String>,
+) -> Result<(), String> {
+    let modules = module_sources(paths, sources)?;
+    replace_script(
+        move || GameScript::with_modules(source, &name, modules),
+        argument,
+    )
+    .await
+}
+
+async fn replace_script(
+    load: impl FnOnce() -> Result<GameScript, String> + Send + 'static,
+    argument: Option<String>,
+) -> Result<(), String> {
     let (reply, result) = oneshot::channel();
     enqueue(move |world| {
         let prepared = if world.get_non_send::<PendingScript>().is_some() {
             Err("다른 스크립트를 교체 중입니다.".into())
         } else {
-            GameScript::with_name(source, &name).and_then(|script| prepare_script(script, true))
+            load().and_then(|script| prepare_script(script, true, argument.as_deref()))
         };
         match prepared {
             Ok((script, layout)) => {

@@ -1,5 +1,7 @@
 --!strict
+local bind_controls = require("./common/controls")
 return function()
+    bind_controls()
     local Block = engine.Block
     local GridBody, FollowCamera = engine.GridBody, engine.FollowCamera
     local function vec(x: number, y: number, z: number)
