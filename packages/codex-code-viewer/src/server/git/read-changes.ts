@@ -2,7 +2,7 @@ import {lstat} from 'node:fs/promises'
 import {relative, resolve, sep} from 'node:path'
 import type {ChangedFile, WorkspaceChanges} from '../../shared/change-contracts'
 import {fileFormat} from '../../shared/file-formats'
-import {isBrowsablePath} from '../is-browsable-path'
+import {isBrowsablePath} from '../../shared/is-browsable-path'
 import {readComparison} from './read-comparison'
 import {runGit} from './run-git'
 

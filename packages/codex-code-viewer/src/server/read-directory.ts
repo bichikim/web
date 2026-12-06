@@ -3,7 +3,7 @@ import {join, relative, resolve, sep} from 'node:path'
 import type {WorkspaceFile} from '../shared/contracts'
 import {fileFormat} from '../shared/file-formats'
 import {isWithin} from './file-access'
-import {isBrowsablePath} from './is-browsable-path'
+import {isBrowsablePath} from '../shared/is-browsable-path'
 import {fileRevision} from './file-revision'
 import {getDependencyPaths} from './get-dependency-paths'
 

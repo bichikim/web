@@ -3,7 +3,7 @@ import {relative, resolve, sep} from 'node:path'
 import {failure, type Result, success, type WorkspaceEntry} from '../shared/contracts'
 import {isWithin} from './file-access'
 import {isEntryName} from './is-entry-name'
-import {isBrowsablePath} from './is-browsable-path'
+import {isBrowsablePath} from '../shared/is-browsable-path'
 
 interface CreateEntryProps {
   readonly kind: WorkspaceEntry['kind']

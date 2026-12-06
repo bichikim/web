@@ -1,7 +1,7 @@
 import {relative, resolve, sep} from 'node:path'
 import type {FileBaseline} from '../../shared/change-contracts'
 import {MAX_CODE_BYTES} from '../../shared/editing-limits'
-import {isBrowsablePath} from '../is-browsable-path'
+import {isBrowsablePath} from '../../shared/is-browsable-path'
 import {isWithin} from '../file-access'
 import {readComparison} from './read-comparison'
 import {runGit} from './run-git'

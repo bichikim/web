@@ -3,7 +3,7 @@ import {basename, relative, resolve, sep} from 'node:path'
 import {MAX_ATTACHMENT_BYTES} from '../shared/chat-attachment'
 import {failure, type Result, success} from '../shared/contracts'
 import {isWithin} from './file-access'
-import {isBrowsablePath} from './is-browsable-path'
+import {isBrowsablePath} from '../shared/is-browsable-path'
 
 interface AttachmentFile {
   readonly bytes: Buffer

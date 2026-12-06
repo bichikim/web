@@ -1,5 +1,5 @@
 import type {WorkspaceEntry} from '../shared/contracts'
-import {isBrowsablePath} from './is-browsable-path'
+import {isBrowsablePath} from '../shared/is-browsable-path'
 
 const MAX_NAME_LENGTH = 255
 
