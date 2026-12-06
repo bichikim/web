@@ -7,7 +7,7 @@ export default defineProject({
   root: fileURLToPath(new URL('.', import.meta.url)),
   test: {
     environment: 'jsdom',
-    include: ['preview/**/*.spec.{ts,mjs}'],
+    include: ['preview/**/*.spec.{ts,mjs}', '.bug-hunt/**/*.spec.ts'],
     name: 'unit-castline',
   },
 })
