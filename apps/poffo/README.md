@@ -33,12 +33,14 @@ GitHub Actions만 배포 경로로 사용한다. PR 검증은 자동 실행하�
 
 [Deploy Poffo](../../.github/workflows/poffo-deploy.yml)의 수동 실행에서 브랜치와 `environment`를 고른다.
 
-| 배포      | 소스 브랜치 | `environment` | Vercel 환경 |
-| --------- | ----------- | ------------- | ----------- |
-| 개발 확인 | `dev`       | `dev`         | Preview     |
-| 운영 공개 | `main`      | `production`  | Production  |
+| 배포      | 소스 브랜치                            | `environment` | Vercel 환경 |
+| --------- | -------------------------------------- | ------------- | ----------- |
+| 개발 확인 | `dev` 또는 `dev` 대상의 열린 PR 브랜치 | `dev`         | Preview     |
+| 운영 공개 | `main`                                 | `production`  | Production  |
 
 운영에 공개할 변경은 먼저 `main`에 반영한다. 각 배포는 표에 적힌 브랜치와 환경을 함께 선택해야 시작한다. 개발 배포는 Vercel이 반환하는 Preview URL을 사용하며, 개발 전용 커스텀 도메인은 이번 변경에서 추가하지 않는다.
+
+PR 브랜치를 프리뷰에 배포할 때는 Vercel Preview에서 해당 브랜치에 연결할 환경 변수를 지정한다. 컴패니언 API 검증에는 PR용 Neon 브랜치의 연결 문자열과 Auth URL을 사용한다.
 
 두 배포 모두 코드·타입·단위·통합 테스트와 빌드를 검사하고, 해당 Vercel 환경의 설정으로 만든 산출물에 브라우저 검사를 수행한다. 운영 배포만 `--prod --skip-domain`으로 배포한 뒤 원격 경로·자산 응답을 확인하고 승격한다. 실패하면 승격하지 않는다. 개발 배포는 `--target=preview`를 사용하며 운영 도메인을 승격하지 않는다. 배포 URL과 커밋 SHA는 Actions 요약에 기록한다.
 
@@ -54,6 +56,10 @@ GitHub Actions만 배포 경로로 사용한다. PR 검증은 자동 실행하�
 
 Vercel 프로젝트의 [API 함수](src/server/companion/vercel.ts)가 `/api/v1`의 이메일 인증, 대화, 로그아웃을 처리한다. Android 앱은 기본으로 `https://poffo.io/api`를 사용한다. 검증용 APK는 빌드 시 `POFFO_COMPANION_API_ORIGIN`에 테스트 주소를 지정한다.
 
+`/admin`은 이메일 인증을 마쳤고 Poffo의 Neon Auth에서 `admin` 역할을 받은 계정이 사용할 수 있다. Neon 콘솔의 **Auth → Users**에서 역할을 관리한다. 배포 전에 같은 DB에 [모델 설정](neon/migrations/002-companion-model-settings.sql), [모델 우선순위](neon/migrations/003-companion-model-priority.sql), [사용자 한도](neon/migrations/004-companion-daily-limits.sql) 마이그레이션을 순서대로 적용한다.
+
+대화는 저장한 모델을 우선순위대로 시도한다. 서버에 키가 설정된 제공자만 선택할 수 있으며, **서버 기본값으로 되돌리기**는 환경 변수로 지정한 모델 한 개를 사용한다. 사용자 한도에는 전체 기본값과 계정별 일일 한도 또는 무제한을 저장할 수 있다. 첫 요청부터 24시간을 기준으로 사용자 메시지 한 건을 한 번만 집계하며, 제공자별 한도는 실제 호출에 별도로 적용한다.
+
 Vercel의 대상 환경에 아래 값을 설정한 뒤 배포한다. `neon deploy`에서 생성한 환경 변수를 Vercel 환경에도 설정한다.
 DB에 [요청 제한 마이그레이션](neon/migrations/001-companion-rate-limits.sql)을 적용하고 Neon Auth의 Trusted Domains에 앱이 호출할 HTTPS 출처를 등록한다.
 
@@ -62,7 +68,7 @@ DB에 [요청 제한 마이그레이션](neon/migrations/001-companion-rate-limi
 | `NEON_AUTH_BASE_URL`                                     | Companion 전용 Neon Auth URL                        |
 | `DATABASE_URL`                                           | Neon Postgres 요청 제한                             |
 | `COMPANION_OPENAI_KEY`                                   | OpenAI Responses API 키                             |
-| `COMPANION_OPENAI_MODEL`                                 | OpenAI 모델 지정. 기본값은 `gpt-4.1-mini`           |
+| `COMPANION_OPENAI_MODEL`                                 | OpenAI 모델 지정. 기본값은 `gpt-6-luna`             |
 | `COMPANION_MODEL_PROVIDER`                               | `openai`가 기본값이며 `openrouter`로 전환할 수 있다 |
 | `COMPANION_OPENROUTER_KEY`, `COMPANION_OPENROUTER_MODEL` | OpenRouter를 선택할 때 사용하는 키와 모델 ID        |
 

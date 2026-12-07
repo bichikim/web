@@ -159,8 +159,28 @@ test('should reject a signed-out chat without calling either provider', async ()
   expect(upstream).not.toHaveBeenCalled()
 })
 
-test('should verify an account only after checking both pre-auth quotas', async () => {
+test('should return only the verified email after checking both pre-auth quotas', async () => {
   const {rateLimit, send, upstream} = setup()
+  upstream.mockResolvedValueOnce(
+    Response.json({
+      session: {token: 'private-token', userId: 'companion-user'},
+      user: {email: 'user@example.com', emailVerified: true, id: 'companion-user'},
+    }),
+  )
+
+  const response = await send('/api/v1/account', undefined, true)
+  expect(response.status).toBe(200)
+  expect(await response.json()).toEqual({authenticated: true, email: 'user@example.com'})
+  expect(response.headers.get('Cache-Control')).toBe('no-store')
+  expect(rateLimit.mock.calls).toEqual([
+    ['auth:session:ip:127.0.0.1', 60],
+    ['auth:session:global', 600],
+  ])
+  expect(rateLimit).toHaveBeenCalledBefore(upstream)
+})
+
+test('should keep an existing account signed in when its session has no email', async () => {
+  const {send, upstream} = setup()
   upstream.mockResolvedValueOnce(
     Response.json({
       session: {userId: 'companion-user'},
@@ -170,11 +190,7 @@ test('should verify an account only after checking both pre-auth quotas', async 
 
   const response = await send('/api/v1/account', undefined, true)
   expect(response.status).toBe(200)
-  expect(rateLimit.mock.calls).toEqual([
-    ['auth:session:ip:127.0.0.1', 60],
-    ['auth:session:global', 600],
-  ])
-  expect(rateLimit).toHaveBeenCalledBefore(upstream)
+  expect(await response.json()).toEqual({authenticated: true})
 })
 
 test.describe.each([
@@ -302,35 +318,48 @@ test('should reject a cross-origin sign-in request', async () => {
   expect(upstream).not.toHaveBeenCalled()
 })
 
-test('should call OpenAI directly by default and return only output text', async () => {
-  const {send, upstream} = setup()
-  upstream.mockResolvedValueOnce(
-    Response.json({
-      session: {userId: 'companion-user'},
-      user: {emailVerified: true, id: 'companion-user'},
-    }),
-  )
-  upstream.mockResolvedValueOnce(
-    Response.json({
-      output: [
-        {type: 'reasoning'},
-        {content: [{text: '안녕하세요!', type: 'output_text'}], type: 'message'},
-      ],
-      status: 'completed',
-    }),
-  )
-  const response = await send('/api/v1/chat', {messages}, true)
-  expect(response.status).toBe(200)
-  expect(await response.json()).toEqual({text: '안녕하세요!'})
-  expect(upstream).toHaveBeenCalledTimes(2)
-  expect(upstream).toHaveBeenLastCalledWith(
-    'https://api.openai.com/v1/responses',
-    expect.objectContaining({
-      body: expect.stringContaining('"store":false'),
-      headers: expect.objectContaining({Authorization: 'Bearer test-openai-key'}),
-    }),
-  )
-})
+test.each([
+  {expectedModel: 'gpt-6-luna', model: undefined, reasoning: {effort: 'none'}},
+  {expectedModel: 'test-openai-model', model: 'test-openai-model', reasoning: undefined},
+])(
+  'should call OpenAI with $expectedModel and return only output text',
+  async ({expectedModel, model, reasoning}) => {
+    const {env, send, upstream} = setup()
+    env.COMPANION_OPENAI_MODEL = model
+    upstream.mockResolvedValueOnce(
+      Response.json({
+        session: {userId: 'companion-user'},
+        user: {emailVerified: true, id: 'companion-user'},
+      }),
+    )
+    upstream.mockResolvedValueOnce(
+      Response.json({
+        output: [
+          {type: 'reasoning'},
+          {content: [{text: '안녕하세요!', type: 'output_text'}], type: 'message'},
+        ],
+        status: 'completed',
+      }),
+    )
+    const response = await send('/api/v1/chat', {messages}, true)
+    expect(response.status).toBe(200)
+    expect(await response.json()).toEqual({text: '안녕하세요!'})
+    expect(upstream).toHaveBeenCalledTimes(2)
+    expect(upstream).toHaveBeenLastCalledWith(
+      'https://api.openai.com/v1/responses',
+      expect.objectContaining({
+        body: JSON.stringify({
+          input: messages,
+          max_output_tokens: 384,
+          model: expectedModel,
+          reasoning,
+          store: false,
+        }),
+        headers: expect.objectContaining({Authorization: 'Bearer test-openai-key'}),
+      }),
+    )
+  },
+)
 
 test('should clear the companion cookie after upstream sign-out', async () => {
   const {send, upstream} = setup()

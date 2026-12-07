@@ -1,3 +1,6 @@
+import type {CompanionModel} from '../../companion/model-settings.js'
+import type {UserLimit} from '../../companion/usage-settings.js'
+
 export interface CompanionEnvironment {
   COMPANION_MODEL_PROVIDER?: string | undefined
   COMPANION_OPENAI_KEY?: string | undefined
@@ -13,8 +16,31 @@ export type CompanionRateLimit = (
   windowSeconds?: number,
 ) => Promise<boolean>
 
+export interface CompanionModelStore {
+  readonly read: (signal: AbortSignal) => Promise<ReadonlyArray<CompanionModel> | null>
+  readonly save: (
+    priority: ReadonlyArray<CompanionModel> | null,
+    signal: AbortSignal,
+  ) => Promise<void>
+}
+
+export interface CompanionUsageRecord {
+  readonly defaultLimit: number
+  readonly override: UserLimit | null
+  readonly used: number
+}
+
+export interface CompanionQuotaStore {
+  readonly read: (userId: string | null, signal: AbortSignal) => Promise<CompanionUsageRecord>
+  readonly reserve: (userId: string, signal: AbortSignal) => Promise<boolean>
+  readonly saveDefault: (limit: number, signal: AbortSignal) => Promise<void>
+  readonly saveUser: (userId: string, limit: UserLimit | null, signal: AbortSignal) => Promise<void>
+}
+
 export interface CompanionOptions {
   readonly clientAddress: string
   readonly env: CompanionEnvironment
+  readonly modelStore?: CompanionModelStore | undefined
+  readonly quotaStore?: CompanionQuotaStore | undefined
   readonly rateLimit: CompanionRateLimit
 }

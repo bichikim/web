@@ -1,99 +1,146 @@
 // oxlint-disable eslint-js/camelcase -- Provider APIs define these JSON field names.
 import {z} from 'zod'
-import {readJson} from './http.js'
+import type {CompanionModel} from '../../companion/model-settings.js'
+import {HTTP, readJson} from './http.js'
+import {DEFAULT_OPENAI_MODEL, readProviderKey} from './model-environment.js'
 import type {CompanionEnvironment} from './types.js'
 
 const MAXIMUM_OUTPUT_TOKENS = 384
 const MAXIMUM_REPLY_BYTES = 65_536
-const MODEL_TIMEOUT = 50_000
+const REFUSAL_TEXT = '이 요청에는 답변할 수 없어요.'
 
-interface Message {
+export interface Message {
   readonly content: string
   readonly role: 'user' | 'assistant'
 }
 
 const openAiAnswer = z
   .object({
+    incomplete_details: z.object({reason: z.string()}).nullish(),
     output: z.array(
       z.object({
-        content: z.array(z.object({text: z.string().optional(), type: z.string()})).optional(),
+        content: z
+          .array(
+            z.object({
+              refusal: z.string().optional(),
+              text: z.string().optional(),
+              type: z.string(),
+            }),
+          )
+          .optional(),
         type: z.string(),
       }),
     ),
-    status: z.literal('completed'),
+    status: z.enum(['completed', 'incomplete']),
   })
-  .transform(({output}) =>
-    output
+  .transform(({incomplete_details, output, status}) => {
+    const content = output
       .filter((item) => item.type === 'message')
       .flatMap((item) => item.content ?? [])
-      .filter((item) => item.type === 'output_text')
-      .map((item) => item.text ?? '')
-      .join('\n')
-      .trim(),
-  )
+    const refusal = content.find((item) => item.type === 'refusal')
+    if (refusal !== undefined || incomplete_details?.reason === 'content_filter') {
+      return refusal?.refusal?.trim() || REFUSAL_TEXT
+    }
+    return status === 'completed'
+      ? content
+          .filter((item) => item.type === 'output_text')
+          .map((item) => item.text ?? '')
+          .join('\n')
+          .trim()
+      : undefined
+  })
 
 const openRouterAnswer = z
   .object({
-    choices: z.array(z.object({message: z.object({content: z.string().trim()})})),
+    choices: z.array(
+      z.object({
+        finish_reason: z.string().nullish(),
+        message: z.object({
+          content: z.string().trim().nullish(),
+          refusal: z.string().trim().nullish(),
+        }),
+      }),
+    ),
   })
-  .transform(({choices}) => choices[0]?.message.content)
+  .transform(({choices}) => {
+    const [choice] = choices
+    const refusal = choice?.message.refusal
+    if (choice?.finish_reason === 'content_filter' || refusal) {
+      return refusal || REFUSAL_TEXT
+    }
+    return choice?.finish_reason === 'error' ? undefined : choice?.message.content
+  })
 
-export const readCompanionModelProvider = (env: CompanionEnvironment) => {
-  const provider = env.COMPANION_MODEL_PROVIDER?.trim() || 'openai'
-  return provider === 'openai' || provider === 'openrouter' ? provider : undefined
-}
+const routerModeration = z.object({
+  error: z.object({
+    metadata: z.object({
+      error_type: z.string().optional(),
+      reasons: z.array(z.string()).optional(),
+    }),
+  }),
+})
 
-const selectProvider = (env: CompanionEnvironment, messages: ReadonlyArray<Message>) => {
-  switch (readCompanionModelProvider(env)) {
-    case 'openai':
+const selectProvider = ({provider, model}: CompanionModel, messages: ReadonlyArray<Message>) => {
+  switch (provider) {
+    case 'openai': {
       return {
         answer: openAiAnswer,
         body: {
           input: messages,
           max_output_tokens: MAXIMUM_OUTPUT_TOKENS,
-          model: env.COMPANION_OPENAI_MODEL?.trim() || 'gpt-4.1-mini',
+          model,
+          ...(model === DEFAULT_OPENAI_MODEL ? {reasoning: {effort: 'none'}} : {}),
           store: false,
         },
-        key: env.COMPANION_OPENAI_KEY?.trim(),
         url: 'https://api.openai.com/v1/responses',
       }
+    }
     case 'openrouter':
       return {
         answer: openRouterAnswer,
         body: {
           max_completion_tokens: MAXIMUM_OUTPUT_TOKENS,
           messages,
-          model: env.COMPANION_OPENROUTER_MODEL?.trim(),
+          model,
           provider: {data_collection: 'deny'},
         },
-        key: env.COMPANION_OPENROUTER_KEY?.trim(),
         url: 'https://openrouter.ai/api/v1/chat/completions',
       }
-    default:
-      return undefined
   }
 }
 
 export const generateReply = async (
   env: CompanionEnvironment,
+  selection: CompanionModel,
   messages: ReadonlyArray<Message>,
   signal: AbortSignal,
 ): Promise<string | undefined> => {
-  const provider = selectProvider(env, messages)
-  if (!provider?.key || !provider.body.model) {
+  const key = readProviderKey(env, selection.provider)
+  if (!key || signal.aborted) {
     return undefined
   }
+  const provider = selectProvider(selection, messages)
   const response = await fetch(provider.url, {
     body: JSON.stringify(provider.body),
-    headers: {Authorization: `Bearer ${provider.key}`, 'Content-Type': 'application/json'},
+    headers: {Authorization: `Bearer ${key}`, 'Content-Type': 'application/json'},
     method: 'POST',
     redirect: 'manual',
-    signal: AbortSignal.any([signal, AbortSignal.timeout(MODEL_TIMEOUT)]),
-  })
+    signal,
+  }).catch(() => undefined)
+  if (response === undefined || signal.aborted) {
+    return undefined
+  }
   if (!response.ok) {
-    await response.body?.cancel()
+    if (selection.provider === 'openrouter' && response.status === HTTP.FORBIDDEN) {
+      const moderation = routerModeration.safeParse(await readJson(response, MAXIMUM_REPLY_BYTES))
+      const metadata = moderation.data?.error.metadata
+      return metadata?.error_type === 'content_policy_violation' || metadata?.reasons?.length
+        ? REFUSAL_TEXT
+        : undefined
+    }
+    await response.body?.cancel().catch(() => undefined)
     return undefined
   }
   const result = provider.answer.safeParse(await readJson(response, MAXIMUM_REPLY_BYTES))
-  return result.success ? result.data || undefined : undefined
+  return signal.aborted ? undefined : result.data || undefined
 }

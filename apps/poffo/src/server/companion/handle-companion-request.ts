@@ -1,3 +1,5 @@
+import {handleAdminModel} from './admin-model.js'
+import {handleAdminUsage} from './admin-usage.js'
 import {requestCode, requireAccount, signIn, signOut} from './auth.js'
 import {reply} from './chat.js'
 import {HTTP, json} from './http.js'
@@ -17,7 +19,9 @@ export const handleCompanionRequest = async (
         return json({status: 'ok'})
       case 'GET /api/v1/account': {
         const account = await requireAccount(request, options)
-        return account instanceof Response ? account : json({authenticated: true})
+        return account instanceof Response
+          ? account
+          : json({authenticated: true, email: account.email})
       }
       case 'POST /api/v1/auth/code':
         return await requestCode(request, options)
@@ -25,6 +29,12 @@ export const handleCompanionRequest = async (
         return await signIn(request, options)
       case 'POST /api/v1/auth/sign-out':
         return await signOut(request, options)
+      case 'GET /api/v1/admin/model':
+      case 'POST /api/v1/admin/model':
+        return await handleAdminModel(request, options)
+      case 'GET /api/v1/admin/usage':
+      case 'POST /api/v1/admin/usage':
+        return await handleAdminUsage(request, options)
       case 'POST /api/v1/chat':
         return await reply(request, options)
       default:

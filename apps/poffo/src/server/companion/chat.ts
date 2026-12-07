@@ -1,18 +1,18 @@
 import {z} from 'zod'
 import {requireAccount} from './auth.js'
 import {HTTP, json, readJson} from './http.js'
-import {generateReply, readCompanionModelProvider} from './generate-reply.js'
+import {readEnvironmentPriority} from './model-environment.js'
+import {dailyAccountKey, DAY_SECONDS} from './postgres-quota-store.js'
+import {replyByPriority} from './reply-by-priority.js'
 import type {CompanionOptions} from './types.js'
 import {
   COMPANION_CHAT_MAXIMUM_BYTES,
   COMPANION_CHAT_MAXIMUM_MESSAGE_LENGTH,
   COMPANION_CHAT_MAXIMUM_MESSAGES,
 } from '../../companion/chat-limits.js'
+import {DEFAULT_DAILY_LIMIT} from '../../companion/usage-settings.js'
 
 const CHAT_RATE_LIMIT = 10
-const DAILY_ACCOUNT_LIMIT = 100
-const DAILY_PROVIDER_LIMIT = 1000
-const DAY_SECONDS = 86_400
 const chatSchema = z.object({
   messages: z
     .array(
@@ -33,18 +33,19 @@ export const reply = async (request: Request, options: CompanionOptions): Promis
   if (!chat.success || chat.data.messages.at(-1)?.role !== 'user') {
     return json({error: 'invalid_request'}, HTTP.BAD_REQUEST)
   }
-  const provider = readCompanionModelProvider(options.env)
-  if (provider === undefined) {
+  const {env, modelStore, quotaStore, rateLimit} = options
+  const fallback = readEnvironmentPriority(env)
+  if (modelStore === undefined && fallback.length === 0) {
     return json({error: 'unavailable'}, HTTP.SERVICE_UNAVAILABLE)
   }
-  const {rateLimit} = options
   const allowed =
-    (await rateLimit(`chat:account:${account}`, CHAT_RATE_LIMIT)) &&
-    (await rateLimit(`chat:account:day:${account}`, DAILY_ACCOUNT_LIMIT, DAY_SECONDS)) &&
-    (await rateLimit(`chat:provider:day:${provider}`, DAILY_PROVIDER_LIMIT, DAY_SECONDS))
+    (await rateLimit(`chat:account:${account.id}`, CHAT_RATE_LIMIT)) &&
+    (quotaStore === undefined
+      ? await rateLimit(dailyAccountKey(account.id), DEFAULT_DAILY_LIMIT, DAY_SECONDS)
+      : await quotaStore.reserve(account.id, request.signal))
   if (!allowed) {
     return json({error: 'limit'}, HTTP.TOO_MANY_REQUESTS)
   }
-  const text = await generateReply(options.env, chat.data.messages, request.signal)
-  return text === undefined ? json({error: 'unavailable'}, HTTP.SERVICE_UNAVAILABLE) : json({text})
+  const priority = (await modelStore?.read(request.signal)) ?? fallback
+  return replyByPriority(priority, chat.data.messages, options, request.signal)
 }

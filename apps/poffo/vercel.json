@@ -10,6 +10,7 @@
     {"source": "/editor", "destination": "/index.html"},
     {"source": "/studio", "destination": "/index.html"},
     {"source": "/viewer", "destination": "/index.html"},
-    {"source": "/converter", "destination": "/index.html"}
+    {"source": "/converter", "destination": "/index.html"},
+    {"source": "/admin", "destination": "/index.html"}
   ]
 }

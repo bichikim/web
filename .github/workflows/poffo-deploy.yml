@@ -31,6 +31,7 @@ on:
 
 permissions:
   contents: read
+  pull-requests: read
 
 env:
   VERCEL_ORG_ID: team_Ic8YKQ9jWkFLhVzeljhB4ZLV
@@ -39,20 +40,26 @@ env:
 
 jobs:
   verify-and-deploy-dev:
-    if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.environment == 'dev' && github.ref == 'refs/heads/dev')
+    if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.environment == 'dev' && github.ref_type == 'branch')
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     concurrency:
-      group: poffo-${{ github.event_name == 'workflow_dispatch' && 'dev' || github.ref }}
+      group: poffo-${{ github.ref }}
       cancel-in-progress: false
     steps:
       - name: Validate dev source
         if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          test "${GITHUB_REF}" = "refs/heads/dev" || {
-            echo "::error::Select the dev branch for preview deployment."
-            exit 1
-          }
+          if [[ "$GITHUB_REF_NAME" != "dev" ]]; then
+            open_prs=$(gh api "repos/${GITHUB_REPOSITORY}/pulls" --method GET \
+              -f "head=${GITHUB_REPOSITORY_OWNER}:${GITHUB_REF_NAME}" -f base=dev -f state=open --jq length)
+            if [[ "$open_prs" == "0" ]]; then
+              echo "::error::Select dev or a branch with an open pull request into dev."
+              exit 1
+            fi
+          fi
       - uses: actions/checkout@v5
       - name: Verify source and document contracts
         uses: ./.github/actions/poffo/verify
@@ -93,7 +100,7 @@ jobs:
           DEPLOYMENT_URL: ${{ steps.deploy.outputs.url }}
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: |
-          for path in / /api/health /editor /studio /viewer /converter /tracking/worker.js /tracking/vendor/vision_wasm_internal.wasm; do
+          for path in / /api/health /admin /editor /studio /viewer /converter /tracking/worker.js /tracking/vendor/vision_wasm_internal.wasm; do
             pnpm dlx vercel@${VERCEL_CLI_VERSION} curl "$path" --deployment="$DEPLOYMENT_URL" \
               --token="$VERCEL_TOKEN" -- --fail --silent --show-error --max-time 30 --output /dev/null
           done

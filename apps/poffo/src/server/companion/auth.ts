@@ -24,8 +24,22 @@ const emailInput = z.object({email: emailSchema})
 const signInInput = emailInput.extend({otp: z.string().regex(/^\d{6}$/u)})
 const identity = z.object({
   session: z.object({userId: z.string().min(1)}),
-  user: z.object({emailVerified: z.literal(true), id: z.string().min(1)}),
+  user: z.object({
+    email: emailSchema.optional().catch(undefined),
+    emailVerified: z.literal(true),
+    id: z.string().min(1),
+    role: z
+      .union([z.string(), z.array(z.string())])
+      .optional()
+      .catch(undefined),
+  }),
 })
+
+interface VerifiedAccount {
+  readonly admin: boolean
+  readonly email: string | undefined
+  readonly id: string
+}
 
 const findSessionCookie = (value: string): string | undefined =>
   value
@@ -80,7 +94,7 @@ const forwardAuth = async (
 export const requireAccount = async (
   request: Request,
   options: CompanionOptions,
-): Promise<string | Response> => {
+): Promise<VerifiedAccount | Response> => {
   if (sessionCookie(request) === undefined) {
     return json({error: 'login'}, HTTP.UNAUTHORIZED)
   }
@@ -98,7 +112,48 @@ export const requireAccount = async (
   if (!session.success || session.data.user.id !== session.data.session.userId) {
     return json({error: 'login'}, HTTP.UNAUTHORIZED)
   }
-  return session.data.user.id
+  const {email, id, role} = session.data.user
+  const roles = typeof role === 'string' ? role.split(',').map((value) => value.trim()) : role
+  return {admin: roles?.includes('admin') ?? false, email, id}
+}
+
+export const requireAdmin = async (request: Request, options: CompanionOptions) => {
+  const account = await requireAccount(request, options)
+  if (account instanceof Response) {
+    return account
+  }
+  const {admin, email, id} = account
+  return admin && email !== undefined ? {email, id} : json({error: 'forbidden'}, HTTP.FORBIDDEN)
+}
+
+const userSearch = z.object({
+  users: z.array(z.object({email: emailSchema, emailVerified: z.boolean(), id: z.string().min(1)})),
+})
+
+export const findVerifiedCompanionUser = async (
+  request: Request,
+  options: CompanionOptions,
+  email: string,
+) => {
+  const query = new URLSearchParams({
+    filterField: 'email',
+    filterOperator: 'eq',
+    filterValue: email,
+    limit: '1',
+  })
+  const response = await forwardAuth(request, options.env, `/admin/list-users?${query}`)
+  if (!response.ok) {
+    await response.body?.cancel()
+    return json({error: 'unavailable'}, HTTP.SERVICE_UNAVAILABLE)
+  }
+  const result = userSearch.safeParse(await readJson(response, SESSION_BYTES))
+  if (!result.success) {
+    return json({error: 'unavailable'}, HTTP.SERVICE_UNAVAILABLE)
+  }
+  return (
+    result.data.users.find((user) => user.emailVerified && user.email === email) ??
+    json({error: 'not_found'}, HTTP.NOT_FOUND)
+  )
 }
 
 const recipientDigest = async (email: string): Promise<string> => {

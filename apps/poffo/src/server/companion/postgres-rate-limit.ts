@@ -7,6 +7,8 @@ const QUERY_TIMEOUT = 4000
 const DEFAULT_WINDOW_SECONDS = 60
 const counter = z.object({count: z.number().int().positive()})
 
+export const rateLimitHash = (key: string): string => createHash('sha256').update(key).digest('hex')
+
 export const createPostgresRateLimit = (url: string | undefined): CompanionRateLimit => {
   const sql = url ? neon(url) : undefined
 
@@ -14,7 +16,7 @@ export const createPostgresRateLimit = (url: string | undefined): CompanionRateL
     if (sql === undefined) {
       throw new Error('Companion rate limit is not configured')
     }
-    const digest = createHash('sha256').update(key).digest('hex')
+    const digest = rateLimitHash(key)
     const [rows] = await sql.transaction(
       [
         sql.query(

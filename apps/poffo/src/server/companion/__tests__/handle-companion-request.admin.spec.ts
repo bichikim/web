@@ -1,0 +1,190 @@
+/** @vitest-environment node */
+import {afterEach, expect, test, vi} from 'vitest'
+import {handleCompanionRequest} from '../handle-companion-request'
+import type {CompanionModel} from '../../../companion/model-settings'
+
+const origin = 'https://poffo.example'
+const adminEmail = 'admin@example.test'
+const cookie = '__Secure-neon-auth.session_token=test-session'
+const modelPath = '/api/v1/admin/model'
+const primary = {model: 'gpt-6-luna', provider: 'openai'} as const
+const backup = {model: 'gpt-6-test', provider: 'openai'} as const
+const chat = {messages: [{content: '안녕', role: 'user'}]}
+
+const setup = (
+  email = adminEmail,
+  emailVerified = true,
+  role = email === adminEmail ? 'admin' : 'user',
+) => {
+  let selection: ReadonlyArray<CompanionModel> | null = null
+  const modelStore = {
+    read: vi.fn(async () => selection),
+    save: vi.fn(async (value: ReadonlyArray<CompanionModel> | null) => {
+      selection = value
+    }),
+  }
+  const upstream = vi.fn<typeof fetch>()
+  const answer = vi.fn(async (_model: string, _signal?: AbortSignal | null) =>
+    Response.json({
+      output: [{content: [{text: '안녕하세요', type: 'output_text'}], type: 'message'}],
+      status: 'completed',
+    }),
+  )
+  upstream.mockImplementation(async (input, init) => {
+    if (String(input).includes('/get-session?')) {
+      return Response.json({
+        session: {userId: 'account'},
+        user: {email, emailVerified, id: 'account', role},
+      })
+    }
+    return answer(JSON.parse(String(init?.body)).model, init?.signal)
+  })
+  vi.stubGlobal('fetch', upstream)
+  const send = (
+    path: string,
+    body?: unknown,
+    session = cookie,
+    caller = origin,
+    signal?: AbortSignal,
+  ) => {
+    const request = new Request(origin + path, {
+      body: body === undefined ? undefined : JSON.stringify(body),
+      headers: {Cookie: session, Origin: caller},
+      method: body === undefined ? 'GET' : 'POST',
+      signal,
+    })
+    return handleCompanionRequest(request, {
+      clientAddress: '127.0.0.1',
+      env: {
+        COMPANION_OPENAI_KEY: 'private-test-key',
+        NEON_AUTH_BASE_URL: 'https://auth.example.test',
+      },
+      modelStore,
+      rateLimit: async () => true,
+    })
+  }
+  return {answer, modelStore, send, upstream}
+}
+
+afterEach(() => vi.unstubAllGlobals())
+
+test('should expose the active model and providers to a verified administrator', async () => {
+  const {send} = setup()
+  const response = await send(modelPath)
+  expect(response.status).toBe(200)
+  expect(response.headers.get('cache-control')).toBe('no-store')
+  expect(await response.json()).toEqual({
+    email: adminEmail,
+    priority: [primary],
+    providers: [{defaultModel: 'gpt-6-luna', id: 'openai'}],
+    source: 'environment',
+  })
+})
+
+test.each([
+  ['member@example.test', true, cookie, origin, 403],
+  [adminEmail, false, cookie, origin, 401],
+  [adminEmail, true, '', origin, 401],
+  [adminEmail, true, cookie, 'https://other.example', 403],
+] as const)(
+  'should reject unauthorized writes for %s (%s, %s, %s)',
+  async (email, verified, session, caller, status) => {
+    const {modelStore, send} = setup(email, verified)
+    const response = await send(modelPath, {priority: [primary]}, session, caller)
+    expect(response.status).toBe(status)
+    expect(modelStore.save).not.toHaveBeenCalled()
+    expect(modelStore.read).not.toHaveBeenCalled()
+  },
+)
+
+test('should apply the first saved model and restore the default when reset', async () => {
+  const {send, upstream} = setup()
+  const priority = [backup, primary]
+  const saved = await send(modelPath, {priority})
+  expect(await saved.json()).toMatchObject({priority, source: 'saved'})
+  const response = await send('/api/v1/chat', chat)
+  expect(response.status).toBe(200)
+  expect(upstream).toHaveBeenCalledWith(
+    'https://api.openai.com/v1/responses',
+    expect.objectContaining({
+      body: expect.stringContaining('"model":"gpt-6-test"'),
+    }),
+  )
+  expect(upstream).toHaveBeenCalledTimes(3)
+  const reset = await send(modelPath, {priority: null})
+  expect(await reset.json()).toMatchObject({
+    priority: [primary],
+    source: 'environment',
+  })
+})
+
+test.each([
+  {priority: [{model: 'openai/example', provider: 'openrouter'}]},
+  {priority: [{model: ' not a model ', provider: 'openai'}]},
+  {priority: [primary, primary]},
+  {priority: []},
+])('should reject invalid or unavailable model priority %j', async ({priority}) => {
+  const {modelStore, send} = setup()
+  const response = await send(modelPath, {priority})
+  expect(response.status).toBe(400)
+  expect(modelStore.save).not.toHaveBeenCalled()
+})
+
+test('should follow Neon role changes independently of the email address', async () => {
+  const demoted = setup(adminEmail, true, 'user')
+  expect((await demoted.send(modelPath)).status).toBe(403)
+  const promoted = setup('new-admin@example.test', true, 'owner, admin')
+  expect((await promoted.send(modelPath)).status).toBe(200)
+})
+
+test.each([
+  () => new Response(null, {status: 503}),
+  () => new Response(null, {status: 429}),
+  () => Response.json({output: [], status: 'completed'}),
+  () => {
+    throw new DOMException('Model timed out', 'TimeoutError')
+  },
+])('should try the next saved model when the first cannot reply', async (failure) => {
+  const {answer, send} = setup()
+  await send(modelPath, {priority: [primary, backup]})
+  answer.mockImplementationOnce(async () => failure())
+
+  const response = await send('/api/v1/chat', chat)
+  expect(response.status).toBe(200)
+  expect(answer.mock.calls.map(([model]) => model)).toEqual([primary.model, backup.model])
+})
+
+test('should return unavailable once all saved models fail', async () => {
+  const {answer, send} = setup()
+  await send(modelPath, {priority: [primary, backup]})
+  answer.mockImplementation(async () => new Response(null, {status: 503}))
+  const response = await send('/api/v1/chat', chat)
+  expect(response.status).toBe(503)
+  expect(answer).toHaveBeenCalledTimes(2)
+})
+
+test('should stop trying models when the client cancels', async () => {
+  const {answer, send} = setup()
+  const controller = new AbortController()
+  await send(modelPath, {priority: [primary, backup]})
+  answer.mockImplementationOnce(async () => {
+    controller.abort()
+    throw controller.signal.reason
+  })
+  await send('/api/v1/chat', chat, cookie, origin, controller.signal)
+  expect(answer).toHaveBeenCalledTimes(1)
+})
+
+test('should keep a provider refusal without trying another model', async () => {
+  const {answer, send} = setup()
+  await send(modelPath, {priority: [primary, backup]})
+  answer.mockResolvedValueOnce(
+    Response.json({
+      output: [{content: [{refusal: '답변할 수 없어요.', type: 'refusal'}], type: 'message'}],
+      status: 'completed',
+    }),
+  )
+  const response = await send('/api/v1/chat', chat)
+  expect(await response.json()).toEqual({text: '답변할 수 없어요.'})
+  expect(answer).toHaveBeenCalledTimes(1)
+})
