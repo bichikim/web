@@ -1,4 +1,5 @@
-import {createEffect, createSignal, For, onSettled, untrack} from 'solid-js'
+import {createEffect, createSignal, For, onSettled, Show, untrack} from 'solid-js'
+import {ScreenContent, type ScreenNode} from './ScreenContent'
 
 interface GameScreenView {
   readonly id: number
@@ -8,6 +9,7 @@ interface GameScreenView {
   readonly choices: readonly string[]
   readonly selected: number
   readonly cancel?: string
+  readonly content: readonly ScreenNode[]
 }
 
 declare global {
@@ -78,11 +80,10 @@ export function GameScreen(props: GameScreenProps) {
       if (
         opening ||
         state.choices !== previous?.choices ||
-        current.selected !== previous?.current?.selected
+        current.selected !== previous?.current?.selected ||
+        !element.contains(document.activeElement)
       ) {
-        const selected = element
-          .querySelector('#game-screen-choices')
-          ?.children.item(current.selected - 1)
+        const selected = element.querySelector(`[data-screen-choice="${current.selected}"]`)
         const fallback = element.querySelector(
           current.cancel === undefined ? '#game-screen-title' : '#game-screen-cancel',
         )
@@ -101,7 +102,7 @@ export function GameScreen(props: GameScreenProps) {
   const choose = (index: number) => {
     const current = view()
     if (current !== null) {
-      props.onChoose(current.revision, index + 1)
+      props.onChoose(current.revision, index)
     }
   }
 
@@ -128,16 +129,22 @@ export function GameScreen(props: GameScreenProps) {
       >
         {view()?.text}
       </p>
+      <Show when={view()?.content.length}>
+        <div class="my-3 grid gap-3">
+          <ScreenContent nodes={view()?.content ?? []} onChoose={choose} />
+        </div>
+      </Show>
       <div class="flex flex-wrap gap-2">
         <div id="game-screen-choices" class="flex flex-wrap gap-2">
           <For each={choices()}>
             {(label, index) => (
               <button
                 type="button"
+                data-screen-choice={index() + 1}
                 class="min-h-11 rounded-lg border border-emerald-300 bg-emerald-200 px-4 font-semibold
                   text-slate-950 hover:bg-emerald-100 focus-visible:outline-2
                   focus-visible:outline-offset-2 focus-visible:outline-emerald-300"
-                onClick={() => choose(index())}
+                onClick={() => choose(index() + 1)}
               >
                 {label}
               </button>

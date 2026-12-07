@@ -26,7 +26,18 @@ fn removing_a_component_cancels_its_active_tween() {
     .unwrap();
     script.start_layout().unwrap();
     script.tick_tweens(0.5).unwrap();
-    assert!(script.flush_frame().unwrap().nodes.unwrap()[0].position.x > 0.);
+    assert!(
+        script
+            .flush_frame()
+            .unwrap()
+            .nodes
+            .iter()
+            .next()
+            .unwrap()
+            .position
+            .x
+            > 0.
+    );
     let changes = script
         .click(
             ClickInput {
@@ -41,7 +52,7 @@ fn removing_a_component_cancels_its_active_tween() {
             },
         )
         .unwrap();
-    assert!(changes.nodes.unwrap().is_empty());
+    assert!(matches!(changes.nodes, NodeChanges::Replace(nodes) if nodes.is_empty()));
     script.tick_tweens(0.5).unwrap();
     assert!(!script.has_pending_frame());
 }

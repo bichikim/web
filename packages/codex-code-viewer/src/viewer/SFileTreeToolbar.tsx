@@ -2,16 +2,19 @@ import {STooltip} from './STooltip'
 import {useTranslations} from './locale/use-translations'
 import {untrack} from 'solid-js'
 import type {ViewerConnection, WorkspaceEntry} from '../shared/contracts'
+import {FILE_TREE_VIEWS, type FileTreeView} from './file-tree/types'
+import type {MessageKey} from './locale/types'
 import type {ViewerPort} from './types'
 import {SIcon} from './SIcon'
 import {SFileCreationDialog} from './SFileCreationDialog'
+import {SSelect} from './SSelect'
 import {useFileCreation} from './use-file-creation'
 
 interface SFileTreeToolbarProps {
-  readonly changedOnly?: boolean
   readonly changesAvailable?: boolean
   readonly changeBase?: string
-  readonly onToggleChanges?: () => void
+  readonly view: FileTreeView
+  readonly onViewChange: (view: FileTreeView) => void
   readonly canReveal: boolean
   readonly onCreated: (entry: WorkspaceEntry) => Promise<void>
   readonly onRefresh?: () => void
@@ -22,8 +25,21 @@ interface SFileTreeToolbarProps {
   readonly session?: ViewerConnection
   readonly visible: boolean
 }
+const VIEW_LABELS: Readonly<Record<FileTreeView, MessageKey>> = {
+  all: '모두 보기',
+  'all-with-changes': '모든 파일 + 변경 사항',
+  'changes-only': 'Git 변경 파일만 보기',
+}
+
 export const SFileTreeToolbar = (props: SFileTreeToolbarProps) => {
   const t = useTranslations()
+  const viewLabel = (view: FileTreeView): string => t(VIEW_LABELS[view])
+  const viewTooltip = () => {
+    const view = props.view
+    const base = props.changeBase
+    const label = viewLabel(view)
+    return view === 'all' || base === undefined ? label : `${label} · ${base}`
+  }
   const creation = useFileCreation({
     onCreated: (entry) => props.onCreated(entry),
     parent: () => props.parent,
@@ -34,27 +50,16 @@ export const SFileTreeToolbar = (props: SFileTreeToolbarProps) => {
   return (
     <>
       <div class="mx-2 mb-1 flex items-center gap-1">
-        <STooltip
-          content={
-            props.changeBase === undefined
-              ? t('모든 변경 사항')
-              : `${t('모든 변경 사항')} · ${props.changeBase}`
-          }
-        >
-          {(description) => (
-            <button
-              type="button"
-              aria-label={t('모든 변경 사항')}
-              aria-describedby={description}
-              aria-pressed={props.changedOnly === true}
-              disabled={!props.changesAvailable}
-              class="ui-icon-button aria-pressed:bg-selection aria-pressed:text-tree-icon"
-              onClick={() => props.onToggleChanges?.()}
-            >
-              <span aria-hidden="true" class="i-tabler-filter" />
-            </button>
-          )}
-        </STooltip>
+        <SSelect
+          label={t('파일 보기')}
+          highlighted={props.view !== 'all'}
+          icon={<span aria-hidden="true" class="i-tabler-filter" />}
+          options={props.changesAvailable ? FILE_TREE_VIEWS : []}
+          optionLabel={viewLabel}
+          tooltip={viewTooltip()}
+          value={props.view}
+          onChange={(view) => props.onViewChange(view)}
+        />
         <STooltip content={t('새 파일')}>
           {(description) => (
             <button

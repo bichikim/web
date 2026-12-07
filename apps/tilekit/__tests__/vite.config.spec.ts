@@ -1,7 +1,7 @@
 /** @vitest-environment node */
 import {mkdir, mkdtemp, readdir, readFile, rm, writeFile} from 'node:fs/promises'
 import {tmpdir} from 'node:os'
-import {dirname, join} from 'node:path'
+import {basename, dirname, join} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {build} from 'vite'
 import {expect, it, onTestFinished} from 'vitest'
@@ -26,13 +26,20 @@ it('should remove obsolete UI bundles without removing engine and game files', a
     }),
   )
 
-  await build({
+  const result = await build({
     build: {outDir},
     configFile: fileURLToPath(new URL('../vite.config.ts', import.meta.url)),
     logLevel: 'silent',
   })
 
-  await expect(readdir(join(outDir, 'ui'))).resolves.toEqual(['dev.js'])
+  if (Array.isArray(result) || !('output' in result)) {
+    throw new Error('Expected a single Tilekit build output')
+  }
+  const currentUiFiles = result.output
+    .filter(({fileName}) => dirname(fileName) === 'ui')
+    .map(({fileName}) => basename(fileName))
+    .toSorted()
+  expect((await readdir(join(outDir, 'ui'))).toSorted()).toEqual(currentUiFiles)
   await expect(readFile(join(outDir, 'main.js'), 'utf8')).resolves.toContain('./ui/dev.js')
   await expect(readFile(join(outDir, obsolete[0]), 'utf8')).rejects.toMatchObject({code: 'ENOENT'})
   await Promise.all(

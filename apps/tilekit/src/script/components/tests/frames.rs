@@ -78,6 +78,50 @@ fn preview_status_cannot_change_a_signal_or_stop_the_scene() {
 }
 
 #[test]
+fn preview_unsaved_query_reads_current_state_without_using_the_frame_budget() {
+    let mut script = GameScript::new(source(
+        r#"
+        local x,set_x=engine.create_signal(0)
+        local unmount=engine.mount(engine.Block({
+            model=model,occupied_cells={{x=0,y=0,z=0}},
+            cell=function() return {x=x(),y=0,z=0} end,
+            on_click=function() set_x(x()+1) end,
+        }))
+        return unmount,nil,nil,function()
+            if x() == 2 then set_x(99) end
+            if x() == 3 then while true do end end
+            return x() ~= 0
+        end
+        "#,
+    ))
+    .unwrap();
+    script.enable_frame_metrics();
+    script.spawn().unwrap();
+    assert!(!script.preview_has_unsaved_changes().unwrap());
+    click(&mut script, "block-1").unwrap();
+    let interrupts = script.interrupts.get();
+    let limit = script.interrupt_limit.get();
+    assert!(script.preview_has_unsaved_changes().unwrap());
+    assert_eq!(script.interrupts.get(), interrupts);
+    assert_eq!(script.interrupt_limit.get(), limit);
+
+    click(&mut script, "block-1").unwrap();
+    assert!(script.preview_has_unsaved_changes().is_err());
+    assert_eq!(
+        click(&mut script, "block-1").unwrap().moves[0].world_cell.x,
+        3
+    );
+    let interrupts = script.interrupts.get();
+    assert!(script.preview_has_unsaved_changes().is_err());
+    assert_eq!(script.interrupts.get(), interrupts);
+    assert_eq!(script.interrupt_limit.get(), limit);
+    assert_eq!(
+        click(&mut script, "block-1").unwrap().moves[0].world_cell.x,
+        4
+    );
+}
+
+#[test]
 fn dev_example_records_two_ordered_inputs_and_one_final_memo_effect_update() {
     let mut script =
         GameScript::new(include_str!("../../../../assets/frames.luau").into()).unwrap();

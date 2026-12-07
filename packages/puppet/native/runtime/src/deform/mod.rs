@@ -284,10 +284,7 @@ impl<'m> PosedDeformer<'m> {
     ) -> Self {
         Self {
             compiled,
-            control_points: coordinates::Coordinates::grid(
-                compiled.node.shape.control_points.len(),
-                view,
-            ),
+            control_points: coordinates::Coordinates::grid(view),
             revision: Some(revision),
             handles: Vec::new(),
             spatial: None,
@@ -328,11 +325,11 @@ impl<'m> PosedDeformer<'m> {
     fn transform_unweighted(&self, point: Vec2, vertex: Option<VertexKey>) -> Vec2 {
         let Some(binding) = &self.compiled.binding else {
             if let Some(interpolation) = self.compiled.grid_interpolation() {
-                return warp_grid::sample_coordinates(
+                return warp_grid::sample_points(
                     &self.compiled.node.shape,
                     point,
                     interpolation,
-                    |i| self.control_points.at(i),
+                    |i| self.control_points.point(i),
                 );
             }
             return self.layout().transform(point, vertex);

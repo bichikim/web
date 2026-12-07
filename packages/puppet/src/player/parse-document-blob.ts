@@ -11,31 +11,41 @@ export interface ParseDocumentBlobOptions {
   readonly source: Blob
   /** Cancels validation and pending waits. Native reads may finish after the wait is cancelled. */
   readonly signal?: AbortSignal
+  /** Keeps packed raster textures in their verified binary form; omitted to return data URLs. */
+  readonly binaryTextures?: boolean
 }
 
 const TEXT_LIMIT = 16_777_216
 
 const parseNativeDocument = async (
-  source: Blob,
-  signal?: AbortSignal,
+  options: ParseDocumentBlobOptions,
 ): Promise<ParseDocumentResult> => {
+  const {source, signal, binaryTextures} = options
   try {
     let runtimeSection: Blob | undefined
-    const value = await decodeFile(source, signal, (section) => {
-      runtimeSection = section
+    const textures = binaryTextures === true ? new Map<string, Blob>() : undefined
+    const value = await decodeFile(source, {
+      onRuntimeSection(section) {
+        runtimeSection = section
+      },
+      signal,
+      storeTexture: textures === undefined ? undefined : (key, bytes) => textures.set(key, bytes),
     })
     const result = parseDocumentValue(value)
-    if (
-      result.ok &&
-      runtimeSection !== undefined &&
+    if (!result.ok) {
+      return result
+    }
+    const supportsRuntimeSection =
       typeof value === 'object' &&
       value !== null &&
       'format' in value &&
       value.format === PUPPET_DOCUMENT_FORMAT &&
       result.document.motions.every((motion) => motion.sound === undefined)
-    ) {
-      markPreparedPuppetDocument(result.document, runtimeSection)
-    }
+    markPreparedPuppetDocument(
+      result.document,
+      supportsRuntimeSection ? runtimeSection : undefined,
+      textures?.size === 0 ? undefined : textures,
+    )
     return result
   } catch (error) {
     signal?.throwIfAborted()
@@ -64,7 +74,7 @@ export const parseDocumentBlob = async (
       ))
   signal?.throwIfAborted()
   if (native) {
-    return parseNativeDocument(source, signal)
+    return parseNativeDocument(options)
   }
   if (source.size < TEXT_LIMIT) {
     const text = await withAbort(() => source.text(), signal)

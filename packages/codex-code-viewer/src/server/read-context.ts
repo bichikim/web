@@ -2,7 +2,7 @@ import {realpathSync, statSync} from 'node:fs'
 import {relative, resolve, sep} from 'node:path'
 import {failure, type Result, success} from '../shared/contracts'
 import {isWithin, readSource} from './file-access'
-import {isBrowsablePath} from './is-browsable-path'
+import {isBrowsablePath} from '../shared/is-browsable-path'
 import {scanShallowDirectory} from './read-directory'
 import {MAX_CONTEXT_BYTES, MAX_CONTEXT_LINES} from '../shared/context-limits'
 

@@ -7,6 +7,9 @@ import type {PreparePuppetDocumentRequest} from './internal/prepare-puppet-docum
 import {expandDocumentTextureAssets} from './texture-assets'
 import type {PuppetDocument} from './document'
 import type {PreparePuppetDocumentResponse} from './internal/prepare-puppet-document-response'
+import {requestPuppetDocument} from './internal/request-puppet-document'
+// oxlint-disable-next-line import/default -- Vite returns the emitted Worker URL.
+import sharedWorkerUrl from './internal/prepare-puppet-document-shared-worker.ts?sharedworker&url'
 import {parseDocumentBlob} from './parse-document-blob'
 import {
   parseDocument,
@@ -22,6 +25,10 @@ export interface PreparePuppetDocumentSourceOptions {
   readonly signal?: AbortSignal
   /** JSON text or a file read in the validation Worker without expanding large files to text. */
   readonly source: string | Blob
+  /** Shares preparation of the same immutable source across windows. Omitted to use a dedicated Worker. */
+  readonly sharedSourceKey?: string
+  /** Keeps packed .poffo textures as verified blobs. Omitted to preserve their data URLs. */
+  readonly binaryTextures?: boolean
 }
 
 export interface PreparePuppetDocumentValueOptions {
@@ -50,17 +57,59 @@ const prepareWithoutWorker = (
   }
   return typeof options.source === 'string'
     ? parseDocument(options.source)
-    : parseDocumentBlob({signal: options.signal, source: options.source})
+    : parseDocumentBlob({
+        ...(options.binaryTextures === true ? {binaryTextures: true} : {}),
+        signal: options.signal,
+        source: options.source,
+      })
 }
 
 const prepareRequest = (options: PreparePuppetDocumentOptions): PreparePuppetDocumentRequest =>
   'source' in options
     ? typeof options.source === 'string'
       ? {source: options.source, type: 'source'}
-      : {source: options.source, type: 'blob'}
+      : {
+          ...(options.binaryTextures === true ? {binaryTextures: true} : {}),
+          source: options.source,
+          type: 'blob',
+        }
     : {document: options.document, type: 'document'}
 
-export const preparePuppetDocument = (
+const prepareDedicated = async (request: PreparePuppetDocumentRequest, signal?: AbortSignal) =>
+  requestPuppetDocument(
+    new Worker(new URL('./internal/prepare-puppet-document-worker.ts', import.meta.url), {
+      type: 'module',
+    }),
+    request,
+    signal,
+  )
+
+const prepareInWorker = async (
+  options: PreparePuppetDocumentOptions,
+): Promise<PreparePuppetDocumentResponse> => {
+  const request = prepareRequest(options)
+  const {signal} = options
+  if (
+    'source' in options &&
+    options.sharedSourceKey !== undefined &&
+    typeof SharedWorker !== 'undefined'
+  ) {
+    try {
+      const name = JSON.stringify([options.sharedSourceKey, options.binaryTextures === true])
+      return await requestPuppetDocument(
+        new SharedWorker(sharedWorkerUrl, {name, type: 'module'}),
+        request,
+        signal,
+      )
+    } catch {
+      signal?.throwIfAborted()
+      // Embedded browsers may expose SharedWorker but forbid starting one.
+    }
+  }
+  return prepareDedicated(request, signal)
+}
+
+export const preparePuppetDocument = async (
   options: PreparePuppetDocumentOptions,
 ): Promise<PreparePuppetDocumentResult> => {
   const {signal} = options
@@ -77,70 +126,21 @@ export const preparePuppetDocument = (
     return Promise.resolve(prepareWithoutWorker(options))
   }
 
-  return new Promise((resolve, reject) => {
-    const worker = new Worker(
-      new URL('./internal/prepare-puppet-document-worker.ts', import.meta.url),
-      {type: 'module'},
-    )
-
-    const dispose = () => {
-      signal?.removeEventListener('abort', handleAbort)
-      worker.removeEventListener('error', handleError)
-      worker.removeEventListener('message', handleMessage)
-      worker.removeEventListener('messageerror', handleMessageError)
-      worker.terminate()
-    }
-    const handleAbort = () => {
-      dispose()
-      reject(signal?.reason)
-    }
-    const handleError = (event: ErrorEvent) => {
-      dispose()
-      reject(new Error('Puppet document validation Worker failed', {cause: event.error}))
-    }
-    const handleMessage = (event: MessageEvent<PreparePuppetDocumentResponse>) => {
-      dispose()
-      const result = event.data
-      if ('type' in result) {
-        reject(
-          new Error('Puppet document validation Worker could not read the source', {
-            cause: result.error,
-          }),
-        )
-        return
+  const result = await prepareInWorker(options)
+  signal?.throwIfAborted()
+  if ('type' in result) {
+    throw new Error('Puppet document validation Worker could not read the source', {
+      cause: result.error,
+    })
+  }
+  return result.ok
+    ? {
+        document: markPreparedPuppetDocument(
+          expandDocumentTextureAssets(result.document) as PuppetDocument,
+          result.runtimeSection,
+          result.textures,
+        ),
+        ok: true,
       }
-
-      resolve(
-        result.ok
-          ? {
-              document: markPreparedPuppetDocument(
-                expandDocumentTextureAssets(result.document) as PuppetDocument,
-                result.runtimeSection,
-              ),
-              ok: true,
-            }
-          : result,
-      )
-    }
-    const handleMessageError = (event: MessageEvent<unknown>) => {
-      dispose()
-      reject(
-        new Error('Puppet document validation Worker returned an unreadable response', {
-          cause: event.data,
-        }),
-      )
-    }
-
-    signal?.addEventListener('abort', handleAbort, {once: true})
-    worker.addEventListener('error', handleError, {once: true})
-    worker.addEventListener('message', handleMessage, {once: true})
-    worker.addEventListener('messageerror', handleMessageError, {once: true})
-
-    try {
-      worker.postMessage(prepareRequest(options))
-    } catch (error) {
-      dispose()
-      reject(new Error('Puppet document validation Worker request failed', {cause: error}))
-    }
-  })
+    : result
 }

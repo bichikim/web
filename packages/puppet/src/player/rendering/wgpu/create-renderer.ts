@@ -75,7 +75,7 @@ export const createWgpuRenderer = async (
       client.cancelAlpha()
       presenter.cancel()
     },
-    connectGeometry: client.connectGeometry,
+    ...(options.geometryEvaluation === 'cpu' ? {} : {connectGeometry: client.connectGeometry}),
     destroy() {
       if (disposed) {
         return

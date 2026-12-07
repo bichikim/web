@@ -145,14 +145,14 @@ fn body_and_camera_switch_to_the_same_mover_and_keep_their_instances() {
     .unwrap();
     let initial = script.start_layout().unwrap();
     let body = &initial.spawns[0].id;
-    let camera = &initial.nodes.as_ref().unwrap()[0];
+    let camera = initial.nodes.iter().next().unwrap();
     assert_eq!(camera.position.x, 0.5);
 
     let switched = act(&mut script, Action::Interact);
     assert!(switched.spawns.is_empty() && switched.despawns.is_empty());
     assert_eq!(switched.moves[0].target, *body);
     assert_eq!(switched.moves[0].world_cell.x, 2);
-    let followed = &switched.nodes.unwrap()[0];
+    let followed = switched.nodes.iter().next().unwrap();
     assert_eq!(followed.id, camera.id);
     assert_eq!(followed.position.x, 2.5);
 
@@ -160,12 +160,20 @@ fn body_and_camera_switch_to_the_same_mover_and_keep_their_instances() {
     assert_eq!(step.moves[0].world_cell.x, 3);
     script.tick_tweens(0.5).unwrap();
     assert_eq!(
-        script.flush_frame().unwrap().nodes.unwrap()[0].position.x,
+        script
+            .flush_frame()
+            .unwrap()
+            .nodes
+            .iter()
+            .next()
+            .unwrap()
+            .position
+            .x,
         3.
     );
     let returned = act(&mut script, Action::Cancel);
     assert_eq!(returned.moves[0].world_cell.x, 0);
-    assert_eq!(returned.nodes.unwrap()[0].position.x, 0.5);
+    assert_eq!(returned.nodes.iter().next().unwrap().position.x, 0.5);
     assert_eq!(script.state.borrow().component_runs, 3);
 }
 
@@ -207,11 +215,11 @@ fn rejecting_a_mover_switch_does_not_cancel_the_new_movers_step() {
     script.enable_frame_metrics();
     script.start_layout().unwrap();
     let refused = act(&mut script, Action::Interact);
-    assert!(refused.moves.is_empty() && refused.nodes.is_none());
+    assert!(refused.moves.is_empty() && matches!(refused.nodes, NodeChanges::Unchanged));
     assert_eq!(refused.spawns[0].world_cell.x, 3);
     assert_eq!(script.example_preview(), "1/walking");
     let accepted = act(&mut script, Action::Cancel);
     assert_eq!(accepted.moves[0].world_cell.x, 3);
-    assert_eq!(accepted.nodes.unwrap()[0].position.x, 2.5);
+    assert_eq!(accepted.nodes.iter().next().unwrap().position.x, 2.5);
     assert_eq!(script.state.borrow().component_runs, 2);
 }

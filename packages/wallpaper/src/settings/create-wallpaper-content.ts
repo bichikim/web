@@ -5,6 +5,8 @@ const DEFAULT_PHOTO_SECONDS = 10
 /** Creates an empty content selection for the requested background mode. */
 export const createWallpaperContent = (mode: WallpaperContent['mode']): WallpaperContent => {
   switch (mode) {
+    case 'none':
+      return {mode}
     case 'album':
       return {
         mediaIds: [],

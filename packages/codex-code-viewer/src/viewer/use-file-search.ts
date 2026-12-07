@@ -4,6 +4,7 @@ import {readWorkspaceStream} from './read-workspace-stream'
 import type {ViewerPort} from './types'
 import {useLatestRequest} from './use-latest-request'
 import {MAX_FILE_SEARCH_RESULTS} from '../shared/file-search-limits'
+import {createScanRequests} from './create-scan-requests'
 
 interface UseFileSearchProps {
   readonly onError: (error: unknown) => void
@@ -17,13 +18,20 @@ export const useFileSearch = (props: UseFileSearchProps) => {
   const [search, setSearch] = createSignal('')
   const searching = useLatestRequest(props.onError)
   let controller: AbortController | null = null
+  let scans = createScanRequests('code.list', props.port)
   const reset = (): void => {
     controller?.abort()
     searching.cancel()
+    scans.discard()
     setFiles([])
   }
   const session = createMemo(() => props.session()?.session)
-  createEffect(on(session, reset))
+  createEffect(
+    on(session, () => {
+      reset()
+      scans = createScanRequests('code.list', props.port)
+    }),
+  )
   onCleanup(reset)
   const find = async (query: string): Promise<void> => {
     reset()
@@ -40,7 +48,7 @@ export const useFileSearch = (props: UseFileSearchProps) => {
       await readWorkspaceStream({
         input: {limit: MAX_FILE_SEARCH_RESULTS, query, session: current.session},
         name: 'code.list',
-        port: props.port,
+        port: scans.forScan(active.signal),
         receive: (batch) => {
           if (!active.signal.aborted && current.session === props.session()?.session) {
             incomplete ||= batch.failed === true

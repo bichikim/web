@@ -1,0 +1,971 @@
+{
+  "spells": [
+    {
+      "id": "meteor",
+      "kind": "impact",
+      "element": "fire",
+      "phases": ["main"],
+      "castType": "{stats[size].castType}",
+      "targets": ["self", "enemy"],
+      "targetRange": "any",
+      "manaCost": "{stats[size].manaCost}",
+      "delivery": "projectile",
+      "ignoresSmoke": true,
+      "impactPositions": ["center", "right", "left", "front", "back"],
+      "directions": ["overhead", "diagonal"],
+      "blockableDirections": ["diagonal"],
+      "sizes": ["small", "medium", "large", "huge"],
+      "stats": {
+        "small": {
+          "manaCost": 3,
+          "castType": "instant",
+          "baseDamage": 1,
+          "groundEffectBonusTurns": 0
+        },
+        "medium": {
+          "manaCost": 4,
+          "castType": "casting",
+          "baseDamage": 3,
+          "groundEffectBonusTurns": 1
+        },
+        "large": {
+          "manaCost": 5,
+          "castType": "casting",
+          "baseDamage": 5,
+          "groundEffectBonusTurns": 2
+        },
+        "huge": {
+          "manaCost": 15,
+          "castType": "casting",
+          "baseDamage": 10,
+          "groundEffectBonusTurns": 4
+        }
+      },
+      "onHitEffects": {
+        "any": [
+          {"target": "impactOccupants", "effects": [{"hp": "-{stats[size].baseDamage}"}]},
+          {
+            "target": "impactAdjacentOccupants",
+            "effects": [{"hp": "-round({stats[size].baseDamage} * 0.7)"}]
+          }
+        ],
+        "center-overhead": [
+          {"target": "castTarget.frontGround", "effects": [{"status": "burning", "duration": 1}]},
+          {"target": "castTarget.backGround", "effects": [{"status": "burning", "duration": 1}]},
+          {"target": "castTarget.leftGround", "effects": [{"status": "burning", "duration": 1}]},
+          {"target": "castTarget.rightGround", "effects": [{"status": "burning", "duration": 1}]}
+        ],
+        "center-diagonal": [
+          {"target": "castTarget.backGround", "effects": [{"status": "burning", "duration": 2}]},
+          {"target": "castTarget.leftGround", "effects": [{"status": "burning", "duration": 1}]},
+          {"target": "castTarget.rightGround", "effects": [{"status": "burning", "duration": 1}]}
+        ],
+        "right-overhead": [
+          {"target": "castTarget.frontGround", "effects": [{"status": "burning", "duration": 1}]},
+          {"target": "castTarget.backGround", "effects": [{"status": "burning", "duration": 1}]},
+          {"target": "castTarget.rightGround", "effects": [{"status": "burning", "duration": 3}]}
+        ],
+        "right-diagonal": [
+          {"target": "castTarget.frontGround", "effects": [{"status": "burning", "duration": 1}]},
+          {"target": "castTarget.backGround", "effects": [{"status": "burning", "duration": 1}]},
+          {"target": "castTarget.rightGround", "effects": [{"status": "burning", "duration": 3}]}
+        ],
+        "left-overhead": [
+          {"target": "castTarget.frontGround", "effects": [{"status": "burning", "duration": 1}]},
+          {"target": "castTarget.backGround", "effects": [{"status": "burning", "duration": 1}]},
+          {"target": "castTarget.leftGround", "effects": [{"status": "burning", "duration": 3}]}
+        ],
+        "left-diagonal": [
+          {"target": "castTarget.frontGround", "effects": [{"status": "burning", "duration": 1}]},
+          {"target": "castTarget.backGround", "effects": [{"status": "burning", "duration": 1}]},
+          {"target": "castTarget.leftGround", "effects": [{"status": "burning", "duration": 3}]}
+        ],
+        "front-overhead": [
+          {"target": "castTarget.frontGround", "effects": [{"status": "burning", "duration": 3}]},
+          {"target": "castTarget.leftGround", "effects": [{"status": "burning", "duration": 1}]},
+          {"target": "castTarget.rightGround", "effects": [{"status": "burning", "duration": 1}]}
+        ],
+        "front-diagonal": [
+          {"target": "castTarget.frontGround", "effects": [{"status": "burning", "duration": 3}]},
+          {"target": "castTarget.leftGround", "effects": [{"status": "burning", "duration": 1}]},
+          {"target": "castTarget.rightGround", "effects": [{"status": "burning", "duration": 1}]}
+        ],
+        "back-overhead": [
+          {"target": "castTarget.backGround", "effects": [{"status": "burning", "duration": 3}]},
+          {"target": "castTarget.leftGround", "effects": [{"status": "burning", "duration": 1}]},
+          {"target": "castTarget.rightGround", "effects": [{"status": "burning", "duration": 1}]}
+        ],
+        "back-diagonal": [
+          {"target": "castTarget.backGround", "effects": [{"status": "burning", "duration": 3}]},
+          {"target": "castTarget.leftGround", "effects": [{"status": "burning", "duration": 1}]},
+          {"target": "castTarget.rightGround", "effects": [{"status": "burning", "duration": 1}]}
+        ]
+      }
+    },
+    {
+      "id": "volcanic-eruption",
+      "kind": "area",
+      "element": "fire",
+      "advancedElement": "lava",
+      "phases": ["main"],
+      "castType": "casting",
+      "targets": ["self", "enemy"],
+      "targetRange": "any",
+      "manaCost": "{manaCostByElement.fire} + {manaCostByElement.earth}",
+      "manaCostByElement": {"fire": 3, "earth": 3},
+      "impactPositions": ["center", "right", "left", "front", "back"],
+      "onCastEffects": {
+        "any": [
+          {"target": "selectedGroundedOccupants", "effects": [{"hp": -4}]},
+          {"target": "selectedGround", "effects": [{"status": "lava", "duration": 2}]}
+        ]
+      }
+    },
+    {
+      "id": "fire-bolt",
+      "kind": "direct",
+      "element": "fire",
+      "phases": ["main"],
+      "castType": "instant",
+      "targets": ["enemy", "summon"],
+      "targetRange": "any",
+      "manaCost": 2,
+      "delivery": "projectile",
+      "projectileType": "bolt",
+      "onHitEffects": {
+        "any": [{"target": "hitTarget", "effects": [{"hp": -2}]}]
+      }
+    },
+    {
+      "id": "water-ball",
+      "kind": "direct",
+      "element": "water",
+      "phases": ["main"],
+      "castType": "instant",
+      "targets": ["enemy", "summon"],
+      "targetRange": "any",
+      "manaCost": 3,
+      "delivery": "projectile",
+      "onHitEffects": {
+        "any": [
+          {"target": "hitTarget", "effects": [{"hp": -3}]},
+          {"target": "impactAdjacentGrounds", "effects": [{"status": "water", "duration": 2}]}
+        ]
+      }
+    },
+    {
+      "id": "ice-bolt",
+      "kind": "direct",
+      "element": "water",
+      "advancedElement": "ice",
+      "phases": ["main"],
+      "castType": "casting",
+      "targets": ["enemy", "summon"],
+      "targetRange": "any",
+      "manaCost": 2,
+      "delivery": "projectile",
+      "projectileType": "bolt",
+      "onHitEffects": {
+        "any": [{"target": "hitTarget", "effects": [{"hp": -2}]}],
+        "damagedSummon": [
+          {
+            "target": "hitTarget",
+            "effects": [{"attackDelayTurns": 1}],
+            "limit": "oncePerScheduledAttack"
+          }
+        ]
+      }
+    },
+    {
+      "id": "stone-bont",
+      "kind": "direct",
+      "element": "earth",
+      "phases": ["main"],
+      "castType": "instant",
+      "targets": ["enemy", "summon"],
+      "targetRange": "any",
+      "manaCost": 3,
+      "delivery": "projectile",
+      "projectileType": "bolt",
+      "onHitEffects": {
+        "any": [{"target": "hitTarget", "effects": [{"hp": -3}]}]
+      }
+    },
+    {
+      "id": "summon-boulder",
+      "kind": "summon",
+      "element": "earth",
+      "phases": ["main"],
+      "castType": "instant",
+      "targets": ["self"],
+      "targetRange": "nearby",
+      "manaCost": 3,
+      "impactPositions": ["right", "left", "front", "back"],
+      "summonSize": "large",
+      "hp": 4,
+      "attackPower": 0,
+      "attackType": "melee",
+      "lifetime": "untilDeath"
+    },
+    {
+      "id": "earthquake",
+      "kind": "area",
+      "element": "earth",
+      "advancedElement": "vibration",
+      "phases": ["main"],
+      "castType": "casting",
+      "targets": ["self", "enemy"],
+      "targetRange": "any",
+      "manaCost": 4,
+      "onCastEffects": {
+        "any": [{"target": "groundedZoneOccupants", "effects": [{"hp": -2}]}]
+      }
+    },
+    {
+      "id": "wind-cut",
+      "kind": "area",
+      "element": "wind",
+      "phases": ["main"],
+      "castType": "instant",
+      "targets": ["self", "enemy"],
+      "targetRange": "any",
+      "manaCost": 3,
+      "directions": ["horizontal"],
+      "targetPatterns": {
+        "left": ["left", "center"],
+        "right": ["center", "right"]
+      },
+      "onCastEffects": {
+        "any": [{"target": "selectedGroundOccupants", "effects": [{"hp": -2}]}]
+      }
+    },
+    {
+      "id": "wind-interrupt",
+      "kind": "direct",
+      "element": "wind",
+      "phases": ["react"],
+      "castType": "instant",
+      "targets": ["enemy"],
+      "targetRange": "any",
+      "targetState": "casting",
+      "manaCost": 2,
+      "onCastEffects": {
+        "any": [{"target": "castTarget", "effects": [{"interruptCasting": true}]}]
+      }
+    },
+    {
+      "id": "wind-redirect",
+      "kind": "direct",
+      "element": "wind",
+      "phases": ["react"],
+      "castType": "instant",
+      "targets": ["projectile"],
+      "targetRange": "any",
+      "targetState": "inFlight",
+      "manaCost": 3,
+      "destinationTypes": ["wizard", "summon", "ground"],
+      "onCastEffects": {
+        "any": [{"target": "castTarget", "effects": [{"redirectTo": "{destination}"}]}]
+      }
+    },
+    {
+      "id": "thunderstorm",
+      "kind": "area",
+      "element": "wind",
+      "advancedElement": "lightning",
+      "phases": ["main"],
+      "castType": "casting",
+      "targets": ["self", "enemy"],
+      "targetRange": "any",
+      "manaCost": 5,
+      "onCastEffects": {
+        "any": [{"target": "zoneOccupants", "effects": [{"hp": -3}]}]
+      }
+    },
+    {
+      "id": "chain-lightning",
+      "kind": "direct",
+      "element": "wind",
+      "advancedElement": "lightning",
+      "phases": ["main"],
+      "castType": "casting",
+      "targets": ["enemy", "summon"],
+      "targetRange": "any",
+      "manaCost": 4,
+      "onCastEffects": {
+        "any": [
+          {"target": "castTarget", "effects": [{"hp": -3}]},
+          {
+            "target": "adjacentSummonsOnWater",
+            "effects": [{"hp": -2}],
+            "limit": "oncePerCast",
+            "positionPriority": ["front", "right", "back", "left"]
+          }
+        ]
+      }
+    },
+    {
+      "id": "dark-veil",
+      "kind": "field",
+      "element": "dark",
+      "phases": ["main"],
+      "castType": "instant",
+      "targets": ["self", "enemy"],
+      "targetRange": "any",
+      "manaCost": 2,
+      "impactPositions": ["center", "right", "left", "front", "back"],
+      "onCastEffects": {
+        "any": [{"target": "selectedGround", "effects": [{"status": "dark-smoke", "duration": 1}]}]
+      }
+    },
+    {
+      "id": "mana-spirit",
+      "kind": "summon",
+      "element": "mana",
+      "phases": ["main", "followUp"],
+      "castType": "instant",
+      "targets": ["self", "enemy"],
+      "targetRange": "any",
+      "manaCost": "{stats[size].manaCost}",
+      "impactPositions": ["right", "left", "front", "back"],
+      "sizes": ["small", "medium", "large"],
+      "summonSize": "{stats[size].summonSize}",
+      "stats": {
+        "small": {"manaCost": 1, "baseManaReward": 1, "summonSize": "small"},
+        "medium": {"manaCost": 2, "baseManaReward": 2, "summonSize": "small"},
+        "large": {"manaCost": 3, "baseManaReward": 3, "summonSize": "medium"}
+      },
+      "hp": 1,
+      "attackPower": 0,
+      "attackType": "melee",
+      "lifetime": "untilDeath",
+      "onDeathEffects": {
+        "any": [{"target": "zoneWizard", "effects": [{"mana": "{stats[size].baseManaReward}"}]}]
+      }
+    },
+    {
+      "id": "fire-mana-spirit",
+      "kind": "summon",
+      "element": "fire",
+      "phases": ["main", "followUp"],
+      "castType": "instant",
+      "targets": ["self", "enemy"],
+      "targetRange": "any",
+      "manaCost": "{stats[size].manaCost}",
+      "impactPositions": ["right", "left", "front", "back"],
+      "sizes": ["small", "medium", "large"],
+      "summonSize": "{stats[size].summonSize}",
+      "stats": {
+        "small": {"manaCost": 1, "baseManaReward": 1, "summonSize": "small"},
+        "medium": {"manaCost": 2, "baseManaReward": 2, "summonSize": "small"},
+        "large": {"manaCost": 3, "baseManaReward": 3, "summonSize": "medium"}
+      },
+      "hp": 1,
+      "attackPower": 0,
+      "attackType": "melee",
+      "lifetime": "untilDeath",
+      "onDeathEffects": {
+        "any": [
+          {"target": "zoneWizard", "effects": [{"fire-mana": "{stats[size].baseManaReward} * 2"}]}
+        ]
+      }
+    },
+    {
+      "id": "water-mana-spirit",
+      "kind": "summon",
+      "element": "water",
+      "phases": ["main", "followUp"],
+      "castType": "instant",
+      "targets": ["self", "enemy"],
+      "targetRange": "any",
+      "manaCost": "{stats[size].manaCost}",
+      "impactPositions": ["right", "left", "front", "back"],
+      "sizes": ["small", "medium", "large"],
+      "summonSize": "{stats[size].summonSize}",
+      "stats": {
+        "small": {"manaCost": 1, "baseManaReward": 1, "summonSize": "small"},
+        "medium": {"manaCost": 2, "baseManaReward": 2, "summonSize": "small"},
+        "large": {"manaCost": 3, "baseManaReward": 3, "summonSize": "medium"}
+      },
+      "hp": 1,
+      "attackPower": 0,
+      "attackType": "melee",
+      "lifetime": "untilDeath",
+      "onDeathEffects": {
+        "any": [
+          {
+            "target": "zoneWizard",
+            "effects": [{"water-mana": "{stats[size].baseManaReward} * 2"}]
+          }
+        ]
+      }
+    },
+    {
+      "id": "earth-mana-spirit",
+      "kind": "summon",
+      "element": "earth",
+      "phases": ["main", "followUp"],
+      "castType": "instant",
+      "targets": ["self", "enemy"],
+      "targetRange": "any",
+      "manaCost": "{stats[size].manaCost}",
+      "impactPositions": ["right", "left", "front", "back"],
+      "sizes": ["small", "medium", "large"],
+      "summonSize": "{stats[size].summonSize}",
+      "stats": {
+        "small": {"manaCost": 1, "baseManaReward": 1, "summonSize": "small"},
+        "medium": {"manaCost": 2, "baseManaReward": 2, "summonSize": "small"},
+        "large": {"manaCost": 3, "baseManaReward": 3, "summonSize": "medium"}
+      },
+      "hp": 1,
+      "attackPower": 0,
+      "attackType": "melee",
+      "lifetime": "untilDeath",
+      "onDeathEffects": {
+        "any": [
+          {
+            "target": "zoneWizard",
+            "effects": [{"earth-mana": "{stats[size].baseManaReward} * 2"}]
+          }
+        ]
+      }
+    },
+    {
+      "id": "dark-mana-spirit",
+      "kind": "summon",
+      "element": "dark",
+      "phases": ["main", "followUp"],
+      "castType": "instant",
+      "targets": ["self", "enemy"],
+      "targetRange": "any",
+      "manaCost": "{stats[size].manaCost}",
+      "impactPositions": ["right", "left", "front", "back"],
+      "sizes": ["small", "medium", "large"],
+      "summonSize": "{stats[size].summonSize}",
+      "stats": {
+        "small": {"manaCost": 1, "baseManaReward": 1, "summonSize": "small"},
+        "medium": {"manaCost": 2, "baseManaReward": 2, "summonSize": "small"},
+        "large": {"manaCost": 3, "baseManaReward": 3, "summonSize": "medium"}
+      },
+      "hp": 1,
+      "attackPower": 0,
+      "attackType": "melee",
+      "lifetime": "untilDeath",
+      "onDeathEffects": {
+        "any": [
+          {"target": "zoneWizard", "effects": [{"dark-mana": "{stats[size].baseManaReward} * 2"}]}
+        ]
+      }
+    },
+    {
+      "id": "light-mana-spirit",
+      "kind": "summon",
+      "element": "light",
+      "phases": ["main", "followUp"],
+      "castType": "instant",
+      "targets": ["self", "enemy"],
+      "targetRange": "any",
+      "manaCost": "{stats[size].manaCost}",
+      "impactPositions": ["right", "left", "front", "back"],
+      "sizes": ["small", "medium", "large"],
+      "summonSize": "{stats[size].summonSize}",
+      "stats": {
+        "small": {"manaCost": 1, "baseManaReward": 1, "summonSize": "small"},
+        "medium": {"manaCost": 2, "baseManaReward": 2, "summonSize": "small"},
+        "large": {"manaCost": 3, "baseManaReward": 3, "summonSize": "medium"}
+      },
+      "hp": 1,
+      "attackPower": 0,
+      "attackType": "melee",
+      "lifetime": "untilDeath",
+      "onDeathEffects": {
+        "any": [
+          {
+            "target": "zoneWizard",
+            "effects": [{"light-mana": "{stats[size].baseManaReward} * 2"}]
+          }
+        ]
+      }
+    },
+    {
+      "id": "wind-mana-spirit",
+      "kind": "summon",
+      "element": "wind",
+      "phases": ["main", "followUp"],
+      "castType": "instant",
+      "targets": ["self", "enemy"],
+      "targetRange": "any",
+      "manaCost": "{stats[size].manaCost}",
+      "impactPositions": ["right", "left", "front", "back"],
+      "sizes": ["small", "medium", "large"],
+      "summonSize": "{stats[size].summonSize}",
+      "stats": {
+        "small": {"manaCost": 1, "baseManaReward": 1, "summonSize": "small"},
+        "medium": {"manaCost": 2, "baseManaReward": 2, "summonSize": "small"},
+        "large": {"manaCost": 3, "baseManaReward": 3, "summonSize": "medium"}
+      },
+      "hp": 1,
+      "attackPower": 0,
+      "attackType": "melee",
+      "lifetime": "untilDeath",
+      "onDeathEffects": {
+        "any": [
+          {"target": "zoneWizard", "effects": [{"wind-mana": "{stats[size].baseManaReward} * 2"}]}
+        ]
+      }
+    },
+    {
+      "id": "consume",
+      "kind": "consume",
+      "element": "dark",
+      "phases": null,
+      "castType": null,
+      "targets": ["summon"],
+      "targetRange": "nearby",
+      "targetOwner": "self",
+      "manaCost": "floor({target.currentHp} / 20)",
+      "onCastEffects": {
+        "any": [
+          {"target": "castTarget", "effects": [{"consume": true}]},
+          {"target": "caster", "effects": [{"hp": "floor({target.currentHp} / 2)"}]}
+        ]
+      }
+    }
+  ],
+  "advancedElements": {
+    "ice": {"baseElements": ["water"]},
+    "lava": {"baseElements": ["fire", "earth"]},
+    "lightning": {"baseElements": ["wind"]},
+    "vibration": {"baseElements": ["earth"]},
+    "beam": {"baseElements": ["light"]},
+    "blood": {"baseElements": ["dark"]}
+  },
+  "altitudeRules": {
+    "default": "grounded",
+    "states": {
+      "grounded": {},
+      "airborne": {
+        "casterProjectileDamage": {"bolt": {"multiplier": 1.3, "rounding": "round"}}
+      }
+    }
+  },
+  "trapRules": {
+    "installPhases": ["main", "followUp"],
+    "maxInstalledPerCaster": 5,
+    "defaults": {"manaCost": 2, "activeFrom": "nextTurn", "activeTurns": 2, "uses": 1},
+    "sameEventOrder": "installationOrder"
+  },
+  "traps": [
+    {
+      "id": "elemental-harmony",
+      "trigger": {
+        "event": "state-check",
+        "target": "caster",
+        "conditions": {"elementalManaAtLeastEach": {"fire": 1, "water": 1, "wind": 1, "earth": 1}}
+      },
+      "onTriggerEffects": {
+        "any": [
+          {
+            "target": "caster",
+            "effects": [
+              {
+                "damageImmunity": {"elements": ["fire", "water", "wind", "earth"], "charges": 1},
+                "duration": 1
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "bolt-split",
+      "trigger": {
+        "event": "projectile-before-hit",
+        "target": "caster",
+        "conditions": {"aim": "directUnit"}
+      },
+      "onTriggerEffects": {
+        "any": [
+          {
+            "target": "incomingProjectile",
+            "effects": [
+              {
+                "splitHitEffects": {
+                  "positions": ["left", "right"],
+                  "multiplierEach": 0.5,
+                  "rounding": "towardZero",
+                  "numericEffectsOnly": true
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "exploit-weak",
+      "trigger": {
+        "event": "state-check",
+        "target": "enemy",
+        "conditions": {"manaEquals": 0, "belowMaxHp": true}
+      },
+      "onTriggerEffects": {
+        "any": [
+          {"target": "enemy", "effects": [{"hp": -2}]},
+          {"target": "caster", "effects": [{"hp": 2}]}
+        ]
+      }
+    },
+    {
+      "id": "666",
+      "trigger": {
+        "event": "state-check",
+        "target": "enemy",
+        "conditions": {
+          "countEqual": {"include": ["mana", "hp", "eachElementalMana"], "value": 6, "atLeast": 3}
+        }
+      },
+      "onTriggerEffects": {"any": [{"target": "enemy", "effects": [{"hp": -6}]}]}
+    },
+    {
+      "id": "sevenfold-volley",
+      "trigger": {
+        "event": "projectile-batch-fired",
+        "target": "caster",
+        "conditions": {"projectileType": "bolt", "count": 7, "includeTrapCopies": false}
+      },
+      "onTriggerEffects": {"any": [{"target": "lastBoltInBatch", "effects": [{"fireCopies": 2}]}]}
+    },
+    {
+      "id": "overflowing-mana",
+      "trigger": {
+        "event": "mana-spent",
+        "target": "caster",
+        "conditions": {"manaBeforePaymentAtLeast": "{caster.baseManaCap} * 2"}
+      },
+      "onTriggerEffects": {
+        "any": [
+          {
+            "target": "emptyAdjacentGrounds",
+            "effects": [{"summon": {"spellId": "mana-spirit", "size": "medium"}}]
+          }
+        ]
+      }
+    },
+    {
+      "id": "weakened-ground",
+      "trigger": {
+        "event": "summon-created",
+        "target": "summonedUnit",
+        "conditions": {"summonSize": "huge", "altitude": "grounded"}
+      },
+      "onTriggerEffects": {"any": [{"target": "summonedUnit", "effects": [{"removeSummon": true}]}]}
+    },
+    {
+      "id": "wind-surf",
+      "trigger": {
+        "event": "hp-damage",
+        "target": "caster",
+        "conditions": {
+          "source": "attack",
+          "element": "wind",
+          "excludedAdvancedElements": ["lightning"]
+        }
+      },
+      "onTriggerEffects": {
+        "any": [{"target": "caster", "effects": [{"altitude": "airborne", "duration": 3}]}]
+      }
+    }
+  ],
+  "summonSizes": ["small", "medium", "large", "huge"],
+  "summonSizeRules": {
+    "small": {"adjacentSlots": 1},
+    "medium": {"adjacentSlots": 1},
+    "large": {
+      "adjacentSlots": 1,
+      "projectileBlock": {"position": "front", "absorbsWith": "hp"}
+    },
+    "huge": {
+      "adjacentSlots": 0,
+      "maxActivePerCaster": 1
+    }
+  },
+  "groundStatuses": {
+    "burning": {
+      "reactionType": "fire",
+      "onProjectilePassEffects": {
+        "bolt": [{"target": "projectile", "effects": [{"damage": 1}], "limit": "oncePerProjectile"}]
+      },
+      "onTurnEndEffects": {
+        "any": [
+          {
+            "target": "nearbyWizards",
+            "effects": [{"hp": -1}],
+            "limit": "oncePerWizardPerTilePerTurn"
+          },
+          {
+            "target": "summonsOnAffectedGround",
+            "effects": [{"hp": -1}],
+            "limit": "oncePerSummonPerTurn"
+          }
+        ]
+      }
+    },
+    "frozen": {"reactionType": "ice"},
+    "water": {"reactionType": "water"},
+    "lava": {
+      "reactionType": "lava",
+      "onTurnEndEffects": {
+        "any": [{"target": "groundedOccupantsOnAffectedGround", "effects": [{"hp": -2}]}]
+      }
+    },
+    "steam": {"reactionType": "steam", "projectileMissChance": 1},
+    "dark-smoke": {"reactionType": "dark", "projectileMissChance": 1},
+    "dark-liquid": {
+      "reactionType": "dark-liquid",
+      "onTurnEndEffects": {
+        "any": [{"target": "occupantsOnAffectedGround", "effects": [{"hp": -1}]}]
+      }
+    },
+    "holy-water": {
+      "reactionType": "holy-water",
+      "onTurnEndEffects": {
+        "any": [{"target": "occupantsOnAffectedGround", "effects": [{"hp": 1}]}]
+      }
+    }
+  },
+  "groundReactionPriority": ["cleanse", "transform", "duration"],
+  "groundReactions": [
+    {"inputs": ["lava", "water"], "priority": "cleanse", "result": {"action": "clear"}},
+    {
+      "inputs": ["lava", "fire"],
+      "priority": "transform",
+      "result": {"action": "set", "status": "lava", "duration": "{lava.duration}"}
+    },
+    {
+      "inputs": ["ice", "fire"],
+      "priority": "transform",
+      "result": {
+        "action": "set",
+        "status": "water",
+        "duration": 1
+      }
+    },
+    {
+      "inputs": ["water", "ice"],
+      "priority": "transform",
+      "result": {
+        "action": "set",
+        "status": "frozen",
+        "duration": "{ice.duration}"
+      }
+    },
+    {
+      "inputs": ["water", "fire"],
+      "priority": "transform",
+      "result": {
+        "action": "set",
+        "status": "steam",
+        "duration": 1
+      }
+    },
+    {
+      "inputs": ["steam", "fire"],
+      "priority": "transform",
+      "result": {
+        "action": "set",
+        "status": "burning",
+        "duration": "{fire.duration}"
+      }
+    },
+    {
+      "inputs": ["steam", "wind"],
+      "priority": "cleanse",
+      "result": {
+        "action": "clear"
+      }
+    },
+    {
+      "inputs": ["steam", "ice"],
+      "priority": "transform",
+      "result": {
+        "action": "set",
+        "status": "frozen",
+        "duration": "{ice.duration} - 1"
+      }
+    },
+    {
+      "inputs": ["wind", "fire"],
+      "priority": "duration",
+      "result": {
+        "action": "set",
+        "status": "burning",
+        "duration": "{fire.duration} + 2"
+      }
+    },
+    {
+      "inputs": ["fire", "fire"],
+      "priority": "duration",
+      "result": {
+        "action": "set",
+        "status": "burning",
+        "duration": "{current.duration} + {incoming.duration}"
+      }
+    },
+    {
+      "inputs": ["ice", "ice"],
+      "priority": "duration",
+      "result": {
+        "action": "set",
+        "status": "frozen",
+        "duration": "{current.duration} + {incoming.duration}"
+      }
+    },
+    {
+      "inputs": ["water", "water"],
+      "priority": "duration",
+      "result": {
+        "action": "set",
+        "status": "water",
+        "duration": "{current.duration} + {incoming.duration}"
+      }
+    },
+    {
+      "inputs": ["dark", "dark"],
+      "priority": "duration",
+      "result": {
+        "action": "set",
+        "status": "dark-smoke",
+        "duration": "max({current.duration}, {incoming.duration})"
+      }
+    },
+    {
+      "inputs": ["steam", "steam"],
+      "priority": "duration",
+      "result": {
+        "action": "set",
+        "status": "steam",
+        "duration": "max({current.duration}, {incoming.duration})"
+      }
+    },
+    {
+      "inputs": ["fire", "earth"],
+      "priority": "cleanse",
+      "result": {
+        "action": "clear"
+      }
+    },
+    {
+      "inputs": ["earth", "earth"],
+      "result": {
+        "action": "keep"
+      }
+    },
+    {
+      "inputs": ["water", "earth"],
+      "priority": "duration",
+      "result": {
+        "action": "set",
+        "status": "water",
+        "duration": "{water.duration} - 1"
+      }
+    },
+    {
+      "inputs": ["dark", "water"],
+      "priority": "transform",
+      "result": {
+        "action": "set",
+        "status": "dark-liquid",
+        "duration": "{water.duration}"
+      }
+    },
+    {
+      "inputs": ["dark-liquid", "light"],
+      "priority": "cleanse",
+      "result": {
+        "action": "set",
+        "status": "water",
+        "duration": "{dark-liquid.duration}"
+      }
+    },
+    {
+      "inputs": ["dark", "fire"],
+      "priority": "transform",
+      "result": {
+        "action": "clear"
+      },
+      "effects": [
+        {
+          "target": "occupantsOnGroundAndAdjacent",
+          "effects": [
+            {
+              "hp": -1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "inputs": ["dark", "wind"],
+      "priority": "cleanse",
+      "result": {
+        "action": "clear"
+      }
+    },
+    {
+      "inputs": ["dark", "earth"],
+      "priority": "transform",
+      "result": {
+        "action": "set",
+        "status": "dark-smoke",
+        "duration": "{dark.duration}"
+      }
+    },
+    {
+      "inputs": ["light", "water"],
+      "priority": "transform",
+      "result": {
+        "action": "set",
+        "status": "holy-water",
+        "duration": "{water.duration}"
+      }
+    },
+    {
+      "inputs": ["holy-water", "dark"],
+      "priority": "cleanse",
+      "result": {
+        "action": "set",
+        "status": "water",
+        "duration": "{holy-water.duration}"
+      }
+    },
+    {
+      "inputs": ["light", "fire"],
+      "priority": "duration",
+      "result": {
+        "action": "set",
+        "status": "burning",
+        "duration": "{fire.duration} + 1"
+      }
+    },
+    {
+      "inputs": ["light", "earth"],
+      "result": {
+        "action": "keep"
+      }
+    },
+    {
+      "inputs": ["light", "dark"],
+      "priority": "cleanse",
+      "result": {
+        "action": "clear"
+      }
+    },
+    {
+      "inputs": ["light", "wind"],
+      "result": {
+        "action": "keep"
+      }
+    }
+  ]
+}

@@ -14,6 +14,12 @@ export const createPlayerFromRenderer = async (
   if (options.randomSeed !== undefined && !Number.isFinite(options.randomSeed)) {
     throw new RangeError('Random seed must be finite')
   }
+  if (
+    options.maximumFrameRate !== undefined &&
+    (!Number.isFinite(options.maximumFrameRate) || options.maximumFrameRate <= 0)
+  ) {
+    throw new RangeError('Maximum frame rate must be positive and finite')
+  }
   const renderer = await createRenderer()
   const runtime = createPlayerRuntime({
     ...options,
@@ -23,6 +29,7 @@ export const createPlayerFromRenderer = async (
     renderer,
   })
   const buffering = createBufferingController({
+    maximumFrameRate: options.maximumFrameRate,
     onChange: options.onBufferingChange,
     renderer,
     renderGeometryOnly: options.renderGeometryOnly,

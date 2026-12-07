@@ -5,6 +5,7 @@ interface PrepareDocumentWireSuccess {
   readonly document: ReturnType<typeof compactDocumentTextures>
   readonly ok: true
   readonly runtimeSection?: Blob
+  readonly textures?: ReadonlyMap<string, Blob>
 }
 
 interface PrepareDocumentReadFailure {

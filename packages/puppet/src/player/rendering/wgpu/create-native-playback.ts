@@ -26,8 +26,11 @@ export const createNativePlayback = ({
     size: NonNullable<NativePlayerTarget['alpha']>,
     data: Uint8Array<ArrayBuffer>,
   ) => {
+    if (size.nativeMask?.returnPixels === false) {
+      return
+    }
     if (data.length === size.width * size.height) {
-      capture?.onSample({...size, data})
+      capture?.onSample({data, height: size.height, width: size.width})
     } else {
       capture?.onError(new Error('Native alpha sample is unavailable'))
     }
@@ -70,6 +73,9 @@ export const createNativePlayback = ({
     }
   }
   const readAlpha = (alpha: NonNullable<NativePlayerTarget['alpha']>) => {
+    if (alpha.nativeMask?.returnPixels === false) {
+      return
+    }
     const request = revision()
     const current = () => request !== undefined && revision() === request
     readingAlpha = true

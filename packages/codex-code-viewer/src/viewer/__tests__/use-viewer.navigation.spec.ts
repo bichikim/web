@@ -287,16 +287,45 @@ describe('useViewer navigation', () => {
     expect(viewer.canBack()).toBe(true)
   })
 
-  it('should keep the latest file search when an earlier request finishes later', async () => {
+  it('should keep the latest file search when an earlier stream finishes later', async () => {
     const port = createPort()
     const earlier = Promise.withResolvers<CallToolResult>()
-    vi.mocked(port.call)
-      .mockReturnValueOnce(earlier.promise)
-      .mockResolvedValueOnce({content: [], structuredContent: {paths: ['editor.tsx']}})
+    const reading = Promise.withResolvers<void>()
+    vi.mocked(port.call).mockImplementation(async (name, input) => {
+      switch (name) {
+        case 'code.list':
+          return input.query === 'main'
+            ? {content: [], structuredContent: {url: 'code-viewer://scan/earlier'}}
+            : {content: [], structuredContent: {paths: ['editor.tsx']}}
+        case 'code.stream.read':
+          reading.resolve()
+          return earlier.promise
+        case 'code.stream.close':
+          return {content: []}
+        default:
+          throw new Error(`Unexpected viewer tool: ${name}`)
+      }
+    })
     const viewer = mount(port)
     const first = viewer.find('main')
-    await viewer.find('editor')
-    earlier.resolve({content: [], structuredContent: {paths: ['main.tsx']}})
+    try {
+      await reading.promise
+      await viewer.find('editor')
+      expect(viewer.files()).toEqual(['editor.tsx'])
+    } finally {
+      earlier.resolve({
+        content: [],
+        structuredContent: {
+          batch: {
+            complete: true,
+            directories: [],
+            directory: '',
+            files: [{openable: true, path: 'main.tsx'}],
+          },
+          done: false,
+        },
+      })
+    }
     await first
     expect(viewer.files()).toEqual(['editor.tsx'])
     expect(viewer.search()).toBe('editor')

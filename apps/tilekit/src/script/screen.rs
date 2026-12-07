@@ -1,4 +1,5 @@
 use super::*;
+use serde_json::{Value as Json, json};
 
 #[derive(Clone, Debug, PartialEq)]
 pub(super) struct View {
@@ -8,20 +9,54 @@ pub(super) struct View {
     pub choices: Vec<String>,
     pub selected: u8,
     pub cancel: Option<String>,
+    pub content: Vec<Json>,
+    selectable: Vec<bool>,
 }
 
 impl View {
-    fn read(table: &Table) -> mlua::Result<Self> {
+    fn read(table: &Table, selected: u8) -> mlua::Result<Self> {
         let choices: Table = table.raw_get("choices")?;
+        let actions: Table = table.raw_get("actions")?;
+        let selectable = actions
+            .sequence_values::<Table>()
+            .map(|action| action?.raw_get("enabled"))
+            .collect::<mlua::Result<_>>()?;
         Ok(Self {
             id: table.raw_get("id")?,
             title: table.raw_get("title")?,
             text: table.raw_get("text")?,
             choices: choices.sequence_values().collect::<mlua::Result<_>>()?,
-            selected: table.raw_get("selected")?,
+            selected,
             cancel: table.raw_get("cancel")?,
+            content: read_content(table.raw_get("content")?)?,
+            selectable,
         })
     }
+}
+
+fn read_content(nodes: Table) -> mlua::Result<Vec<Json>> {
+    nodes
+        .sequence_values::<Table>()
+        .map(|node| {
+            let node = node?;
+            let kind = node.raw_get::<String>("kind")?;
+            let id = node.raw_get::<u32>("id")?;
+            Ok(match kind.as_str() {
+                "Text" => json!({"kind": kind, "id": id, "text": node.raw_get::<String>("text")?}),
+                "Button" => json!({"kind": kind, "id": id,
+                    "label": node.raw_get::<String>("label")?,
+                    "index": node.raw_get::<u8>("index")?,
+                    "disabled": node.raw_get::<bool>("disabled")?,
+                }),
+                "Meter" => json!({"kind": kind, "id": id,
+                    "label": node.raw_get::<String>("label")?,
+                    "value": node.raw_get::<f64>("value")?,
+                    "max": node.raw_get::<f64>("max")?,
+                }),
+                _ => json!({"kind": kind, "id": id, "children": read_content(node.raw_get("children")?)?}),
+            })
+        })
+        .collect()
 }
 
 #[derive(Default)]
@@ -34,20 +69,33 @@ pub(super) struct Screen {
 impl GameScript {
     pub(super) fn update_input_focus(&mut self) -> mlua::Result<u32> {
         let id = self.components.screen_focus.call(())?;
-        self.actions.focus(id);
+        if self.actions.borrow_mut().focus(id) {
+            self.devices.borrow_mut().reset_actions();
+        }
         Ok(id)
     }
 
     pub(super) fn sync_screen(&mut self) -> mlua::Result<()> {
         self.update_input_focus()?;
-        let source = self.components.screen_view.call::<Option<Table>>(())?;
+        let (source, selected) = self
+            .components
+            .screen_view
+            .call::<(Option<Table>, u8)>(())?;
         if source != self.screen.source {
-            let view = source.as_ref().map(View::read).transpose()?;
+            let view = source
+                .as_ref()
+                .map(|table| View::read(table, selected))
+                .transpose()?;
             self.screen.source = source;
             if view != self.screen.view {
                 self.screen.view = view;
                 self.screen.revision = self.screen.revision.wrapping_add(1);
             }
+        } else if let Some(view) = &mut self.screen.view
+            && view.selected != selected
+        {
+            view.selected = selected;
+            self.screen.revision = self.screen.revision.wrapping_add(1);
         }
         Ok(())
     }
@@ -56,13 +104,13 @@ impl GameScript {
     pub(crate) fn queue_screen_choice(&mut self, revision: u32, index: u8) {
         if self.is_running()
             && revision == self.screen.revision
-            && self
-                .screen
-                .view
-                .as_ref()
-                .is_some_and(|view| index > 0 && usize::from(index) <= view.choices.len())
+            && self.screen.view.as_ref().is_some_and(|view| {
+                index > 0 && view.selectable.get(usize::from(index - 1)) == Some(&true)
+            })
         {
-            self.actions.push(GameInput::Choice { revision, index });
+            self.actions
+                .borrow_mut()
+                .push(GameInput::Choice { revision, index });
         }
     }
 }
@@ -83,6 +131,7 @@ mod web {
             choices: Vec<String>,
             selected: u8,
             cancel: Option<String>,
+            content: &str,
         );
     }
 
@@ -106,8 +155,9 @@ mod web {
                 view.choices,
                 view.selected,
                 view.cancel,
+                &Json::Array(view.content).to_string(),
             ),
-            None => publish_screen(0, 0, "", "", Vec::new(), 0, None),
+            None => publish_screen(0, 0, "", "", Vec::new(), 0, None, "[]"),
         }
     }
 }

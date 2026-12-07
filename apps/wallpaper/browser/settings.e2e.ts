@@ -6,6 +6,20 @@ const selectSetting = async (page: Page, label: string, option: string) => {
   await page.getByRole('option', {exact: true, name: option}).click()
 }
 
+test('keeps the background disabled when settings are opened again', async ({context, page}) => {
+  await page.goto('/')
+  const background = page.getByRole('region', {exact: true, name: '배경'})
+  const disabled = background.getByRole('radio', {name: '사용 안 함'})
+  await expect(background.getByRole('figure', {name: '배경 미리보기'})).toBeVisible()
+  await disabled.press('Space')
+  await expect(disabled).toBeChecked()
+  await expect(background.getByRole('figure', {name: '배경 미리보기'})).toHaveCount(0)
+
+  const reopened = await context.newPage()
+  await reopened.goto('/')
+  await expect(reopened.getByRole('radio', {name: '사용 안 함'})).toBeChecked()
+})
+
 test('keeps settings hierarchy and inline random controls usable in a narrow window', async ({
   page,
 }) => {

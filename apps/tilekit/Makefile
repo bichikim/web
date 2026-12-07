@@ -1,5 +1,7 @@
 SHELL := /bin/bash
 WASM_BINDGEN ?= wasm-bindgen
+LUAU_LSP ?= luau-lsp
+LUAU_FILES ?= assets/block.luau assets/maps.luau assets/town/shop.luau
 PORT ?= 3410
 WASI_LIB = $(WASI_SDK_PATH)/share/wasi-sysroot/lib/wasm32-wasip1
 ENGINE_OUT ?= dist/engine
@@ -7,9 +9,12 @@ VOXEL_DEMO_MODELS := $(patsubst %,dist/assets/models/voxel/vending-%.glb,32 64 9
 VOXEL_RECIPES := $(filter-out assets/voxel/vending.json,$(wildcard assets/voxel/*.json assets/voxel/*/*.json))
 VOXEL_PROJECT_MODELS := $(patsubst assets/voxel/%.json,dist/assets/models/voxel/%.glb,$(VOXEL_RECIPES))
 
-.PHONY: web engine web-ui assets voxel-demo dev serve test
+.PHONY: web engine web-ui assets voxel-demo dev serve test check-luau
 
 web: engine web-ui assets
+
+check-luau:
+	"$(LUAU_LSP)" analyze --platform=standard --definitions=@tilekit=types/engine.d.luau $(LUAU_FILES)
 
 engine:
 	@test -x "$(WASI_SDK_PATH)/bin/clang" || { echo 'Set WASI_SDK_PATH to WASI SDK 34.'; exit 1; }
@@ -31,7 +36,7 @@ web-ui:
 
 assets: voxel-demo
 	mkdir -p dist/assets/sounds dist/assets/models
-	cp assets/*.luau dist/assets/
+	node --input-type=module -e 'import {syncLuauAssets} from "./scripts/luau-assets.mjs"; await syncLuauAssets();'
 	cp -R assets/sounds/. dist/assets/sounds/
 	cp -R assets/models/. dist/assets/models/
 

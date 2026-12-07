@@ -32,21 +32,7 @@ const createPort = (): ViewerPort => ({
   context: vi.fn(),
   start: vi.fn().mockResolvedValue(() => {}),
 })
-const originalPopover = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'showPopover')
-beforeEach(() =>
-  Object.defineProperty(HTMLElement.prototype, 'showPopover', {
-    configurable: true,
-    value: vi.fn(),
-  }),
-)
-afterEach(() => {
-  cleanup()
-  if (originalPopover === undefined) {
-    Reflect.deleteProperty(HTMLElement.prototype, 'showPopover')
-  } else {
-    Object.defineProperty(HTMLElement.prototype, 'showPopover', originalPopover)
-  }
-})
+afterEach(cleanup)
 
 describe('SFileTree host tabs', () => {
   it('should open an ordinary click in the current viewer', async () => {
@@ -77,43 +63,6 @@ describe('SFileTree host tabs', () => {
     },
   )
 
-  it('should open a context menu file through the same host API and restore focus', async () => {
-    const openFile = vi.fn().mockResolvedValue(undefined)
-    const onOpen = vi.fn()
-    render(() => (
-      <SFileTree port={{...createPort(), openFile}} session={session} visible onOpen={onOpen} />
-    ))
-    const file = await screen.findByRole('treeitem', {name: 'other file.ts'})
-    fireEvent.contextMenu(file)
-    fireEvent.click(screen.getByRole('menuitem', {name: '새 탭에서 열기'}))
-    expect(openFile).toHaveBeenCalledWith('/project/src/other file.ts')
-    expect(onOpen).not.toHaveBeenCalled()
-    expect(screen.queryByRole('menu')).toBeNull()
-    expect(document.activeElement).toBe(file)
-  })
-
-  it('should keep folder activation local and omit the new tab menu for folders', async () => {
-    const openFile = vi.fn().mockResolvedValue(undefined)
-    render(() => <SFileTree port={{...createPort(), openFile}} session={session} visible />)
-    await screen.findByRole('treeitem', {name: 'main.ts'})
-    const folder = screen.getByRole('treeitem', {name: 'src'})
-    fireEvent.click(folder, {metaKey: true})
-    expect(folder.getAttribute('aria-expanded')).toBe('false')
-    fireEvent.contextMenu(folder)
-    expect(screen.queryByRole('menuitem', {name: '새 탭에서 열기'})).toBeNull()
-    expect(openFile).not.toHaveBeenCalled()
-  })
-
-  it('should preserve local activation and hide the menu action without a host API', async () => {
-    const onOpen = vi.fn()
-    render(() => <SFileTree port={createPort()} session={session} visible onOpen={onOpen} />)
-    const file = await screen.findByRole('treeitem', {name: 'other file.ts'})
-    fireEvent.click(file, {ctrlKey: true})
-    expect(onOpen).toHaveBeenCalledOnce()
-    fireEvent.contextMenu(file)
-    expect(screen.queryByRole('menuitem', {name: '새 탭에서 열기'})).toBeNull()
-  })
-
   it('should report host failures without opening the file in the current viewer', async () => {
     const error = new Error('file opening failed')
     const openFile = vi.fn().mockRejectedValue(error)
@@ -133,11 +82,65 @@ describe('SFileTree host tabs', () => {
     expect(onOpen).not.toHaveBeenCalled()
   })
 
-  it('should let the host open formats unavailable in the current viewer', async () => {
-    const openFile = vi.fn().mockResolvedValue(undefined)
-    render(() => <SFileTree port={{...createPort(), openFile}} session={session} visible />)
-    fireEvent.contextMenu(await screen.findByRole('treeitem', {name: 'README.md'}))
-    fireEvent.click(screen.getByRole('menuitem', {name: '새 탭에서 열기'}))
-    expect(openFile).toHaveBeenCalledWith('/project/README.md')
+  describe('context menu', () => {
+    const originalPopover = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'showPopover')
+    beforeEach(() => {
+      Object.defineProperty(HTMLElement.prototype, 'showPopover', {
+        configurable: true,
+        value: vi.fn(),
+      })
+    })
+    afterEach(() => {
+      if (originalPopover === undefined) {
+        Reflect.deleteProperty(HTMLElement.prototype, 'showPopover')
+      } else {
+        Object.defineProperty(HTMLElement.prototype, 'showPopover', originalPopover)
+      }
+    })
+
+    it('should open a context menu file through the same host API and restore focus', async () => {
+      const openFile = vi.fn().mockResolvedValue(undefined)
+      const onOpen = vi.fn()
+      render(() => (
+        <SFileTree port={{...createPort(), openFile}} session={session} visible onOpen={onOpen} />
+      ))
+      const file = await screen.findByRole('treeitem', {name: 'other file.ts'})
+      fireEvent.contextMenu(file)
+      fireEvent.click(screen.getByRole('menuitem', {name: '새 탭에서 열기'}))
+      expect(openFile).toHaveBeenCalledWith('/project/src/other file.ts')
+      expect(onOpen).not.toHaveBeenCalled()
+      expect(screen.queryByRole('menu')).toBeNull()
+      expect(document.activeElement).toBe(file)
+    })
+
+    it('should keep folder activation local and omit the new tab menu for folders', async () => {
+      const openFile = vi.fn().mockResolvedValue(undefined)
+      render(() => <SFileTree port={{...createPort(), openFile}} session={session} visible />)
+      await screen.findByRole('treeitem', {name: 'main.ts'})
+      const folder = screen.getByRole('treeitem', {name: 'src'})
+      fireEvent.click(folder, {metaKey: true})
+      expect(folder.getAttribute('aria-expanded')).toBe('false')
+      fireEvent.contextMenu(folder)
+      expect(screen.queryByRole('menuitem', {name: '새 탭에서 열기'})).toBeNull()
+      expect(openFile).not.toHaveBeenCalled()
+    })
+
+    it('should preserve local activation and hide the menu action without a host API', async () => {
+      const onOpen = vi.fn()
+      render(() => <SFileTree port={createPort()} session={session} visible onOpen={onOpen} />)
+      const file = await screen.findByRole('treeitem', {name: 'other file.ts'})
+      fireEvent.click(file, {ctrlKey: true})
+      expect(onOpen).toHaveBeenCalledOnce()
+      fireEvent.contextMenu(file)
+      expect(screen.queryByRole('menuitem', {name: '새 탭에서 열기'})).toBeNull()
+    })
+
+    it('should let the host open formats unavailable in the current viewer', async () => {
+      const openFile = vi.fn().mockResolvedValue(undefined)
+      render(() => <SFileTree port={{...createPort(), openFile}} session={session} visible />)
+      fireEvent.contextMenu(await screen.findByRole('treeitem', {name: 'README.md'}))
+      fireEvent.click(screen.getByRole('menuitem', {name: '새 탭에서 열기'}))
+      expect(openFile).toHaveBeenCalledWith('/project/README.md')
+    })
   })
 })

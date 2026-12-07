@@ -22,6 +22,9 @@ export const createGpuClock = () => {
     schedule()
   }
   const setRunning = (next: boolean) => {
+    if (running === next) {
+      return
+    }
     running = next
     previous = undefined
     if (!next && request !== undefined) {

@@ -1,3 +1,4 @@
+mod graphics;
 mod input;
 mod preview;
 mod scene;
@@ -8,7 +9,9 @@ mod allocator;
 #[cfg(target_arch = "wasm32")]
 mod hot_reload;
 #[cfg(target_arch = "wasm32")]
-pub use hot_reload::{reload_preview_asset, replace_preview_script};
+mod web_graphics;
+#[cfg(target_arch = "wasm32")]
+pub use hot_reload::{reload_preview_asset, replace_preview_project, replace_preview_script};
 
 use std::{cell::RefCell, rc::Rc};
 
@@ -18,8 +21,11 @@ use bevy::{
     tasks::IoTaskPool,
     window::{ExitSystems, WindowCloseRequested},
 };
+pub use graphics::{AntiAliasing, anti_aliasing, set_anti_aliasing, supported_msaa_samples};
 pub use input::Action;
 use script::{GameScript, ScriptHandle};
+
+const GAME_CANVAS: &str = "#game";
 
 #[cfg(target_arch = "wasm32")]
 #[derive(Clone)]
@@ -66,21 +72,81 @@ pub async fn stop() -> Result<(), String> {
 
 #[cfg_attr(target_arch = "wasm32", wasm_bindgen::prelude::wasm_bindgen)]
 pub fn start(source: String) -> Result<(), String> {
-    run(source, None)
+    run(|| GameScript::new(source), None, None)
+}
+
+#[cfg_attr(target_arch = "wasm32", wasm_bindgen::prelude::wasm_bindgen)]
+pub fn start_project(
+    source: String,
+    name: String,
+    paths: Vec<String>,
+    sources: Vec<String>,
+) -> Result<(), String> {
+    let modules = module_sources(paths, sources)?;
+    run(
+        || GameScript::with_modules(source, &name, modules),
+        None,
+        None,
+    )
 }
 
 #[cfg_attr(target_arch = "wasm32", wasm_bindgen::prelude::wasm_bindgen)]
 pub fn start_preview(source: String, show_geometry: Option<bool>) -> Result<(), String> {
-    let show = show_geometry.unwrap_or(true);
     run(
-        source,
-        Some(preview::Settings {
-            grid: show,
-            occupancy: show,
-            guides: show,
-            models: true,
-        }),
+        || GameScript::new(source),
+        Some(preview_settings(show_geometry)),
+        None,
     )
+}
+
+#[cfg(target_arch = "wasm32")]
+#[wasm_bindgen::prelude::wasm_bindgen]
+pub fn start_preview_project(
+    source: String,
+    name: String,
+    paths: Vec<String>,
+    sources: Vec<String>,
+    show_geometry: Option<bool>,
+    argument: Option<String>,
+) -> Result<(), String> {
+    let modules = module_sources(paths, sources)?;
+    run(
+        || GameScript::with_modules(source, &name, modules),
+        Some(preview_settings(show_geometry)),
+        argument.as_deref(),
+    )
+}
+
+#[cfg(target_arch = "wasm32")]
+#[wasm_bindgen::prelude::wasm_bindgen]
+pub fn has_project_save(name: &str) -> Result<bool, String> {
+    script::save::has_record(name)
+}
+
+#[cfg(target_arch = "wasm32")]
+#[wasm_bindgen::prelude::wasm_bindgen]
+pub fn preview_has_unsaved_changes() -> Result<bool, String> {
+    with_running_script(|script| script.preview_has_unsaved_changes())?
+}
+
+fn module_sources(
+    paths: Vec<String>,
+    sources: Vec<String>,
+) -> Result<Vec<(String, String)>, String> {
+    if paths.len() != sources.len() {
+        return Err("Luau 모듈 경로와 소스의 개수가 일치하지 않습니다.".into());
+    }
+    Ok(paths.into_iter().zip(sources).collect())
+}
+
+fn preview_settings(show_geometry: Option<bool>) -> preview::Settings {
+    let show = show_geometry.unwrap_or(true);
+    preview::Settings {
+        grid: show,
+        occupancy: show,
+        guides: show,
+        models: true,
+    }
 }
 
 #[cfg(target_arch = "wasm32")]
@@ -97,9 +163,17 @@ pub fn request_screen_choice(revision: u32, index: u8) -> Result<(), String> {
 
 #[cfg(target_arch = "wasm32")]
 #[wasm_bindgen::prelude::wasm_bindgen]
-pub fn set_game_movement_key(code: &str, pressed: bool) -> Result<(), String> {
-    let key = input::movement_key(code).ok_or("지원하지 않는 이동 키입니다.")?;
-    with_running_script(|script| script.set_movement_key(key, pressed))
+pub fn set_game_movement_key(code: String, pressed: bool) -> Result<(), String> {
+    set_input_key(code, pressed)
+}
+
+#[cfg(target_arch = "wasm32")]
+#[wasm_bindgen::prelude::wasm_bindgen]
+pub fn set_input_key(code: String, pressed: bool) -> Result<(), String> {
+    if code.is_empty() || code.len() > 64 {
+        return Err("입력 키 코드가 유효하지 않습니다.".into());
+    }
+    with_running_script(|script| script.set_input_key(code, pressed))
 }
 
 #[cfg(target_arch = "wasm32")]
@@ -113,7 +187,14 @@ pub fn clear_game_input() {
 }
 
 #[cfg(target_arch = "wasm32")]
-fn with_running_script(operation: impl FnOnce(&mut GameScript)) -> Result<(), String> {
+#[wasm_bindgen::prelude::wasm_bindgen]
+pub fn suspend_gamepad_input(suspended: bool) {
+    input::suspend_gamepad(suspended);
+    clear_game_input();
+}
+
+#[cfg(target_arch = "wasm32")]
+fn with_running_script<T>(operation: impl FnOnce(&mut GameScript) -> T) -> Result<T, String> {
     ACTIVE_SCRIPT.with(|active| {
         let active = active.borrow();
         let Some(ScriptSession::Running(script)) = active.as_ref() else {
@@ -123,8 +204,7 @@ fn with_running_script(operation: impl FnOnce(&mut GameScript)) -> Result<(), St
         if !script.is_running() {
             return Err(script.input_error());
         }
-        operation(&mut script);
-        Ok(())
+        Ok(operation(&mut script))
     })
 }
 
@@ -172,6 +252,20 @@ pub fn set_preview_sun_time(hours: f32) -> Result<(), String> {
 }
 
 #[cfg_attr(target_arch = "wasm32", wasm_bindgen::prelude::wasm_bindgen)]
+pub fn set_preview_shadows(enabled: bool) -> Result<(), String> {
+    PREVIEW_REQUESTS.with(|requests| {
+        let requests = requests.borrow();
+        requests
+            .as_ref()
+            .ok_or("개발 미리보기가 실행 중이 아닙니다.")?
+            .commands
+            .borrow_mut()
+            .push(move |world: &mut World| scene::set_shadows(world, enabled));
+        Ok(())
+    })
+}
+
+#[cfg_attr(target_arch = "wasm32", wasm_bindgen::prelude::wasm_bindgen)]
 pub fn request_preview_click_pair() -> Result<(), String> {
     PREVIEW_REQUESTS.with(|requests| {
         let requests = requests.borrow();
@@ -195,15 +289,23 @@ pub fn request_preview_click() -> Result<(), String> {
     })
 }
 
-fn run(source: String, preview_settings: Option<preview::Settings>) -> Result<(), String> {
+fn run(
+    load: impl FnOnce() -> Result<GameScript, String>,
+    preview_settings: Option<preview::Settings>,
+    argument: Option<&str>,
+) -> Result<(), String> {
     #[cfg(target_arch = "wasm32")]
-    if ACTIVE_SCRIPT.with(|active| active.borrow().is_some()) {
-        return Err("이미 시작한 엔진입니다. 다시 시작하려면 페이지를 새로고침하세요.".into());
-    }
-    #[cfg(target_arch = "wasm32")]
-    allocator::initialize();
+    let msaa_sample_limit = {
+        if ACTIVE_SCRIPT.with(|active| active.borrow().is_some()) {
+            return Err("이미 시작한 엔진입니다. 다시 시작하려면 페이지를 새로고침하세요.".into());
+        }
+        allocator::initialize();
+        web_graphics::prepare_canvas(GAME_CANVAS)?
+    };
+    #[cfg(not(target_arch = "wasm32"))]
+    let msaa_sample_limit = graphics::ALL_MSAA_SAMPLES;
 
-    let (script, initial) = prepare_script(GameScript::new(source)?, preview_settings.is_some())?;
+    let (script, initial) = prepare_script(load()?, preview_settings.is_some(), argument)?;
     #[cfg(target_arch = "wasm32")]
     ACTIVE_SCRIPT
         .with(|active| *active.borrow_mut() = Some(ScriptSession::Running(script.clone())));
@@ -226,7 +328,7 @@ fn run(source: String, preview_settings: Option<preview::Settings>) -> Result<()
                 close_when_requested: false,
                 primary_window: Some(Window {
                     title: "Tilekit".into(),
-                    canvas: Some("#game".into()),
+                    canvas: Some(GAME_CANVAS.into()),
                     resolution: (960, 600).into(),
                     ..default()
                 }),
@@ -234,14 +336,16 @@ fn run(source: String, preview_settings: Option<preview::Settings>) -> Result<()
             }),
             MeshPickingPlugin,
         ))
-        .add_systems(Startup, scene::setup)
+        .insert_resource(graphics::MsaaSampleLimit(msaa_sample_limit))
+        .add_systems(Startup, (graphics::initialize, scene::setup).chain())
         .add_systems(First, tick_script_tweens.after(bevy::time::TimeSystems))
-        .add_systems(PreUpdate, advance_script_frame)
+        .add_systems(PreUpdate, (advance_script_frame, graphics::apply_pending))
         .add_systems(
             SpawnScene,
             scene::flush_script.before(SceneSpawnerSystems::WorldInstanceSpawn),
         )
         .add_systems(Last, shutdown_script.before(ExitSystems));
+    scene::install_scene_readiness(&mut app);
     scene::install_initial_models(&mut app);
     scene::install_render_ranges(&mut app);
     scene::install_camera_fit(&mut app);
@@ -250,14 +354,24 @@ fn run(source: String, preview_settings: Option<preview::Settings>) -> Result<()
     #[cfg(target_arch = "wasm32")]
     {
         scene::audio::install(&mut app);
-        app.add_systems(PostUpdate, script::present_screen);
+        app.add_systems(
+            PostUpdate,
+            (
+                script::present_screen,
+                script::present_minimap,
+                script::present_hud,
+            ),
+        );
     }
     #[cfg(not(target_arch = "wasm32"))]
     app.add_systems(Update, input::keyboard.before(input::dispatch));
+    app.add_systems(Update, input::gamepads.before(input::dispatch));
     app.run();
 
     #[cfg(not(target_arch = "wasm32"))]
     PREVIEW_REQUESTS.with(|active| *active.borrow_mut() = None);
+    #[cfg(not(target_arch = "wasm32"))]
+    graphics::clear();
 
     Ok(())
 }
@@ -265,11 +379,15 @@ fn run(source: String, preview_settings: Option<preview::Settings>) -> Result<()
 fn prepare_script(
     mut script: GameScript,
     show_preview: bool,
+    argument: Option<&str>,
 ) -> Result<(ScriptHandle, script::WorldChanges), String> {
     if show_preview {
         script.enable_frame_metrics();
     }
-    let mut initial = script.start_layout()?;
+    let mut initial = match argument {
+        Some(argument) => script.start_layout_with(argument)?,
+        None => script.start_layout()?,
+    };
     let scenes = script.scene_snapshot();
     initial.scenes = scenes.scenes;
     initial.active_scene = Some(scenes.active);
@@ -308,6 +426,7 @@ fn shutdown_script(
         return;
     }
     if let Some(result) = script.borrow().shutdown_result() {
+        graphics::clear();
         #[cfg(target_arch = "wasm32")]
         scene::audio::close();
         #[cfg(target_arch = "wasm32")]

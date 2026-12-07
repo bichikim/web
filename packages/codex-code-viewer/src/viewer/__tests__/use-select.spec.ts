@@ -74,6 +74,29 @@ describe('useSelect', () => {
     expect(onChange.mock.calls).toEqual([['']])
   })
 
+  it('should select by ID while keyboard search uses the current labels', () => {
+    const options = ['all', 'annotated', 'changed'] as const
+    const [labels, setLabels] = createSignal({all: 'Files', annotated: 'Files', changed: 'Changes'})
+    const onChange = vi.fn()
+    const {result} = renderHook(() =>
+      useSelect({
+        onChange,
+        optionLabel: (option) => labels()[option],
+        options: () => options,
+        value: () => undefined,
+      }),
+    )
+    expect(result.keyboard(new KeyboardEvent('keydown', {key: 'f'}))).toBe(true)
+    result.keyboard(new KeyboardEvent('keydown', {key: 'Enter'}))
+    expect(result.value()).toBe('annotated')
+
+    setLabels({all: 'All files', annotated: 'All with changes', changed: 'Differences'})
+    expect(result.value()).toBe('annotated')
+    expect(result.keyboard(new KeyboardEvent('keydown', {key: 'd'}))).toBe(true)
+    result.keyboard(new KeyboardEvent('keydown', {key: 'Enter'}))
+    expect(onChange.mock.calls).toEqual([['annotated'], ['changed']])
+  })
+
   it('should recover an out-of-range cursor to the current selection after options shrink', () => {
     const [options, setOptions] = createSignal(['alpha', 'bravo', 'charlie'])
     const onChange = vi.fn()

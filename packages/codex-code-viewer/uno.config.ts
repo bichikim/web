@@ -247,11 +247,14 @@ export default defineConfig({
   theme: {
     animation: {
       counts: {'toast-dismiss': '1', 'toast-expire': '1'},
-      durations: {'toast-dismiss': '5s', 'toast-expire': '5s'},
+      durations: {'folder-skeleton': '500ms', 'toast-dismiss': '5s', 'toast-expire': '5s'},
       keyframes: {
+        'folder-skeleton': '{from {visibility: hidden;} to {visibility: visible;}}',
         'toast-dismiss': '{0%, 97% {opacity: 1;} 100% {opacity: 0;}}',
         'toast-expire': '{0%, 100% {opacity: 1;}}',
       },
+      properties: {'folder-skeleton': {'animation-fill-mode': 'both'}},
+      timingFns: {'folder-skeleton': 'step-end'},
     },
     borderRadius: {
       control: 'var(--border-radius-md, 12px)',

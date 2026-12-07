@@ -1,0 +1,19 @@
+{
+  "resolution": 16,
+  "size": [1, 1.5, 1.5],
+  "materials": {
+    "trim": {"color": "#AB794C"},
+    "wood": {"color": "#704736"},
+    "brass": {"color": "#D7AE63"}
+  },
+  "operations": [
+    {"shape": "box", "material": "trim", "center": [0, 0.625, 0.625], "size": [0.875, 1.25, 0.25]},
+    {"shape": "box", "material": "wood", "center": [0, 0.5625, 0.5], "size": [0.625, 1.125, 0.125]},
+    {
+      "shape": "box",
+      "material": "brass",
+      "center": [0.1875, 0.5625, 0.4375],
+      "size": [0.125, 0.0625, 0.125]
+    }
+  ]
+}

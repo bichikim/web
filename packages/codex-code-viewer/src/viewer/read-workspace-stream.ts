@@ -10,9 +10,11 @@ import {
 import {callViewerTool} from './call-viewer-tool'
 import type {ViewerPort} from './types'
 
+export type WorkspaceScanTool = 'code.tree' | 'code.list'
+
 interface WorkspaceStreamOptions {
   readonly port: Pick<ViewerPort, 'call'>
-  readonly name: 'code.tree' | 'code.list'
+  readonly name: WorkspaceScanTool
   readonly input: Record<string, unknown>
   readonly signal: AbortSignal
   readonly receive: (batch: ScanBatch) => void | Promise<void>

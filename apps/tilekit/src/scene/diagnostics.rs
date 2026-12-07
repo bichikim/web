@@ -1,43 +1,43 @@
 use super::*;
 
+#[cfg(target_arch = "wasm32")]
 pub(super) fn update(world: &World) {
-    if world.contains_resource::<crate::preview::Settings>() {
-        let texts = world
-            .get_non_send::<ScriptHandle>()
-            .map(|script| {
-                let script = script.borrow();
-                (
-                    script.component_preview(),
-                    script.effect_preview(),
-                    script.memo_preview(),
-                    script.list_preview(),
-                    script.spawn_preview(),
-                    script.frame_preview(),
-                    super::properties::preview(world),
-                    script.example_preview(),
-                )
-            })
-            .unwrap_or_default();
-        #[cfg(target_arch = "wasm32")]
-        for (id, text) in [
-            ("runtime-state", texts.0),
-            ("effect-state", texts.1),
-            ("memo-state", texts.2),
-            ("list-state", texts.3),
-            ("spawn-state", texts.4),
-            ("frame-state", texts.5),
-            ("props-state", texts.6),
-            ("example-state", texts.7),
-        ] {
-            if let Some(element) = web_sys::window()
-                .and_then(|window| window.document())
-                .and_then(|document| document.get_element_by_id(id))
-            {
-                element.set_text_content(Some(&text));
-            }
+    if !world.contains_resource::<crate::preview::Settings>() {
+        return;
+    }
+    let Some(document) = web_sys::window().and_then(|window| window.document()) else {
+        return;
+    };
+    let Some(script) = world.get_non_send::<ScriptHandle>() else {
+        return;
+    };
+    let script = script.borrow();
+    let publish = |id, text: String| {
+        if let Some(element) = document.get_element_by_id(id)
+            && element.text_content().as_deref() != Some(&text)
+        {
+            element.set_text_content(Some(&text));
         }
-        #[cfg(not(target_arch = "wasm32"))]
-        let _ = texts;
+    };
+    let panel_visible = |id| {
+        document
+            .get_element_by_id(id)
+            .is_some_and(|element| !element.has_attribute("hidden"))
+    };
+    if panel_visible("debug-status") {
+        publish("runtime-state", script.component_preview());
+        publish("effect-state", script.effect_preview());
+        publish("memo-state", script.memo_preview());
+        publish("list-state", script.list_preview());
+        publish("spawn-state", script.spawn_preview());
+    }
+    if panel_visible("props-status") {
+        publish("props-state", super::properties::preview(world));
+    }
+    publish("example-state", script.example_preview());
+    // The host also uses this mutation as the completion signal for preview controls.
+    if let Some(frame) = document.get_element_by_id("frame-state") {
+        frame.set_text_content(Some(&script.frame_preview()));
     }
 }
 

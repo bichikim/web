@@ -13,35 +13,36 @@ pub(super) fn apply_changes(world: &mut World, changes: WorldChanges) -> Result<
                     return Err("이미 등록된 씬입니다.".into());
                 }
             }
+            for scene in &changes.removed_scenes {
+                if !scenes.remove(scene) {
+                    return Err("언로드할 씬이 없습니다.".into());
+                }
+            }
             let active = changes.active_scene.unwrap_or(registry.active);
             if !scenes.contains(&active) {
                 return Err("활성화할 씬이 없습니다.".into());
             }
-            let mut known = registry
-                .blocks
-                .iter()
-                .map(|(id, entity)| {
-                    world
-                        .get::<Block>(*entity)
-                        .map(|block| (id.clone(), block.scene))
-                        .ok_or("씬의 블록을 찾을 수 없습니다.")
-                })
-                .collect::<Result<BTreeMap<_, _>, _>>()
-                .map_err(str::to_string)?;
-            for id in &changes.despawns {
-                known.remove(id);
-            }
+            let removed = changes.despawns.iter().map(String::as_str).collect::<std::collections::BTreeSet<_>>();
+            let existing = |id: &str| {
+                if removed.contains(id) {
+                    return None;
+                }
+                registry.blocks.get(id).and_then(|entity| world.get::<Block>(*entity)).map(|block| block.scene)
+            };
+            let mut added = BTreeMap::new();
             for block in &changes.spawns {
                 if !scenes.contains(&block.scene)
                     || block
                         .parent
                         .as_ref()
-                        .is_some_and(|parent| known.get(parent) != Some(&block.scene))
-                    || known.insert(block.id.clone(), block.scene).is_some()
+                        .is_some_and(|parent| added.get(parent.as_str()).copied().or_else(|| existing(parent)) != Some(block.scene))
+                    || existing(&block.id).is_some()
+                    || added.insert(block.id.as_str(), block.scene).is_some()
                 {
                     return Err("블록의 씬·부모·식별자가 유효하지 않습니다.".into());
                 }
             }
+            let scene_of = |id: &str| added.get(id).copied().or_else(|| existing(id));
             for movement in &changes.moves {
                 if !registry.blocks.contains_key(&movement.target)
                     || changes.despawns.contains(&movement.target)
@@ -54,17 +55,22 @@ pub(super) fn apply_changes(world: &mut World, changes: WorldChanges) -> Result<
                     || order
                         .parent
                         .as_ref()
-                        .is_some_and(|parent| known.get(parent) != Some(&order.scene))
+                        .is_some_and(|parent| scene_of(parent) != Some(order.scene))
                     || order
                         .children
                         .iter()
-                        .any(|id| known.get(id) != Some(&order.scene))
+                        .any(|id| scene_of(id) != Some(order.scene))
                 {
                     return Err("자식 순서의 씬·블록이 유효하지 않습니다.".into());
                 }
             }
             models::validate(world,&registry,&changes.models)?;
-            nodes::validate(&registry,&changes.nodes,&scenes,&known)?;
+            let refresh_nodes = active != registry.active
+                || !changes.spawns.is_empty() || !changes.despawns.is_empty() || !changes.removed_scenes.is_empty();
+            let update_nodes = !matches!(changes.nodes, NodeChanges::Unchanged) || refresh_nodes;
+            if update_nodes {
+                nodes::validate(&registry, &changes.nodes, refresh_nodes, &scenes, scene_of)?;
+            }
             let colors = changes
                 .colors
                 .into_iter()
@@ -194,13 +200,22 @@ pub(super) fn apply_changes(world: &mut World, changes: WorldChanges) -> Result<
                     *camera = camera_transform(target);
                 }
             }
-            nodes::apply(world,&mut registry,changes.nodes,active);
+            if update_nodes {
+                nodes::apply(world,&mut registry,changes.nodes,active,refresh_nodes);
+            }
+            for scene in changes.removed_scenes {
+                registry.targets.remove(&scene);
+                if let Some(root) = registry.scenes.remove(&scene) {
+                    world.entity_mut(root).despawn();
+                }
+            }
             registry.active = active;
             #[cfg(target_arch = "wasm32")]
             audio::play(world, &registry, changes.sounds);
             Ok(())
         },
     )?;
+    #[cfg(target_arch = "wasm32")]
     super::diagnostics::update(world);
     Ok(())
 }

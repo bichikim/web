@@ -3,7 +3,7 @@ import {mkdirSync, mkdtempSync, realpathSync, symlinkSync, writeFileSync} from '
 import {tmpdir} from 'node:os'
 import {dirname, join} from 'node:path'
 import typescript from '@typescript/typescript6'
-import {isBrowsablePath} from '../../src/server/is-browsable-path'
+import {isBrowsablePath} from '../../src/shared/is-browsable-path'
 import {createConditionalFixtures} from './create-conditional-fixtures'
 import {createLinkingFixtures} from './create-linking-fixtures'
 

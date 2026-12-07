@@ -38,6 +38,14 @@ it('should persist independent monitor settings across repository reopen', async
   expect(await openRepository().read()).toEqual([first, second])
 })
 
+it('should keep a background disabled across repository reopen', async () => {
+  const repository = openRepository()
+  const disabled = {...createMonitorWallpaper('first'), content: {mode: 'none' as const}}
+  await repository.save(disabled)
+  repository.close()
+  expect(await openRepository().read()).toEqual([disabled])
+})
+
 it('should retain each imported character silhouette across reopen and remove it with the character', async () => {
   const repository = openRepository()
   const first = await repository.addPuppet('First', 'first source')

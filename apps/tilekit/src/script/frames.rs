@@ -135,6 +135,7 @@ impl Stats {
         self.order.clear();
     }
 
+    #[cfg(any(test, target_arch = "wasm32"))]
     pub fn preview(&self) -> String {
         if self.last.is_empty() {
             "순서 없음 · 입력 0 · 누적 입력 0 · flush 0 · memo +0 · effect +0".into()
