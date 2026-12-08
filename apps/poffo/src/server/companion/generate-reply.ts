@@ -68,20 +68,20 @@ const openAiAnswer = z
     if (refusal !== undefined || incomplete_details?.reason === 'content_filter') {
       return replyText(refusal?.refusal?.trim() || REFUSAL_TEXT)
     }
-    if (status === 'incomplete') {
-      const reason =
-        incomplete_details?.reason === 'max_output_tokens'
-          ? 'output-token-limit'
-          : 'incomplete-response'
-      return {ok: false, reason}
+    const text = content
+      .filter((item) => item.type === 'output_text')
+      .map((item) => item.text ?? '')
+      .join('\n')
+      .trim()
+    if (status === 'completed') {
+      return replyText(text)
     }
-    return replyText(
-      content
-        .filter((item) => item.type === 'output_text')
-        .map((item) => item.text ?? '')
-        .join('\n')
-        .trim(),
-    )
+    if (incomplete_details?.reason === 'max_output_tokens') {
+      return text
+        ? replyText(text.endsWith('…') ? text : `${text}\n\n…`)
+        : {ok: false, reason: 'output-token-limit'}
+    }
+    return {ok: false, reason: 'incomplete-response'}
   })
 
 const openRouterAnswer = z

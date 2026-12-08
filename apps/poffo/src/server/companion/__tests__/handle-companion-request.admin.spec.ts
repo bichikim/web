@@ -219,6 +219,23 @@ test('should stop trying models when the client cancels', async () => {
   expect(answer).toHaveBeenCalledTimes(1)
 })
 
+test('should deliver visible text when the first model reaches its output token limit', async () => {
+  const {answer, send} = setup()
+  await send(modelPath, {priority: [primary, backup]})
+  answer.mockResolvedValueOnce(
+    Response.json({
+      incomplete_details: {reason: 'max_output_tokens'},
+      output: [{content: [{text: '첫 번째 항목입니다.', type: 'output_text'}], type: 'message'}],
+      status: 'incomplete',
+    }),
+  )
+
+  const response = await send('/api/v1/chat', chat)
+  expect(response.status).toBe(200)
+  expect(await response.json()).toEqual({text: '첫 번째 항목입니다.\n\n…'})
+  expect(answer).toHaveBeenCalledTimes(1)
+})
+
 test('should keep a provider refusal without trying another model', async () => {
   const {answer, send} = setup()
   await send(modelPath, {priority: [primary, backup]})
