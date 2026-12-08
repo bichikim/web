@@ -66,7 +66,10 @@ const setup = (
   return {answer, modelStore, send, upstream}
 }
 
-afterEach(() => vi.unstubAllGlobals())
+afterEach(() => {
+  vi.restoreAllMocks()
+  vi.unstubAllGlobals()
+})
 
 test('should expose the active model and providers to a verified administrator', async () => {
   const {send} = setup()
@@ -162,6 +165,47 @@ test('should return unavailable once all saved models fail', async () => {
   expect(response.status).toBe(503)
   expect(answer).toHaveBeenCalledTimes(2)
 })
+
+test.each([
+  {
+    expected: {reason: 'provider-http-error', upstreamStatus: 503},
+    fail: () => new Response('private upstream response', {status: 503}),
+  },
+  {
+    expected: {reason: 'timeout'},
+    fail: () => {
+      throw new DOMException('private upstream error', 'TimeoutError')
+    },
+  },
+  {
+    expected: {reason: 'output-token-limit'},
+    fail: () =>
+      Response.json({
+        incomplete_details: {reason: 'max_output_tokens'},
+        output: [],
+        status: 'incomplete',
+      }),
+  },
+])(
+  'should log the model failure for an unavailable response ($expected.reason)',
+  async ({expected, fail}) => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+    const {answer, send} = setup()
+    answer.mockImplementationOnce(async () => fail())
+
+    expect((await send('/api/v1/chat', chat)).status).toBe(503)
+    expect(warn).toHaveBeenCalledExactlyOnceWith('companion_chat_unavailable', {
+      attempts: [
+        {
+          ...expected,
+          elapsedMs: expect.any(Number),
+          ...primary,
+        },
+      ],
+      reason: 'model-attempts-failed',
+    })
+  },
+)
 
 test('should stop trying models when the client cancels', async () => {
   const {answer, send} = setup()
