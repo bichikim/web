@@ -8,7 +8,8 @@ import type {Message} from './generate-reply.js'
 import {embedMemoryText, indexMemories} from './memory-embeddings.js'
 import type {CompanionMemoryFact, CompanionMemoryStore, CompanionMemoryWrite} from './types.js'
 
-const SEARCH_BUDGET_MS = 350
+const TEXT_SEARCH_BUDGET_MS = 1_100
+const RECALL_BUDGET_MS = 1_500
 const MAXIMUM_QUERY_LENGTH = 600
 const SEARCH_USER_MESSAGES = 2
 const MAXIMUM_RECALLED_MEMORIES = 6
@@ -94,8 +95,16 @@ export const recallMemories = async (
   messages: readonly Message[],
 ): Promise<readonly CompanionMemoryFact[]> => {
   const query = recallQuery(messages)
-  const signal = AbortSignal.any([parent, AbortSignal.timeout(SEARCH_BUDGET_MS)])
-  const lexical = await store.search(userId, query, signal).catch(() => undefined)
+  const signal = AbortSignal.any([parent, AbortSignal.timeout(RECALL_BUDGET_MS)])
+  const textSignal = AbortSignal.any([signal, AbortSignal.timeout(TEXT_SEARCH_BUDGET_MS)])
+  const lexical = await store.search(userId, query, textSignal).catch(() => {
+    if (!parent.aborted) {
+      console.warn('companion_memory_text_search_failed', {
+        reason: textSignal.aborted ? 'timeout' : 'database',
+      })
+    }
+    return undefined
+  })
   if (lexical === undefined) {
     return []
   }
