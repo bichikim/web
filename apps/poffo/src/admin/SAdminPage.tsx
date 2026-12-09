@@ -1,6 +1,7 @@
 import {createSignal, Match, Show, Switch} from 'solid-js'
 import {SAdminLogin} from './SAdminLogin'
 import {SAdminModel} from './SAdminModel'
+import {SAdminCompaction} from './SAdminCompaction'
 import {SAdminUsage} from './SAdminUsage'
 import {useAdminModel} from './use-admin-model'
 
@@ -104,6 +105,11 @@ export const SAdminPage = () => {
                     컴패니언 대화 모델
                   </h1>
                   <SAdminModel settings={model()} busy={admin.busy()} onSave={admin.save} />
+                  <SAdminCompaction
+                    policy={model().compaction}
+                    busy={admin.busy()}
+                    onSave={admin.saveCompaction}
+                  />
                 </Show>
               </>
             )}

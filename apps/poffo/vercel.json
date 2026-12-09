@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "crons": [{"path": "/api/v1/internal/memory-maintenance", "schedule": "17 18 * * *"}],
   "framework": "vite",
   "buildCommand": "cd ../.. && pnpm exec turbo run build --filter=@winter-love/poffo...",
   "outputDirectory": "dist",

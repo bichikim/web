@@ -63,11 +63,16 @@ Vercel 프로젝트의 [API 함수](src/server/companion/vercel.ts)가 `/api/v1`
 Vercel의 대상 환경에 아래 값을 설정한 뒤 배포한다. `neon deploy`에서 생성한 환경 변수를 Vercel 환경에도 설정한다.
 DB에 [요청 제한 마이그레이션](neon/migrations/001-companion-rate-limits.sql)을 적용하고 Neon Auth의 Trusted Domains에 앱이 호출할 HTTPS 출처를 등록한다.
 
+장기 기억을 사용하려면 같은 DB에 [장기 기억 마이그레이션](neon/migrations/005-companion-memory.sql)을 적용한다. 포포는 [대화 압축](../poffo-companion/src/features/conversation/cloud.ts) 요청에서 계정별 기억을 추출하고, 같은 내용이 있으면 저장을 건너뛴다. [정기 정리](vercel.json)는 수정된 기억을 검토하고 아직 벡터가 없는 기억의 임베딩을 다시 시도한다.
+
+[대화 압축 설정 마이그레이션](neon/migrations/006-companion-compaction-settings.sql)을 적용하면 **관리자 → 대화 모델 → 대화 압축**에서 기준을 바꿀 수 있다. 기본은 입력 토큰이 모델 한도의 65%에 도달할 때다. 테스트할 때는 **완료된 대화 횟수**를 선택해 최소 3회로 설정할 수 있다. 변경한 기준은 앱에 다음 클라우드 답변부터 전달되며, 최근 두 번의 대화는 원문으로 유지된다.
+
 | 환경 변수                                                | 용도                                                |
 | -------------------------------------------------------- | --------------------------------------------------- |
 | `NEON_AUTH_BASE_URL`                                     | Companion 전용 Neon Auth URL                        |
-| `DATABASE_URL`                                           | Neon Postgres 요청 제한                             |
-| `COMPANION_OPENAI_KEY`                                   | OpenAI Responses API 키                             |
+| `DATABASE_URL`                                           | Neon Postgres 연결 주소                             |
+| `CRON_SECRET`                                            | 장기 기억 정리 작업 인증값                          |
+| `COMPANION_OPENAI_KEY`                                   | OpenAI 답변 및 장기 기억 임베딩 API 키              |
 | `COMPANION_OPENAI_MODEL`                                 | OpenAI 모델 지정. 기본값은 `gpt-6-luna`             |
 | `COMPANION_MODEL_PROVIDER`                               | `openai`가 기본값이며 `openrouter`로 전환할 수 있다 |
 | `COMPANION_OPENROUTER_KEY`, `COMPANION_OPENROUTER_MODEL` | OpenRouter를 선택할 때 사용하는 키와 모델 ID        |

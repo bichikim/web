@@ -1,5 +1,9 @@
 import {expect, test} from 'playwright/test'
 import type {CompanionModel} from '../src/companion/model-settings'
+import {
+  type CloudCompactionPolicy,
+  DEFAULT_CLOUD_COMPACTION,
+} from '../src/companion/compaction-policy'
 import {USAGE_PAGE_SIZE, type UserLimit} from '../src/companion/usage-settings'
 
 const baseModel = {model: 'gpt-6-luna', provider: 'openai'} as const
@@ -64,6 +68,50 @@ test('accepts a previously delivered code after a duplicate delivery request', a
   await expect(otp).toHaveValue('123456')
   await page.getByRole('button', {exact: true, name: '로그인'}).click()
   await expect(page.getByRole('button', {name: '대화 모델'})).toBeVisible()
+})
+
+test('applies a short compaction policy independently of model priority and restores the default', async ({
+  page,
+}) => {
+  let policy: CloudCompactionPolicy | null = null
+  await page.setViewportSize({height: 844, width: 390})
+  await page.route('**/api/v1/admin/model', async (route) => {
+    if (route.request().method() === 'POST') {
+      const update = route.request().postDataJSON()
+      expect(Object.keys(update)).toEqual(['compaction'])
+      policy = update.compaction
+    }
+    await route.fulfill({
+      json: {
+        compaction: policy ?? DEFAULT_CLOUD_COMPACTION,
+        email: 'admin@example.test',
+        priority: [baseModel],
+        providers: [{defaultModel: baseModel.model, id: baseModel.provider}],
+        source: 'saved',
+      },
+    })
+  })
+
+  await page.goto('/admin')
+  const section = page.getByRole('region', {name: '대화 압축'})
+  const method = section.getByLabel('압축 방식')
+  const apply = section.getByRole('button', {name: '압축 설정 적용'})
+  await expect(section.getByLabel('입력 토큰 한도 비율 (%)')).toHaveValue('65')
+  await method.selectOption('turns')
+  const turns = section.getByLabel('완료된 대화 왕복 횟수')
+  await turns.fill('2')
+  await expect(apply).toBeDisabled()
+  await turns.fill('3')
+  await apply.click()
+  await expect(section.getByRole('button', {name: '압축 기본값 복원'})).toBeVisible()
+  expect(policy).toEqual({method: 'turns', turns: 3})
+  await page.reload()
+  await expect(turns).toHaveValue('3')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
+  await section.getByRole('button', {name: '압축 기본값 복원'}).click()
+  await expect(section.getByLabel('입력 토큰 한도 비율 (%)')).toHaveValue('65')
+  await expect(page.getByRole('region', {name: '현재 적용 중'})).toContainText('gpt-6-luna')
+  expect(policy).toBeNull()
 })
 
 test('scrolls the model settings to the apply button on a short screen', async ({page}) => {

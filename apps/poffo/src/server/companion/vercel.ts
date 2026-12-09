@@ -1,8 +1,10 @@
 import {handleCompanionRequest} from './handle-companion-request.js'
+import {createPostgresMemoryStore} from './postgres-memory-store.js'
 import {createPostgresModelStore} from './postgres-model-store.js'
 import {createPostgresQuotaStore} from './postgres-quota-store.js'
 import {createPostgresRateLimit} from './postgres-rate-limit.js'
 import type {
+  CompanionMemoryStore,
   CompanionModelStore,
   CompanionQuotaStore,
   CompanionRateLimit,
@@ -11,6 +13,7 @@ import type {
 
 let rateLimit: CompanionRateLimitCheck | undefined
 let modelStore: CompanionModelStore | undefined
+let memoryStore: CompanionMemoryStore | undefined
 let quotaStore: CompanionQuotaStore | undefined
 
 const checkRateLimit: CompanionRateLimitCheck = (key, limit, windowSeconds) => {
@@ -23,6 +26,7 @@ export default {
   fetch(request: Request): Promise<Response> {
     const {env} = process
     if (env.DATABASE_URL) {
+      memoryStore ??= createPostgresMemoryStore(env.DATABASE_URL)
       modelStore ??= createPostgresModelStore(env.DATABASE_URL)
       quotaStore ??= createPostgresQuotaStore(env.DATABASE_URL)
     }
@@ -35,8 +39,10 @@ export default {
         COMPANION_OPENAI_MODEL: env.COMPANION_OPENAI_MODEL,
         COMPANION_OPENROUTER_KEY: env.COMPANION_OPENROUTER_KEY,
         COMPANION_OPENROUTER_MODEL: env.COMPANION_OPENROUTER_MODEL,
+        CRON_SECRET: env.CRON_SECRET,
         NEON_AUTH_BASE_URL: env.NEON_AUTH_BASE_URL,
       },
+      memoryStore,
       modelStore,
       quotaStore,
       rateLimit: limitRequest,

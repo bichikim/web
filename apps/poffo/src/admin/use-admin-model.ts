@@ -3,8 +3,10 @@ import {z} from 'zod'
 import {
   adminModelSettings,
   type AdminModelSettings,
+  type AdminModelUpdate,
   type CompanionModel,
 } from '../companion/model-settings'
+import type {CloudCompactionPolicy} from '../companion/compaction-policy'
 
 const MODEL_PATH = '/api/v1/admin/model'
 const STATUS = {forbidden: 403, limited: 429, ok: 200, unauthorized: 401} as const
@@ -142,11 +144,16 @@ export const useAdminModel = () => {
       setScreen({kind: 'sign-in'})
     })
 
-  const save = async (priority: ReadonlyArray<CompanionModel> | null) => {
+  const saveSettings = async (update: AdminModelUpdate) => {
     const saved = await run(async () => {
-      const response = await post(MODEL_PATH, {priority})
+      const response = await post(MODEL_PATH, update)
       if (response.status !== STATUS.unauthorized && response.status !== STATUS.forbidden) {
-        confirm(response, '모델을 적용하지 못했습니다. 제공자와 모델 ID를 확인해 주세요.')
+        confirm(
+          response,
+          'compaction' in update
+            ? '압축 기준을 적용하지 못했습니다.'
+            : '모델을 적용하지 못했습니다. 제공자와 모델 ID를 확인해 주세요.',
+        )
       }
       setScreen(await readScreen(response))
     })
@@ -154,5 +161,9 @@ export const useAdminModel = () => {
     return saved !== null && current.kind === 'ready' ? current.settings : null
   }
 
-  return {busy, feedback, refresh, requestCode, save, screen, signIn, signOut}
+  const save = (priority: ReadonlyArray<CompanionModel> | null) =>
+    saveSettings({priority: priority === null ? null : [...priority]})
+  const saveCompaction = (compaction: CloudCompactionPolicy | null) => saveSettings({compaction})
+
+  return {busy, feedback, refresh, requestCode, save, saveCompaction, screen, signIn, signOut}
 }

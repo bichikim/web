@@ -1,4 +1,6 @@
 import type {CompanionModel} from '../../companion/model-settings.js'
+import type {CloudCompactionPolicy} from '../../companion/compaction-policy.js'
+import type {MemoryCategory} from '../../companion/memory.js'
 import type {UsagePage, UserLimit} from '../../companion/usage-settings.js'
 
 export interface CompanionEnvironment {
@@ -7,6 +9,7 @@ export interface CompanionEnvironment {
   COMPANION_OPENAI_MODEL?: string | undefined
   COMPANION_OPENROUTER_KEY?: string | undefined
   COMPANION_OPENROUTER_MODEL?: string | undefined
+  CRON_SECRET?: string | undefined
   NEON_AUTH_BASE_URL?: string | undefined
 }
 
@@ -22,10 +25,19 @@ export type CompanionRateLimitCheck = (
   windowSeconds?: number,
 ) => Promise<{readonly allowed: boolean; readonly retryAfterSeconds?: number}>
 
+export interface CompanionModelConfiguration {
+  readonly compaction: CloudCompactionPolicy | null
+  readonly priority: ReadonlyArray<CompanionModel> | null
+}
+
 export interface CompanionModelStore {
-  readonly read: (signal: AbortSignal) => Promise<ReadonlyArray<CompanionModel> | null>
+  readonly read: (signal: AbortSignal) => Promise<CompanionModelConfiguration>
   readonly save: (
     priority: ReadonlyArray<CompanionModel> | null,
+    signal: AbortSignal,
+  ) => Promise<void>
+  readonly saveCompaction: (
+    policy: CloudCompactionPolicy | null,
     signal: AbortSignal,
   ) => Promise<void>
 }
@@ -47,10 +59,64 @@ export interface CompanionQuotaStore {
   readonly saveUser: (userId: string, limit: UserLimit | null, signal: AbortSignal) => Promise<void>
 }
 
+export interface CompanionMemoryFact {
+  readonly category: MemoryCategory
+  readonly key: string
+  readonly text: string
+}
+
+export interface CompanionMemoryWrite extends CompanionMemoryFact {
+  readonly evidence: string
+  readonly observedAt: number
+  readonly sourceId: string
+}
+
+export interface CompanionPendingMemory {
+  readonly id: string
+  readonly sourceId: string
+  readonly text: string
+  readonly userId: string
+}
+
+export interface CompanionMemoryEmbedding extends CompanionPendingMemory {
+  readonly embedding: readonly number[]
+}
+
+export interface CompanionMemorySearch {
+  readonly hasVectors: boolean
+  readonly matches: readonly CompanionMemoryFact[]
+}
+
+export interface CompanionMemoryStore {
+  readonly index: (
+    memories: readonly CompanionMemoryEmbedding[],
+    signal: AbortSignal,
+  ) => Promise<void>
+  readonly nearest: (
+    userId: string,
+    embedding: readonly number[],
+    signal: AbortSignal,
+  ) => Promise<readonly CompanionMemoryFact[]>
+  readonly pending: (signal: AbortSignal) => Promise<readonly CompanionPendingMemory[]>
+  readonly recent: (userId: string, signal: AbortSignal) => Promise<readonly CompanionMemoryFact[]>
+  readonly reconcile: (signal: AbortSignal) => Promise<void>
+  readonly save: (
+    userId: string,
+    memories: readonly CompanionMemoryWrite[],
+    signal: AbortSignal,
+  ) => Promise<readonly CompanionPendingMemory[]>
+  readonly search: (
+    userId: string,
+    query: string,
+    signal: AbortSignal,
+  ) => Promise<CompanionMemorySearch>
+}
+
 export interface CompanionOptions {
   readonly checkRateLimit?: CompanionRateLimitCheck
   readonly clientAddress: string
   readonly env: CompanionEnvironment
+  readonly memoryStore?: CompanionMemoryStore | undefined
   readonly modelStore?: CompanionModelStore | undefined
   readonly quotaStore?: CompanionQuotaStore | undefined
   readonly rateLimit: CompanionRateLimit

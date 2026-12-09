@@ -3,6 +3,7 @@ import {handleAdminUsage} from './admin-usage.js'
 import {requestCode, requireAccount, signIn, signOut} from './auth.js'
 import {reply} from './chat.js'
 import {HTTP, json} from './http.js'
+import {maintainMemory} from './memory-maintenance.js'
 import type {CompanionOptions} from './types.js'
 
 export const handleCompanionRequest = async (
@@ -37,6 +38,8 @@ export const handleCompanionRequest = async (
         return await handleAdminUsage(request, options)
       case 'POST /api/v1/chat':
         return await reply(request, options)
+      case 'GET /api/v1/internal/memory-maintenance':
+        return await maintainMemory(request, options)
       default:
         return json({error: 'not_found'}, HTTP.NOT_FOUND)
     }

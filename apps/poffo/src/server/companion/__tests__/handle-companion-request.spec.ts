@@ -1,14 +1,19 @@
 /** @vitest-environment node */
 import {afterEach, expect, test, vi} from 'vitest'
 import {handleCompanionRequest} from '../handle-companion-request'
-import type {CompanionEnvironment, CompanionRateLimit, CompanionRateLimitCheck} from '../types'
+import type {
+  CompanionEnvironment,
+  CompanionMemoryStore,
+  CompanionRateLimit,
+  CompanionRateLimitCheck,
+} from '../types'
 
 const origin = 'https://companion.example'
 const authUrl = 'https://companion.neonauth.example/neondb/auth'
 const cookie = '__Secure-neon-auth.session_token=companion-test-session'
 const messages = [{content: '안녕', role: 'user'}]
 
-const setup = (checkRateLimit?: CompanionRateLimitCheck) => {
+const setup = (checkRateLimit?: CompanionRateLimitCheck, memoryStore?: CompanionMemoryStore) => {
   const rateLimit = vi.fn<CompanionRateLimit>(async () => true)
   const env: CompanionEnvironment = {
     COMPANION_OPENAI_KEY: 'test-openai-key',
@@ -37,6 +42,7 @@ const setup = (checkRateLimit?: CompanionRateLimitCheck) => {
         ...(checkRateLimit === undefined ? {} : {checkRateLimit}),
         clientAddress: '127.0.0.1',
         env,
+        memoryStore,
         rateLimit,
       },
     )
@@ -58,6 +64,168 @@ test('should request a sign-in code from the dedicated auth instance', async () 
       redirect: 'manual',
     }),
   )
+})
+
+const memoryFixtures = () => ({
+  index: vi.fn<CompanionMemoryStore['index']>().mockResolvedValue(undefined),
+  nearest: vi.fn<CompanionMemoryStore['nearest']>().mockResolvedValue([]),
+  pending: vi.fn<CompanionMemoryStore['pending']>().mockResolvedValue([]),
+  recent: vi.fn<CompanionMemoryStore['recent']>().mockResolvedValue([]),
+  reconcile: vi.fn<CompanionMemoryStore['reconcile']>().mockResolvedValue(undefined),
+  save: vi.fn<CompanionMemoryStore['save']>().mockResolvedValue([]),
+  search: vi
+    .fn<CompanionMemoryStore['search']>()
+    .mockResolvedValue({hasVectors: false, matches: []}),
+})
+
+test('should save only user-grounded memories returned by the same summary call', async () => {
+  const store = memoryFixtures()
+  const {env, send, upstream} = setup(undefined, store)
+  env.COMPANION_OPENAI_MODEL = undefined
+  const statement = '포포에서는 앞으로 슈퍼토닉을 GPU로 실행해줘.'
+  const source = {at: 1_780_000_000_000, id: '1bd81b5e-f134-4b8d-89e2-9b8017b79994'}
+  const candidate = {
+    category: 'preference',
+    decision: 'new',
+    evidence: statement,
+    key: 'poffo.tts.backend',
+    sourceIndex: 0,
+    text: '포포 음성 합성은 슈퍼토닉 GPU를 우선한다.',
+  }
+  upstream.mockResolvedValueOnce(
+    Response.json({
+      session: {userId: 'companion-user'},
+      user: {emailVerified: true, id: 'companion-user'},
+    }),
+  )
+  upstream.mockResolvedValueOnce(
+    Response.json({
+      output: [
+        {
+          content: [
+            {
+              text: JSON.stringify({
+                memories: [
+                  candidate,
+                  {...candidate, decision: 'unchanged', key: 'repeated.setting'},
+                  {...candidate, decision: 'temporary', key: 'temporary.setting'},
+                  {...candidate, evidence: '확인하지 않은 기억', key: 'invalid.quote'},
+                  {
+                    ...candidate,
+                    evidence: '다른 모델을 추천해요.',
+                    key: 'invalid.role',
+                    sourceIndex: 1,
+                  },
+                ],
+                summary: '음성 합성 설정을 정했다.',
+              }),
+              type: 'output_text',
+            },
+          ],
+          type: 'message',
+        },
+      ],
+      status: 'completed',
+    }),
+  )
+
+  const response = await send(
+    '/api/v1/chat',
+    {
+      messages: [
+        {content: statement, role: 'user', source},
+        {content: '다른 모델을 추천해요.', role: 'assistant'},
+      ],
+      remember: true,
+      summarize: true,
+    },
+    true,
+  )
+
+  expect(response.status).toBe(200)
+  expect(await response.json()).toEqual({
+    memorySaved: true,
+    text: '{"summary":"음성 합성 설정을 정했다."}',
+  })
+  expect(store.save).toHaveBeenCalledExactlyOnceWith(
+    'companion-user',
+    [
+      expect.objectContaining({
+        category: candidate.category,
+        evidence: statement,
+        key: candidate.key,
+        observedAt: source.at,
+        sourceId: source.id,
+        text: candidate.text,
+      }),
+    ],
+    expect.any(AbortSignal),
+  )
+  const body = JSON.parse(String(upstream.mock.calls[1]?.[1]?.body))
+  expect(body.text.format.schema.required).toEqual(['summary', 'memories'])
+  expect(upstream).toHaveBeenCalledTimes(2)
+})
+
+test('should give the reply model only relevant memories recalled for the verified account', async () => {
+  const store = memoryFixtures()
+  const memory = {
+    category: 'preference',
+    key: 'poffo.tts.backend',
+    text: '슈퍼토닉 GPU를 우선한다.',
+  } as const
+  store.search.mockResolvedValue({hasVectors: false, matches: [memory]})
+  const {send, upstream} = setup(undefined, store)
+  upstream.mockResolvedValueOnce(
+    Response.json({
+      session: {userId: 'companion-user'},
+      user: {emailVerified: true, id: 'companion-user'},
+    }),
+  )
+  upstream.mockResolvedValueOnce(
+    Response.json({
+      output: [{content: [{text: '슈퍼토닉으로 읽을게요.', type: 'output_text'}], type: 'message'}],
+      status: 'completed',
+    }),
+  )
+  const question = [{content: '포포 음성은 뭘 쓰기로 했지?', role: 'user'}]
+
+  const response = await send(
+    '/api/v1/chat',
+    {messages: question, userId: 'different-account'},
+    true,
+  )
+
+  expect(await response.json()).toEqual({memoryAvailable: true, text: '슈퍼토닉으로 읽을게요.'})
+  expect(store.search).toHaveBeenCalledExactlyOnceWith(
+    'companion-user',
+    question[0]?.content,
+    expect.any(AbortSignal),
+  )
+  const body = JSON.parse(String(upstream.mock.calls[1]?.[1]?.body))
+  expect(body.input).toEqual([
+    {content: expect.stringContaining('user memory'), role: 'system'},
+    {content: expect.stringContaining(memory.text), role: 'assistant'},
+    ...question,
+  ])
+  expect(store.save).not.toHaveBeenCalled()
+})
+
+test('should run memory maintenance only with the configured schedule credential', async () => {
+  const store = memoryFixtures()
+  const {env, rateLimit, upstream} = setup(undefined, store)
+  env.CRON_SECRET = 'companion-memory-test-secret'
+  const run = (authorization: string) =>
+    handleCompanionRequest(
+      new Request(`${origin}/api/v1/internal/memory-maintenance`, {headers: {authorization}}),
+      {clientAddress: '127.0.0.1', env, memoryStore: store, rateLimit},
+    )
+
+  expect((await run('Bearer invalid')).status).toBe(401)
+  expect(store.reconcile).not.toHaveBeenCalled()
+  expect((await run(`Bearer ${env.CRON_SECRET}`)).status).toBe(200)
+  expect(store.reconcile).toHaveBeenCalledTimes(1)
+  expect(store.pending).toHaveBeenCalledAfter(store.reconcile)
+  expect(upstream).not.toHaveBeenCalled()
 })
 
 test.each([
@@ -280,6 +448,78 @@ test('should generate a reply only after verifying a dedicated account session',
   )
 })
 
+test('should forward longer cloud history and report the actual OpenAI prompt usage', async () => {
+  const {env, send, upstream} = setup()
+  env.COMPANION_OPENAI_MODEL = undefined
+  const history = Array.from({length: 17}, (_, index) => ({
+    content: '가'.repeat(1000),
+    role: index % 2 === 0 ? 'user' : 'assistant',
+  }))
+  upstream.mockResolvedValueOnce(
+    Response.json({
+      session: {userId: 'companion-user'},
+      user: {emailVerified: true, id: 'companion-user'},
+    }),
+  )
+  upstream.mockResolvedValueOnce(
+    Response.json({
+      model: 'gpt-6-luna',
+      output: [{content: [{text: '기록을 읽었어요.', type: 'output_text'}], type: 'message'}],
+      status: 'completed',
+      usage: {input_tokens: 17_000, output_tokens: 10, total_tokens: 17_010},
+    }),
+  )
+
+  const response = await send('/api/v1/chat', {messages: history}, true)
+
+  expect(response.status).toBe(200)
+  expect(await response.json()).toEqual({
+    contextUsage: {contextWindow: 1_050_000, inputTokens: 17_000},
+    text: '기록을 읽었어요.',
+  })
+  expect(JSON.parse(String(upstream.mock.calls[1]?.[1]?.body)).input).toEqual(history)
+})
+
+test('should use the OpenRouter context window of the model that actually answered', async () => {
+  const {env, send, upstream} = setup()
+  env.COMPANION_MODEL_PROVIDER = 'openrouter'
+  env.COMPANION_OPENROUTER_MODEL = 'openrouter/auto'
+  upstream.mockResolvedValueOnce(
+    Response.json({
+      session: {userId: 'companion-user'},
+      user: {emailVerified: true, id: 'companion-user'},
+    }),
+  )
+  upstream.mockResolvedValueOnce(
+    Response.json({
+      choices: [{message: {content: '안녕하세요!'}}],
+      model: 'test/selected-model',
+      usage: {completion_tokens: 36, prompt_tokens: 230},
+    }),
+  )
+  upstream.mockResolvedValueOnce(
+    Response.json({
+      data: [
+        {context_length: 100_000, id: 'openrouter/auto'},
+        {context_length: 32_000, id: 'test/selected-model'},
+      ],
+    }),
+  )
+
+  const response = await send('/api/v1/chat', {messages}, true)
+
+  expect(response.status).toBe(200)
+  expect(await response.json()).toEqual({
+    contextUsage: {contextWindow: 32_000, inputTokens: 230},
+    text: '안녕하세요!',
+  })
+  expect(upstream).toHaveBeenNthCalledWith(
+    3,
+    'https://openrouter.ai/api/v1/models',
+    expect.anything(),
+  )
+})
+
 test('should enforce an account rate limit before invoking the model', async () => {
   const {send, upstream, rateLimit} = setup()
   rateLimit.mockImplementation(async (key) => key !== 'chat:account:companion-user')
@@ -451,6 +691,86 @@ test('should give the model emotion descriptions and return neutral and validate
     type: 'json_schema',
   })
   expect(upstream).toHaveBeenCalledTimes(2)
+})
+
+test('should summarize earlier exchanges without charging the foreground chat allowance', async () => {
+  const {env, rateLimit, send, upstream} = setup()
+  env.COMPANION_OPENAI_MODEL = undefined
+  upstream.mockResolvedValueOnce(
+    Response.json({
+      session: {userId: 'companion-user'},
+      user: {emailVerified: true, id: 'companion-user'},
+    }),
+  )
+  upstream.mockResolvedValueOnce(
+    Response.json({
+      output: [
+        {
+          content: [{text: '{"summary":"사용자는 서울에 산다."}', type: 'output_text'}],
+          type: 'message',
+        },
+      ],
+      status: 'completed',
+    }),
+  )
+  const history = [
+    {content: '서울에 살아요.', role: 'user'},
+    {content: '알겠어요.', role: 'assistant'},
+  ]
+  const response = await send(
+    '/api/v1/chat',
+    {
+      messages: history,
+      summarize: true,
+      summary: '사용자가 한국어로 대화한다.',
+    },
+    true,
+  )
+
+  expect(response.status).toBe(200)
+  expect(await response.json()).toEqual({text: '{"summary":"사용자는 서울에 산다."}'})
+  expect(rateLimit).toHaveBeenCalledWith(
+    expect.stringContaining('chat:summary:account:'),
+    expect.any(Number),
+  )
+  expect(rateLimit).not.toHaveBeenCalledWith('chat:account:companion-user', expect.any(Number))
+  const body = JSON.parse(String(upstream.mock.calls[1]?.[1]?.body))
+  expect(body.text.format).toMatchObject({
+    name: 'poffo_conversation_summary',
+    strict: true,
+    type: 'json_schema',
+  })
+  expect(body.input).toEqual([
+    {content: expect.stringContaining('Summarize the earlier conversation'), role: 'system'},
+    {content: expect.stringContaining('사용자가 한국어로 대화한다.'), role: 'assistant'},
+    ...history,
+    {content: expect.stringContaining('merged conversation summary'), role: 'user'},
+  ])
+})
+
+test('should give the reply model the summary followed by the latest exchanges', async () => {
+  const {send, upstream} = setup()
+  upstream.mockResolvedValueOnce(
+    Response.json({
+      session: {userId: 'companion-user'},
+      user: {emailVerified: true, id: 'companion-user'},
+    }),
+  )
+  upstream.mockResolvedValueOnce(
+    Response.json({
+      output: [{content: [{text: '서울이에요.', type: 'output_text'}], type: 'message'}],
+      status: 'completed',
+    }),
+  )
+
+  const response = await send('/api/v1/chat', {messages, summary: '사용자는 서울에 산다.'}, true)
+
+  expect(response.status).toBe(200)
+  const body = JSON.parse(String(upstream.mock.calls[1]?.[1]?.body))
+  expect(body.input).toEqual([
+    {content: expect.stringContaining('사용자는 서울에 산다.'), role: 'assistant'},
+    ...messages,
+  ])
 })
 
 test('should clear the companion cookie after upstream sign-out', async () => {

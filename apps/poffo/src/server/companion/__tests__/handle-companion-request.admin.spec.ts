@@ -2,6 +2,7 @@
 import {afterEach, expect, test, vi} from 'vitest'
 import {handleCompanionRequest} from '../handle-companion-request'
 import type {CompanionModel} from '../../../companion/model-settings'
+import type {CloudCompactionPolicy} from '../../../companion/compaction-policy'
 
 const origin = 'https://poffo.example'
 const adminEmail = 'admin@example.test'
@@ -17,10 +18,14 @@ const setup = (
   role = email === adminEmail ? 'admin' : 'user',
 ) => {
   let selection: ReadonlyArray<CompanionModel> | null = null
+  let compaction: CloudCompactionPolicy | null = null
   const modelStore = {
-    read: vi.fn(async () => selection),
+    read: vi.fn(async () => ({compaction, priority: selection})),
     save: vi.fn(async (value: ReadonlyArray<CompanionModel> | null) => {
       selection = value
+    }),
+    saveCompaction: vi.fn(async (value: CloudCompactionPolicy | null) => {
+      compaction = value
     }),
   }
   const upstream = vi.fn<typeof fetch>()
@@ -77,11 +82,38 @@ test('should expose the active model and providers to a verified administrator',
   expect(response.status).toBe(200)
   expect(response.headers.get('cache-control')).toBe('no-store')
   expect(await response.json()).toEqual({
+    compaction: {method: 'tokens', percent: 65},
     email: adminEmail,
     priority: [primary],
     providers: [{defaultModel: 'gpt-6-luna', id: 'openai'}],
     source: 'environment',
   })
+})
+
+test('should return the saved compaction policy in the next reply and preserve model priority', async () => {
+  const {modelStore, send} = setup()
+  const compaction = {method: 'turns', turns: 3}
+  const saved = await send(modelPath, {compaction})
+  expect(saved.status).toBe(200)
+  expect(await saved.json()).toMatchObject({compaction, priority: [primary], source: 'environment'})
+  expect(modelStore.save).not.toHaveBeenCalled()
+  expect(await (await send('/api/v1/chat', chat)).json()).toMatchObject({compaction})
+
+  const member = setup('member@example.test')
+  expect((await member.send(modelPath, {compaction})).status).toBe(403)
+  expect(member.modelStore.saveCompaction).not.toHaveBeenCalled()
+})
+
+test('should reset compaction to 65 percent independently of the saved model', async () => {
+  const {send} = setup()
+  await send(modelPath, {priority: [backup, primary]})
+  await send(modelPath, {compaction: {method: 'turns', turns: 3}})
+  const reset = await send(modelPath, {compaction: null})
+  expect(await reset.json()).toMatchObject({
+    compaction: {method: 'tokens', percent: 65},
+    priority: [backup, primary],
+  })
+  expect(await (await send('/api/v1/chat', chat)).json()).not.toHaveProperty('compaction')
 })
 
 test.each([

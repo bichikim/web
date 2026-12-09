@@ -1,6 +1,12 @@
 // oxlint-disable eslint-js/camelcase -- Provider APIs define these JSON field names.
 import {z} from 'zod'
+import {
+  type CloudContextUsage,
+  conversationSummaryFormat,
+  readConversationSummary,
+} from '../../companion/conversation-context.js'
 import type {CompanionModel} from '../../companion/model-settings.js'
+import {conversationMemoryFormat, readMemorySummary} from '../../companion/memory.js'
 import {
   type EmotionOption,
   type NarratedReply,
@@ -8,11 +14,13 @@ import {
   readNarratedReply,
 } from '../../companion/narrated-reply.js'
 import {HTTP, readJson} from './http.js'
+import {readModelContextWindow} from './model-context.js'
 import {DEFAULT_OPENAI_MODEL, readProviderKey} from './model-environment.js'
 import type {CompanionEnvironment} from './types.js'
 
 const MAXIMUM_OUTPUT_TOKENS = 384
 const NARRATED_OUTPUT_TOKENS = 576
+const MEMORY_OUTPUT_TOKENS = 1_600
 const MAXIMUM_REPLY_BYTES = 65_536
 const REFUSAL_TEXT = '이 요청에는 답변할 수 없어요.'
 
@@ -37,11 +45,29 @@ export type ReplyFailure =
     }
 
 type FailedReply = {readonly ok: false} & ReplyFailure
-type ProviderResult = {readonly ok: true; readonly text: string} | FailedReply
-type ReplyResult = {readonly ok: true; readonly reply: NarratedReply} | FailedReply
+interface ProviderReply {
+  readonly ok: true
+  readonly text: string
+  readonly inputTokens?: number | undefined
+  readonly model?: string | undefined
+}
+type ProviderResult = ProviderReply | FailedReply
+type ReplyResult =
+  | {
+      readonly ok: true
+      readonly reply: NarratedReply & {readonly contextUsage?: CloudContextUsage}
+    }
+  | FailedReply
 
-const replyText = (text: string | null | undefined): ProviderResult =>
-  text ? {ok: true, text} : {ok: false, reason: 'empty-response'}
+const replyText = (
+  text: string | null | undefined,
+  inputTokens: number | undefined,
+  model: string | undefined,
+): ProviderResult =>
+  text ? {inputTokens, model, ok: true, text} : {ok: false, reason: 'empty-response'}
+
+const reportedModel = z.string().optional().catch(undefined)
+const inputTokens = z.int().nonnegative().optional()
 
 const interruption = (cause: unknown): FailedReply =>
   cause instanceof Error && cause.name === 'TimeoutError'
@@ -51,6 +77,7 @@ const interruption = (cause: unknown): FailedReply =>
 const openAiAnswer = z
   .object({
     incomplete_details: z.object({reason: z.string()}).nullish(),
+    model: reportedModel,
     output: z.array(
       z.object({
         content: z
@@ -66,14 +93,16 @@ const openAiAnswer = z
       }),
     ),
     status: z.enum(['completed', 'incomplete']),
+    usage: z.object({input_tokens: inputTokens}).nullish().catch(undefined),
   })
-  .transform(({incomplete_details, output, status}): ProviderResult => {
+  .transform(({incomplete_details, model, output, status, usage}): ProviderResult => {
+    const reply = (text: string | null | undefined) => replyText(text, usage?.input_tokens, model)
     const content = output
       .filter((item) => item.type === 'message')
       .flatMap((item) => item.content ?? [])
     const refusal = content.find((item) => item.type === 'refusal')
     if (refusal !== undefined || incomplete_details?.reason === 'content_filter') {
-      return replyText(refusal?.refusal?.trim() || REFUSAL_TEXT)
+      return reply(refusal?.refusal?.trim() || REFUSAL_TEXT)
     }
     const text = content
       .filter((item) => item.type === 'output_text')
@@ -81,11 +110,11 @@ const openAiAnswer = z
       .join('\n')
       .trim()
     if (status === 'completed') {
-      return replyText(text)
+      return reply(text)
     }
     if (incomplete_details?.reason === 'max_output_tokens') {
       return text
-        ? replyText(text.endsWith('…') ? text : `${text}\n\n…`)
+        ? reply(text.endsWith('…') ? text : `${text}\n\n…`)
         : {ok: false, reason: 'output-token-limit'}
     }
     return {ok: false, reason: 'incomplete-response'}
@@ -102,16 +131,18 @@ const openRouterAnswer = z
         }),
       }),
     ),
+    model: reportedModel,
+    usage: z.object({prompt_tokens: inputTokens}).nullish().catch(undefined),
   })
-  .transform(({choices}): ProviderResult => {
+  .transform(({choices, model, usage}): ProviderResult => {
     const [choice] = choices
     const refusal = choice?.message.refusal
     if (choice?.finish_reason === 'content_filter' || refusal) {
-      return replyText(refusal || REFUSAL_TEXT)
+      return replyText(refusal || REFUSAL_TEXT, usage?.prompt_tokens, model)
     }
     return choice?.finish_reason === 'error'
       ? {ok: false, reason: 'provider-response-error'}
-      : replyText(choice?.message.content)
+      : replyText(choice?.message.content, usage?.prompt_tokens, model)
   })
 
 const routerModeration = z.object({
@@ -126,11 +157,22 @@ const routerModeration = z.object({
 const selectProvider = (
   {provider, model}: CompanionModel,
   messages: ReadonlyArray<Message>,
-  emotions: readonly EmotionOption[],
+  {emotions, remember, summarize}: Omit<GenerateReplyOptions, 'signal'>,
 ) => {
-  const maximumTokens = emotions.length > 0 ? NARRATED_OUTPUT_TOKENS : MAXIMUM_OUTPUT_TOKENS
+  const maximumTokens = remember
+    ? MEMORY_OUTPUT_TOKENS
+    : emotions.length > 0
+      ? NARRATED_OUTPUT_TOKENS
+      : MAXIMUM_OUTPUT_TOKENS
   switch (provider) {
     case 'openai': {
+      const format = summarize
+        ? remember
+          ? conversationMemoryFormat
+          : conversationSummaryFormat
+        : emotions.length > 0
+          ? narrationFormat(emotions)
+          : undefined
       return {
         answer: openAiAnswer,
         body: {
@@ -139,9 +181,7 @@ const selectProvider = (
           model,
           ...(model === DEFAULT_OPENAI_MODEL ? {reasoning: {effort: 'none'}} : {}),
           store: false,
-          ...(model === DEFAULT_OPENAI_MODEL && emotions.length > 0
-            ? {text: {format: narrationFormat(emotions)}}
-            : {}),
+          ...(model === DEFAULT_OPENAI_MODEL && format !== undefined ? {text: {format}} : {}),
         },
         url: 'https://api.openai.com/v1/responses',
       }
@@ -163,24 +203,58 @@ const selectProvider = (
 interface GenerateReplyOptions {
   readonly signal: AbortSignal
   readonly emotions: readonly EmotionOption[]
+  readonly remember?: true | undefined
+  readonly summarize?: true | undefined
 }
 
 const normalizeReply = (
   providerResult: ProviderResult,
   emotions: readonly EmotionOption[],
+  summarize?: true,
+  remember?: true,
 ): ReplyResult => {
   if (!providerResult.ok) {
     return providerResult
   }
+  if (
+    summarize &&
+    (remember
+      ? readMemorySummary(providerResult.text)
+      : readConversationSummary(providerResult.text)) === undefined
+  ) {
+    return {ok: false, reason: 'invalid-response'}
+  }
   const reply = readNarratedReply(providerResult.text, emotions)
   return reply === undefined ? {ok: false, reason: 'invalid-response'} : {ok: true, reply}
+}
+
+const resolveReply = async (
+  providerResult: ProviderResult,
+  selection: CompanionModel,
+  key: string,
+  {emotions, remember, summarize}: Omit<GenerateReplyOptions, 'signal'>,
+): Promise<ReplyResult> => {
+  const answer = normalizeReply(providerResult, emotions, summarize, remember)
+  if (!answer.ok || summarize || !providerResult.ok || providerResult.inputTokens === undefined) {
+    return answer
+  }
+  const contextWindow = await readModelContextWindow(selection, providerResult.model, key)
+  return contextWindow === undefined
+    ? answer
+    : {
+        ok: true,
+        reply: {
+          ...answer.reply,
+          contextUsage: {contextWindow, inputTokens: providerResult.inputTokens},
+        },
+      }
 }
 
 export const generateReply = async (
   env: CompanionEnvironment,
   selection: CompanionModel,
   messages: ReadonlyArray<Message>,
-  {emotions, signal}: GenerateReplyOptions,
+  {emotions: requestedEmotions, remember, signal, summarize}: GenerateReplyOptions,
 ): Promise<ReplyResult> => {
   const key = readProviderKey(env, selection.provider)
   if (signal.aborted) {
@@ -189,7 +263,8 @@ export const generateReply = async (
   if (!key) {
     return {ok: false, reason: 'missing-provider-key'}
   }
-  const provider = selectProvider(selection, messages, emotions)
+  const emotions = summarize ? [] : requestedEmotions
+  const provider = selectProvider(selection, messages, {emotions, remember, summarize})
   const response = await fetch(provider.url, {
     body: JSON.stringify(provider.body),
     headers: {Authorization: `Bearer ${key}`, 'Content-Type': 'application/json'},
@@ -228,6 +303,6 @@ export const generateReply = async (
     return interruption(signal.reason)
   }
   return result.success
-    ? normalizeReply(result.data, emotions)
+    ? resolveReply(result.data, selection, key, {emotions, remember, summarize})
     : {ok: false, reason: 'invalid-response'}
 }
