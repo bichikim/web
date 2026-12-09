@@ -26,8 +26,9 @@ export const useCompanionVoice = (props: UseCompanionVoiceProps) => {
     source: () => speechLipSyncSource(props.speech()),
     widgetId: props.widgetId,
   })
-  return useVoice(
+  const voice = useVoice(
     {...props, ...segmentation, onShape: lipsync.audioShape},
     createCompanionVoiceClient,
   )
+  return {...voice, selected: props.message}
 }

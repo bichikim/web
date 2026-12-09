@@ -73,7 +73,6 @@ export const useVoice = (props: UseVoiceProps, createVoiceClient: CreateVoiceCli
         : active
     },
     readoutId: () => (readoutId() === props.message()?.id ? readoutId() : undefined),
-    selected: props.message,
     status,
     toggle: () => reader.toggle().catch(onError),
   }
