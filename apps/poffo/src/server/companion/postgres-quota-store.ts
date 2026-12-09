@@ -1,6 +1,11 @@
 import {neon} from '@neondatabase/serverless'
 import {z} from 'zod'
-import {dailyLimit, DEFAULT_DAILY_LIMIT} from '../../companion/usage-settings.js'
+import {
+  dailyLimit,
+  DEFAULT_DAILY_LIMIT,
+  USAGE_PAGE_SIZE,
+  usagePage,
+} from '../../companion/usage-settings.js'
 import {rateLimitHash} from './postgres-rate-limit.js'
 import type {CompanionQuotaStore} from './types.js'
 
@@ -9,7 +14,8 @@ export const dailyAccountKey = (id: string) => `chat:account:day:${id}`
 
 const QUERY_TIMEOUT = 4000
 const UNLIMITED_LIMIT = -1
-const userScope = (id: string) => `user:${id}`
+const USER_SCOPE_PREFIX = 'user:'
+const userScope = (id: string) => `${USER_SCOPE_PREFIX}${id}`
 const usageRow = z.object({
   defaultLimit: dailyLimit,
   override: z.union([dailyLimit, z.literal(UNLIMITED_LIMIT)]).nullable(),
@@ -29,6 +35,47 @@ export const createPostgresQuotaStore = (url: string): CompanionQuotaStore => {
       queryOptions(signal),
     )
   return {
+    async list({offset, search}, signal) {
+      const [row] = await sql.query(
+        `WITH matching AS (
+          SELECT id, lower(email) AS email
+          FROM neon_auth."user"
+          WHERE "emailVerified" AND ($1 = '' OR strpos(lower(email), $1) > 0)
+        ), page AS (
+          SELECT id, email
+          FROM matching
+          ORDER BY email, id
+          LIMIT $2 OFFSET $3
+        )
+        SELECT
+          COALESCE((SELECT daily_limit FROM companion_daily_limits WHERE scope = 'default'), $4) AS "defaultLimit",
+          (SELECT count(*)::double precision FROM matching) AS total,
+          COALESCE(jsonb_agg(jsonb_build_object(
+            'email', page.email,
+            'override', CASE
+              WHEN limits.daily_limit = $7 THEN to_jsonb('unlimited'::text)
+              ELSE to_jsonb(limits.daily_limit)
+            END,
+            'used', COALESCE(usage.count, 0)
+          ) ORDER BY page.email, page.id), '[]'::jsonb) AS accounts
+        FROM page
+        LEFT JOIN companion_daily_limits limits ON limits.scope = $5 || page.id::text
+        LEFT JOIN companion_rate_limits usage
+          ON usage.key_hash = encode(sha256(convert_to($6 || page.id::text, 'UTF8')), 'hex')
+          AND usage.expires_at > now()`,
+        [
+          search,
+          USAGE_PAGE_SIZE,
+          offset,
+          DEFAULT_DAILY_LIMIT,
+          USER_SCOPE_PREFIX,
+          dailyAccountKey(''),
+          UNLIMITED_LIMIT,
+        ],
+        queryOptions(signal),
+      )
+      return usagePage.parse(row)
+    },
     async read(userId, signal) {
       const [row] = await sql.query(
         `SELECT COALESCE(

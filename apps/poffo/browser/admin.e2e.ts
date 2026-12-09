@@ -1,8 +1,77 @@
 import {expect, test} from 'playwright/test'
 import type {CompanionModel} from '../src/companion/model-settings'
-import type {UserLimit} from '../src/companion/usage-settings'
+import {USAGE_PAGE_SIZE, type UserLimit} from '../src/companion/usage-settings'
 
 const baseModel = {model: 'gpt-6-luna', provider: 'openai'} as const
+
+test('scrolls the model settings to the apply button on a short screen', async ({page}) => {
+  await page.setViewportSize({height: 500, width: 390})
+  await page.route('**/api/v1/admin/model', (route) =>
+    route.fulfill({
+      json: {
+        email: 'admin@example.test',
+        priority: [baseModel, {...baseModel, model: 'backup-model'}],
+        providers: [{defaultModel: baseModel.model, id: baseModel.provider}],
+        source: 'saved',
+      },
+    }),
+  )
+  await page.goto('/admin')
+  const apply = page.getByRole('button', {name: '우선순위 적용'})
+  await expect(apply).toBeVisible()
+  await expect(apply).not.toBeInViewport()
+  await page.mouse.move(195, 380)
+  await page.mouse.wheel(0, 1500)
+  await expect(apply).toBeInViewport()
+})
+
+test('changes admin login, model and usage controls with the system theme', async ({page}) => {
+  let signedIn = false
+  await page.route('**/api/v1/auth/code', (route) => route.fulfill({status: 204}))
+  await page.route('**/api/v1/auth/sign-in', (route) => {
+    signedIn = true
+    return route.fulfill({status: 204})
+  })
+  await page.route('**/api/v1/admin/model', (route) =>
+    signedIn
+      ? route.fulfill({
+          json: {
+            email: 'admin@example.test',
+            priority: [baseModel],
+            providers: [{defaultModel: baseModel.model, id: baseModel.provider}],
+            source: 'environment',
+          },
+        })
+      : route.fulfill({json: {error: 'login'}, status: 401}),
+  )
+  await page.route('**/api/v1/admin/usage?*', (route) =>
+    route.fulfill({json: {accounts: [], defaultLimit: 100, total: 0}}),
+  )
+
+  await page.emulateMedia({colorScheme: 'light'})
+  await page.goto('/admin')
+  const email = page.getByLabel('관리자 이메일')
+  await email.fill('admin@example.test')
+  const request = page.getByRole('button', {name: '인증 코드 받기'})
+  const lightField = await email.evaluate((element) => getComputedStyle(element).backgroundColor)
+  const lightButton = await request.evaluate((element) => getComputedStyle(element).backgroundColor)
+
+  await page.emulateMedia({colorScheme: 'dark'})
+  await expect(email).not.toHaveCSS('background-color', lightField)
+  await expect(request).not.toHaveCSS('background-color', lightButton)
+  await expect(email).toHaveValue('admin@example.test')
+  await request.click()
+  await page.getByLabel('이메일 인증 코드').fill('123456')
+  await page.getByRole('button', {exact: true, name: '로그인'}).click()
+  const provider = page.getByLabel('1순위 제공자')
+  await expect(provider).not.toHaveCSS('background-color', lightField)
+  await page.getByRole('button', {exact: true, name: '사용자 한도'}).click()
+  const limit = page.getByLabel('변경할 기본 한도')
+  await expect(limit).toHaveValue('100')
+  await expect(limit).not.toHaveCSS('background-color', lightField)
+  await page.emulateMedia({colorScheme: 'light'})
+  await expect(limit).toHaveCSS('background-color', lightField)
+})
 
 test('should sign in, reorder fallback models, and restore the default', async ({page}) => {
   let signedIn = false
@@ -65,9 +134,15 @@ test('should display an access denial for a signed-in non-admin', async ({page})
   await expect(page.getByLabel('1순위 모델 ID')).toHaveCount(0)
 })
 
-test('should update the default and an individual daily allowance', async ({page}) => {
+test('searches and pages users, and updates a daily allowance from its row', async ({page}) => {
   let defaultLimit = 100
   let override: UserLimit | null = null
+  const customer = 'special-user@example.test'
+  const emails = [
+    ...Array.from({length: USAGE_PAGE_SIZE + 1}, (_, index) => `member-${index}@example.test`),
+    customer,
+  ]
+  await page.setViewportSize({height: 844, width: 390})
   await page.route('**/api/v1/admin/model', (route) =>
     route.fulfill({
       json: {
@@ -78,13 +153,27 @@ test('should update the default and an individual daily allowance', async ({page
       },
     }),
   )
-  await page.route('**/api/v1/admin/usage', async (route) => {
+  await page.route(/\/api\/v1\/admin\/usage(?:\?|$)/u, async (route) => {
+    if (route.request().method() === 'GET') {
+      const {searchParams} = new URL(route.request().url())
+      const page = Number(searchParams.get('page'))
+      const search = searchParams.get('q') ?? ''
+      const matches = emails.filter((email) => email.includes(search))
+      const offset = (page - 1) * USAGE_PAGE_SIZE
+      const accounts = matches.slice(offset, offset + USAGE_PAGE_SIZE).map((email) => ({
+        email,
+        override: email === customer ? override : null,
+        used: email === customer ? 3 : 0,
+      }))
+      await route.fulfill({json: {accounts, defaultLimit, total: matches.length}})
+      return
+    }
     const body = route.request().postDataJSON()
     if (body?.action === 'default') {
       defaultLimit = body.limit
     }
     if (body?.action === 'user') {
-      expect(body.email).toBe('user@example.test')
+      expect(body.email).toBe(customer)
       override = body.limit
     }
     const account = body?.email === undefined ? null : {email: body.email, override, used: 3}
@@ -92,12 +181,31 @@ test('should update the default and an individual daily allowance', async ({page
   })
   await page.goto('/admin')
   await page.getByRole('button', {exact: true, name: '사용자 한도'}).click()
-  await expect(page.getByLabel('기본 일일 한도')).toHaveValue('100')
-  await page.getByLabel('기본 일일 한도').fill('50')
+  const table = page.getByRole('table', {name: '사용자별 한도'})
+  await expect(table.getByRole('row')).toHaveCount(USAGE_PAGE_SIZE + 1)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
+  await expect(page.getByLabel('변경할 기본 한도')).toHaveValue('100')
+  await page.getByLabel('변경할 기본 한도').fill('50')
   await page.getByRole('button', {name: '기본 한도 저장'}).click()
   await expect(page.getByText('현재 기본 한도 50회')).toBeVisible()
-  await page.getByLabel('사용자 이메일').fill('user@example.test')
-  await page.getByRole('button', {name: '사용자 찾기'}).click()
+
+  const previous = page.getByRole('button', {exact: true, name: '이전'})
+  const next = page.getByRole('button', {exact: true, name: '다음'})
+  await expect(previous).toBeDisabled()
+  await next.click()
+  await expect(table.getByRole('rowheader', {name: customer})).toBeVisible()
+  await expect(page.getByText('2 / 2 페이지')).toBeVisible()
+  await expect(next).toBeDisabled()
+
+  const search = page.getByRole('searchbox', {name: '이메일 검색'})
+  await search.fill('special')
+  await search.press('Enter')
+  await expect(page.getByText('1 / 1 페이지')).toBeVisible()
+  await expect(table.getByRole('row')).toHaveCount(2)
+  const edit = page.getByRole('button', {name: `${customer} 한도 편집`})
+  const dialog = page.getByRole('dialog', {name: '사용자 한도 편집'})
+  await edit.click()
+  await expect(dialog).toBeVisible()
   await expect(page.getByText('현재 사용 3회 · 한도 50회 (기본)')).toBeVisible()
   await page.getByLabel('이 사용자의 일일 한도').fill('5')
   await page.getByRole('button', {name: '사용자 한도 저장'}).click()
@@ -105,6 +213,17 @@ test('should update the default and an individual daily allowance', async ({page
   await page.getByLabel('일일 한도 무제한').check()
   await page.getByRole('button', {name: '사용자 한도 저장'}).click()
   await expect(page.getByText('현재 사용 3회 · 한도 무제한')).toBeVisible()
+  await expect(table.getByText('무제한')).toBeVisible()
   await page.getByRole('button', {name: '기본 한도로 복구'}).click()
   await expect(page.getByText('현재 사용 3회 · 한도 50회 (기본)')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(dialog).not.toBeVisible()
+  await expect(edit).toBeFocused()
+
+  await search.fill('no-match')
+  await search.press('Enter')
+  await expect(table.getByText('표시할 사용자가 없습니다.')).toBeVisible()
+  await search.clear()
+  await search.press('Enter')
+  await expect(table.getByRole('row')).toHaveCount(USAGE_PAGE_SIZE + 1)
 })

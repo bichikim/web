@@ -1,5 +1,5 @@
 import type {CompanionModel} from '../../companion/model-settings.js'
-import type {UserLimit} from '../../companion/usage-settings.js'
+import type {UsagePage, UserLimit} from '../../companion/usage-settings.js'
 
 export interface CompanionEnvironment {
   COMPANION_MODEL_PROVIDER?: string | undefined
@@ -31,6 +31,10 @@ export interface CompanionUsageRecord {
 }
 
 export interface CompanionQuotaStore {
+  readonly list: (
+    query: {readonly offset: number; readonly search: string},
+    signal: AbortSignal,
+  ) => Promise<UsagePage>
   readonly read: (userId: string | null, signal: AbortSignal) => Promise<CompanionUsageRecord>
   readonly reserve: (userId: string, signal: AbortSignal) => Promise<boolean>
   readonly saveDefault: (limit: number, signal: AbortSignal) => Promise<void>

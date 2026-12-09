@@ -38,7 +38,8 @@ export const SModelPriorityRow = (props: SModelPriorityRowProps) => {
   return (
     <fieldset
       disabled={props.busy}
-      class="m-0 grid min-w-0 gap-3 rounded-xl border border-solid border-slate-200 p-3"
+      class="m-0 grid min-w-0 gap-3 rounded-xl border border-solid border-ui-line p-3
+        lg:grid-cols-[minmax(0,9rem)_minmax(0,1fr)]"
     >
       <legend class="px-1 text-sm font-semibold">{priority()}</legend>
       <label class="grid gap-1 text-sm font-medium">
@@ -72,7 +73,7 @@ export const SModelPriorityRow = (props: SModelPriorityRowProps) => {
         />
       </label>
       <Show when={props.count > 1}>
-        <div class="flex flex-wrap gap-2">
+        <div class="flex flex-wrap gap-2 lg:col-span-2 lg:justify-end">
           <button
             class="admin-secondary"
             type="button"

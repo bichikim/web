@@ -15,19 +15,21 @@ export const SAdminPage = () => {
   }
 
   return (
-    <main class="min-h-100dvh bg-slate-50 font-sans text-slate-950">
-      <header class="border-b border-b-solid border-slate-200 bg-white">
+    <main class="admin-theme min-h-100dvh bg-ui-canvas font-sans text-ui-text accent-ui-accent">
+      <header class="border-b border-b-solid border-ui-line bg-ui-panel">
         <div class="box-border mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-5 py-3 sm:px-8">
           <a
             href="/"
-            class="rounded-sm text-lg font-bold tracking-tight text-teal-950 no-underline focus-visible:outline-2"
+            class="rounded-sm text-lg font-bold tracking-tight text-ui-accent no-underline
+              focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2
+              focus-visible:outline-ui-focus"
           >
-            Poffo <span class="ml-1 text-sm font-medium text-slate-600">관리자</span>
+            Poffo <span class="ml-1 text-sm font-medium text-ui-muted">관리자</span>
           </a>
           <Show when={settings()}>
             {(account) => (
               <div class="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
-                <span class="min-w-0 break-all text-sm text-slate-600">{account().email}</span>
+                <span class="min-w-0 break-all text-sm text-ui-muted">{account().email}</span>
                 <button
                   type="button"
                   class="admin-secondary"
@@ -44,7 +46,7 @@ export const SAdminPage = () => {
       <div class="box-border mx-auto grid max-w-5xl gap-5 px-5 py-9 sm:px-8 sm:py-14">
         <Switch>
           <Match when={admin.screen().kind === 'loading'}>
-            <p class="m-0 text-sm text-slate-600" role="status">
+            <p class="m-0 text-sm text-ui-muted" role="status">
               계정 확인 중…
             </p>
           </Match>
@@ -56,7 +58,7 @@ export const SAdminPage = () => {
             />
           </Match>
           <Match when={admin.screen().kind === 'denied'}>
-            <section class="box-border mx-auto w-full max-w-sm rounded-2xl bg-white p-6 shadow-sm">
+            <section class="admin-card box-border mx-auto w-full max-w-sm p-6 shadow-sm">
               <h1 class="m-0 text-xl font-bold">관리자 권한이 필요합니다</h1>
               <button
                 class="admin-secondary mt-5"
@@ -69,7 +71,7 @@ export const SAdminPage = () => {
             </section>
           </Match>
           <Match when={admin.screen().kind === 'unavailable'}>
-            <section class="box-border mx-auto w-full max-w-sm rounded-2xl bg-white p-6 shadow-sm">
+            <section class="admin-card box-border mx-auto w-full max-w-sm p-6 shadow-sm">
               <h1 class="m-0 text-xl font-bold">관리자 설정을 불러오지 못했습니다</h1>
               <button class="admin-primary mt-5" type="button" onClick={admin.refresh}>
                 다시 시도
@@ -84,7 +86,7 @@ export const SAdminPage = () => {
                     type="button"
                     aria-pressed={view() === 'model' ? 'true' : 'false'}
                     onClick={handleModel}
-                    class="admin-secondary aria-pressed:border-teal-800 aria-pressed:text-teal-900"
+                    class="admin-tab"
                   >
                     대화 모델
                   </button>
@@ -92,7 +94,7 @@ export const SAdminPage = () => {
                     type="button"
                     aria-pressed={view() === 'usage' ? 'true' : 'false'}
                     onClick={handleUsage}
-                    class="admin-secondary aria-pressed:border-teal-800 aria-pressed:text-teal-900"
+                    class="admin-tab"
                   >
                     사용자 한도
                   </button>
@@ -109,7 +111,7 @@ export const SAdminPage = () => {
         </Switch>
         <Show when={admin.feedback()}>
           {(message) => (
-            <p role="alert" class="m-0 text-center text-sm font-medium text-red-800">
+            <p role="alert" class="m-0 text-center text-sm font-medium text-ui-danger">
               {message()}
             </p>
           )}

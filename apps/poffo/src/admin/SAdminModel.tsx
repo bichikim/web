@@ -74,11 +74,8 @@ export const SAdminModel = (props: SAdminModelProps) => {
 
   return (
     <div class="grid min-w-0 items-start gap-4 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-      <section
-        aria-labelledby="active-model"
-        class="min-w-0 rounded-2xl bg-teal-950 p-5 text-white sm:p-7"
-      >
-        <h2 id="active-model" class="m-0 text-sm font-semibold text-teal-100">
+      <section aria-labelledby="active-model" class="admin-card min-w-0 p-5 sm:p-6">
+        <h2 id="active-model" class="m-0 text-lg font-semibold">
           현재 적용 중
         </h2>
         <div class="mt-4" aria-live="polite">
@@ -89,7 +86,7 @@ export const SAdminModel = (props: SAdminModelProps) => {
                   <span class="block break-all font-semibold" translate="no">
                     {model.model}
                   </span>
-                  <span class="text-sm text-teal-100">{providerName[model.provider]}</span>
+                  <span class="text-sm text-ui-muted">{providerName[model.provider]}</span>
                 </li>
               )}
             </For>
@@ -97,14 +94,14 @@ export const SAdminModel = (props: SAdminModelProps) => {
           <Show when={props.settings.priority.length === 0}>
             <p class="m-0">설정된 모델 없음</p>
           </Show>
-          <p class="mb-0 mt-4 text-sm text-teal-100">
+          <p class="mb-0 mt-4 text-sm text-ui-muted">
             {props.settings.source === 'saved' ? '관리자 설정' : '서버 기본값'}
           </p>
         </div>
       </section>
-      <section class="min-w-0 rounded-2xl border border-solid border-slate-200 bg-white p-5 shadow-sm sm:p-7">
+      <section class="admin-card min-w-0 p-5 sm:p-6">
         <h2 class="m-0 text-lg font-semibold">모델 우선순위</h2>
-        <p class="mb-0 mt-1 text-sm text-slate-600">
+        <p class="mb-0 mt-1 text-sm text-ui-muted">
           응답을 받지 못하면 다음 순위 모델을 시도합니다.
         </p>
         <form onSubmit={handleSubmit} class="mt-5 grid gap-4">
@@ -122,25 +119,27 @@ export const SAdminModel = (props: SAdminModelProps) => {
               />
             )}
           </For>
-          <button
-            class="admin-secondary"
-            type="button"
-            onClick={handleAdd}
-            disabled={
-              props.busy ||
-              props.settings.providers.length === 0 ||
-              draft().length >= MODEL_PRIORITY_MAXIMUM
-            }
-          >
-            예비 모델 추가
-          </button>
-          <button class="admin-primary" type="submit" disabled={props.busy || !canSave()}>
-            우선순위 적용
-          </button>
+          <div class="flex flex-wrap justify-between gap-2">
+            <button
+              class="admin-secondary"
+              type="button"
+              onClick={handleAdd}
+              disabled={
+                props.busy ||
+                props.settings.providers.length === 0 ||
+                draft().length >= MODEL_PRIORITY_MAXIMUM
+              }
+            >
+              예비 모델 추가
+            </button>
+            <button class="admin-primary" type="submit" disabled={props.busy || !canSave()}>
+              우선순위 적용
+            </button>
+          </div>
         </form>
         <Show when={props.settings.source === 'saved'}>
           <button
-            class="admin-secondary mt-3 w-full"
+            class="admin-secondary mt-3"
             type="button"
             onClick={handleReset}
             disabled={props.busy}

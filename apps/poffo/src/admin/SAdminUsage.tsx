@@ -1,22 +1,28 @@
 import type {JSX} from '@solidjs/web'
 import {createEffect, createSignal, Show} from 'solid-js'
-import {dailyLimit, MAXIMUM_DAILY_LIMIT} from '../companion/usage-settings'
+import {
+  dailyLimit,
+  MAXIMUM_DAILY_LIMIT,
+  MAXIMUM_USAGE_SEARCH_LENGTH,
+} from '../companion/usage-settings'
 import {SUserLimit} from './SUserLimit'
+import {SUserLimitTable} from './SUserLimitTable'
 import {useAdminUsage} from './use-admin-usage'
-
-const card =
-  'min-w-0 rounded-2xl border border-solid border-slate-200 bg-white p-5 shadow-sm sm:p-7'
 
 export const SAdminUsage = () => {
   const usage = useAdminUsage()
   const [limit, setLimit] = createSignal('')
   const [email, setEmail] = createSignal('')
+  const [editing, setEditing] = createSignal<string | null>(null)
+  const selected = () => usage.state()?.accounts.find((account) => account.email === editing())
+
   createEffect(
     () => usage.state()?.defaultLimit,
     (value) => {
       setLimit(value === undefined ? '' : String(value))
     },
   )
+
   const handleDefault: JSX.EventHandler<HTMLFormElement, SubmitEvent> = (event) => {
     event.preventDefault()
     const value = dailyLimit.safeParse(Number(limit()))
@@ -24,9 +30,17 @@ export const SAdminUsage = () => {
       usage.saveDefault(value.data)
     }
   }
-  const handleLookup: JSX.EventHandler<HTMLFormElement, SubmitEvent> = (event) => {
+  const handleSearch: JSX.EventHandler<HTMLFormElement, SubmitEvent> = (event) => {
     event.preventDefault()
-    usage.lookup(email())
+    usage.search(email())
+  }
+  const handleEdit = (address: string) => {
+    usage.clearError()
+    setEditing(address)
+  }
+  const handleClose = () => {
+    setEditing(null)
+    usage.clearError()
   }
 
   return (
@@ -47,17 +61,21 @@ export const SAdminUsage = () => {
         }
       >
         {(settings) => (
-          <div class="grid items-start gap-4 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-            <section class={card}>
-              <h2 class="m-0 text-lg font-semibold">모든 사용자의 기본값</h2>
-              <p class="mb-0 mt-1 text-sm text-slate-600" aria-live="polite">
-                현재 기본 한도 {settings().defaultLimit}회
-              </p>
-              <form onSubmit={handleDefault} class="mt-4 grid gap-3">
+          <>
+            <section class="admin-card p-4 sm:p-5" aria-labelledby="default-limit-title">
+              <form class="flex flex-wrap items-end gap-x-4 gap-y-3" onSubmit={handleDefault}>
+                <div class="mr-auto">
+                  <h2 id="default-limit-title" class="m-0 text-lg font-semibold">
+                    기본 일일 한도
+                  </h2>
+                  <p class="mb-0 mt-1 text-sm text-ui-muted" aria-live="polite">
+                    현재 기본 한도 {settings().defaultLimit}회
+                  </p>
+                </div>
                 <label class="grid gap-1 text-sm font-medium">
-                  기본 일일 한도
+                  변경할 기본 한도
                   <input
-                    class="admin-input"
+                    class="admin-input w-32"
                     type="number"
                     min={0}
                     max={MAXIMUM_DAILY_LIMIT}
@@ -73,44 +91,57 @@ export const SAdminUsage = () => {
                 </button>
               </form>
             </section>
-            <section class={card}>
-              <h2 class="m-0 text-lg font-semibold">사용자별 한도</h2>
-              <form
-                onSubmit={handleLookup}
-                class="my-4 grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end"
-              >
-                <label class="grid gap-1 text-sm font-medium">
-                  사용자 이메일
-                  <input
-                    class="admin-input"
-                    type="email"
-                    required
-                    value={email()}
-                    disabled={usage.busy()}
-                    onInput={(event) => setEmail(event.currentTarget.value)}
-                  />
-                </label>
-                <button class="admin-secondary" type="submit" disabled={usage.busy()}>
-                  사용자 찾기
-                </button>
-              </form>
-              <Show when={settings().account}>
-                {(account) => (
-                  <SUserLimit
-                    account={account()}
-                    busy={usage.busy()}
-                    defaultLimit={settings().defaultLimit}
-                    onSave={usage.saveUser}
-                  />
-                )}
-              </Show>
+            <section class="admin-card min-w-0" aria-labelledby="user-limit-title">
+              <div class="flex flex-wrap items-end justify-between gap-3 p-4 sm:p-5">
+                <h2 id="user-limit-title" class="m-0 self-center text-lg font-semibold">
+                  사용자별 한도
+                </h2>
+                <form
+                  class="flex min-w-0 flex-1 items-end gap-2 sm:max-w-sm"
+                  onSubmit={handleSearch}
+                >
+                  <label class="grid min-w-0 flex-1 gap-1 text-sm font-medium">
+                    이메일 검색
+                    <input
+                      class="admin-input"
+                      type="search"
+                      maxlength={MAXIMUM_USAGE_SEARCH_LENGTH}
+                      value={email()}
+                      onInput={(event) => setEmail(event.currentTarget.value)}
+                    />
+                  </label>
+                  <button class="admin-secondary" type="submit" disabled={usage.busy()}>
+                    검색
+                  </button>
+                </form>
+              </div>
+              <SUserLimitTable
+                busy={usage.busy()}
+                data={settings()}
+                page={usage.page()}
+                totalPages={usage.totalPages()}
+                onEdit={handleEdit}
+                onPageChange={usage.goToPage}
+              />
             </section>
-          </div>
+            <Show when={selected()}>
+              {(account) => (
+                <SUserLimit
+                  account={account()}
+                  busy={usage.busy()}
+                  defaultLimit={settings().defaultLimit}
+                  error={usage.error()}
+                  onClose={handleClose}
+                  onSave={usage.saveUser}
+                />
+              )}
+            </Show>
+          </>
         )}
       </Show>
-      <Show when={usage.error()}>
+      <Show when={editing() === null && usage.error()}>
         {(error) => (
-          <p class="m-0 text-sm font-medium text-red-800" role="alert">
+          <p class="m-0 text-sm font-medium text-ui-danger" role="alert">
             {error()}
           </p>
         )}

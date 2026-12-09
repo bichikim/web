@@ -26,7 +26,7 @@ export const SAdminLogin = (props: SAdminLoginProps) => {
   }
 
   return (
-    <section class="box-border mx-auto w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-5 sm:p-7">
+    <section class="admin-card box-border mx-auto w-full max-w-sm p-5 sm:p-7">
       <h1 class="m-0 text-2xl font-bold tracking-tight">관리자 로그인</h1>
       <form class="mt-6 grid gap-4" onSubmit={handleSubmit}>
         <Show
@@ -47,7 +47,7 @@ export const SAdminLogin = (props: SAdminLoginProps) => {
             </label>
           }
         >
-          <p class="m-0 break-all text-sm text-slate-600">{email()}</p>
+          <p class="m-0 break-all text-sm text-ui-muted">{email()}</p>
           <label class="grid gap-2 text-sm font-medium">
             이메일 인증 코드
             <input
