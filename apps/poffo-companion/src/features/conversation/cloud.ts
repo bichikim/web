@@ -2,21 +2,27 @@ import {invoke, isTauri} from '@tauri-apps/api/core'
 import type {
   CharacterConversationProvider,
   ConversationMessage,
+  ConversationReply,
 } from '@winter-love/character-conversation'
+import type {EmotionOption} from '../../../../poffo/src/companion/narrated-reply'
 import {
   COMPANION_CHAT_MAXIMUM_BYTES,
   COMPANION_CHAT_MAXIMUM_MESSAGE_LENGTH,
   COMPANION_CHAT_MAXIMUM_MESSAGES,
 } from '../../../../poffo/src/companion/chat-limits'
 
-const selectCloudMessages = (messages: readonly ConversationMessage[]) => {
+const selectCloudMessages = (
+  messages: readonly ConversationMessage[],
+  emotions: readonly EmotionOption[],
+) => {
   const encoder = new TextEncoder()
   const maximumHistory = Math.max(0, messages.length - COMPANION_CHAT_MAXIMUM_MESSAGES)
   for (let start = maximumHistory; start < messages.length - 1; start += 2) {
     const recent = messages.slice(start)
     if (
       recent.every(({content}) => content.length <= COMPANION_CHAT_MAXIMUM_MESSAGE_LENGTH) &&
-      encoder.encode(JSON.stringify({messages: recent})).byteLength <= COMPANION_CHAT_MAXIMUM_BYTES
+      encoder.encode(JSON.stringify({emotions, messages: recent})).byteLength <=
+        COMPANION_CHAT_MAXIMUM_BYTES
     ) {
       return recent
     }
@@ -50,7 +56,9 @@ export const cloudAccount = {
   signOut: () => invoke<void>('companion_sign_out'),
 }
 
-export const cloudProvider: CharacterConversationProvider = {
+export const createCloudProvider = (
+  readEmotions: () => readonly EmotionOption[],
+): CharacterConversationProvider => ({
   id: 'cloud',
   notice: '클라우드에서 답변 생성 중',
   async reply(messages, signal) {
@@ -66,8 +74,10 @@ export const cloudProvider: CharacterConversationProvider = {
     }
     signal.addEventListener('abort', cancel, {once: true})
     try {
-      const result = await invoke<string>('companion_reply', {
-        messages: selectCloudMessages(messages),
+      const emotions = readEmotions()
+      const result = await invoke<string | ConversationReply>('companion_reply', {
+        emotions,
+        messages: selectCloudMessages(messages, emotions),
         requestId,
       })
       signal.throwIfAborted()
@@ -79,4 +89,4 @@ export const cloudProvider: CharacterConversationProvider = {
       signal.removeEventListener('abort', cancel)
     }
   },
-}
+})

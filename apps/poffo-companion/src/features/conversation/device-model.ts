@@ -11,8 +11,9 @@ const HOST = 'https://huggingface.co/'
 const FILE = 'LFM2.5-1.2B-Instruct-QAD-Q4_0.gguf'
 const SIZE = 695_755_488
 const BASE_URL = `${HOST}${REPOSITORY}/resolve/${REVISION}/`
-const REASONING_TOKENS = 2048
+const REASONING_TOKENS = 64
 const ANSWER_TOKENS = 384
+const NARRATED_ANSWER_TOKENS = 480
 const REASONING_CLOSING_TOKENS = 32
 const PERCENT_SCALE = 100
 const CHAT_TEMPLATE_OPTIONS = {
@@ -45,11 +46,19 @@ const prepareTokenizer = async () => {
   return tokenizer
 }
 
-const generateAnswer = async (model: Wllama, messages: ConversationMessage[]) => {
+export interface DeviceMessage {
+  readonly content: string
+  readonly role: ConversationMessage['role'] | 'system'
+}
+
+const generateAnswer = async (model: Wllama, messages: DeviceMessage[], narrated: boolean) => {
   let output = ''
   await model.createChatCompletion({
     chat_template_kwargs: {enable_thinking: true},
-    max_tokens: ANSWER_TOKENS + REASONING_TOKENS + REASONING_CLOSING_TOKENS,
+    max_tokens:
+      (narrated ? NARRATED_ANSWER_TOKENS : ANSWER_TOKENS) +
+      REASONING_TOKENS +
+      REASONING_CLOSING_TOKENS,
     messages,
     onData: (chunk) => {
       output += chunk.choices[0]?.delta.content ?? ''
@@ -84,25 +93,29 @@ export const prepareModel = async (report: (percentage: number) => void) => {
     throw error
   }
   return {
-    countTokens(messages: ConversationMessage[]) {
+    countTokens(messages: DeviceMessage[]) {
       const prompt = tokenizer.apply_chat_template(messages, CHAT_TEMPLATE_OPTIONS)
       if (typeof prompt !== 'string') {
         throw new Error('The device model did not produce a text prompt')
       }
       return tokenizer(prompt).input_ids.dims.at(-1) ?? 0
     },
-    async generate(messages: ConversationMessage[]) {
-      const answer = await generateAnswer(model, messages)
+    async generate(messages: DeviceMessage[], narrated = false) {
+      const answer = await generateAnswer(model, messages, narrated)
       return (
         answer ||
-        generateAnswer(model, [
-          ...messages,
-          {
-            content:
-              'Complete your reasoning concisely and provide the final answer to the original request.',
-            role: 'user',
-          },
-        ])
+        generateAnswer(
+          model,
+          [
+            ...messages,
+            {
+              content:
+                'Complete your reasoning concisely and provide the final answer to the original request.',
+              role: 'user',
+            },
+          ],
+          narrated,
+        )
       )
     },
   }

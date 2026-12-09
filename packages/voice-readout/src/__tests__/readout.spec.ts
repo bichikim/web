@@ -82,6 +82,47 @@ const fixture = () => {
   const onStatus = vi.fn()
   return {onError, onStatus, pending, port, reader: createReadout({onError, onStatus, port})}
 }
+it('should merge short speech only within the same emotion and report neutral playback', async () => {
+  const test = fixture()
+  test.reader.dispose()
+  const onPlayback = vi.fn()
+  const first = '좋아요!'
+  const neutral = '정보예요.'
+  const details = '다음 내용을 함께 확인해 보겠습니다.'
+  const neutralStart = first.length + 1
+  const detailsStart = neutralStart + neutral.length + 1
+  const text = `${first} ${neutral} ${details}`
+  const reply = {
+    ...message,
+    expressions: [
+      {emotion: 'joy', end: first.length, start: 0},
+      {emotion: null, end: detailsStart - 1, start: neutralStart},
+      {emotion: null, end: text.length, start: detailsStart},
+    ],
+    text,
+  }
+  const reader = createReadout({
+    onError: test.onError,
+    onPlayback,
+    onStatus: test.onStatus,
+    port: test.port,
+    sentenceBySentence: true,
+    shortSegmentMerge: {maximumCharacters: 150, minimumSpokenCharacters: 10},
+  })
+  reader.update(reply, voice)
+  await flush()
+  expect(test.port.prepare.mock.calls.map(([chunk]) => chunk)).toEqual([
+    first,
+    `${neutral} ${details}`,
+  ])
+  expect(onPlayback).not.toHaveBeenCalledWith(expect.objectContaining({offset: neutralStart}))
+  test.port.play.mock.calls[0]?.[3]?.()
+  expect(onPlayback).toHaveBeenLastCalledWith({message: reply, offset: 0})
+  test.port.play.mock.calls[1]?.[3]?.()
+  expect(onPlayback).toHaveBeenLastCalledWith({message: reply, offset: neutralStart})
+  reader.dispose()
+})
+
 it('should cancel the completed audio tail when the selected bubble is cleared', async () => {
   const test = fixture()
   test.reader.update(message, voice)

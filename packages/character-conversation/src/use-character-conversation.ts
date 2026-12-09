@@ -1,6 +1,6 @@
 import {type Accessor, batch, createEffect, createMemo, createSignal, on, onCleanup} from 'solid-js'
-import type {ConversationMessage, VoiceMessage} from './types'
-import {spokenText} from './spoken-text'
+import type {ConversationMessage, ConversationReply, VoiceMessage} from './types'
+import {voiceContent} from './voice-content'
 
 export const CHARACTER_SPEECH_ID = 'character-conversation'
 const HISTORY_LIMIT = 12
@@ -12,7 +12,7 @@ export interface CharacterConversationProvider {
     messages: readonly ConversationMessage[],
     signal: AbortSignal,
     onStatus: (notice: string) => void,
-  ) => Promise<string>
+  ) => Promise<string | ConversationReply>
   readonly dispose?: () => void
 }
 interface UseCharacterConversationProps {
@@ -102,19 +102,20 @@ export const useCharacterConversation = (props: UseCharacterConversationProps) =
     setNotice(selected.notice)
     const messages: readonly ConversationMessage[] = [...history, {content: text, role: 'user'}]
     try {
-      const answer = await selected.reply(messages, request.signal, setNotice)
+      const result = await selected.reply(messages, request.signal, setNotice)
       if (!request.signal.aborted) {
+        const answer = typeof result === 'string' ? {text: result} : result
         revision += 1
         history = [
           ...messages,
-          {content: answer, role: 'assistant'} satisfies ConversationMessage,
+          {content: answer.text, role: 'assistant'} satisfies ConversationMessage,
         ].slice(-HISTORY_LIMIT)
-        setResponse(answer)
+        setResponse(answer.text)
         setDraft('')
         setMessage({
           chat: CHARACTER_SPEECH_ID,
           id: `${props.widgetId()}:${revision}`,
-          text: spokenText(answer),
+          ...voiceContent(answer),
         })
       }
     } catch (cause) {

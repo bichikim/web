@@ -1,12 +1,10 @@
 import type {CharacterConversationProvider} from '@winter-love/character-conversation'
+import type {EmotionOption} from '../../../../poffo/src/companion/narrated-reply'
+import type {DeviceReplyRequest, DeviceReplyResponse} from './types'
 
-interface LocalReply {
-  readonly notice?: string
-  readonly error?: string
-  readonly text?: string
-}
-
-export const createLocalProvider = (): CharacterConversationProvider => {
+export const createLocalProvider = (
+  readEmotions: () => readonly EmotionOption[],
+): CharacterConversationProvider => {
   let worker: Worker | null = null
   const dispose = () => {
     worker?.terminate()
@@ -38,21 +36,21 @@ export const createLocalProvider = (): CharacterConversationProvider => {
           dispose()
           reject(new Error('기기 모델을 실행하지 못했어요.'))
         }
-        target.onmessage = (event: MessageEvent<LocalReply>) => {
-          const {error, notice, text} = event.data
+        target.onmessage = (event: MessageEvent<DeviceReplyResponse>) => {
+          const {error, notice, segments, text} = event.data
           if (notice !== undefined) {
             onStatus(notice)
             return
           }
           cleanup()
           if (text?.trim()) {
-            resolve(text)
+            resolve(segments === undefined ? text : {segments, text})
             return
           }
           dispose()
           reject(new Error(error ?? '답변을 만들지 못했어요.'))
         }
-        target.postMessage(messages)
+        target.postMessage({emotions: readEmotions(), messages} satisfies DeviceReplyRequest)
       })
     },
   }

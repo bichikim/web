@@ -4,10 +4,10 @@ import type {PoffoSpeech} from '@winter-love/wallpaper/settings/library-model'
 import {DEFAULT_POFFO_VOICE, poffoVoiceSchema} from '@winter-love/wallpaper/settings/voice'
 import type {CreateVoiceClient} from './client'
 import {createReadout, type VoiceStatus} from './readout'
-import type {VoiceMessage} from '@winter-love/character-conversation'
+import type {SpeechSegmentation, VoiceMessage} from '@winter-love/character-conversation'
 import type {VoicePlayback} from './types'
 
-export interface UseVoiceProps {
+export interface UseVoiceProps extends SpeechSegmentation {
   readonly speech: Accessor<PoffoSpeech>
   readonly message: Accessor<VoiceMessage | null>
   readonly onShape?: LipSyncOutput
@@ -50,6 +50,8 @@ export const useVoice = (props: UseVoiceProps, createVoiceClient: CreateVoiceCli
       onShape: (shape, level, weights, pose) => props.onShape?.(shape, level, weights, pose),
       retainLocalModel: true,
     }),
+    sentenceBySentence: props.sentenceBySentence,
+    shortSegmentMerge: props.shortSegmentMerge,
   })
   createEffect(() => {
     const message = props.message()
@@ -71,6 +73,7 @@ export const useVoice = (props: UseVoiceProps, createVoiceClient: CreateVoiceCli
         : active
     },
     readoutId: () => (readoutId() === props.message()?.id ? readoutId() : undefined),
+    selected: props.message,
     status,
     toggle: () => reader.toggle().catch(onError),
   }

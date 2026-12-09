@@ -3,7 +3,11 @@ import {splitSpeechText} from '@winter-love/supertonic/text-chunking'
 import type {PoffoVoice} from '@winter-love/wallpaper/settings/voice'
 import type {VoiceAudio, VoiceOutput} from './synthesis'
 import {readChunks} from './read-chunks'
-import {segmentText, type VoiceMessage} from '@winter-love/character-conversation'
+import {
+  segmentText,
+  type SpeechSegmentation,
+  type VoiceMessage,
+} from '@winter-love/character-conversation'
 import type {VoicePlayback} from './types'
 
 export type VoiceStatus = 'idle' | 'download' | 'generating' | 'playing' | 'buffering' | 'paused'
@@ -25,7 +29,7 @@ export interface VoiceReadoutPort {
   readonly dispose: () => void
   readonly setPaused: (paused: boolean) => Promise<void>
 }
-interface ReadoutOptions {
+interface ReadoutOptions extends SpeechSegmentation {
   readonly port: VoiceReadoutPort
   readonly onStatus: (status: VoiceStatus) => void
   readonly onError: (cause: unknown) => void
@@ -35,6 +39,7 @@ interface ReadoutOptions {
 interface Reading extends VoiceMessage {
   text: string
   complete?: boolean
+  expressions?: VoiceMessage['expressions']
   offset: number
 }
 interface SpeechChunk {
@@ -47,16 +52,31 @@ const nextChunk = (
   pending: Reading[],
   reserved: Map<Reading, number>,
   voice: PoffoVoice,
+  segmentation: SpeechSegmentation,
 ): SpeechChunk | null => {
+  const policy = getSupertonicModel(voice.model).speechPolicy
+  const merge = segmentation.shortSegmentMerge
+  const maximum = Math.min(
+    merge?.maximumCharacters ?? 0,
+    policy.recommendedLength,
+    policy.maximumLength,
+  )
+  const shortSegmentMerge = merge === undefined ? undefined : {...merge, maximumCharacters: maximum}
   while (pending.length > 0) {
     const [reading] = pending
     const offset = reserved.get(reading) ?? reading.offset
-    const segment = segmentText(reading).find((item) => item.end > offset)
+    const segment = segmentText({...reading, ...segmentation, shortSegmentMerge}).find(
+      (item) => item.end > offset,
+    )
     const rest = reading.text.slice(offset, segment?.end)
-    const [text] = splitSpeechText(rest, getSupertonicModel(voice.model).speechPolicy)
+    const source = rest.trim()
+    const normalized = maximum > 0 ? source.replace(/\s+/gu, ' ') : source
+    const fits = maximum > 0 && Array.from(normalized).length <= maximum
+    const text = fits ? normalized : splitSpeechText(rest, policy)[0]
     if (text) {
-      const end = offset + Math.max(0, rest.indexOf(text)) + text.length
-      const start = end - text.length
+      const original = fits ? source : text
+      const start = offset + Math.max(0, rest.indexOf(original))
+      const end = start + original.length
       reserved.set(reading, end)
       return {end, reading, start, text}
     }
@@ -110,6 +130,29 @@ const createPlaybackControl = (options: ReadoutOptions) => {
   }
 }
 
+const trackChunkPlayback = (
+  onPlayback: (playback: VoicePlayback | null) => void,
+  clearBetweenSentences: boolean,
+) => {
+  let audibleChunk: SpeechChunk | null = null
+  return (chunk: SpeechChunk, voice: PoffoVoice) => ({
+    completed() {
+      chunk.reading.offset = Math.max(chunk.reading.offset, chunk.end)
+      if (clearBetweenSentences && audibleChunk === chunk) {
+        audibleChunk = null
+        onPlayback(null)
+      }
+    },
+    started() {
+      audibleChunk = chunk
+      const {offset: _offset, ...message} = chunk.reading
+      onPlayback({message, offset: chunk.start})
+    },
+    text: chunk.text,
+    voice,
+  })
+}
+
 /** Pipelines selected-chat prose independently of ordered playback. */
 export const createReadout = (options: ReadoutOptions) => {
   const history = new Map<string, Reading[]>()
@@ -117,6 +160,10 @@ export const createReadout = (options: ReadoutOptions) => {
   let pending: Reading[] = []
   let active: AbortController | null = null
   const changes = new EventTarget()
+  const segmentation = {
+    sentenceBySentence: options.sentenceBySentence,
+    shortSegmentMerge: options.shortSegmentMerge,
+  }
   let disposed = false
   const playback = createPlaybackControl({
     ...options,
@@ -141,6 +188,11 @@ export const createReadout = (options: ReadoutOptions) => {
     const controller = new AbortController()
     active = controller
     const reserved = new Map<Reading, number>()
+    const track = trackChunkPlayback((value) => {
+      if (active === controller) {
+        options.onPlayback?.(value)
+      }
+    }, options.sentenceBySentence ?? false)
     try {
       await readChunks({
         changes,
@@ -150,22 +202,8 @@ export const createReadout = (options: ReadoutOptions) => {
           if (selection === null) {
             return null
           }
-          const chunk = nextChunk(pending, reserved, selection.voice)
-          return chunk === null
-            ? null
-            : {
-                completed: () => {
-                  chunk.reading.offset = Math.max(chunk.reading.offset, chunk.end)
-                },
-                started: () => {
-                  if (active === controller) {
-                    const {offset: _offset, ...message} = chunk.reading
-                    options.onPlayback?.({message, offset: chunk.start})
-                  }
-                },
-                text: chunk.text,
-                voice: selection.voice,
-              }
+          const chunk = nextChunk(pending, reserved, selection.voice, segmentation)
+          return chunk === null ? null : track(chunk, selection.voice)
         },
         onError: options.onError,
         onStatus: (status) => {
@@ -183,7 +221,7 @@ export const createReadout = (options: ReadoutOptions) => {
       }
     }
   }
-  const update = (message: VoiceMessage | null, voice: PoffoVoice) => {
+  const update = (message: VoiceMessage | null, voice: PoffoVoice, mode?: 'replay') => {
     if (disposed) {
       return
     }
@@ -201,11 +239,14 @@ export const createReadout = (options: ReadoutOptions) => {
       (previous && message.text.startsWith(previous.text) ? previous : {...message, offset: 0})
     reading.text = message.text
     reading.complete = message.complete
+    reading.expressions = message.expressions
+    reading.offset = mode === 'replay' ? 0 : reading.offset
     if (!entries.includes(reading)) {
       entries.push(reading)
     }
     history.set(key, entries)
     const changed =
+      mode === 'replay' ||
       current?.message.chat !== message.chat ||
       JSON.stringify(current?.voice) !== JSON.stringify(voice)
     current = {message, voice}

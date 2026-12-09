@@ -1,12 +1,14 @@
-import {createSignal, Show} from 'solid-js'
+import {type Accessor, createEffect, createSignal, Show} from 'solid-js'
 import {SPoffoCamera} from './camera/SPoffoCamera'
 import type {FacePosition} from '@winter-love/vision-tracking'
 import {SCharacterSpeech} from './conversation/SCharacterSpeech'
-import {usePoffoPlayer} from '@winter-love/poffo-player'
+import {type PlayerInputs, usePoffoPlayer} from '@winter-love/poffo-player'
 import {useCharacterConversation} from '@winter-love/character-conversation'
 import {useCompanionVoice} from '../features/voice/use-voice'
 import {useLibrary, useWidget} from '../features/library'
-import {cloudProvider, createLocalProvider, useTranscription} from '../features/conversation'
+import {createCloudProvider, createLocalProvider, useTranscription} from '../features/conversation'
+import {useCharacterActions} from '../features/character-view/use-character-actions'
+import type {EmotionOption} from '../../../poffo/src/companion/narrated-reply'
 import {SCompanionSettings} from './SCompanionSettings'
 import {COMPANION_DOCUMENT_LIMITS} from '../features/library/document-limits'
 
@@ -26,6 +28,34 @@ const useConversationSession = (characterId: () => string, reset: () => void) =>
 
 const usesCamera = (tracking?: string) => tracking === 'camera' || tracking === 'camera-pose'
 
+const useCompanionChat = (
+  id: Accessor<string>,
+  widget: ReturnType<typeof useWidget>,
+  recording: Accessor<boolean>,
+) => {
+  const [emotions, setEmotions] = createSignal<readonly EmotionOption[]>([])
+  const cloud = createCloudProvider(emotions)
+  const local = createLocalProvider(emotions)
+  const chat = useCharacterConversation({
+    provider: () => (widget.settings().mode === 'cloud' ? cloud : local),
+    recording,
+    widgetId: id,
+  })
+  const speech = () => widget.settings().speech
+  const voice = useCompanionVoice({message: chat.message, speech, widgetId: id})
+  const connect = ({document, player}: PlayerInputs) => {
+    const actions = useCharacterActions({
+      bindings: () => speech().semanticBindings,
+      document,
+      player,
+      voice,
+      widgetId: id,
+    })
+    createEffect(() => setEmotions(actions.emotions()))
+  }
+  return {chat, connect, speech, voice}
+}
+
 export const SCompanion = () => {
   const library = useLibrary()
   const id = () => library.selected().id
@@ -37,21 +67,15 @@ export const SCompanion = () => {
   const [settingsOpen, setSettingsOpen] = createSignal(false)
   const [error, setError] = createSignal<string | null>(null)
   const [motions, setMotions] = createSignal<readonly string[]>([])
-  const local = createLocalProvider()
   const transcribe = useTranscription()
   const [recording, setRecording] = createSignal(false)
-  const chat = useCharacterConversation({
-    provider: () => (widget.settings().mode === 'cloud' ? cloudProvider : local),
-    recording,
-    widgetId: id,
-  })
-  const speech = () => widget.settings().speech
+  const {chat, connect, speech, voice} = useCompanionChat(id, widget, recording)
   const session = useConversationSession(id, chat.reset)
-  const voice = useCompanionVoice({message: chat.message, speech, widgetId: id})
   const character = usePoffoPlayer({
     assetId: id,
     ...companionPresentation,
     canvas,
+    connectAdditionalInputs: connect,
     lipsync: () => speech().lipsync,
     lipsyncId: id,
     load: library.load,

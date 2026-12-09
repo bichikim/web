@@ -23,6 +23,29 @@ pub struct Message {
     role: String,
 }
 
+#[derive(Deserialize, Serialize)]
+pub struct EmotionOption {
+    id: String,
+    description: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    examples: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    avoid: Option<String>,
+}
+
+#[derive(Deserialize, Serialize)]
+struct ReplySegment {
+    text: String,
+    emotion: Option<String>,
+}
+
+#[derive(Deserialize, Serialize)]
+pub struct Reply {
+    text: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    segments: Option<Vec<ReplySegment>>,
+}
+
 fn parse_origin(value: &str) -> Option<Url> {
     let mut origin = Url::parse(value).ok()?;
     let local_debug = cfg!(debug_assertions)
@@ -162,7 +185,8 @@ pub async fn companion_reply(
     state: State<'_, Companion>,
     request_id: String,
     messages: Vec<Message>,
-) -> Result<String, &'static str> {
+    emotions: Option<Vec<EmotionOption>>,
+) -> Result<Reply, &'static str> {
     let id = Uuid::parse_str(&request_id).map_err(|_| "invalid-request")?;
     let (handle, registration) = AbortHandle::new_pair();
     {
@@ -175,10 +199,12 @@ pub async fn companion_reply(
     let result = Abortable::new(
         async {
             let response = state
-                .post("v1/chat", json!({ "messages": messages }))
+                .post(
+                    "v1/chat",
+                    json!({ "messages": messages, "emotions": emotions.unwrap_or_default() }),
+                )
                 .await?;
-            let body: Value = response.json().await.map_err(|_| "service")?;
-            body["text"].as_str().map(str::to_owned).ok_or("service")
+            response.json::<Reply>().await.map_err(|_| "service")
         },
         registration,
     )

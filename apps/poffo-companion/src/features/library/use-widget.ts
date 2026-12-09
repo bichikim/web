@@ -30,6 +30,9 @@ const defaultSettings = (id: string): CharacterSettings =>
         ...DEFAULT_PROFILE,
         speech: {
           ...DEFAULT_PROFILE.speech,
+          ...(builtin.semanticBindings === undefined
+            ? {}
+            : {semanticBindings: builtin.semanticBindings}),
           ...(builtin.touch === undefined ? {} : {touch: builtin.touch}),
         },
         trackingBindings: builtin.trackingBindings,
@@ -46,7 +49,7 @@ const readSettings = (id: string): CharacterSettings => {
     }
     const mode = 'mode' in data && data.mode === 'local' ? 'local' : 'cloud'
     const speech = poffoSpeechSchema.safeParse('speech' in data ? data.speech : undefined)
-    const savedSpeech = speech.data ?? defaults.speech
+    const savedSpeech = {...defaults.speech, ...speech.data}
     const {voice} = savedSpeech
     const tracking = poffoTrackingSchema.safeParse('tracking' in data ? data.tracking : undefined)
     const bindings = poffoBindingsSchema.safeParse(
