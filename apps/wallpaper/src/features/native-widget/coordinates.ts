@@ -1,8 +1,11 @@
+import {applyNativeVertexRanges, type NativeVertexPatch} from '@winter-love/puppet/native'
+
 /** Applies indexed ranges as raw Float32 words, including signed zero and NaN payloads. */
 export const createCoordinateReceiver = () => {
   let previous: Uint32Array | undefined
+  let revision: symbol | undefined
   return {
-    apply(delta: Uint32Array, destination: ArrayBuffer) {
+    apply(delta: Uint32Array, destination: ArrayBuffer): NativeVertexPatch {
       const output = new Uint32Array(destination)
       const initial = previous?.length !== output.length
       if (
@@ -12,7 +15,6 @@ export const createCoordinateReceiver = () => {
       ) {
         throw new Error('Missing initial native coordinates')
       }
-      const coordinates = initial ? new Uint32Array(output.length) : previous!
       let index = 0
       while (index < delta.length) {
         const start = delta[index]
@@ -22,18 +24,29 @@ export const createCoordinateReceiver = () => {
           start === undefined ||
           count === undefined ||
           index + count > delta.length ||
-          start + count > coordinates.length
+          start + count > output.length
         ) {
           throw new Error('Incomplete native coordinate range')
         }
-        coordinates.set(delta.subarray(index, index + count), start)
         index += count
       }
-      previous = coordinates
-      output.set(coordinates)
+      if (!initial && previous !== undefined && previous.buffer !== destination) {
+        output.set(previous)
+      }
+      applyNativeVertexRanges(delta, output)
+      const patch = {base: initial ? undefined : revision, ranges: delta, revision: Symbol()}
+      revision = patch.revision
+      previous = output
+      return patch
     },
     clear() {
       previous = undefined
+      revision = undefined
+    },
+    preserve(destination: ArrayBuffer) {
+      if (previous?.buffer === destination) {
+        previous = previous.slice()
+      }
     },
   }
 }
