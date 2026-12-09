@@ -389,6 +389,52 @@ test.each([
   },
 )
 
+test('should give the model emotion descriptions and return neutral and validated segments', async () => {
+  const {send, upstream} = setup()
+  const emotions = [
+    {
+      description: '좋은 소식이나 성취가 기쁜 상황',
+      examples: '잘됐어요, 축하해요!',
+      id: 'joy',
+    },
+  ]
+  const segments = [
+    {emotion: 'joy', text: '잘됐어요!'},
+    {emotion: null, text: '결과를 저장했습니다.'},
+    {emotion: 'unknown', text: '내일 다시 볼 수 있어요.'},
+  ]
+  upstream.mockResolvedValueOnce(
+    Response.json({
+      session: {userId: 'companion-user'},
+      user: {emailVerified: true, id: 'companion-user'},
+    }),
+  )
+  upstream.mockResolvedValueOnce(
+    Response.json({
+      output: [
+        {
+          content: [{text: JSON.stringify({segments}), type: 'output_text'}],
+          type: 'message',
+        },
+      ],
+      status: 'completed',
+    }),
+  )
+  const response = await send('/api/v1/chat', {emotions, messages}, true)
+  expect(response.status).toBe(200)
+  expect(await response.json()).toEqual({
+    segments: [segments[0], segments[1], {...segments[2], emotion: null}],
+    text: '잘됐어요! 결과를 저장했습니다. 내일 다시 볼 수 있어요.',
+  })
+  const prompt = JSON.parse(String(upstream.mock.calls[1]?.[1]?.body)).input
+  expect(prompt[0]).toMatchObject({
+    content: expect.stringContaining(emotions[0]?.description),
+    role: 'system',
+  })
+  expect(prompt[1]).toEqual(messages[0])
+  expect(upstream).toHaveBeenCalledTimes(2)
+})
+
 test('should clear the companion cookie after upstream sign-out', async () => {
   const {send, upstream} = setup()
   upstream.mockResolvedValueOnce(Response.json({success: true}))

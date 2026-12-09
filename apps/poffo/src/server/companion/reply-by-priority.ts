@@ -1,4 +1,5 @@
 import type {CompanionModel, ModelProvider} from '../../companion/model-settings.js'
+import {type EmotionOption, narrationInstruction} from '../../companion/narrated-reply.js'
 import {generateReply, type Message, type ReplyFailure} from './generate-reply.js'
 import {HTTP, json} from './http.js'
 import {readProviderKey} from './model-environment.js'
@@ -9,9 +10,14 @@ const DAY_SECONDS = 86_400
 const MODEL_REPLY_BUDGET = 50_000
 type FailedAttempt = CompanionModel & ReplyFailure & {readonly elapsedMs: number}
 
+interface ReplyInput {
+  readonly messages: readonly Message[]
+  readonly emotions?: readonly EmotionOption[] | undefined
+}
+
 export const replyByPriority = async (
   priority: ReadonlyArray<CompanionModel>,
-  messages: ReadonlyArray<Message>,
+  {emotions = [], messages}: ReplyInput,
   options: CompanionOptions,
   requestSignal: AbortSignal,
 ): Promise<Response> => {
@@ -20,6 +26,10 @@ export const replyByPriority = async (
   const signal = AbortSignal.any([requestSignal, AbortSignal.timeout(MODEL_REPLY_BUDGET)])
   const attemptBudget = Math.floor(MODEL_REPLY_BUDGET / Math.max(priority.length, 1))
   const attempts: FailedAttempt[] = []
+  const input: readonly Message[] =
+    emotions.length > 0
+      ? [{content: narrationInstruction(emotions), role: 'system'}, ...messages]
+      : messages
   // oxlint-disable no-await-in-loop -- A lower priority model only runs after the previous attempt fails.
   for (const model of priority) {
     if (signal.aborted) {
@@ -34,9 +44,9 @@ export const replyByPriority = async (
       if (allowed && !signal.aborted) {
         const attempt = AbortSignal.any([signal, AbortSignal.timeout(attemptBudget)])
         const started = Date.now()
-        const result = await generateReply(env, model, messages, attempt)
+        const result = await generateReply(env, model, input, {emotions, signal: attempt})
         if (result.ok && !signal.aborted) {
-          return json({text: result.text})
+          return json({...result.reply})
         }
         if (!result.ok) {
           const {ok: _ok, ...failure} = result

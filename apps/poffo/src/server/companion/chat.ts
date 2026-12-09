@@ -11,9 +11,11 @@ import {
   COMPANION_CHAT_MAXIMUM_MESSAGES,
 } from '../../companion/chat-limits.js'
 import {DEFAULT_DAILY_LIMIT} from '../../companion/usage-settings.js'
+import {emotionOptionsSchema} from '../../companion/narrated-reply.js'
 
 const CHAT_RATE_LIMIT = 10
 const chatSchema = z.object({
+  emotions: emotionOptionsSchema.optional(),
   messages: z
     .array(
       z.object({
@@ -47,5 +49,5 @@ export const reply = async (request: Request, options: CompanionOptions): Promis
     return json({error: 'limit'}, HTTP.TOO_MANY_REQUESTS)
   }
   const priority = (await modelStore?.read(request.signal)) ?? fallback
-  return replyByPriority(priority, chat.data.messages, options, request.signal)
+  return replyByPriority(priority, chat.data, options, request.signal)
 }

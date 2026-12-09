@@ -1,17 +1,23 @@
 // oxlint-disable eslint-js/camelcase -- Provider APIs define these JSON field names.
 import {z} from 'zod'
 import type {CompanionModel} from '../../companion/model-settings.js'
+import {
+  type EmotionOption,
+  type NarratedReply,
+  readNarratedReply,
+} from '../../companion/narrated-reply.js'
 import {HTTP, readJson} from './http.js'
 import {DEFAULT_OPENAI_MODEL, readProviderKey} from './model-environment.js'
 import type {CompanionEnvironment} from './types.js'
 
 const MAXIMUM_OUTPUT_TOKENS = 384
+const NARRATED_OUTPUT_TOKENS = 576
 const MAXIMUM_REPLY_BYTES = 65_536
 const REFUSAL_TEXT = '이 요청에는 답변할 수 없어요.'
 
 export interface Message {
   readonly content: string
-  readonly role: 'user' | 'assistant'
+  readonly role: 'user' | 'assistant' | 'system'
 }
 
 export type ReplyFailure =
@@ -29,14 +35,14 @@ export type ReplyFailure =
         | 'transport-error'
     }
 
-type ReplyResult =
-  | {readonly ok: true; readonly text: string}
-  | ({readonly ok: false} & ReplyFailure)
+type FailedReply = {readonly ok: false} & ReplyFailure
+type ProviderResult = {readonly ok: true; readonly text: string} | FailedReply
+type ReplyResult = {readonly ok: true; readonly reply: NarratedReply} | FailedReply
 
-const replyText = (text: string | null | undefined): ReplyResult =>
+const replyText = (text: string | null | undefined): ProviderResult =>
   text ? {ok: true, text} : {ok: false, reason: 'empty-response'}
 
-const interruption = (cause: unknown): ReplyResult =>
+const interruption = (cause: unknown): FailedReply =>
   cause instanceof Error && cause.name === 'TimeoutError'
     ? {ok: false, reason: 'timeout'}
     : {ok: false, reason: 'cancelled'}
@@ -60,7 +66,7 @@ const openAiAnswer = z
     ),
     status: z.enum(['completed', 'incomplete']),
   })
-  .transform(({incomplete_details, output, status}): ReplyResult => {
+  .transform(({incomplete_details, output, status}): ProviderResult => {
     const content = output
       .filter((item) => item.type === 'message')
       .flatMap((item) => item.content ?? [])
@@ -96,7 +102,7 @@ const openRouterAnswer = z
       }),
     ),
   })
-  .transform(({choices}): ReplyResult => {
+  .transform(({choices}): ProviderResult => {
     const [choice] = choices
     const refusal = choice?.message.refusal
     if (choice?.finish_reason === 'content_filter' || refusal) {
@@ -116,14 +122,18 @@ const routerModeration = z.object({
   }),
 })
 
-const selectProvider = ({provider, model}: CompanionModel, messages: ReadonlyArray<Message>) => {
+const selectProvider = (
+  {provider, model}: CompanionModel,
+  messages: ReadonlyArray<Message>,
+  maximumTokens: number,
+) => {
   switch (provider) {
     case 'openai': {
       return {
         answer: openAiAnswer,
         body: {
           input: messages,
-          max_output_tokens: MAXIMUM_OUTPUT_TOKENS,
+          max_output_tokens: maximumTokens,
           model,
           ...(model === DEFAULT_OPENAI_MODEL ? {reasoning: {effort: 'none'}} : {}),
           store: false,
@@ -135,7 +145,7 @@ const selectProvider = ({provider, model}: CompanionModel, messages: ReadonlyArr
       return {
         answer: openRouterAnswer,
         body: {
-          max_completion_tokens: MAXIMUM_OUTPUT_TOKENS,
+          max_completion_tokens: maximumTokens,
           messages,
           model,
           provider: {data_collection: 'deny'},
@@ -145,11 +155,27 @@ const selectProvider = ({provider, model}: CompanionModel, messages: ReadonlyArr
   }
 }
 
+interface GenerateReplyOptions {
+  readonly signal: AbortSignal
+  readonly emotions: readonly EmotionOption[]
+}
+
+const normalizeReply = (
+  providerResult: ProviderResult,
+  emotions: readonly EmotionOption[],
+): ReplyResult => {
+  if (!providerResult.ok) {
+    return providerResult
+  }
+  const reply = readNarratedReply(providerResult.text, emotions)
+  return reply === undefined ? {ok: false, reason: 'invalid-response'} : {ok: true, reply}
+}
+
 export const generateReply = async (
   env: CompanionEnvironment,
   selection: CompanionModel,
   messages: ReadonlyArray<Message>,
-  signal: AbortSignal,
+  {emotions, signal}: GenerateReplyOptions,
 ): Promise<ReplyResult> => {
   const key = readProviderKey(env, selection.provider)
   if (signal.aborted) {
@@ -158,7 +184,11 @@ export const generateReply = async (
   if (!key) {
     return {ok: false, reason: 'missing-provider-key'}
   }
-  const provider = selectProvider(selection, messages)
+  const provider = selectProvider(
+    selection,
+    messages,
+    emotions.length > 0 ? NARRATED_OUTPUT_TOKENS : MAXIMUM_OUTPUT_TOKENS,
+  )
   const response = await fetch(provider.url, {
     body: JSON.stringify(provider.body),
     headers: {Authorization: `Bearer ${key}`, 'Content-Type': 'application/json'},
@@ -166,7 +196,7 @@ export const generateReply = async (
     redirect: 'manual',
     signal,
   }).catch(
-    (cause: unknown): ReplyResult =>
+    (cause: unknown): FailedReply =>
       signal.aborted || (cause instanceof Error && cause.name === 'TimeoutError')
         ? interruption(signal.aborted ? signal.reason : cause)
         : {ok: false, reason: 'transport-error'},
@@ -185,7 +215,7 @@ export const generateReply = async (
         return interruption(signal.reason)
       }
       if (metadata?.error_type === 'content_policy_violation' || metadata?.reasons?.length) {
-        return replyText(REFUSAL_TEXT)
+        return {ok: true, reply: {text: REFUSAL_TEXT}}
       }
     } else {
       await response.body?.cancel().catch(() => undefined)
@@ -196,5 +226,7 @@ export const generateReply = async (
   if (signal.aborted) {
     return interruption(signal.reason)
   }
-  return result.success ? result.data : {ok: false, reason: 'invalid-response'}
+  return result.success
+    ? normalizeReply(result.data, emotions)
+    : {ok: false, reason: 'invalid-response'}
 }
