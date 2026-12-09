@@ -1,7 +1,7 @@
 import {Buffer} from 'node:buffer'
 import {z} from 'zod'
 import {HTTP, json, readJson} from './http.js'
-import type {CompanionEnvironment, CompanionOptions} from './types.js'
+import type {CompanionEnvironment, CompanionOptions, CompanionRateLimitCheck} from './types.js'
 
 const AUTH_RATE_LIMIT = 5
 const OTP_RESEND_SECONDS = 60
@@ -171,27 +171,46 @@ const deliveryMailbox = (email: string): string => {
   return `${localPart}@gmail.com`
 }
 
-const allowCodeDelivery = async (options: CompanionOptions, email: string): Promise<boolean> => {
-  const {clientAddress, rateLimit} = options
-  const allowedClient =
-    (await rateLimit(`auth:send:ip:${clientAddress}`, AUTH_RATE_LIMIT)) &&
-    (await rateLimit(
-      `auth:send:ip:hour:${clientAddress}`,
-      OTP_CLIENT_HOURLY_LIMIT,
-      OTP_HOUR_SECONDS,
-    ))
-  if (!allowedClient) {
-    return false
+const codeRateLimit = (retryAfter: string | undefined, recent?: 'recent_code'): Response => {
+  const response = json(
+    recent === undefined ? {error: 'limit'} : {error: 'limit', reason: recent},
+    HTTP.TOO_MANY_REQUESTS,
+  )
+  if (retryAfter !== undefined) {
+    response.headers.set('Retry-After', retryAfter)
+  }
+  return response
+}
+
+const codeDeliveryBlock = async (
+  {checkRateLimit, clientAddress, rateLimit}: CompanionOptions,
+  email: string,
+): Promise<Response | undefined> => {
+  const check: CompanionRateLimitCheck =
+    checkRateLimit ?? (async (...args) => ({allowed: await rateLimit(...args)}))
+  const blocked = async (
+    key: string,
+    limit: number,
+    windowSeconds?: number,
+    recent?: 'recent_code',
+  ) => {
+    const result = await check(key, limit, windowSeconds)
+    const wait = result.retryAfterSeconds
+    return result.allowed
+      ? undefined
+      : codeRateLimit(wait === undefined ? undefined : String(wait), recent)
+  }
+  const clientBlock =
+    (await blocked(`auth:send:ip:${clientAddress}`, AUTH_RATE_LIMIT)) ??
+    (await blocked(`auth:send:ip:hour:${clientAddress}`, OTP_CLIENT_HOURLY_LIMIT, OTP_HOUR_SECONDS))
+  if (clientBlock !== undefined) {
+    return clientBlock
   }
   const recipient = await recipientDigest(deliveryMailbox(email))
   return (
-    (await rateLimit(`auth:send:cooldown:${recipient}`, 1, OTP_RESEND_SECONDS)) &&
-    (await rateLimit(
-      `auth:send:hour:${recipient}`,
-      OTP_RECIPIENT_HOURLY_LIMIT,
-      OTP_HOUR_SECONDS,
-    )) &&
-    rateLimit('auth:send:global:hour', OTP_GLOBAL_HOURLY_LIMIT, OTP_HOUR_SECONDS)
+    (await blocked(`auth:send:cooldown:${recipient}`, 1, OTP_RESEND_SECONDS, 'recent_code')) ??
+    (await blocked(`auth:send:hour:${recipient}`, OTP_RECIPIENT_HOURLY_LIMIT, OTP_HOUR_SECONDS)) ??
+    blocked('auth:send:global:hour', OTP_GLOBAL_HOURLY_LIMIT, OTP_HOUR_SECONDS)
   )
 }
 
@@ -224,14 +243,18 @@ export const requestCode = async (
   if (!input.success) {
     return json({error: 'invalid_request'}, HTTP.BAD_REQUEST)
   }
-  if (!(await allowCodeDelivery(options, input.data.email))) {
-    return json({error: 'limit'}, HTTP.TOO_MANY_REQUESTS)
+  const blocked = await codeDeliveryBlock(options, input.data.email)
+  if (blocked !== undefined) {
+    return blocked
   }
   const response = await forwardAuth(request, options.env, '/email-otp/send-verification-otp', {
     ...input.data,
     type: 'sign-in',
   })
   await response.body?.cancel()
+  if (response.status === HTTP.TOO_MANY_REQUESTS) {
+    return codeRateLimit(response.headers.get('Retry-After') ?? undefined)
+  }
   return response.ok ? json(null, HTTP.NO_CONTENT) : authError(response.status, false)
 }
 

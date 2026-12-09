@@ -1,4 +1,5 @@
 import {createEffect, createSignal} from 'solid-js'
+import {z} from 'zod'
 import {
   adminModelSettings,
   type AdminModelSettings,
@@ -7,6 +8,9 @@ import {
 
 const MODEL_PATH = '/api/v1/admin/model'
 const STATUS = {forbidden: 403, limited: 429, ok: 200, unauthorized: 401} as const
+const MILLISECONDS_PER_SECOND = 1000
+const SECONDS_PER_MINUTE = 60
+const recentCode = z.object({reason: z.literal('recent_code')})
 
 interface ReadyScreen {
   readonly kind: 'ready'
@@ -35,6 +39,21 @@ const confirm = (response: Response, fallback: string) => {
   if (!response.ok) {
     throw new RequestError(fallback)
   }
+}
+
+const retryAfterLabel = (value: string | null): string | undefined => {
+  if (value === null || value === '') {
+    return undefined
+  }
+  const seconds = /^\d+$/u.test(value)
+    ? Number(value)
+    : Math.ceil((Date.parse(value) - Date.now()) / MILLISECONDS_PER_SECOND)
+  if (!Number.isSafeInteger(seconds) || seconds < 1) {
+    return undefined
+  }
+  return seconds < SECONDS_PER_MINUTE
+    ? `${seconds}초`
+    : `${Math.ceil(seconds / SECONDS_PER_MINUTE)}분`
 }
 
 const readScreen = async (response: Response): Promise<Screen> => {
@@ -70,20 +89,19 @@ export const useAdminModel = () => {
     },
   )
 
-  const run = async (action: () => Promise<void>) => {
+  const run = async <Result>(action: () => Promise<Result>): Promise<Result | null> => {
     if (busy()) {
-      return false
+      return null
     }
     setBusy(true)
     setFeedback(null)
     try {
-      await action()
-      return true
+      return await action()
     } catch (error) {
       setFeedback(
         error instanceof RequestError ? error.message : '연결을 확인하고 다시 시도해 주세요.',
       )
-      return false
+      return null
     } finally {
       setBusy(false)
     }
@@ -92,11 +110,21 @@ export const useAdminModel = () => {
   const requestCode = (email: string) =>
     run(async () => {
       const response = await post('/api/v1/auth/code', {email: email.trim()})
+      if (response.status === STATUS.limited) {
+        const recent = recentCode.safeParse(await response.json().catch(() => undefined)).success
+        const wait = retryAfterLabel(response.headers.get('Retry-After'))
+        const message = recent
+          ? '받은 인증 코드를 입력해 주세요.'
+          : '발송 한도에 도달했습니다. 이미 받은 코드가 있으면 사용할 수 있습니다.'
+        const retry = wait === undefined ? '' : ` ${wait} 후에 다시 요청할 수 있습니다.`
+        return {notice: message + retry}
+      }
       confirm(response, '인증 코드를 보내지 못했습니다.')
+      return {}
     })
 
-  const signIn = (email: string, otp: string) =>
-    run(async () => {
+  const signIn = async (email: string, otp: string) => {
+    const result = await run(async () => {
       const response = await post('/api/v1/auth/sign-in', {email: email.trim(), otp: otp.trim()})
       const fallback =
         response.status === STATUS.unauthorized
@@ -105,6 +133,8 @@ export const useAdminModel = () => {
       confirm(response, fallback)
       await refresh()
     })
+    return result !== null
+  }
 
   const signOut = () =>
     run(async () => {
@@ -121,7 +151,7 @@ export const useAdminModel = () => {
       setScreen(await readScreen(response))
     })
     const current = screen()
-    return saved && current.kind === 'ready' ? current.settings : null
+    return saved !== null && current.kind === 'ready' ? current.settings : null
   }
 
   return {busy, feedback, refresh, requestCode, save, screen, signIn, signOut}

@@ -3,7 +3,7 @@ import {createSignal, Show} from 'solid-js'
 
 interface SAdminLoginProps {
   readonly busy: boolean
-  readonly onRequestCode: (email: string) => Promise<boolean>
+  readonly onRequestCode: (email: string) => Promise<{readonly notice?: string} | null>
   readonly onSignIn: (email: string, otp: string) => Promise<boolean>
 }
 
@@ -11,17 +11,30 @@ export const SAdminLogin = (props: SAdminLoginProps) => {
   const [email, setEmail] = createSignal('')
   const [otp, setOtp] = createSignal('')
   const [sent, setSent] = createSignal(false)
+  const [notice, setNotice] = createSignal<string | null>(null)
+  const requestCode = async () => {
+    const result = await props.onRequestCode(email())
+    if (result === null) {
+      return
+    }
+    if (result.notice === undefined) {
+      setOtp('')
+    }
+    setNotice(result.notice ?? null)
+    setSent(true)
+  }
 
   const handleSubmit: JSX.EventHandler<HTMLFormElement, SubmitEvent> = async (event) => {
     event.preventDefault()
     if (sent()) {
       await props.onSignIn(email(), otp())
-    } else if (await props.onRequestCode(email())) {
-      setSent(true)
+    } else {
+      await requestCode()
     }
   }
   const handleChangeEmail = () => {
     setOtp('')
+    setNotice(null)
     setSent(false)
   }
 
@@ -48,6 +61,13 @@ export const SAdminLogin = (props: SAdminLoginProps) => {
           }
         >
           <p class="m-0 break-all text-sm text-ui-muted">{email()}</p>
+          <Show when={notice()}>
+            {(message) => (
+              <p class="m-0 text-sm text-ui-muted" role="status">
+                {message()}
+              </p>
+            )}
+          </Show>
           <label class="grid gap-2 text-sm font-medium">
             이메일 인증 코드
             <input
@@ -68,14 +88,24 @@ export const SAdminLogin = (props: SAdminLoginProps) => {
           {sent() ? '로그인' : '인증 코드 받기'}
         </button>
         <Show when={sent()}>
-          <button
-            class="admin-secondary"
-            type="button"
-            onClick={handleChangeEmail}
-            disabled={props.busy}
-          >
-            이메일 바꾸기
-          </button>
+          <div class="grid grid-cols-2 gap-2">
+            <button
+              class="admin-secondary"
+              type="button"
+              onClick={requestCode}
+              disabled={props.busy}
+            >
+              코드 다시 받기
+            </button>
+            <button
+              class="admin-secondary"
+              type="button"
+              onClick={handleChangeEmail}
+              disabled={props.busy}
+            >
+              이메일 바꾸기
+            </button>
+          </div>
         </Show>
       </form>
     </section>

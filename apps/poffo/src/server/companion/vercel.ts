@@ -2,16 +2,22 @@ import {handleCompanionRequest} from './handle-companion-request.js'
 import {createPostgresModelStore} from './postgres-model-store.js'
 import {createPostgresQuotaStore} from './postgres-quota-store.js'
 import {createPostgresRateLimit} from './postgres-rate-limit.js'
-import type {CompanionModelStore, CompanionQuotaStore, CompanionRateLimit} from './types.js'
+import type {
+  CompanionModelStore,
+  CompanionQuotaStore,
+  CompanionRateLimit,
+  CompanionRateLimitCheck,
+} from './types.js'
 
-let rateLimit: CompanionRateLimit | undefined
+let rateLimit: CompanionRateLimitCheck | undefined
 let modelStore: CompanionModelStore | undefined
 let quotaStore: CompanionQuotaStore | undefined
 
-const limitRequest: CompanionRateLimit = (key, limit, windowSeconds) => {
+const checkRateLimit: CompanionRateLimitCheck = (key, limit, windowSeconds) => {
   rateLimit ??= createPostgresRateLimit(process.env.DATABASE_URL)
   return rateLimit(key, limit, windowSeconds)
 }
+const limitRequest: CompanionRateLimit = async (...args) => (await checkRateLimit(...args)).allowed
 
 export default {
   fetch(request: Request): Promise<Response> {
@@ -21,6 +27,7 @@ export default {
       quotaStore ??= createPostgresQuotaStore(env.DATABASE_URL)
     }
     return handleCompanionRequest(request, {
+      checkRateLimit,
       clientAddress: request.headers.get('x-vercel-forwarded-for') ?? 'unknown',
       env: {
         COMPANION_MODEL_PROVIDER: env.COMPANION_MODEL_PROVIDER,

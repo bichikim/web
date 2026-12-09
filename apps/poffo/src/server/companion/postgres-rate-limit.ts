@@ -1,15 +1,18 @@
 import {createHash} from 'node:crypto'
 import {neon} from '@neondatabase/serverless'
 import {z} from 'zod'
-import type {CompanionRateLimit} from './types.js'
+import type {CompanionRateLimitCheck} from './types.js'
 
 const QUERY_TIMEOUT = 4000
 const DEFAULT_WINDOW_SECONDS = 60
-const counter = z.object({count: z.number().int().positive()})
+const counter = z.object({
+  count: z.number().int().positive(),
+  retryAfterSeconds: z.number().int().nonnegative(),
+})
 
 export const rateLimitHash = (key: string): string => createHash('sha256').update(key).digest('hex')
 
-export const createPostgresRateLimit = (url: string | undefined): CompanionRateLimit => {
+export const createPostgresRateLimit = (url: string | undefined): CompanionRateLimitCheck => {
   const sql = url ? neon(url) : undefined
 
   return async (key, limit, windowSeconds = DEFAULT_WINDOW_SECONDS) => {
@@ -31,7 +34,8 @@ export const createPostgresRateLimit = (url: string | undefined): CompanionRateL
             WHEN companion_rate_limits.expires_at <= now() THEN EXCLUDED.expires_at
             ELSE companion_rate_limits.expires_at
           END
-          RETURNING count`,
+          RETURNING count,
+            greatest(0, ceil(extract(epoch FROM expires_at - now())))::integer AS "retryAfterSeconds"`,
           [digest, limit, windowSeconds],
         ),
         sql.query(
@@ -47,6 +51,7 @@ export const createPostgresRateLimit = (url: string | undefined): CompanionRateL
       ],
       {fetchOptions: {signal: AbortSignal.timeout(QUERY_TIMEOUT)}},
     )
-    return counter.parse(rows?.[0]).count <= limit
+    const {count, retryAfterSeconds} = counter.parse(rows?.[0])
+    return {allowed: count <= limit, retryAfterSeconds}
   }
 }

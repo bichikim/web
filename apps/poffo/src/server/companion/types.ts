@@ -16,6 +16,12 @@ export type CompanionRateLimit = (
   windowSeconds?: number,
 ) => Promise<boolean>
 
+export type CompanionRateLimitCheck = (
+  key: string,
+  limit: number,
+  windowSeconds?: number,
+) => Promise<{readonly allowed: boolean; readonly retryAfterSeconds?: number}>
+
 export interface CompanionModelStore {
   readonly read: (signal: AbortSignal) => Promise<ReadonlyArray<CompanionModel> | null>
   readonly save: (
@@ -42,6 +48,7 @@ export interface CompanionQuotaStore {
 }
 
 export interface CompanionOptions {
+  readonly checkRateLimit?: CompanionRateLimitCheck
   readonly clientAddress: string
   readonly env: CompanionEnvironment
   readonly modelStore?: CompanionModelStore | undefined

@@ -1,14 +1,14 @@
 /** @vitest-environment node */
 import {afterEach, expect, test, vi} from 'vitest'
 import {handleCompanionRequest} from '../handle-companion-request'
-import type {CompanionEnvironment, CompanionRateLimit} from '../types'
+import type {CompanionEnvironment, CompanionRateLimit, CompanionRateLimitCheck} from '../types'
 
 const origin = 'https://companion.example'
 const authUrl = 'https://companion.neonauth.example/neondb/auth'
 const cookie = '__Secure-neon-auth.session_token=companion-test-session'
 const messages = [{content: '안녕', role: 'user'}]
 
-const setup = () => {
+const setup = (checkRateLimit?: CompanionRateLimitCheck) => {
   const rateLimit = vi.fn<CompanionRateLimit>(async () => true)
   const env: CompanionEnvironment = {
     COMPANION_OPENAI_KEY: 'test-openai-key',
@@ -33,7 +33,12 @@ const setup = () => {
         headers,
         method: body === undefined ? 'GET' : 'POST',
       }),
-      {clientAddress: '127.0.0.1', env, rateLimit},
+      {
+        ...(checkRateLimit === undefined ? {} : {checkRateLimit}),
+        clientAddress: '127.0.0.1',
+        env,
+        rateLimit,
+      },
     )
   }
   return {env, rateLimit, send, upstream}
@@ -97,6 +102,9 @@ test.each([
 
     expect(first.status).toBe(204)
     expect(second.status).toBe(status)
+    if (status === 429) {
+      expect(await second.json()).toEqual({error: 'limit', reason: 'recent_code'})
+    }
     expect(upstream).toHaveBeenCalledTimes(status === 204 ? 2 : 1)
     expect(upstream).toHaveBeenNthCalledWith(
       1,
@@ -121,6 +129,26 @@ test('should check a submitted OTP independently using the submitted address', a
   expect(rateLimit).toHaveBeenCalledTimes(2)
   expect(rateLimit).toHaveBeenCalledWith('auth:ip:127.0.0.1', 5)
   expect(rateLimit).toHaveBeenCalledWith(expect.stringContaining('auth:email:'), 5)
+})
+
+test('should return the upstream code delivery wait when present', async () => {
+  const {send, upstream} = setup()
+  upstream.mockResolvedValueOnce(new Response(null, {headers: {'Retry-After': '90'}, status: 429}))
+  const response = await send('/api/v1/auth/code', {email: 'user@example.com'})
+  expect(response.status).toBe(429)
+  expect(response.headers.get('Retry-After')).toBe('90')
+  expect(await response.json()).toEqual({error: 'limit'})
+})
+
+test('should return the remaining address limit without forwarding another email request', async () => {
+  const {send, upstream} = setup(async (key) =>
+    key.startsWith('auth:send:hour:') ? {allowed: false, retryAfterSeconds: 600} : {allowed: true},
+  )
+  const response = await send('/api/v1/auth/code', {email: 'user@example.com'})
+  expect(response.status).toBe(429)
+  expect(response.headers.get('Retry-After')).toBe('600')
+  expect(await response.json()).toEqual({error: 'limit'})
+  expect(upstream).not.toHaveBeenCalled()
 })
 
 test('should skip recipient and upstream checks when the OTP source is limited', async () => {

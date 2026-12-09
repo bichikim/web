@@ -4,6 +4,50 @@ import {USAGE_PAGE_SIZE, type UserLimit} from '../src/companion/usage-settings'
 
 const baseModel = {model: 'gpt-6-luna', provider: 'openai'} as const
 
+test('accepts a previously delivered code after a duplicate delivery request', async ({page}) => {
+  let signedIn = false
+  let codeRequests = 0
+  await page.route('**/api/v1/admin/model', (route) =>
+    signedIn
+      ? route.fulfill({
+          json: {
+            email: 'admin@example.test',
+            priority: [baseModel],
+            providers: [{defaultModel: baseModel.model, id: baseModel.provider}],
+            source: 'environment',
+          },
+        })
+      : route.fulfill({json: {error: 'login'}, status: 401}),
+  )
+  await page.route('**/api/v1/auth/code', (route) => {
+    codeRequests += 1
+    return route.fulfill({
+      headers: {'Retry-After': codeRequests === 1 ? '35' : '600'},
+      json: codeRequests === 1 ? {error: 'limit', reason: 'recent_code'} : {error: 'limit'},
+      status: 429,
+    })
+  })
+  await page.route('**/api/v1/auth/sign-in', (route) => {
+    expect(route.request().postDataJSON()).toEqual({email: 'admin@example.test', otp: '123456'})
+    signedIn = true
+    return route.fulfill({status: 204})
+  })
+
+  await page.goto('/admin')
+  await page.getByLabel('관리자 이메일').fill('admin@example.test')
+  await page.getByRole('button', {name: '인증 코드 받기'}).click()
+  await expect(page.getByRole('status')).toContainText('받은 인증 코드를 입력해 주세요')
+  await expect(page.getByRole('status')).toContainText('35초 후')
+  await expect(page.getByRole('alert')).toHaveCount(0)
+  const otp = page.getByLabel('이메일 인증 코드')
+  await otp.fill('123456')
+  await page.getByRole('button', {name: '코드 다시 받기'}).click()
+  await expect(page.getByRole('status')).toContainText('10분 후')
+  await expect(otp).toHaveValue('123456')
+  await page.getByRole('button', {exact: true, name: '로그인'}).click()
+  await expect(page.getByRole('button', {name: '대화 모델'})).toBeVisible()
+})
+
 test('scrolls the model settings to the apply button on a short screen', async ({page}) => {
   await page.setViewportSize({height: 500, width: 390})
   await page.route('**/api/v1/admin/model', (route) =>
