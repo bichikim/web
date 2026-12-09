@@ -3,15 +3,18 @@ import {handleAdminUsage} from './admin-usage.js'
 import {requestCode, requireAccount, signIn, signOut} from './auth.js'
 import {reply} from './chat.js'
 import {HTTP, json} from './http.js'
+import {handleAccountMemories} from './account-memories.js'
 import {maintainMemory} from './memory-maintenance.js'
 import type {CompanionOptions} from './types.js'
+
+const changesState = (method: string) => method === 'POST' || method === 'DELETE'
 
 export const handleCompanionRequest = async (
   request: Request,
   options: CompanionOptions,
 ): Promise<Response> => {
   const {origin, pathname} = new URL(request.url)
-  if (request.method === 'POST' && request.headers.get('Origin') !== origin) {
+  if (changesState(request.method) && request.headers.get('Origin') !== origin) {
     return json({error: 'origin'}, HTTP.FORBIDDEN)
   }
   try {
@@ -24,6 +27,9 @@ export const handleCompanionRequest = async (
           ? account
           : json({authenticated: true, email: account.email})
       }
+      case 'GET /api/v1/account/memories':
+      case 'DELETE /api/v1/account/memories':
+        return await handleAccountMemories(request, options)
       case 'POST /api/v1/auth/code':
         return await requestCode(request, options)
       case 'POST /api/v1/auth/sign-in':

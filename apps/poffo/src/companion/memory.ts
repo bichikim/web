@@ -7,6 +7,17 @@ import {
 
 export const MEMORY_CATEGORIES = ['fact', 'preference', 'project'] as const
 export type MemoryCategory = (typeof MEMORY_CATEGORIES)[number]
+
+export interface CompanionStoredMemory {
+  readonly id: string
+  readonly text: string
+}
+
+export interface CompanionMemoryPage {
+  readonly memories: readonly CompanionStoredMemory[]
+  readonly nextCursor: string | null
+}
+
 export const MEMORY_VECTOR_DIMENSIONS = 512
 export const MAXIMUM_MEMORY_CANDIDATES = 8
 const MEMORY_DECISIONS = ['new', 'changed', 'unchanged', 'temporary'] as const

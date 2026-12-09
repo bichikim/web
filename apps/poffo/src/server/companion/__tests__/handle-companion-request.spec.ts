@@ -24,8 +24,8 @@ const setup = (checkRateLimit?: CompanionRateLimitCheck, memoryStore?: Companion
   }
   const upstream = vi.fn<typeof fetch>()
   vi.stubGlobal('fetch', upstream)
-  const send = (path: string, body?: unknown, signedIn = false) => {
-    const headers = new Headers({Origin: origin})
+  const send = (path: string, body?: unknown, signedIn = false, options?: RequestInit) => {
+    const headers = new Headers(options?.headers ?? {Origin: origin})
     if (signedIn) {
       headers.set('Cookie', cookie)
     }
@@ -36,7 +36,7 @@ const setup = (checkRateLimit?: CompanionRateLimitCheck, memoryStore?: Companion
       new Request(origin + path, {
         body: body === undefined ? undefined : JSON.stringify(body),
         headers,
-        method: body === undefined ? 'GET' : 'POST',
+        method: options?.method ?? (body === undefined ? 'GET' : 'POST'),
       }),
       {
         ...(checkRateLimit === undefined ? {} : {checkRateLimit}),
@@ -67,7 +67,9 @@ test('should request a sign-in code from the dedicated auth instance', async () 
 })
 
 const memoryFixtures = () => ({
+  delete: vi.fn().mockResolvedValue(undefined),
   index: vi.fn<CompanionMemoryStore['index']>().mockResolvedValue(undefined),
+  list: vi.fn().mockResolvedValue({memories: [], nextCursor: null}),
   nearest: vi.fn<CompanionMemoryStore['nearest']>().mockResolvedValue([]),
   pending: vi.fn<CompanionMemoryStore['pending']>().mockResolvedValue([]),
   recent: vi.fn<CompanionMemoryStore['recent']>().mockResolvedValue([]),
@@ -76,6 +78,62 @@ const memoryFixtures = () => ({
   search: vi
     .fn<CompanionMemoryStore['search']>()
     .mockResolvedValue({hasVectors: false, matches: []}),
+})
+
+const memoriesPath = '/api/v1/account/memories'
+
+test('should list and delete memories for the verified account only', async () => {
+  const store = memoryFixtures()
+  const {send, upstream} = setup(undefined, store)
+  const page = {memories: [{id: '16', text: '차는 무가당을 선호한다.'}], nextCursor: '16'}
+  store.list.mockResolvedValueOnce(page)
+  upstream.mockImplementation(async () =>
+    Response.json({
+      session: {userId: 'owner'},
+      user: {emailVerified: true, id: 'owner'},
+    }),
+  )
+  const list = await send(`${memoriesPath}?before=20&userId=someone-else`, undefined, true)
+  expect(list.status).toBe(200)
+  expect(list.headers.get('Cache-Control')).toBe('no-store')
+  expect(await list.json()).toEqual(page)
+  expect(store.list).toHaveBeenCalledExactlyOnceWith('owner', '20', expect.any(AbortSignal))
+
+  const deletion = await send(`${memoriesPath}?id=16&userId=someone-else`, undefined, true, {
+    method: 'DELETE',
+  })
+  expect(deletion.status).toBe(204)
+  expect(store.delete).toHaveBeenCalledExactlyOnceWith('owner', '16', expect.any(AbortSignal))
+})
+
+test('should reject unauthenticated and cross-origin memory requests before touching stored data', async () => {
+  const store = memoryFixtures()
+  const {send, upstream} = setup(undefined, store)
+  const list = await send(memoriesPath)
+  const deletion = await send(`${memoriesPath}?id=16`, undefined, false, {method: 'DELETE'})
+  const crossOrigin = await send(`${memoriesPath}?id=16`, undefined, true, {
+    headers: {Origin: 'https://other.example'},
+    method: 'DELETE',
+  })
+  expect([list.status, deletion.status, crossOrigin.status]).toEqual([401, 401, 403])
+  expect(upstream).not.toHaveBeenCalled()
+  expect(store.list).not.toHaveBeenCalled()
+  expect(store.delete).not.toHaveBeenCalled()
+})
+
+test('should reject memory IDs outside the database ID range', async () => {
+  const store = memoryFixtures()
+  const {send, upstream} = setup(undefined, store)
+  upstream.mockImplementation(async () =>
+    Response.json({session: {userId: 'owner'}, user: {emailVerified: true, id: 'owner'}}),
+  )
+  const list = await send(`${memoriesPath}?before=0`, undefined, true)
+  const deletion = await send(`${memoriesPath}?id=9223372036854775808`, undefined, true, {
+    method: 'DELETE',
+  })
+  expect([list.status, deletion.status]).toEqual([400, 400])
+  expect(store.list).not.toHaveBeenCalled()
+  expect(store.delete).not.toHaveBeenCalled()
 })
 
 test('should save only user-grounded memories returned by the same summary call', async () => {

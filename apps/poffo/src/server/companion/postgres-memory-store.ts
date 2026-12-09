@@ -1,4 +1,4 @@
-import {neon} from '@neondatabase/serverless'
+import {neon, type NeonQueryFunction} from '@neondatabase/serverless'
 import {z} from 'zod'
 import {MEMORY_CATEGORIES} from '../../companion/memory.js'
 import type {CompanionMemoryStore} from './types.js'
@@ -9,10 +9,13 @@ const MINIMUM_TEXT_SIMILARITY = 0.23
 const MAXIMUM_VECTOR_DISTANCE = 0.5
 const RECENT_LIMIT = 24
 const PENDING_LIMIT = 24
+const PAGE_SIZE = 24
 const REVIEW_ACCOUNT_LIMIT = 100
+const LOCK_ACCOUNT = "SELECT pg_advisory_xact_lock(hashtextextended('poffo:memory:' || $1, 0))"
 
 const fact = z.object({category: z.enum(MEMORY_CATEGORIES), key: z.string(), text: z.string()})
 const facts = z.array(fact)
+const storedMemories = z.array(z.object({id: z.string(), text: z.string()}))
 const pendingRows = z.array(
   z.object({
     id: z.string(),
@@ -26,9 +29,41 @@ const queryOptions = (signal: AbortSignal) => ({
   fetchOptions: {signal: AbortSignal.any([signal, AbortSignal.timeout(QUERY_TIMEOUT_MS)])},
 })
 
+const deleteMemory = async (
+  sql: NeonQueryFunction<false, false>,
+  userId: string,
+  id: string,
+  signal: AbortSignal,
+) => {
+  await sql.transaction(
+    (transaction) => [
+      transaction.query(LOCK_ACCOUNT, [userId]),
+      transaction.query(
+        `WITH deleted AS (
+              DELETE FROM companion_memory AS memory
+              USING companion_memory AS selected
+              WHERE selected.user_id = $1 AND selected.id = $2::bigint
+                AND memory.user_id = selected.user_id AND memory.content_key = selected.content_key
+              RETURNING memory.memory_key, memory.content
+            ), fingerprints AS (
+              SELECT DISTINCT unnest(companion_memory_fingerprints(memory_key, content)) AS fingerprint
+              FROM deleted
+            )
+            INSERT INTO companion_memory_deletion AS previous (user_id, fingerprint, deleted_at)
+            SELECT $1, fingerprint, clock_timestamp() FROM fingerprints
+            ON CONFLICT (user_id, fingerprint) DO UPDATE
+              SET deleted_at = GREATEST(previous.deleted_at, EXCLUDED.deleted_at)`,
+        [userId, id],
+      ),
+    ],
+    queryOptions(signal),
+  )
+}
+
 export const createPostgresMemoryStore = (url: string): CompanionMemoryStore => {
   const sql = neon(url)
   return {
+    delete: (userId, id, signal) => deleteMemory(sql, userId, id, signal),
     async index(memories, signal) {
       await sql.query(
         `UPDATE companion_memory AS memory
@@ -39,6 +74,19 @@ export const createPostgresMemoryStore = (url: string): CompanionMemoryStore => 
         [JSON.stringify(memories)],
         queryOptions(signal),
       )
+    },
+    async list(userId, before, signal) {
+      const rows = storedMemories.parse(
+        await sql.query(
+          `SELECT id::text, content AS text FROM companion_memory AS memory
+          WHERE user_id = $1 AND archived_at IS NULL AND ($2::bigint IS NULL OR memory.id < $2::bigint)
+          ORDER BY memory.id DESC LIMIT $3`,
+          [userId, before, PAGE_SIZE + 1],
+          queryOptions(signal),
+        ),
+      )
+      const memories = rows.slice(0, PAGE_SIZE)
+      return {memories, nextCursor: rows.length > PAGE_SIZE ? (memories.at(-1)?.id ?? null) : null}
     },
     async nearest(userId, embedding, signal) {
       const result = await sql.query(
@@ -93,13 +141,20 @@ export const createPostgresMemoryStore = (url: string): CompanionMemoryStore => 
     async save(userId, memories, signal) {
       const [, result] = await sql.transaction(
         (transaction) => [
-          transaction`SELECT pg_advisory_xact_lock(hashtextextended('poffo:memory:' || ${userId}, 0))`,
+          transaction.query(LOCK_ACCOUNT, [userId]),
           transaction.query(
-            `WITH incoming AS (
-          SELECT DISTINCT ON (key) key, category, text, evidence, "sourceId", "observedAt"
-          FROM jsonb_to_recordset($2::jsonb) AS candidate(
+            `WITH candidates AS (
+          SELECT * FROM jsonb_to_recordset($2::jsonb) AS candidate(
             key text, category text, text text, evidence text, "sourceId" uuid, "observedAt" double precision
           )
+          WHERE NOT EXISTS (
+            SELECT 1 FROM companion_memory_deletion AS deletion
+            WHERE deletion.user_id = $1
+              AND deletion.fingerprint = ANY(companion_memory_fingerprints(candidate.key, candidate.text))
+              AND deletion.deleted_at >= to_timestamp(candidate."observedAt" / 1000)
+          )
+        ), incoming AS (
+          SELECT DISTINCT ON (key) * FROM candidates
           ORDER BY key, "observedAt" DESC, "sourceId"
         ), distinct_content AS (
           SELECT DISTINCT ON (companion_memory_text_key(text)) * FROM incoming

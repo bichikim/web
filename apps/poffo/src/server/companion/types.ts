@@ -1,6 +1,6 @@
 import type {CompanionModel} from '../../companion/model-settings.js'
 import type {CloudCompactionPolicy} from '../../companion/compaction-policy.js'
-import type {MemoryCategory} from '../../companion/memory.js'
+import type {CompanionMemoryPage, MemoryCategory} from '../../companion/memory.js'
 import type {UsagePage, UserLimit} from '../../companion/usage-settings.js'
 
 export interface CompanionEnvironment {
@@ -88,10 +88,16 @@ export interface CompanionMemorySearch {
 }
 
 export interface CompanionMemoryStore {
+  readonly delete: (userId: string, id: string, signal: AbortSignal) => Promise<void>
   readonly index: (
     memories: readonly CompanionMemoryEmbedding[],
     signal: AbortSignal,
   ) => Promise<void>
+  readonly list: (
+    userId: string,
+    before: string | null,
+    signal: AbortSignal,
+  ) => Promise<CompanionMemoryPage>
   readonly nearest: (
     userId: string,
     embedding: readonly number[],
