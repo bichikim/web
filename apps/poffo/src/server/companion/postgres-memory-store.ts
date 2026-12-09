@@ -1,6 +1,7 @@
 import {neon, type NeonQueryFunction} from '@neondatabase/serverless'
 import {z} from 'zod'
-import {MEMORY_CATEGORIES} from '../../companion/memory.js'
+import {MAXIMUM_ACCOUNT_MEMORIES, MEMORY_CATEGORIES} from '../../companion/memory.js'
+import {MEMORY_ACCOUNT_LOCK, writeAccountMemories} from './postgres-memory-write.js'
 import type {CompanionMemoryStore} from './types.js'
 
 const QUERY_TIMEOUT_MS = 4_000
@@ -11,10 +12,10 @@ const RECENT_LIMIT = 24
 const PENDING_LIMIT = 24
 const PAGE_SIZE = 24
 const REVIEW_ACCOUNT_LIMIT = 100
-const LOCK_ACCOUNT = "SELECT pg_advisory_xact_lock(hashtextextended('poffo:memory:' || $1, 0))"
 
 const fact = z.object({category: z.enum(MEMORY_CATEGORIES), key: z.string(), text: z.string()})
 const facts = z.array(fact)
+const references = z.array(fact.extend({id: z.string(), sourceId: z.uuid()}))
 const storedMemories = z.array(z.object({id: z.string(), text: z.string()}))
 const pendingRows = z.array(
   z.object({
@@ -37,13 +38,20 @@ const deleteMemory = async (
 ) => {
   await sql.transaction(
     (transaction) => [
-      transaction.query(LOCK_ACCOUNT, [userId]),
+      transaction.query(MEMORY_ACCOUNT_LOCK, [userId]),
       transaction.query(
-        `WITH deleted AS (
-              DELETE FROM companion_memory AS memory
-              USING companion_memory AS selected
-              WHERE selected.user_id = $1 AND selected.id = $2::bigint
-                AND memory.user_id = selected.user_id AND memory.content_key = selected.content_key
+        `WITH RECURSIVE selected AS (
+              SELECT id FROM companion_memory
+              WHERE user_id = $1 AND content_key = (
+                SELECT content_key FROM companion_memory WHERE user_id = $1 AND id = $2::bigint
+              )
+              UNION
+              SELECT alias.id FROM companion_memory AS alias JOIN selected
+                ON alias.merged_into_id = selected.id
+              WHERE alias.user_id = $1
+            ), deleted AS (
+              DELETE FROM companion_memory AS memory USING selected
+              WHERE memory.user_id = $1 AND memory.id = selected.id
               RETURNING memory.memory_key, memory.content
             ), fingerprints AS (
               SELECT DISTINCT unnest(companion_memory_fingerprints(memory_key, content)) AS fingerprint
@@ -110,12 +118,16 @@ export const createPostgresMemoryStore = (url: string): CompanionMemoryStore => 
     },
     async recent(userId, signal) {
       const result = await sql.query(
-        `SELECT category, memory_key AS key, content AS text FROM companion_memory
-        WHERE user_id = $1 AND archived_at IS NULL ORDER BY observed_at DESC, id DESC LIMIT $2`,
-        [userId, RECENT_LIMIT],
+        `WITH current AS (
+          SELECT id, source_id, memory_key, category, content, observed_at FROM companion_memory
+          WHERE user_id = $1 AND archived_at IS NULL ORDER BY observed_at DESC, id DESC LIMIT $2
+        ) SELECT id::text, source_id AS "sourceId", category, memory_key AS key, content AS text
+          FROM current ORDER BY observed_at DESC, id DESC
+          LIMIT CASE WHEN (SELECT count(*) FROM current) >= $2 THEN $2 ELSE $3 END`,
+        [userId, MAXIMUM_ACCOUNT_MEMORIES, RECENT_LIMIT],
         queryOptions(signal),
       )
-      return facts.parse(result)
+      return references.parse(result)
     },
     async reconcile(signal) {
       await sql.query(
@@ -138,51 +150,11 @@ export const createPostgresMemoryStore = (url: string): CompanionMemoryStore => 
         queryOptions(signal),
       )
     },
-    async save(userId, memories, signal) {
-      const [, result] = await sql.transaction(
-        (transaction) => [
-          transaction.query(LOCK_ACCOUNT, [userId]),
-          transaction.query(
-            `WITH candidates AS (
-          SELECT * FROM jsonb_to_recordset($2::jsonb) AS candidate(
-            key text, category text, text text, evidence text, "sourceId" uuid, "observedAt" double precision
-          )
-          WHERE NOT EXISTS (
-            SELECT 1 FROM companion_memory_deletion AS deletion
-            WHERE deletion.user_id = $1
-              AND deletion.fingerprint = ANY(companion_memory_fingerprints(candidate.key, candidate.text))
-              AND deletion.deleted_at >= to_timestamp(candidate."observedAt" / 1000)
-          )
-        ), incoming AS (
-          SELECT DISTINCT ON (key) * FROM candidates
-          ORDER BY key, "observedAt" DESC, "sourceId"
-        ), distinct_content AS (
-          SELECT DISTINCT ON (companion_memory_text_key(text)) * FROM incoming
-          ORDER BY companion_memory_text_key(text), "observedAt" DESC, "sourceId"
-        ), saved AS (
-          INSERT INTO companion_memory AS memory (
-            user_id, memory_key, category, content, evidence, source_id, observed_at
-          ) SELECT $1, candidate.key, candidate.category, candidate.text, candidate.evidence,
-              candidate."sourceId", to_timestamp(candidate."observedAt" / 1000)
-            FROM distinct_content AS candidate
-            WHERE NOT EXISTS (
-              SELECT 1 FROM companion_memory AS stored
-              WHERE stored.user_id = $1 AND stored.archived_at IS NULL
-                AND stored.content_key = companion_memory_text_key(candidate.text)
-            )
-          ON CONFLICT (user_id, memory_key) DO UPDATE
-            SET category = EXCLUDED.category, content = EXCLUDED.content, evidence = EXCLUDED.evidence,
-              source_id = EXCLUDED.source_id, observed_at = EXCLUDED.observed_at, updated_at = now(),
-              reviewed_at = NULL, archived_at = NULL,
-              embedding = CASE WHEN memory.content = EXCLUDED.content THEN memory.embedding ELSE NULL END
-            WHERE memory.source_id <> EXCLUDED.source_id AND memory.observed_at < EXCLUDED.observed_at
-          RETURNING id, user_id, source_id, content, embedding
-        ) SELECT id::text, user_id AS "userId", source_id AS "sourceId", content AS text
-        FROM saved WHERE embedding IS NULL`,
-            [userId, JSON.stringify(memories)],
-          ),
-        ],
-        queryOptions(signal),
+    async save(userId, memories, signal, retirements = []) {
+      const result = await writeAccountMemories(
+        sql,
+        {memories, retirements, userId},
+        queryOptions(signal).fetchOptions.signal,
       )
       return pendingRows.parse(result)
     },

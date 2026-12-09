@@ -65,6 +65,17 @@ export interface CompanionMemoryFact {
   readonly text: string
 }
 
+export interface CompanionMemoryVersion {
+  readonly id: string
+  readonly sourceId: string
+}
+
+export interface CompanionMemoryReference extends CompanionMemoryFact, CompanionMemoryVersion {}
+
+export interface CompanionMemoryRetirement extends CompanionMemoryVersion {
+  readonly keep: CompanionMemoryVersion | null
+}
+
 export interface CompanionMemoryWrite extends CompanionMemoryFact {
   readonly evidence: string
   readonly observedAt: number
@@ -104,12 +115,16 @@ export interface CompanionMemoryStore {
     signal: AbortSignal,
   ) => Promise<readonly CompanionMemoryFact[]>
   readonly pending: (signal: AbortSignal) => Promise<readonly CompanionPendingMemory[]>
-  readonly recent: (userId: string, signal: AbortSignal) => Promise<readonly CompanionMemoryFact[]>
+  readonly recent: (
+    userId: string,
+    signal: AbortSignal,
+  ) => Promise<readonly CompanionMemoryReference[]>
   readonly reconcile: (signal: AbortSignal) => Promise<void>
   readonly save: (
     userId: string,
     memories: readonly CompanionMemoryWrite[],
     signal: AbortSignal,
+    retirements?: readonly CompanionMemoryRetirement[],
   ) => Promise<readonly CompanionPendingMemory[]>
   readonly search: (
     userId: string,

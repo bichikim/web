@@ -10,7 +10,7 @@ import {
 import {readEnvironmentPriority, readProviderKey} from './model-environment.js'
 import {dailyAccountKey, DAY_SECONDS} from './postgres-quota-store.js'
 import {replyByPriority} from './reply-by-priority.js'
-import type {CompanionOptions} from './types.js'
+import type {CompanionMemoryFact, CompanionMemoryReference, CompanionOptions} from './types.js'
 import {
   COMPANION_CHAT_MAXIMUM_BYTES,
   COMPANION_CHAT_MAXIMUM_MESSAGE_LENGTH,
@@ -49,34 +49,41 @@ const isCompleteHistory = (messages: ReadonlyArray<{readonly role: 'assistant' |
   messages.length % 2 === 0 &&
   messages.every(({role}, index) => role === (index % 2 === 0 ? 'user' : 'assistant'))
 
-const memoryForRequest = (
+interface MemoryContext {
+  readonly memories: readonly CompanionMemoryFact[]
+  readonly references: readonly CompanionMemoryReference[]
+}
+
+const memoryForRequest = async (
   access: MemoryAccess | undefined,
   {messages, remember, summarize}: z.infer<typeof chatSchema>,
-) => {
+): Promise<MemoryContext> => {
   if (access === undefined) {
-    return []
+    return {memories: [], references: []}
   }
   if (!summarize) {
-    return recallMemories(access, messages)
+    return {memories: await recallMemories(access, messages), references: []}
   }
   if (remember) {
     const limit = AbortSignal.any([
       access.signal,
       AbortSignal.timeout(SUMMARY_MEMORY_READ_BUDGET_MS),
     ])
-    return access.store.recent(access.userId, limit).catch(() => [])
+    const references = await access.store.recent(access.userId, limit).catch(() => [])
+    return {memories: references, references}
   }
-  return []
+  return {memories: [], references: []}
 }
 
 const summaryResponse = async (
   response: Response,
   access: MemoryAccess,
   messages: readonly MemorySourceMessage[],
+  references: readonly CompanionMemoryReference[],
 ): Promise<Response> => {
   const {text} = z.object({text: z.string()}).parse(await response.json())
   const summary = readConversationSummary(text)
-  const memorySaved = await saveSummarizedMemories(access, messages, text)
+  const memorySaved = await saveSummarizedMemories(access, messages, text, references)
   return json({memorySaved, text: JSON.stringify({summary})})
 }
 
@@ -115,7 +122,7 @@ export const reply = async (request: Request, options: CompanionOptions): Promis
           store: memoryStore,
           userId: account.id,
         }
-  const [configuration, memories] = await Promise.all([
+  const [configuration, {memories, references}] = await Promise.all([
     modelStore?.read(request.signal),
     memoryForRequest(access, chat.data),
   ])
@@ -127,6 +134,6 @@ export const reply = async (request: Request, options: CompanionOptions): Promis
     request.signal,
   )
   return response.ok && extract && access !== undefined
-    ? summaryResponse(response, access, messages)
+    ? summaryResponse(response, access, messages, references)
     : response
 }

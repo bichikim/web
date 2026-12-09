@@ -1,12 +1,20 @@
 import {conversationSummaryPrompt} from '../../companion/conversation-context.js'
 import {
+  MAXIMUM_ACCOUNT_MEMORIES,
   MAXIMUM_MEMORY_CANDIDATES,
+  type MemoryRetirement,
   type MemorySource,
   readMemorySummary,
 } from '../../companion/memory.js'
 import type {Message} from './generate-reply.js'
 import {embedMemoryText, indexMemories} from './memory-embeddings.js'
-import type {CompanionMemoryFact, CompanionMemoryStore, CompanionMemoryWrite} from './types.js'
+import type {
+  CompanionMemoryFact,
+  CompanionMemoryReference,
+  CompanionMemoryRetirement,
+  CompanionMemoryStore,
+  CompanionMemoryWrite,
+} from './types.js'
 
 const TEXT_SEARCH_BUDGET_MS = 1_100
 const RECALL_BUDGET_MS = 1_500
@@ -29,6 +37,18 @@ export interface MemoryAccess {
 
 const memoryFacts = (facts: readonly CompanionMemoryFact[]) =>
   JSON.stringify(facts.map(({category, key, text}) => ({category, key, text})))
+
+const RETIREMENT_INSTRUCTIONS = [
+  `The saved memory list is full. Return up to ${MAXIMUM_MEMORY_CANDIDATES} retirements, ` +
+    'with clear duplicates before obsolete items.',
+  'For a duplicate, use reason duplicate. Identify the saved key to retire and its keepKey. ' +
+    'Use null for sourceIndex and evidence. Retire it only when the kept copy contains every durable detail.',
+  'Use a single retained key for each group. Leave contradictory or merely related facts alone.',
+  'For obsolete, identify a saved key the user explicitly says no longer applies or needs keeping. ' +
+    'Cite the exact user quote and its sourceIndex. Use null for keepKey.',
+  'Do not retire a memory based on age, lack of recent mention, or because the new memory is newer. ' +
+    'Keep durable or explicitly important memories when unsure.',
+]
 
 export const memoryForReply = (facts: readonly CompanionMemoryFact[]): readonly Message[] =>
   facts.length === 0
@@ -66,14 +86,20 @@ export const summaryWithMemory = (
       'Use saved memories only to classify candidates. ' +
         'Base the summary on the supplied conversation and earlier summary.',
       'For each candidate, set decision to new, changed, unchanged, or temporary before writing its text.',
-      'Use new for a lasting fact without a saved equivalent. Use changed only if the user gives a different value.',
+      'Use new for a lasting fact without a saved equivalent. Use changed only for a different value ' +
+        'or an enduring detail to merge into a saved fact about the same subject.',
       'Reuse the existing key for changed and cite the newer statement.',
+      'List new memories in order of their lasting usefulness, with the most useful first.',
       'Use unchanged when the same fact and value are restated or reconfirmed, even in different words.',
       'Example: “likes pale blue” and “likes light blue” describe the same value and are unchanged.',
       'Use temporary for anything limited to a particular time, trial, or task. ' +
         'Omit it if no classification is needed.',
-      'Return JSON with summary and memories. Each memory has decision, category, key, text, sourceIndex and evidence.',
+      'Return JSON with summary, memories, and retirements. Each memory has decision, category, key, text, ' +
+        'sourceIndex and evidence.',
       'The category must be one of fact, preference, or project.',
+      ...(existing.length >= MAXIMUM_ACCOUNT_MEMORIES
+        ? RETIREMENT_INSTRUCTIONS
+        : ['The saved memory list is below its limit. Return an empty retirements array.']),
     ],
     [
       'Write the summary using the conversation above. Exclude facts that appear only in the comparison data below.',
@@ -130,6 +156,7 @@ export const saveSummarizedMemories = async (
   {key, signal: parent, store, userId}: MemoryAccess,
   messages: readonly MemorySourceMessage[],
   text: string,
+  references: readonly CompanionMemoryReference[],
 ): Promise<boolean> => {
   const parsed = readMemorySummary(text)
   if (parsed === undefined) {
@@ -141,27 +168,68 @@ export const saveSummarizedMemories = async (
       if (decision !== 'new' && decision !== 'changed') {
         return []
       }
-      const message = messages[sourceIndex]
-      if (
-        message?.role !== 'user' ||
-        message.source === undefined ||
-        !message.content.includes(fact.evidence)
-      ) {
-        return []
-      }
-      return [{...fact, observedAt: Math.min(message.source.at, now), sourceId: message.source.id}]
+      const source = groundedSource(messages[sourceIndex], fact.evidence)
+      return source === undefined
+        ? []
+        : [{...fact, observedAt: Math.min(source.at, now), sourceId: source.id}]
     },
   )
-  if (grounded.length === 0) {
+  const retirements = reviewedRetirements(parsed.retirements, references, messages, grounded)
+  if (grounded.length === 0 && retirements.length === 0) {
     return true
   }
   const signal = AbortSignal.any([parent, AbortSignal.timeout(STORE_TIMEOUT_MS)])
   try {
-    const rows = await store.save(userId, grounded, signal)
+    const rows =
+      retirements.length === 0
+        ? await store.save(userId, grounded, signal)
+        : await store.save(userId, grounded, signal, retirements)
     await indexMemories(store, rows, key, parent)
     return true
   } catch {
     console.warn('companion_memory_save_failed')
     return false
   }
+}
+
+const groundedSource = (message: MemorySourceMessage | undefined, evidence: string) =>
+  message?.role === 'user' && message.content.includes(evidence) ? message.source : undefined
+
+const reviewedRetirements = (
+  proposed: readonly MemoryRetirement[],
+  references: readonly CompanionMemoryReference[],
+  messages: readonly MemorySourceMessage[],
+  writes: readonly CompanionMemoryWrite[],
+): readonly CompanionMemoryRetirement[] => {
+  if (references.length < MAXIMUM_ACCOUNT_MEMORIES || proposed.length === 0) {
+    return []
+  }
+  const known = new Map(references.map((reference) => [reference.key, reference]))
+  const retained = new Set([
+    ...writes.map(({key}) => key),
+    ...proposed.flatMap((item) =>
+      item.reason === 'duplicate' &&
+      item.key !== item.keepKey &&
+      known.has(item.key) &&
+      known.has(item.keepKey)
+        ? [item.keepKey]
+        : [],
+    ),
+  ])
+  return proposed.flatMap((item): CompanionMemoryRetirement[] => {
+    const match = known.get(item.key)
+    if (match === undefined || retained.has(item.key)) {
+      return []
+    }
+    const {id, sourceId} = match
+    if (item.reason === 'obsolete') {
+      return groundedSource(messages[item.sourceIndex], item.evidence) === undefined
+        ? []
+        : [{id, keep: null, sourceId}]
+    }
+    const keep = known.get(item.keepKey)
+    return keep === undefined || keep.id === id
+      ? []
+      : [{id, keep: {id: keep.id, sourceId: keep.sourceId}, sourceId}]
+  })
 }

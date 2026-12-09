@@ -220,8 +220,117 @@ test('should save only user-grounded memories returned by the same summary call'
     expect.any(AbortSignal),
   )
   const body = JSON.parse(String(upstream.mock.calls[1]?.[1]?.body))
-  expect(body.text.format.schema.required).toEqual(['summary', 'memories'])
+  expect(body.text.format.schema.required).toEqual(['summary', 'memories', 'retirements'])
   expect(upstream).toHaveBeenCalledTimes(2)
+})
+
+test('should retire grounded obsolete memories and duplicates without retiring the retained copy', async () => {
+  const store = memoryFixtures()
+  const {env, send, upstream} = setup(undefined, store)
+  env.COMPANION_OPENAI_MODEL = undefined
+  const source = {at: 1_780_000_000_000, id: '1bd81b5e-f134-4b8d-89e2-9b8017b79994'}
+  const observed = '이전 식물 이름표 프로젝트는 끝났고 앞으로 참고할 필요가 없어.'
+  const reference = (id: number, key: string, text: string) => ({
+    category: 'project' as const,
+    id: String(id),
+    key,
+    sourceId: source.id,
+    text,
+  })
+  const oldProject = reference(4, 'project.closed', '이전 식물 이름표 프로젝트 진행 중')
+  const retained = reference(1, 'primary.preference', '오래 유지한 선호')
+  const repeated = reference(2, 'duplicate.preference', '오래 지속된 선호')
+  const other = reference(3, 'other.preference', '별개의 선호')
+  const filler = Array.from({length: 96}, (_, index) =>
+    reference(index + 5, `item.${index}`, '다른 기억'),
+  )
+  store.recent.mockResolvedValueOnce([oldProject, retained, repeated, other, ...filler])
+  upstream.mockResolvedValueOnce(
+    Response.json({
+      session: {userId: 'companion-user'},
+      user: {emailVerified: true, id: 'companion-user'},
+    }),
+  )
+  upstream.mockResolvedValueOnce(
+    Response.json({
+      output: [
+        {
+          content: [
+            {
+              text: JSON.stringify({
+                memories: [],
+                retirements: [
+                  {
+                    evidence: observed,
+                    keepKey: null,
+                    key: oldProject.key,
+                    reason: 'obsolete',
+                    sourceIndex: 0,
+                  },
+                  {
+                    evidence: null,
+                    keepKey: retained.key,
+                    key: repeated.key,
+                    reason: 'duplicate',
+                    sourceIndex: null,
+                  },
+                  {
+                    evidence: observed,
+                    keepKey: null,
+                    key: retained.key,
+                    reason: 'obsolete',
+                    sourceIndex: 0,
+                  },
+                  {
+                    evidence: '사용자가 말하지 않은 내용',
+                    keepKey: null,
+                    key: other.key,
+                    reason: 'obsolete',
+                    sourceIndex: 0,
+                  },
+                ],
+                summary: '이전 프로젝트를 종료했다.',
+              }),
+              type: 'output_text',
+            },
+          ],
+          type: 'message',
+        },
+      ],
+      status: 'completed',
+    }),
+  )
+  const response = await send(
+    '/api/v1/chat',
+    {
+      messages: [
+        {content: observed, role: 'user', source},
+        {content: '알겠어요.', role: 'assistant'},
+      ],
+      remember: true,
+      summarize: true,
+    },
+    true,
+  )
+  expect(await response.json()).toEqual({
+    memorySaved: true,
+    text: '{"summary":"이전 프로젝트를 종료했다."}',
+  })
+  expect(store.save).toHaveBeenCalledExactlyOnceWith(
+    'companion-user',
+    [],
+    expect.any(AbortSignal),
+    [
+      {id: oldProject.id, keep: null, sourceId: oldProject.sourceId},
+      {
+        id: repeated.id,
+        keep: {id: retained.id, sourceId: retained.sourceId},
+        sourceId: repeated.sourceId,
+      },
+    ],
+  )
+  const requested = JSON.parse(String(upstream.mock.calls[1]?.[1]?.body))
+  expect(JSON.stringify(requested.input)).toContain('Do not retire a memory based on age')
 })
 
 test('should give the reply model only relevant memories recalled for the verified account', async () => {
