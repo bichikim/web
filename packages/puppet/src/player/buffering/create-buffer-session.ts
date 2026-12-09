@@ -4,6 +4,7 @@ import type {PuppetSound} from '../audio/decode-wav'
 import type {PuppetDocument} from '../document'
 import type {PlayerRuntimeState} from '../player-runtime-types'
 import {createBufferClock} from './create-buffer-clock'
+import {createFrameCadence} from '../create-frame-cadence'
 import {createBufferWorker} from './create-buffer-worker'
 import {
   type BufferedInput,
@@ -30,6 +31,8 @@ interface CreateBufferSessionOptions {
   readonly createWorker?: (onError: (cause: Error) => void) => BufferWorker
   /** The native worker submits current frames as part of their evaluation. */
   readonly presentDuringPlayback?: boolean
+  /** Limits frame production to the requested cadence; omitted, allow display-paced predictions. */
+  readonly maximumFrameRate?: number | undefined
   /** Immutable prepared geometry; textures and GPU resources remain with the host. */
   readonly document: PuppetDocument
   readonly workerRuntime?: PlayerWorkerRuntime
@@ -88,7 +91,17 @@ export const createBufferSession = (options: CreateBufferSessionOptions) => {
   let generation = 0
   let active = false
   let first = false
-  const presentDuringPlayback = options.presentDuringPlayback === true
+  const cadence =
+    options.maximumFrameRate === undefined
+      ? undefined
+      : createFrameCadence(options.maximumFrameRate)
+  const frameDriven = cadence !== undefined || options.presentDuringPlayback === true
+  const nativeFrameBudget =
+    options.presentDuringPlayback === true && options.maximumFrameRate !== undefined
+      ? {maximumFrameRate: options.maximumFrameRate}
+      : {}
+  let pendingInput = false
+  let wasRunning = false
   let refreshPending = false
   let presenting = false
   let submittedBase: Pick<BufferedInput, 'state' | 'revision'> | undefined
@@ -101,6 +114,7 @@ export const createBufferSession = (options: CreateBufferSessionOptions) => {
   let lastInputRefresh: number | undefined
   let inputStream = false
   let previousRefresh: number | undefined
+  let refreshInterval: number | undefined
   let origin = scheduler.now()
   let lastTime = origin
   let clock = createBufferClock(origin)
@@ -120,7 +134,8 @@ export const createBufferSession = (options: CreateBufferSessionOptions) => {
   }
   const ready = worker.initialize(options.document, options.audio).then((bytes) => {
     if (!disposed) {
-      pool = Array.from({length: BUFFER_CAPACITY}, () => new ArrayBuffer(bytes))
+      const capacity = cadence === undefined ? BUFFER_CAPACITY : 2
+      pool = Array.from({length: capacity}, () => new ArrayBuffer(bytes))
     }
   })
   const release = (frame: BufferFrame | StaleBufferFrame) => {
@@ -155,7 +170,11 @@ export const createBufferSession = (options: CreateBufferSessionOptions) => {
     lastInputRevision = undefined
     lastInputRefresh = undefined
     inputStream = false
+    refreshInterval = undefined
     refreshPending = false
+    pendingInput = false
+    wasRunning = false
+    cadence?.reset()
     if (animation !== undefined) {
       scheduler.cancelFrame(animation)
     }
@@ -168,7 +187,10 @@ export const createBufferSession = (options: CreateBufferSessionOptions) => {
       active &&
       !disposed &&
       animation === undefined &&
-      (frames.length > 0 || (isRunning() && (presentDuringPlayback || recentInput())))
+      (pendingInput ||
+        (cadence !== undefined && first) ||
+        frames.length > 0 ||
+        (isRunning() && (frameDriven || recentInput())))
     ) {
       animation = scheduler.requestFrame(tick)
     }
@@ -176,10 +198,19 @@ export const createBufferSession = (options: CreateBufferSessionOptions) => {
   const canProduce = (mode: 'latest' | 'prediction') =>
     active &&
     !disposed &&
-    flights.size < Math.min(PLAYER_BUFFER_FRAMES, worker.concurrency?.() ?? 1) &&
-    (!presenting || (!presentDuringPlayback && mode === 'prediction'))
+    flights.size <
+      (frameDriven ? 1 : Math.min(PLAYER_BUFFER_FRAMES, worker.concurrency?.() ?? 1)) &&
+    (!presenting || (!frameDriven && mode === 'prediction'))
   const canStartCurrentFrame = (running: boolean) =>
-    !presentDuringPlayback || !running || first || refreshPending
+    !frameDriven || !running || first || refreshPending
+  const frameInterval = (running: boolean) => (running && !first ? refreshInterval : undefined)
+  const availableFrameTime = (mode: 'latest' | 'prediction', running: boolean) => {
+    if (!canProduce(mode) || !canStartCurrentFrame(running)) {
+      return
+    }
+    const time = scheduler.now()
+    return cadence?.due(time, frameInterval(running)) === false ? undefined : time
+  }
   const unconsumedInput = () => {
     const pending = options.input?.(submittedBase)
     return pending !== undefined && pending.revision > Math.max(consumedRevision, queuedRevision)
@@ -197,20 +228,35 @@ export const createBufferSession = (options: CreateBufferSessionOptions) => {
     frame.kind === 'frame' &&
     (immediate || frame.inputRevision >= queuedRevision)
   const waitingForInput = (input: BufferedInput | undefined, running: boolean) =>
-    input === undefined && !first && (!running || (!presentDuringPlayback && recentInput()))
+    input === undefined && !first && (!running || (!frameDriven && recentInput()))
   const shouldWaitForPreparedFrame = (input: BufferedInput | undefined) =>
     readyInput !== undefined && input !== undefined && canCoalesceInput(input)
-  const nextFrameTime = (running: boolean, immediate: boolean, input?: BufferedInput) => {
-    if (input !== undefined) {
+  const prioritizeInput = (input: BufferedInput | undefined) => {
+    pendingInput = cadence !== undefined && input !== undefined
+    if (input !== undefined && !frameDriven) {
+      observeInput(input)
+      clearPredictions()
+    }
+  }
+  const nextFrameTime = (
+    running: boolean,
+    immediate: boolean,
+    now: number,
+    input?: BufferedInput,
+  ) => {
+    if (cadence !== undefined && running && !wasRunning) {
+      clock.rebase(now)
+    } else if (input !== undefined) {
       clock.rebase(lastTime)
     }
     return running
-      ? (immediate ? clock.current : clock.next)(scheduler.now() - (presentationDelay ?? 0))
+      ? (immediate ? clock.current : clock.next)(now - (presentationDelay ?? 0))
       : {deltaTime: 0, time: lastTime}
   }
   const pump = (mode: 'latest' | 'prediction' = 'latest') => {
     const running = isRunning()
-    if (!canProduce(mode) || !canStartCurrentFrame(running)) {
+    const now = availableFrameTime(mode, running)
+    if (now === undefined) {
       return
     }
     // Consumed controls stay pending publicly until display; they must not be replayed.
@@ -220,10 +266,7 @@ export const createBufferSession = (options: CreateBufferSessionOptions) => {
     if (shouldWaitForPreparedFrame(input)) {
       return
     }
-    if (input !== undefined) {
-      observeInput(input)
-      clearPredictions()
-    }
+    prioritizeInput(input)
     // New controls invalidate predictions. After a stream, observe two refresh boundaries
     // without new controls before spending the Worker on speculative frames again.
     if (waitingForInput(input, running)) {
@@ -237,13 +280,16 @@ export const createBufferSession = (options: CreateBufferSessionOptions) => {
     if (buffer === undefined) {
       return
     }
-    const immediate = presentDuringPlayback || input !== undefined || !running
-    const prediction = nextFrameTime(running, immediate, input)
+    const immediate = frameDriven || input !== undefined || !running
+    const prediction = nextFrameTime(running, immediate, now, input)
     // Keep the first frame's display timestamp, but evaluate its restored pose at zero delta.
     const deltaTime = first ? 0 : prediction.deltaTime
     const request = {generation}
+    cadence?.record(now, frameInterval(running))
     first = false
     refreshPending = false
+    pendingInput = false
+    wasRunning = running
     flights.add(request)
     if (input !== undefined) {
       queuedRevision = Math.max(queuedRevision, input.revision)
@@ -256,6 +302,7 @@ export const createBufferSession = (options: CreateBufferSessionOptions) => {
         deltaTime,
         generation,
         input,
+        ...nativeFrameBudget,
         ...(options.renderGeometryOnly === true ? {renderGeometryOnly: true} : {}),
       })
       .then((frame) => {
@@ -310,12 +357,12 @@ export const createBufferSession = (options: CreateBufferSessionOptions) => {
           options.onError()
         }
       })
-    if ((worker.concurrency?.() ?? 1) > 1) {
+    if (!frameDriven && (worker.concurrency?.() ?? 1) > 1) {
       scheduler.queueMicrotask(() => pump(mode))
     }
   }
   function continueBuffering() {
-    if (!presentDuringPlayback) {
+    if (!frameDriven) {
       pump(presenting ? 'prediction' : 'latest')
     }
   }
@@ -324,6 +371,9 @@ export const createBufferSession = (options: CreateBufferSessionOptions) => {
       presenting = false
       release(frame)
       if (!disposed && active && request === generation) {
+        if (cadence !== undefined) {
+          wasRunning &&= isRunning()
+        }
         if (readyInput === undefined) {
           pump()
         }
@@ -334,11 +384,11 @@ export const createBufferSession = (options: CreateBufferSessionOptions) => {
     try {
       if (!disposed && active && request === generation) {
         lastTime = frame.time
-        if (!presentDuringPlayback) {
+        if (!frameDriven) {
           presentationDelay ??= Math.max(0, scheduler.now() - lastTime)
         }
         submittedBase = {revision: frame.inputRevision, state: frame.state}
-        if (!presentDuringPlayback) {
+        if (!frameDriven) {
           pump('prediction')
         }
         presenting = true
@@ -387,12 +437,13 @@ export const createBufferSession = (options: CreateBufferSessionOptions) => {
       return
     }
     refreshCount += 1
-    refreshPending = presentDuringPlayback
+    refreshPending = frameDriven
     const request = generation
     const now = scheduler.now()
     const refreshTime = timestamp ?? now
-    if (previousRefresh !== undefined) {
-      clock.observeRefresh(refreshTime - previousRefresh)
+    refreshInterval = previousRefresh === undefined ? undefined : refreshTime - previousRefresh
+    if (refreshInterval !== undefined && !frameDriven) {
+      clock.observeRefresh(refreshInterval)
     }
     previousRefresh = refreshTime
     if (presenting) {
@@ -418,6 +469,12 @@ export const createBufferSession = (options: CreateBufferSessionOptions) => {
     invalidate,
     ready,
     refresh() {
+      if (cadence !== undefined) {
+        pendingInput = true
+        pump()
+        schedule()
+        return
+      }
       const input = unconsumedInput()
       if (input !== undefined) {
         observeInput(input)

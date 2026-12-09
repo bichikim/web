@@ -85,6 +85,7 @@ export const ownedAlarm = () => ({
     recallMode: 'none',
     text: '팀 회의 일정 알람이에요.',
   }),
+  calendarAlarmGeneratedText: '팀 회의 일정 알람이에요.',
   dialogueId: 'memory-memo-calendar-alarm:connection-1:event-1',
 })
 

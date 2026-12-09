@@ -2,7 +2,7 @@ import {createTreeEntryHandler} from './create-tree-entry-handler'
 import {useTreeChanges} from './use-tree-changes'
 import {createTreeMutationHandler} from './create-tree-mutation-handler'
 import {useTranslations} from './locale/use-translations'
-import {createSignal, For, Show, untrack} from 'solid-js'
+import {batch, createSignal, For, Show, untrack} from 'solid-js'
 import type {CodeLocation, ViewerConnection, WorkspaceEntry} from '../shared/contracts'
 import {SFileTreeItem} from './SFileTreeItem'
 import {SFileTreeFilter} from './SFileTreeFilter'
@@ -33,6 +33,7 @@ interface SFileTreeProps {
   pendingPaths?: readonly string[]
   saving?: boolean
   revision?: number
+  changesRevision?: number
 }
 
 const focusTreeItem = (element: HTMLElement | null, path: string | null): void => {
@@ -75,10 +76,9 @@ export const SFileTree = (props: SFileTreeProps) => {
     available: () => props.changesAvailable,
     base: () => props.changeBase,
     files: () => props.changes,
-    get onDeleted() {
-      return props.onDeleted
-    },
+    onDeleted: (path) => props.onDeleted?.(path),
     onOpen: (location) => props.onOpen?.(location),
+    revision: () => props.changesRevision ?? props.revision ?? 0,
     sources: () => props.sources ?? [],
   })
   const tree = useFileTree({
@@ -102,7 +102,7 @@ export const SFileTree = (props: SFileTreeProps) => {
     active: tree.activePath,
     current: tree.currentPath,
     element: viewportElement,
-    paths: tree.paths,
+    paths: tree.rows,
   })
   const revealSelection = useTreeSelectionScroll({
     element,
@@ -112,7 +112,10 @@ export const SFileTree = (props: SFileTreeProps) => {
   const handleFocus = (path: string | null): void =>
     focusTreeDestination({element: element(), path, reveal: viewport.reveal})
   const handleReveal = (): void => {
-    tree.reveal()
+    batch(() => {
+      tree.reveal()
+      changes.includePath(tree.currentPath())
+    })
     viewport.reveal(tree.currentPath())
     revealSelection()
   }
@@ -124,10 +127,7 @@ export const SFileTree = (props: SFileTreeProps) => {
     visible: () => props.visible === true,
   })
   const handleKeyboard = (event: KeyboardEvent, path: string): void => {
-    if (actions.keyboard(event, path)) {
-      return
-    }
-    if (tree.navigate(path, event.key)) {
+    if (!actions.keyboard(event, path) && tree.navigate(path, event.key)) {
       event.preventDefault()
       handleFocus(tree.activePath())
     }
@@ -141,15 +141,15 @@ export const SFileTree = (props: SFileTreeProps) => {
         ref={setElement}
       >
         <SFileTreeToolbar
-          changedOnly={changes.changedOnly()}
           changesAvailable={changes.available()}
           changeBase={changes.base() ?? undefined}
-          onToggleChanges={changes.toggle}
+          view={changes.view()}
+          onViewChange={changes.select}
           canReveal={tree.canReveal()}
           onCreated={handleCreated}
           onReveal={handleReveal}
-          onRefresh={tree.reload}
-          refreshing={tree.pending()}
+          onRefresh={() => changes.refreshTree(tree.reload)}
+          refreshing={tree.pending() || changes.refreshing()}
           parent={creationParentOf(tree)}
           port={props.port}
           session={props.session}

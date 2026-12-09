@@ -29,10 +29,10 @@ return function()
     local ChildBox = engine.component(function(props: ChildProps)
         local clicks, set_clicks = engine.create_signal(0)
         local stage = engine.create_memo(function() return clicks() // 2 end)
-        local observation
+        local _observation: {stage: number}?
         engine.create_effect(function()
-            observation = {stage = stage()}
-            engine.on_cleanup(function() observation = nil end)
+            _observation = {stage = stage()}
+            engine.on_cleanup(function() _observation = nil end)
         end)
         return engine.Block({
             model = child_model,
@@ -87,10 +87,10 @@ return function()
                 return ChildBox({item = item, on_activate = activate})
             end)
         local clicks, set_clicks = engine.create_signal(0)
-        local observation
+        local _observation: {clicks: number, items: {Item}}?
         engine.create_effect(function()
-            observation = {clicks = clicks(), items = engine.untrack(items)}
-            engine.on_cleanup(function() observation = nil end)
+            _observation = {clicks = clicks(), items = engine.untrack(items)}
+            engine.on_cleanup(function() _observation = nil end)
         end)
         return Control({
             color = function() return colors[clicks() % #colors + 1] end,

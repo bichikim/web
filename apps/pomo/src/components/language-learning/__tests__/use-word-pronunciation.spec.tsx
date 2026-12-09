@@ -2,7 +2,7 @@
 
 import {render, screen} from '@solidjs/testing-library'
 import flushPromises from 'flush-promises'
-import {PreferenceProvider} from 'src/hooks/use-preference'
+import {PreferenceProvider, usePreference} from 'src/hooks/use-preference'
 import {afterEach, beforeEach, expect, it, vi} from 'vitest'
 
 import {getLocale, overwriteGetLocale} from '@paraglide/runtime'
@@ -176,24 +176,12 @@ it('should reuse an in-memory pronunciation for Unicode-equivalent spellings', a
   expect(generateLanguageLearningWordPronunciation).toHaveBeenCalledOnce()
 })
 
-it('should resume pronunciation when settings hydrate after a cache miss', async () => {
-  let resolveSettings: ((settings: unknown) => void) | undefined
-  let resolveCachedAudio: ((audio: Blob | null) => void) | undefined
+it('should wait for the voice preference before reading cached pronunciation', async () => {
+  const settings = Promise.withResolvers<unknown>()
   vi.spyOn(
     automaticDialogueSettings.createAutomaticDialoguePreferenceOptions().storage,
     'read',
-  ).mockImplementation(
-    () =>
-      new Promise((resolve) => {
-        resolveSettings = resolve
-      }),
-  )
-  audioRepository.get.mockImplementationOnce(
-    () =>
-      new Promise((resolve) => {
-        resolveCachedAudio = resolve
-      }),
-  )
+  ).mockReturnValue(settings.promise)
   vi.mocked(manager.runAfterVoiceModel).mockImplementation(async ({task}) => ({
     status: 'complete',
     value: await task(),
@@ -201,65 +189,40 @@ it('should resume pronunciation when settings hydrate after a cache miss', async
   renderPronunciation()
 
   requestWord(word)
-  await vi.waitFor(() => expect(audioRepository.get).toHaveBeenCalledOnce())
-  resolveCachedAudio?.(null)
-  await Promise.resolve()
-
-  expect(screen.getByTestId('error')).toHaveTextContent('')
+  await flushPromises()
+  expect(audioRepository.get).not.toHaveBeenCalled()
   expect(screen.getByTestId('loading')).toHaveTextContent('true')
-  expect(isSupertonicModelDownloaded).not.toHaveBeenCalled()
 
-  resolveSettings?.({modelId: 'int8', version: 1, voiceId: 'Hana'})
-  await vi.waitFor(() =>
-    expect(screen.getByTestId('audio')).toHaveTextContent('blob:pronunciation'),
+  settings.resolve({modelId: 'int8', version: 1, voiceId: 'Hana'})
+  await flushPromises()
+  expect(audioRepository.get).toHaveBeenCalledExactlyOnceWith(
+    word,
+    expect.objectContaining({modelId: 'int8', voiceId: 'Hana'}),
   )
+  expect(screen.getByTestId('audio')).toHaveTextContent('blob:pronunciation')
   expect(generateLanguageLearningWordPronunciation).toHaveBeenCalledOnce()
-  expect(screen.getByTestId('loading')).toHaveTextContent('false')
 })
 
-it('should cancel pending settings pronunciation when another cached word is replayed', async () => {
-  let settingsRead: Promise<unknown> | undefined
-  let resolveSettings: ((settings: unknown) => void) | undefined
-  let missingAudioRead: Promise<Blob | null> | undefined
-  let resolveMissingAudio: ((audio: Blob | null) => void) | undefined
-  vi.spyOn(
-    automaticDialogueSettings.createAutomaticDialoguePreferenceOptions().storage,
-    'read',
-  ).mockImplementation(
-    () =>
-      (settingsRead = new Promise((resolve) => {
-        resolveSettings = resolve
-      })),
-  )
-  audioRepository.get.mockResolvedValueOnce(new Blob(['cached audio'])).mockImplementationOnce(
-    () =>
-      (missingAudioRead = new Promise((resolve) => {
-        resolveMissingAudio = resolve
-      })),
-  )
+it('should cancel a pending cache read when another word is replayed from memory', async () => {
+  const missingAudio = Promise.withResolvers<Blob | null>()
+  audioRepository.get
+    .mockResolvedValueOnce(new Blob(['cached audio']))
+    .mockReturnValueOnce(missingAudio.promise)
   renderPronunciation()
 
-  await vi.waitFor(() => expect(resolveSettings).toBeDefined())
   requestWord(secondWord)
-  await vi.waitFor(() =>
-    expect(screen.getByTestId('audio-second')).toHaveTextContent('blob:pronunciation'),
-  )
+  await flushPromises()
+  expect(screen.getByTestId('audio-second')).toHaveTextContent('blob:pronunciation')
 
   requestWord(word)
-  await vi.waitFor(() => expect(audioRepository.get).toHaveBeenCalledTimes(2))
-  resolveMissingAudio?.(null)
-  await missingAudioRead
-
+  await flushPromises()
+  expect(audioRepository.get).toHaveBeenCalledTimes(2)
   expect(screen.getByTestId('loading')).toHaveTextContent('true')
-  expect(isSupertonicModelDownloaded).not.toHaveBeenCalled()
 
   requestWord(secondWord)
-
+  missingAudio.resolve(null)
+  await flushPromises()
   expect(screen.getByTestId('loading')).toHaveTextContent('false')
-  resolveSettings?.({modelId: 'int8', version: 1, voiceId: 'Hana'})
-  await settingsRead
-  await Promise.resolve()
-
   expect(isSupertonicModelDownloaded).not.toHaveBeenCalled()
   expect(generateLanguageLearningWordPronunciation).not.toHaveBeenCalled()
 })
@@ -587,3 +550,41 @@ it.each(['replace', 'remove', 'unmount'] as const)(
     expect(audioRepository.save).not.toHaveBeenCalled()
   },
 )
+
+it('should discard in-memory audio and synthesize again after the voice changes', async () => {
+  let changeVoice: (() => void) | undefined
+  const VoiceChange = () => {
+    const [settings, setSettings] = usePreference(
+      automaticDialogueSettings.createAutomaticDialoguePreferenceOptions(),
+    )
+    changeVoice = () => {
+      const current = settings()
+      if (current !== null) {
+        setSettings({...current, voiceId: 'Yuna'})
+      }
+    }
+    return <Harness />
+  }
+  audioRepository.get.mockImplementation(async (_word, speech) =>
+    speech?.voiceId === 'Hana' ? new Blob(['previous voice']) : null,
+  )
+  vi.mocked(manager.runAfterVoiceModel).mockImplementation(async ({task}) => ({
+    status: 'complete',
+    value: await task(),
+  }))
+  render(() => <VoiceChange />, {wrapper: PreferenceProvider})
+
+  requestWord(word)
+  await flushPromises()
+  expect(getPronunciationAudioUrl(word)).toBe('blob:pronunciation')
+  expect(generateLanguageLearningWordPronunciation).not.toHaveBeenCalled()
+
+  changeVoice?.()
+  expect(getPronunciationAudioUrl(word)).toBeNull()
+  expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:pronunciation')
+  requestWord(word)
+  await flushPromises()
+  expect(generateLanguageLearningWordPronunciation).toHaveBeenCalledExactlyOnceWith(
+    expect.objectContaining({text: word.value, voiceId: 'Yuna'}),
+  )
+})

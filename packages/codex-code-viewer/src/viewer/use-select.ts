@@ -1,15 +1,17 @@
 import {type Accessor, createEffect, createMemo, createSignal, on} from 'solid-js'
 
-interface UseSelectProps {
-  readonly options: Accessor<readonly string[]>
-  readonly value: Accessor<string | undefined>
-  readonly onChange: (value: string) => void
+interface UseSelectProps<Value extends string> {
+  readonly options: Accessor<readonly Value[]>
+  readonly optionLabel?: (value: Value) => string
+  readonly value: Accessor<Value | undefined>
+  readonly onChange: (value: Value) => void
 }
 
-export const useSelect = (props: UseSelectProps) => {
+export const useSelect = <Value extends string>(props: UseSelectProps<Value>) => {
   const [expanded, setExpanded] = createSignal(false)
   const [activeIndex, setActiveIndex] = createSignal(0)
-  const [chosen, setChosen] = createSignal<string | null>(null)
+  const [chosen, setChosen] = createSignal<Value | null>(null)
+  const optionLabel = (option: Value): string => props.optionLabel?.(option) ?? option
   const value = createMemo(() => {
     const external = props.value()
     if (external !== undefined) {
@@ -19,7 +21,10 @@ export const useSelect = (props: UseSelectProps) => {
     const selected = chosen()
     return selected !== null && options.includes(selected) ? selected : options[0]
   })
-  const selectedIndex = createMemo(() => Math.max(0, props.options().indexOf(value() ?? '')))
+  const selectedIndex = createMemo(() => {
+    const current = value()
+    return current === undefined ? 0 : Math.max(0, props.options().indexOf(current))
+  })
   const dismiss = (): void => {
     setExpanded(false)
   }
@@ -48,9 +53,9 @@ export const useSelect = (props: UseSelectProps) => {
       show()
     }
   }
-  const choose = (value: string): void => {
+  const choose = (value: Value): void => {
     dismiss()
-    setChosen(value)
+    setChosen(() => value)
     props.onChange(value)
   }
   const move = (direction: -1 | 1): void => {
@@ -66,9 +71,10 @@ export const useSelect = (props: UseSelectProps) => {
   const find = (key: string): boolean => {
     const options = props.options()
     const start = expanded() ? activeIndex() + 1 : selectedIndex() + 1
+    const query = key.toLocaleLowerCase()
     const indices = options.map((_, index) => (start + index) % options.length)
     const index = indices.find((entry) =>
-      options[entry].toLocaleLowerCase().startsWith(key.toLocaleLowerCase()),
+      optionLabel(options[entry]).toLocaleLowerCase().startsWith(query),
     )
     if (index === undefined) {
       return false
@@ -119,5 +125,5 @@ export const useSelect = (props: UseSelectProps) => {
         return event.key.length === 1 && find(event.key)
     }
   }
-  return {activeIndex, choose, dismiss, expanded, keyboard, toggle, value}
+  return {activeIndex, choose, dismiss, expanded, keyboard, optionLabel, toggle, value}
 }

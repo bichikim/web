@@ -6,7 +6,7 @@ import type {
   CreatePlayerOptions,
   Player,
   PlayerAlphaCapture,
-  PlayerGpuPresentation,
+  PlayerRenderingOptions,
   PoffoDecodeLimits,
   PreparedPuppetDocument,
 } from '@winter-love/puppet/player'
@@ -43,6 +43,9 @@ export interface UsePoffoPlayerProps
   readonly assetId: Accessor<string | null>
   readonly load: (id: string) => Promise<string | Blob>
   readonly documentLimits?: PoffoDecodeLimits | undefined
+  /** Enables desktop widget source preparation. */
+  readonly desktopWidget?: boolean | undefined
+  readonly maximumFrameRate?: number
   readonly onError: (error: unknown) => void
   readonly onAfterRender?: () => void
   /** Optional receiver for a native widget's click-through alpha samples. */
@@ -61,6 +64,8 @@ export interface PuppetControls extends TouchHandlers, ParameterSource {
   readonly ready: Accessor<boolean>
   /** Whether the active renderer delivers requested alpha samples. */
   readonly capturesAlpha?: Accessor<boolean>
+  /** Whether the active renderer can publish hit masks in the Mac app. */
+  readonly nativeAlpha?: Accessor<boolean>
 }
 
 const followMotion = (
@@ -82,9 +87,11 @@ const followMotion = (
   })
 }
 
-export interface BrowserPresentation {
+export interface BrowserPresentation extends Pick<
+  PlayerRenderingOptions,
+  'geometryEvaluation' | 'gpuPresentation'
+> {
   readonly renderer: 'wgpu' | 'pixi' | 'pixi-webgl'
-  readonly gpuPresentation?: PlayerGpuPresentation
 }
 
 export interface BrowserPresentationContext {
@@ -183,6 +190,8 @@ export const usePoffoPlayer = (props: UsePoffoPlayerProps): PuppetControls => {
   const presentation = usePuppetPresentation(props, () => document() ?? source)
   const [active, setActive] = createSignal<Player | null>(null)
   createEffect(() => active()?.setFit(props.fit?.() ?? 'contain'))
+  const renderingInfo = () =>
+    props.alphaCapture === undefined ? undefined : active()?.getRenderingInfo()
   const [rendered, setRendered] = createSignal<PreparedPuppetDocument | null>(null)
   const ready = createMemo(() => source.ready() && active() !== null && rendered() === document())
   const [parameters, setParameters] = createSignal<readonly TrackingParameter[]>([])
@@ -244,6 +253,7 @@ export const usePoffoPlayer = (props: UsePoffoPlayerProps): PuppetControls => {
         canvas,
         document: prepared,
         fit: untrack(() => props.fit?.()),
+        ...(props.maximumFrameRate === undefined ? {} : {maximumFrameRate: props.maximumFrameRate}),
         onAfterRender: props.onAfterRender,
         onRenderError: handleRenderError,
         renderGeometryOnly: true,
@@ -302,10 +312,10 @@ export const usePoffoPlayer = (props: UsePoffoPlayerProps): PuppetControls => {
   return {
     ...touch,
     canvasKey: presentation.canvasKey,
-    capturesAlpha: () =>
-      props.alphaCapture !== undefined && active()?.getRenderingInfo().runtime === 'wgpu',
+    capturesAlpha: () => renderingInfo()?.runtime === 'wgpu',
     error: () => (source.failed() ? '파라미터를 불러올 수 없어요.' : null),
     loading: source.loading,
+    nativeAlpha: () => renderingInfo()?.nativeSurface === 'metal',
     parameters: () => (source.ready() ? documentParameters() : []),
     ready,
     touchParameters: () => (source.ready() ? touchParameters() : []),

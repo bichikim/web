@@ -1,6 +1,7 @@
 //! Renderer lifetime: device initialization, texture upload, camera and resize.
 
 mod alpha;
+mod atlas;
 mod batch;
 mod cull;
 mod frame;
@@ -47,6 +48,7 @@ pub struct Renderer {
     uniform_upload: UploadCache,
     parts: Vec<Part>,
     masks: Vec<Mask>,
+    mask_atlas: Option<atlas::MaskAtlas>,
     textures: Vec<Target>,
     empty: Target,
     multisampled_output: Option<wgpu::TextureView>,
@@ -135,8 +137,8 @@ impl Renderer {
             })
             .await
             .map_err(|e| e.to_string())?;
-        #[cfg(target_arch = "wasm32")]
         let info = adapter.get_info();
+        let mask_atlas = (info.backend == wgpu::Backend::Metal).then(atlas::MaskAtlas::default);
         #[cfg(target_arch = "wasm32")]
         let adapter_info = format!("{:?}: {} ({:?})", info.backend, info.name, info.device_type);
         let (device, queue) = adapter
@@ -431,6 +433,7 @@ impl Renderer {
             uniform_upload: UploadCache::default(),
             parts,
             masks,
+            mask_atlas,
             textures: vec![],
             empty,
             multisampled_output,
@@ -493,8 +496,12 @@ impl Renderer {
             height,
             self.samples,
         );
+        if let Some(atlas) = &mut self.mask_atlas {
+            *atlas = atlas::MaskAtlas::default();
+        }
         for mask in &mut self.masks {
             mask.target = None;
+            mask.bounds = [0, 0, 1, 1];
         }
     }
     #[cfg(target_arch = "wasm32")]

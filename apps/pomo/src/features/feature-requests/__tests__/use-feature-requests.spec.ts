@@ -600,3 +600,16 @@ it('should keep the current page load pending when an obsolete load settles', as
   expect(result.requests()).toEqual([REQUEST, NEXT_REQUEST])
   expect(result.isLoadingMore()).toBe(false)
 })
+
+it('should refresh the visible list when a server rejects voting on a missing request', async () => {
+  apiMocks.listFeatureRequests
+    .mockResolvedValueOnce({hasMore: false, requests: [REQUEST]})
+    .mockResolvedValueOnce({hasMore: false, requests: []})
+  apiMocks.voteFeatureRequest.mockResolvedValueOnce({status: 'not-found'})
+  const {cleanup, result} = renderHook(useFeatureRequests, {wrapper: RouterWrapper})
+  await waitFor(() => expect(result.requests()).toEqual([REQUEST]), {interval: 1})
+
+  await expect(result.voteRequest(REQUEST.id)).resolves.toEqual({status: 'not-found'})
+  expect(result.requests()).toEqual([])
+  cleanup()
+})

@@ -1,0 +1,15 @@
+export const HTTP_STATUS = {
+  badRequest: 400,
+  busy: 409,
+  cancelled: 499,
+  forbidden: 403,
+  internalError: 500,
+  methodNotAllowed: 405,
+  notFound: 404,
+  ok: 200,
+  tooManyRequests: 429,
+  unauthorized: 401,
+  unavailable: 503,
+  upstreamError: 502,
+  upstreamTimeout: 504,
+} as const

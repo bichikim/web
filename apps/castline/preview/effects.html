@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0a1117" />
+    <title>Castline · 마법 이펙트</title>
+  </head>
+  <body class="m-0 min-h-screen bg-[#0a1117] text-[#f2e9d9] font-sans antialiased">
+    <main class="mx-auto max-w-[1160px] px-4 pt-7 pb-8 sm:px-8 sm:pt-10">
+      <header class="mb-5 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p class="m-0 mb-1.5 text-xs font-semibold tracking-[0.26em] uppercase text-[#82aaac]">
+            Castline
+          </p>
+          <h1 class="m-0 text-3xl leading-tight font-normal sm:text-4xl">마법 이펙트</h1>
+        </div>
+        <div
+          class="flex flex-wrap items-center gap-1 rounded-lg border border-solid border-[#34464c] bg-[#121c22] p-1"
+          aria-label="카메라"
+        >
+          <button
+            type="button"
+            data-view="battle"
+            aria-pressed="true"
+            title="드래그 또는 방향키로 회전"
+            class="cursor-pointer rounded-md border-0 bg-transparent px-3 py-2 text-sm text-[#c7d3d2] aria-pressed:bg-[#30434a] aria-pressed:text-white"
+          >
+            결투 시점
+          </button>
+          <button
+            type="button"
+            data-view="arena"
+            aria-pressed="false"
+            class="cursor-pointer rounded-md border-0 bg-transparent px-3 py-2 text-sm text-[#c7d3d2] aria-pressed:bg-[#30434a] aria-pressed:text-white"
+          >
+            전장
+          </button>
+          <button
+            type="button"
+            data-view="close"
+            aria-pressed="false"
+            class="cursor-pointer rounded-md border-0 bg-transparent px-3 py-2 text-sm text-[#c7d3d2] aria-pressed:bg-[#30434a] aria-pressed:text-white"
+          >
+            마법사 가까이
+          </button>
+          <button
+            type="button"
+            data-view="back"
+            aria-pressed="false"
+            class="cursor-pointer rounded-md border-0 bg-transparent px-3 py-2 text-sm text-[#c7d3d2] aria-pressed:bg-[#30434a] aria-pressed:text-white"
+          >
+            뒷모습
+          </button>
+        </div>
+      </header>
+      <section
+        class="overflow-hidden rounded-xl border border-solid border-[#34464c] bg-[#121c22]"
+        aria-label="결투 전장"
+      >
+        <div
+          class="flex flex-wrap items-center gap-3 border-0 border-b border-solid border-[#34464c] px-3 py-2.5 sm:px-4"
+        >
+          <label for="scenario" class="text-xs font-semibold text-[#a8b8bb]">주문</label>
+          <select
+            id="scenario"
+            disabled
+            class="max-w-full cursor-pointer rounded-md border border-solid border-[#405259] bg-[#1d2b32] px-2.5 py-1.5 text-sm text-[#f2e9d9] [color-scheme:dark]"
+          >
+            <optgroup label="불 볼트">
+              <option value="bolt-hit">불 볼트 · 명중</option>
+              <option value="bolt-block">불 볼트 · 전부 막기</option>
+              <option value="bolt-break">불 볼트 · 일부 통과</option>
+            </optgroup>
+            <optgroup label="메테오">
+              <option value="meteor-overhead">메테오 · 수직 낙하</option>
+              <option value="meteor-block">메테오 · 비스듬히 / 직격 막기</option>
+              <option value="meteor-cancel">메테오 · 시전 방해</option>
+            </optgroup>
+            <optgroup label="물과 번개">
+              <option value="water-ball">워터볼 · 물장판</option>
+              <option value="steam">워터볼 · 수증기</option>
+              <option value="lightning">연쇄 번개 · 물장판</option>
+            </optgroup>
+          </select>
+          <div
+            id="reading"
+            role="status"
+            class="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-xs text-[#c7d3d2] sm:ml-auto"
+          >
+            <strong id="phase" class="font-semibold text-[#a5e7d2]"></strong>
+            <span id="outcome"></span>
+          </div>
+        </div>
+        <div
+          id="stage"
+          class="relative aspect-[5/4] w-full max-h-[68vh] bg-[#101820] sm:aspect-[16/9]"
+        >
+          <canvas
+            id="arena"
+            class="absolute inset-0 block h-full w-full data-[orbit=true]:cursor-grab data-[orbit=true]:active:cursor-grabbing"
+            role="img"
+            tabindex="0"
+            aria-label="두 마법사가 마주 보는 전장. 결투 시점에서 드래그 또는 방향키로 카메라를 회전합니다."
+          ></canvas>
+          <div
+            id="ground-labels"
+            aria-hidden="true"
+            class="pointer-events-none absolute inset-0 overflow-hidden"
+          ></div>
+          <template id="ground-label">
+            <span
+              hidden
+              class="absolute top-[var(--tile-y)] left-[var(--tile-x)] -translate-x-1/2 -translate-y-1/2 rounded px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-white bg-[#294857] data-[ground=burning]:bg-[#77381e] data-[ground=steam]:bg-[#5b6079]"
+            ></span>
+          </template>
+          <p
+            id="scene-message"
+            class="pointer-events-none absolute inset-x-3 bottom-3 m-0 text-center text-sm text-[#c7d3d2]"
+            role="status"
+          >
+            전장을 불러오는 중
+          </p>
+        </div>
+        <div
+          class="flex flex-wrap items-center gap-x-5 gap-y-3 border-0 border-t border-solid border-[#34464c] p-3 sm:px-4"
+        >
+          <button
+            id="replay"
+            type="button"
+            disabled
+            class="cursor-pointer rounded-lg border-0 bg-[#a5e7d2] px-5 py-2.5 text-sm font-bold text-[#13282a] hover:bg-[#c4f1e2] disabled:cursor-default disabled:opacity-50"
+          >
+            시전 재생
+          </button>
+          <label for="timeline" class="sr-only">시전 구간</label>
+          <input
+            id="timeline"
+            aria-describedby="duration"
+            type="range"
+            min="0"
+            max="0"
+            step="0.001"
+            value="0"
+            disabled
+            class="m-0 min-w-20 flex-1 cursor-pointer accent-[#a5e7d2]"
+          />
+          <span id="duration" class="min-w-[7.5rem] text-right text-xs text-[#a8b8bb] tabular-nums"
+            >0.00 / 0.00초</span
+          >
+        </div>
+      </section>
+    </main>
+    <script type="module" src="./arena.mjs"></script>
+  </body>
+</html>

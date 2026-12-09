@@ -1,4 +1,6 @@
+local bind_controls = require("./common/controls")
 return function()
+    bind_controls()
     local model = engine.load_model("polyfork/ox.glb")
     local slow = {clip = model.clip("Idle"), speed = 0.01, loop = false}
     local fast = {clip = model.clip("Walk"), speed = 8, loop = false}

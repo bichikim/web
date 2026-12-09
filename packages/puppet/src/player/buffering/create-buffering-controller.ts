@@ -1,4 +1,5 @@
 import {createBufferWorker} from './create-buffer-worker'
+import {createFrameCadence} from '../create-frame-cadence'
 import type {PlayerRuntime} from '../create-player-runtime'
 import type {PlayerRuntimeState} from '../player-runtime-types'
 import type {RendererController} from '../rendering/create-renderer-controller'
@@ -22,6 +23,8 @@ import {
 } from './types'
 
 interface CreateBufferingControllerOptions {
+  /** Limits animation work in either runtime; omitted, use the display cadence. */
+  readonly maximumFrameRate?: number | undefined
   /** Owns validated controls and the most recently presented checkpoint. */
   readonly runtime: PlayerRuntime
   readonly workerRuntime?: PlayerWorkerRuntime
@@ -39,6 +42,35 @@ interface InputWaiter {
   readonly resolve: (result: PlayerInputChange) => void
 }
 const TIMELINE_RESETS = new Set(['seek', 'stop', 'setMotion', 'playMotion', 'playGroup'])
+const documentIsHidden = () => globalThis.document?.visibilityState === 'hidden'
+
+/** Advances synchronous playback with the full elapsed time between evaluated frames. */
+const createPlaybackClock = (tick: (elapsed: number) => void, frameRate?: number) => {
+  const MILLISECONDS_PER_SECOND = 1000
+  const cadence = frameRate === undefined ? undefined : createFrameCadence(frameRate)
+  let animationTime = 0
+  let completedTime = 0
+  return {
+    advance(deltaTime: number) {
+      if (cadence === undefined) {
+        tick(deltaTime)
+        return
+      }
+      animationTime += deltaTime * MILLISECONDS_PER_SECOND
+      if (cadence.due(animationTime)) {
+        const elapsed = (animationTime - completedTime) / MILLISECONDS_PER_SECOND
+        completedTime = animationTime
+        cadence.record(animationTime)
+        tick(elapsed)
+      }
+    },
+    reset() {
+      cadence?.reset()
+      animationTime = 0
+      completedTime = 0
+    },
+  }
+}
 
 /** Owns asynchronous numerical state, pending controls, and the displayed query boundary. */
 // eslint-disable-next-line max-lines-per-function -- One owner coordinates cancellation, checkpoints, and GPU lifetime.
@@ -48,7 +80,7 @@ export const createBufferingController = (options: CreateBufferingControllerOpti
   let enabled = false
   let disposed = false
   let owned = false
-  let hidden = globalThis.document?.visibilityState === 'hidden'
+  const clock = createPlaybackClock(options.runtime.tick, options.maximumFrameRate)
   let status: PlayerBufferingStatus = 'disabled'
   let epoch = 0
   let configurationRevision = 0
@@ -65,7 +97,9 @@ export const createBufferingController = (options: CreateBufferingControllerOpti
   const info = (): PlayerBufferingInfo => ({
     enabled,
     framesAhead:
-      status === 'active' && options.renderer.nativePlayback === undefined
+      status === 'active' &&
+      options.maximumFrameRate === undefined &&
+      options.renderer.nativePlayback === undefined
         ? PLAYER_BUFFER_FRAMES
         : 0,
     status,
@@ -77,8 +111,17 @@ export const createBufferingController = (options: CreateBufferingControllerOpti
     status = next
     options.onChange?.(info())
   }
-  const nativeRunning = () =>
-    options.renderer.setRunning(!disposed && !owned && options.runtime.running())
+  const nativeRunning = () => {
+    const running =
+      !disposed &&
+      !owned &&
+      options.runtime.running() &&
+      (options.maximumFrameRate === undefined || !documentIsHidden())
+    if (!running) {
+      clock.reset()
+    }
+    options.renderer.setRunning(running)
+  }
   const resolveAll = (result: PlayerInputChange) => {
     const previous = waiters
     waiters = []
@@ -109,7 +152,7 @@ export const createBufferingController = (options: CreateBufferingControllerOpti
       owned = true
     }
     options.runtime.setDeferred(true)
-    options.renderer.setRunning(false)
+    nativeRunning()
   }
   const fallback = (next: PlayerBufferingStatus) => {
     epoch += 1
@@ -146,7 +189,9 @@ export const createBufferingController = (options: CreateBufferingControllerOpti
       options.runtime.restore(frame.state)
       query.update(source, frame.state, options.runtime.player.getExpression())
       options.runtime.syncAudio()
-      options.runtime.restore(applyRuntimeInputs(presentedState, mailbox.snapshot().patch))
+      if (mailbox.pending(frame.inputRevision)) {
+        options.runtime.restore(applyRuntimeInputs(presentedState, mailbox.snapshot().patch))
+      }
       return true
     }
     const notify = () => {
@@ -214,7 +259,7 @@ export const createBufferingController = (options: CreateBufferingControllerOpti
     }
   }
   const prepare = async (request: number) => {
-    if (disposed || !enabled || hidden || request !== epoch) {
+    if (disposed || !enabled || documentIsHidden() || request !== epoch) {
       return
     }
     if (
@@ -269,6 +314,7 @@ export const createBufferingController = (options: CreateBufferingControllerOpti
               state: applyRuntimeInputs(checkpoint, input.patch),
             }
           },
+          maximumFrameRate: options.maximumFrameRate,
           onError: () => {
             if (owner === session && !disposed && enabled) {
               fallback('error')
@@ -316,7 +362,7 @@ export const createBufferingController = (options: CreateBufferingControllerOpti
     queued = true
     queueMicrotask(() => {
       queued = false
-      if (disposed || !owned || hidden) {
+      if (disposed || !owned || documentIsHidden()) {
         return
       }
       if (session === undefined) {
@@ -375,15 +421,20 @@ export const createBufferingController = (options: CreateBufferingControllerOpti
     schedule()
   }
   const visibilityChanged = () => {
-    hidden = globalThis.document?.visibilityState === 'hidden'
-    if (!owned || disposed) {
+    if (disposed) {
+      return
+    }
+    if (!owned) {
+      if (options.maximumFrameRate !== undefined) {
+        nativeRunning()
+      }
       return
     }
     epoch += 1
     options.renderer.cancelPresentation?.()
     session?.invalidate()
     initializing = undefined
-    if (hidden) {
+    if (documentIsHidden()) {
       publish('idle')
     } else {
       initialize()
@@ -428,8 +479,8 @@ export const createBufferingController = (options: CreateBufferingControllerOpti
   })
   return {
     advance(deltaTime: number) {
-      if (!owned) {
-        options.runtime.tick(deltaTime)
+      if (!owned && (options.maximumFrameRate === undefined || !documentIsHidden())) {
+        clock.advance(deltaTime)
       }
     },
     async configure(configuration: PlayerBufferingConfiguration): Promise<PlayerBufferingChange> {
@@ -453,7 +504,7 @@ export const createBufferingController = (options: CreateBufferingControllerOpti
         fallback('unsupported')
       } else {
         enterWorker()
-        if (hidden) {
+        if (documentIsHidden()) {
           publish('idle')
         } else {
           await initialize()

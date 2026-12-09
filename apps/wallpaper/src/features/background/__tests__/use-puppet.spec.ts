@@ -135,6 +135,7 @@ it('should remain hidden through player creation until the configured first fram
 it('should retry WebKit bitmap presentation on a fresh canvas if Worker Canvas fails', async () => {
   vi.stubGlobal('isTauri', true)
   vi.stubGlobal('webkit', {})
+  vi.spyOn(navigator, 'platform', 'get').mockReturnValue('MacIntel')
   const transferred = Object.assign(document.createElement('canvas'), {
     transferControlToOffscreen: vi.fn(),
   })
@@ -159,14 +160,24 @@ it('should retry WebKit bitmap presentation on a fresh canvas if Worker Canvas f
   await started.promise
   const firstKey = hook.result.canvasKey()
   expect(createPlayer).toHaveBeenCalledExactlyOnceWith(
-    expect.objectContaining({canvas: transferred, gpuPresentation: 'worker-canvas'}),
+    expect.objectContaining({
+      canvas: transferred,
+      geometryEvaluation: 'cpu',
+      gpuPresentation: 'worker-canvas',
+      maximumFrameRate: 30,
+    }),
   )
   initialization.reject(new Error('Worker Canvas unavailable'))
   await waitFor(() => expect(hook.result.canvasKey()).not.toBe(firstKey))
   setCanvas(replacement)
   await waitFor(() => expect(hook.result.ready()).toBe(true))
   expect(createPlayer).toHaveBeenLastCalledWith(
-    expect.objectContaining({canvas: replacement, gpuPresentation: 'animation-frame'}),
+    expect.objectContaining({
+      canvas: replacement,
+      geometryEvaluation: 'cpu',
+      gpuPresentation: 'animation-frame',
+      maximumFrameRate: 30,
+    }),
   )
   expect(onError).not.toHaveBeenCalled()
 })
@@ -187,9 +198,54 @@ it('should use the DirectX backend reported by the Windows widget host', async (
   )
   await waitFor(() => expect(hook.result.ready()).toBe(true))
   expect(createNativePlayer).toHaveBeenCalledWith(
-    expect.objectContaining({nativeBackend: backend, workerRuntime: 'rust'}),
+    expect.objectContaining({maximumFrameRate: 30, nativeBackend: backend, workerRuntime: 'rust'}),
   )
   expect(createPlayer).not.toHaveBeenCalled()
+})
+
+it('should share a saved desktop widget model and keep its texture bytes', async () => {
+  vi.stubGlobal('isTauri', true)
+  vi.spyOn(navigator, 'platform', 'get').mockReturnValue('Win32')
+  const source = new Blob(['model'])
+  const hook = renderHook(() =>
+    usePuppet({
+      assetId: () => 'saved-model',
+      canvas: () => document.createElement('canvas'),
+      load: vi.fn(async () => source),
+      nativeSurface: true,
+      onError: vi.fn(),
+    }),
+  )
+  await waitFor(() => expect(hook.result.ready()).toBe(true))
+  expect(preparePuppetDocument).toHaveBeenCalledExactlyOnceWith({
+    binaryTextures: true,
+    sharedSourceKey: 'saved-model',
+    signal: expect.any(AbortSignal),
+    source,
+  })
+  hook.cleanup()
+})
+
+it('should keep native macOS texture bytes while preparing in a dedicated Worker', async () => {
+  vi.stubGlobal('isTauri', true)
+  vi.spyOn(navigator, 'platform', 'get').mockReturnValue('MacIntel')
+  const source = new Blob(['model'])
+  const hook = renderHook(() =>
+    usePuppet({
+      assetId: () => 'saved-model',
+      canvas: () => document.createElement('canvas'),
+      load: vi.fn(async () => source),
+      nativeSurface: true,
+      onError: vi.fn(),
+    }),
+  )
+  await waitFor(() => expect(hook.result.ready()).toBe(true))
+  expect(preparePuppetDocument).toHaveBeenCalledExactlyOnceWith({
+    binaryTextures: true,
+    signal: expect.any(AbortSignal),
+    source,
+  })
+  hook.cleanup()
 })
 
 it('should use browser wgpu if the desktop player cannot open its surface', async () => {

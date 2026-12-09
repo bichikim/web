@@ -3,6 +3,7 @@ use super::*;
 #[derive(Debug, Default, PartialEq)]
 pub struct WorldChanges {
     pub scenes: Vec<SceneId>,
+    pub removed_scenes: Vec<SceneId>,
     pub active_scene: Option<SceneId>,
     pub spawns: Vec<BlockPlacement>,
     pub despawns: Vec<String>,
@@ -10,8 +11,48 @@ pub struct WorldChanges {
     pub moves: Vec<BlockMove>,
     pub orders: Vec<BlockOrder>,
     pub models: Vec<BlockVisual>,
-    pub nodes: Option<Vec<SceneNode>>,
+    pub nodes: NodeChanges,
     pub sounds: Vec<SoundPlayback>,
+}
+
+#[derive(Debug, Default, PartialEq)]
+pub enum NodeChanges {
+    #[default]
+    Unchanged,
+    Replace(Vec<SceneNode>),
+    Update(BTreeMap<usize, SceneNode>),
+}
+
+impl NodeChanges {
+    #[cfg(any(test, target_arch = "wasm32"))]
+    pub fn iter(&self) -> impl Iterator<Item = &SceneNode> {
+        let (layout, updates) = match self {
+            Self::Unchanged => (None, None),
+            Self::Replace(layout) => (Some(layout), None),
+            Self::Update(updates) => (None, Some(updates)),
+        };
+        layout
+            .into_iter()
+            .flatten()
+            .chain(updates.into_iter().flat_map(BTreeMap::values))
+    }
+
+    fn merge(&mut self, next: Self) {
+        match next {
+            Self::Unchanged => {}
+            Self::Replace(_) => *self = next,
+            Self::Update(updates) => match self {
+                Self::Unchanged => *self = Self::Update(updates),
+                Self::Replace(layout) => {
+                    // The indices refer to the layout from the last replacement.
+                    for (index, node) in updates {
+                        layout[index] = node;
+                    }
+                }
+                Self::Update(pending) => pending.extend(updates),
+            },
+        }
+    }
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -44,6 +85,7 @@ pub struct BlockOrder {
 
 pub(super) enum GameCommand {
     CreateScene(SceneId),
+    RemoveScene(SceneId),
     ActivateScene(SceneId),
     Spawn(BlockPlacement),
     SpawnTree(Vec<BlockPlacement>),
@@ -54,9 +96,16 @@ pub(super) enum GameCommand {
 }
 
 fn merge_changes(changes: &mut WorldChanges, next: WorldChanges) {
-    changes.nodes = next.nodes.or(changes.nodes.take());
+    changes.nodes.merge(next.nodes);
     changes.sounds.extend(next.sounds);
     changes.scenes.extend(next.scenes);
+    for scene in next.removed_scenes {
+        if let Some(index) = changes.scenes.iter().position(|created| *created == scene) {
+            changes.scenes.remove(index);
+        } else {
+            changes.removed_scenes.push(scene);
+        }
+    }
     changes.active_scene = next.active_scene.or(changes.active_scene);
     for id in next.despawns {
         changes.spawns.retain(|block| block.id != id);
@@ -136,6 +185,10 @@ pub(super) fn world_changes(commands: impl Iterator<Item = GameCommand>) -> Worl
                 scenes: vec![scene],
                 ..default()
             },
+            GameCommand::RemoveScene(scene) => WorldChanges {
+                removed_scenes: vec![scene],
+                ..default()
+            },
             GameCommand::ActivateScene(scene) => WorldChanges {
                 active_scene: Some(scene),
                 ..default()
@@ -186,4 +239,65 @@ pub(super) fn push_command(
     }
     commands.push(command);
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn light(id: u64, intensity: f32) -> SceneNode {
+        SceneNode {
+            id,
+            scene: SceneId::DEFAULT,
+            parent: None,
+            position: Vec3::ZERO,
+            placed: true,
+            value: NodeValue::PointLight {
+                color: [1.; 3],
+                intensity,
+                range: 20.,
+                shadows: false,
+            },
+        }
+    }
+
+    fn layout(nodes: NodeChanges) -> GameCommand {
+        GameCommand::Layout(WorldChanges { nodes, ..default() })
+    }
+
+    #[test]
+    fn node_updates_keep_distinct_nodes_and_the_last_value_for_each_index() {
+        let changes = world_changes(
+            [
+                layout(NodeChanges::Update(BTreeMap::from([
+                    (0, light(1, 100.)),
+                    (2, light(3, 200.)),
+                ]))),
+                layout(NodeChanges::Update(BTreeMap::from([(0, light(1, 300.))]))),
+            ]
+            .into_iter(),
+        );
+
+        assert_eq!(
+            changes.nodes,
+            NodeChanges::Update(BTreeMap::from([(0, light(1, 300.)), (2, light(3, 200.)),]))
+        );
+    }
+
+    #[test]
+    fn node_updates_use_the_indices_of_the_last_replacement_in_the_frame() {
+        let changes = world_changes(
+            [
+                layout(NodeChanges::Update(BTreeMap::from([(2, light(3, 200.))]))),
+                layout(NodeChanges::Replace(vec![light(3, 200.), light(1, 100.)])),
+                layout(NodeChanges::Update(BTreeMap::from([(0, light(3, 400.))]))),
+            ]
+            .into_iter(),
+        );
+
+        assert_eq!(
+            changes.nodes,
+            NodeChanges::Replace(vec![light(3, 400.), light(1, 100.)])
+        );
+    }
 }

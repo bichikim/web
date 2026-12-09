@@ -64,6 +64,7 @@ export const createDocumentReader = (root: string): DocumentReader => {
       }
       return success({
         ...entry.document,
+        fileRevision: entry.revision,
         location: {
           column: hasDocumentSource(entry.document) ? column : 1,
           line: hasDocumentSource(entry.document)

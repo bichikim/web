@@ -36,6 +36,8 @@ const customizationKey = (code?: WebsiteCustomization): string =>
 /** Reports whether the selected content can be displayed without additional user input. */
 export const hasWallpaperContent = (content: WallpaperContent): boolean => {
   switch (content.mode) {
+    case 'none':
+      return false
     case 'website':
       return content.url !== null
     case 'puppet':

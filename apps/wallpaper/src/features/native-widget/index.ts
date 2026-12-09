@@ -11,7 +11,10 @@ import {createCoordinateReceiver} from './coordinates'
 
 const encoder = new TextEncoder()
 
-const loadTexture = async (source: string): Promise<Uint8Array<ArrayBuffer>> => {
+const loadTexture = async (source: string | Blob): Promise<Uint8Array<ArrayBuffer>> => {
+  if (typeof source !== 'string') {
+    return new Uint8Array(await source.arrayBuffer())
+  }
   const separator = source.indexOf(',')
   if (source.startsWith('data:') && source.slice(0, separator).endsWith(';base64')) {
     return Uint8Array.fromBase64(source.slice(separator + 1))
@@ -23,7 +26,7 @@ const loadTexture = async (source: string): Promise<Uint8Array<ArrayBuffer>> => 
   return new Uint8Array(await response.arrayBuffer())
 }
 
-const connect = (id: string): NativePlayerSurface => {
+const connect = (id: string, kind: NativePlayerSurfaceKind): NativePlayerSurface => {
   const coordinates = createCoordinateReceiver()
   return {
     close() {
@@ -36,9 +39,11 @@ const connect = (id: string): NativePlayerSurface => {
       if (section !== undefined || message.kind === 'initialize') {
         coordinates.clear()
       }
+      const request =
+        message.kind === 'initialize' ? {...message, deferGeometry: kind === 'dx12'} : message
       const bytes =
         section === undefined
-          ? encoder.encode(JSON.stringify({...message, deferGeometry: true}, encodeWorkerValue))
+          ? encoder.encode(JSON.stringify(request, encodeWorkerValue))
           : new Uint8Array(await section.runtimeSection.arrayBuffer())
       const response = await invoke<ArrayBuffer>(
         'play_widget_native',
@@ -55,6 +60,7 @@ const connect = (id: string): NativePlayerSurface => {
                       target.alpha === undefined
                         ? undefined
                         : [target.alpha.width, target.alpha.height],
+                    nativeMask: target.alpha?.nativeMask,
                     size: [target.width, target.height],
                     view: target.view,
                   },
@@ -79,6 +85,7 @@ const connect = (id: string): NativePlayerSurface => {
             display: display.length,
             frame,
             id,
+            nativeMask: alpha?.nativeMask,
             size: [width, height],
             view,
           },
@@ -114,7 +121,7 @@ export const createNativeWidgetBackend = async (): Promise<NativePlayerBackend |
           textures,
         ),
       )
-      return connect(id)
+      return connect(id, kind)
     },
   }
 }

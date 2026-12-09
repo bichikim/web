@@ -100,7 +100,8 @@ export const SViewerWorkspace = (props: SViewerWorkspaceProps) => {
                 onMutation={viewer.fileMutation}
                 pendingPaths={viewer.editing.pendingFiles()}
                 saving={viewer.editing.saving()}
-                revision={viewer.workspaceRevision()}
+                revision={viewer.treeRevision()}
+                changesRevision={viewer.changesRevision()}
               />
             }
           >

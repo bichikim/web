@@ -875,8 +875,14 @@ function __wbg_get_imports() {
     __wbg_setPipeline_bab24dbce96903b9: function (arg0, arg1) {
       arg0.setPipeline(arg1)
     },
+    __wbg_setScissorRect_40786fdec122b032: function (arg0, arg1, arg2, arg3, arg4) {
+      arg0.setScissorRect(arg1 >>> 0, arg2 >>> 0, arg3 >>> 0, arg4 >>> 0)
+    },
     __wbg_setVertexBuffer_b508baf8d0ffe331: function (arg0, arg1, arg2, arg3, arg4) {
       arg0.setVertexBuffer(arg1 >>> 0, arg2, arg3, arg4)
+    },
+    __wbg_setViewport_f9d423db4f4b4b58: function (arg0, arg1, arg2, arg3, arg4, arg5, arg6) {
+      arg0.setViewport(arg1, arg2, arg3, arg4, arg5, arg6)
     },
     __wbg_set_145a351398b48c65: function () {
       return handleError(function (arg0, arg1, arg2) {

@@ -84,7 +84,7 @@ it('should render feed dialogue controls in English', () => {
 it('should localize persisted feed issues for the current language', () => {
   overwriteGetLocale(() => 'en')
   const issue = {
-    contentLength: 0,
+    contentLength: 12_345,
     discoveredAt: '2026-08-14T00:00:00.000Z',
     feedConnectionId: 'feed-1',
     feedItemId: 'issue-1',
@@ -99,11 +99,18 @@ it('should localize persisted feed issues for the current language', () => {
     version: 1,
   } as const
   const {controller: baseController} = createController([])
-  const controller: PFeedController = {...baseController, issues: () => [issue]}
+  const controller: PFeedController = {
+    ...baseController,
+    issues: () => [
+      issue,
+      {...issue, id: 'long-issue', itemTitle: '너무 긴 소식', status: 'too-long'},
+    ],
+  }
 
   render(() => <PFeedDialogueList controller={controller} />)
 
   expect(screen.getByText("Couldn't read the source text.")).toBeDefined()
+  expect(screen.getByText(/12,345/u)).toBeVisible()
   expect(screen.queryByText('읽을 수 있는 원문이 없어요.')).toBeNull()
 })
 
@@ -347,7 +354,7 @@ it('should show an empty dialogue state, refresh feeds, and list unreadable item
   render(() => <PFeedDialogueList controller={controller} />)
 
   expect(screen.getByText(/아직 완성된 피드 대화가 없어요/u)).toHaveClass('bg-content-surface')
-  expect(screen.getByText('읽지 못한 소식')).toBeDefined()
+  expect(screen.getByText('읽지 못한 소식')).toBeVisible()
   expect(screen.getByText('읽을 수 있는 원문을 가져오지 못했어요.')).toBeDefined()
   expect(screen.getByRole('link', {name: '원문 보기'})).toHaveAttribute(
     'href',
@@ -376,4 +383,26 @@ it('should preserve the feed dialogue control and focus when listened metadata c
   expect(nextButton).toBe(button)
   expect(button.isConnected).toBe(true)
   expect(document.activeElement).toBe(nextButton)
+})
+
+it('should move focus to the next remaining dialogue after keyboard deletion', async () => {
+  const next = {
+    ...FEED_DIALOGUE,
+    dialogue: {...FEED_DIALOGUE.dialogue, id: 'dialogue-2'},
+  }
+  const [dialogues, setDialogues] = createSignal([FEED_DIALOGUE, next])
+  const {controller, onDeleteDialogue} = createController()
+  onDeleteDialogue.mockImplementation(async () => {
+    setDialogues([next])
+  })
+  render(() => <PFeedDialogueList controller={{...controller, dialogues}} />)
+
+  fireEvent.click(screen.getAllByRole('button', {name: '새 피드 소식 피드 대화 삭제'})[0]!)
+  const confirm = screen.getByRole('button', {name: '새 피드 소식 피드 대화 삭제 확인'})
+  confirm.focus()
+  fireEvent.click(confirm)
+
+  await waitFor(() => expect(screen.getByRole('button', {name: '듣기'})).toHaveFocus(), {
+    interval: 1,
+  })
 })

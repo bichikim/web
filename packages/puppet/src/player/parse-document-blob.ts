@@ -17,36 +17,45 @@ export interface ParseDocumentBlobOptions {
   readonly signal?: AbortSignal
   /** Bounds file bytes, decoded sections and optional render resources. */
   readonly limits?: PoffoDecodeLimits | undefined
+  /** Keeps packed raster textures in binary form when texture dimension limits are omitted. */
+  readonly binaryTextures?: boolean
 }
 
 const TEXT_LIMIT = 16_777_216
 
 const parseNativeDocument = async ({
+  binaryTextures,
   limits,
   signal,
   source,
 }: ParseDocumentBlobOptions): Promise<ParseDocumentResult> => {
   try {
     let runtimeSection: Blob | undefined
+    const textures =
+      binaryTextures === true && limits?.texture === undefined ? new Map<string, Blob>() : undefined
     const value = await decodeFile(source, {
       limits,
-      onRuntimeSection: (section) => {
+      onRuntimeSection(section) {
         runtimeSection = section
       },
       signal,
+      storeTexture: textures === undefined ? undefined : (key, bytes) => textures.set(key, bytes),
     })
     const result = parseDocumentValue(value)
-    if (
-      result.ok &&
-      runtimeSection !== undefined &&
+    if (!result.ok) {
+      return result
+    }
+    const supportsRuntimeSection =
       typeof value === 'object' &&
       value !== null &&
       'format' in value &&
       value.format === PUPPET_DOCUMENT_FORMAT &&
       result.document.motions.every((motion) => motion.sound === undefined)
-    ) {
-      markPreparedPuppetDocument(result.document, runtimeSection)
-    }
+    markPreparedPuppetDocument(
+      result.document,
+      supportsRuntimeSection ? runtimeSection : undefined,
+      textures?.size === 0 ? undefined : textures,
+    )
     return result
   } catch (error) {
     signal?.throwIfAborted()

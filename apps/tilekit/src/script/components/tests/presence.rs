@@ -339,5 +339,5 @@ fn layout_accepts_a_map_beyond_the_imperative_command_limit() {
     .unwrap();
     let initial = script.start_layout().unwrap();
     assert_eq!(initial.spawns.len(), 24);
-    assert_eq!(initial.nodes.unwrap().len(), 24);
+    assert_eq!(initial.nodes.iter().count(), 24);
 }

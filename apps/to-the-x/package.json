@@ -1,0 +1,25 @@
+{
+  "name": "@apps/to-the-x",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@pixi/3d": "0.1.0",
+    "@solidjs/web": "2.0.4",
+    "class-variance-authority": "catalog:",
+    "mdast-util-from-markdown": "2.0.3",
+    "mermaid": "12.2.0",
+    "pixi.js": "^8.23.0",
+    "solid-js": "2.0.4",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@solidjs/testing-library": "1.0.0-rc.2",
+    "@solidjs/vite-plugin": "3.0.1",
+    "@types/mdast": "4.0.4",
+    "@unocss/vite": "catalog:",
+    "typescript": "catalog:",
+    "unocss": "catalog:",
+    "vite": "catalog:"
+  }
+}

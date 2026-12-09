@@ -59,6 +59,8 @@ export interface ProduceBufferFrame {
   readonly deltaTime: number
   readonly generation: number
   readonly time: number
+  /** Native playback cap in frames per second. Omitted, use the default geometry path. */
+  readonly maximumFrameRate?: number
   readonly renderGeometryOnly?: boolean
 }
 export interface InitializeBufferRequest {

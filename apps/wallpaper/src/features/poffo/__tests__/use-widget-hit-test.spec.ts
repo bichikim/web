@@ -8,13 +8,15 @@ import {createHitMaskReader} from '../../hit-test/create-hit-mask-reader'
 
 vi.mock('../../hit-test/create-hit-mask-reader', () => ({createHitMaskReader: vi.fn()}))
 vi.mock('@tauri-apps/api/core', () => ({invoke: vi.fn(), isTauri: vi.fn()}))
+const {listenToMask} = vi.hoisted(() => ({listenToMask: vi.fn()}))
+vi.mock('@tauri-apps/api/webview', () => ({getCurrentWebview: () => ({listen: listenToMask})}))
 afterEach(() => {
   cleanup()
   vi.mocked(createHitMaskReader).mockReset()
   vi.clearAllMocks()
   vi.restoreAllMocks()
 })
-const setup = (initialReady = true, capturesAlpha = false) => {
+const setup = (initialReady = true, capturesAlpha = false, nativeAlpha?: () => boolean) => {
   vi.mocked(isTauri).mockReturnValue(true)
   vi.mocked(invoke).mockResolvedValue(undefined)
   const canvas = document.createElement('canvas')
@@ -38,12 +40,58 @@ const setup = (initialReady = true, capturesAlpha = false) => {
       canvas: () => canvas,
       capturesAlpha: () => capturesAlpha,
       interactive,
+      ...(nativeAlpha === undefined ? {} : {nativeAlpha}),
       onError,
       ready,
     }),
   )
   return {context, hook, onError, setInteractive, setReady}
 }
+
+it('should keep Metal hit updates native after the startup sample', async () => {
+  listenToMask.mockResolvedValue(vi.fn())
+  const {hook, setReady} = setup(false, true, () => true)
+  const capture = hook.result.alphaCapture!
+  await Promise.resolve()
+  capture.onSample({data: new Uint8Array([0, 255]), height: 1, width: 2})
+  setReady(true)
+  await Promise.resolve()
+  const request = capture.requestSize()
+  expect(request).toEqual({
+    height: 1,
+    nativeMask: {generation: expect.any(Number), returnPixels: false},
+    width: 2,
+  })
+  expect(invoke).toHaveBeenLastCalledWith('set_widget_hit_region', {
+    region: {
+      interactive: false,
+      mask: {height: 1, runs: [[0, 1, 2]], width: 2},
+      nativeAlpha: request?.nativeMask?.generation,
+    },
+  })
+  expect(capture.requestSize()).toBeUndefined()
+})
+
+it('should resume WebKit mask updates when the current native capture fails', async () => {
+  listenToMask.mockResolvedValue(vi.fn())
+  const {hook, onError} = setup(true, true, () => true)
+  await Promise.resolve()
+  const capture = hook.result.alphaCapture!
+  const generation = capture.requestSize()?.nativeMask?.generation
+  expect(generation).toBeDefined()
+  const notify = listenToMask.mock.lastCall![1]
+  notify({payload: {generation: 0, message: 'closed surface'}})
+  expect(onError).not.toHaveBeenCalled()
+  notify({payload: {generation, message: 'readback failed'}})
+  await Promise.resolve()
+  expect(onError).toHaveBeenCalledWith(new Error('readback failed'))
+  expect(capture.requestSize()).toEqual({height: 1, width: 2})
+  capture.onSample({data: new Uint8Array([0, 255]), height: 1, width: 2})
+  await Promise.resolve()
+  expect(invoke).toHaveBeenLastCalledWith('set_widget_hit_region', {
+    region: {interactive: false, mask: {height: 1, runs: [[0, 1, 2]], width: 2}},
+  })
+})
 
 it('should publish completed GPU alpha only when the character is ready', async () => {
   const reader = {destroy: vi.fn(), invalidate: vi.fn(), sample: vi.fn()}

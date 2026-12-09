@@ -1,6 +1,6 @@
 //! Per-frame culling, clipping passes and GPU submission.
 
-use super::{Renderer, STRIDE, batch::DrawCommand, resources::target};
+use super::{Renderer, STRIDE, batch::DrawCommand};
 use crate::bounds::{crop_camera, mask_bounds};
 use crate::upload::UploadCache;
 use std::collections::HashSet;
@@ -24,6 +24,11 @@ pub(super) fn write_updates(
         ranges.iter().map(|range| range.len()).sum(),
         ranges.len() as u32,
     )
+}
+
+struct DrawTarget {
+    bounds: [u32; 4],
+    viewport_origin: [u32; 2],
 }
 
 #[derive(Clone, Copy)]
@@ -50,9 +55,13 @@ impl Renderer {
         mask: Option<usize>,
         inverted: bool,
         kind: DrawKind,
-        bounds: [u32; 4],
+        target: DrawTarget,
         uniforms: &mut Vec<u8>,
     ) -> DrawCommand {
+        let DrawTarget {
+            bounds,
+            viewport_origin,
+        } = target;
         let state = &self.display[part];
         let (multiply, screen) = match kind {
             DrawKind::Color => (
@@ -66,6 +75,17 @@ impl Renderer {
         let clip = mask
             .map(|index| self.masks[index].bounds)
             .unwrap_or([0, 0, 1, 1]);
+        let (tile_origin, inverse_atlas_size) = mask
+            .and_then(|index| {
+                self.mask_tile(index).map(|tile| {
+                    let atlas = self.mask_target(index);
+                    (
+                        tile.origin.map(|value| value as f32),
+                        [1.0 / atlas.width as f32, 1.0 / atlas.height as f32],
+                    )
+                })
+            })
+            .unwrap_or(([0.; 2], [0.; 2]));
         let values: [f32; 24] = [
             camera[0],
             camera[1],
@@ -78,18 +98,18 @@ impl Renderer {
             screen[0],
             screen[1],
             screen[2],
-            self.width as f32,
+            tile_origin[0],
             f32::from(mask.is_some()),
             f32::from(inverted),
-            0.,
-            self.height as f32,
+            inverse_atlas_size[0],
+            inverse_atlas_size[1],
             clip[0] as f32,
             clip[1] as f32,
             clip[2] as f32,
             clip[3] as f32,
-            bounds[0] as f32,
-            bounds[1] as f32,
-            0.,
+            bounds[0] as f32 - viewport_origin[0] as f32,
+            bounds[1] as f32 - viewport_origin[1] as f32,
+            tile_origin[1],
             0.,
         ];
         let slot = uniforms.len();
@@ -190,36 +210,22 @@ impl Renderer {
                 ]
             });
             let mut bounds = mask_bounds(points, self.camera, self.width, self.height);
-            if let Some(target) = &self.masks[*index].target {
-                bounds[2] = bounds[2].max(target.width);
-                bounds[3] = bounds[3].max(target.height);
-            }
+            let retained = self.masks[*index].bounds;
+            bounds[2] = bounds[2].max(retained[2]);
+            bounds[3] = bounds[3].max(retained[3]);
             let capacity =
                 |value: u32, limit: u32| value.div_ceil(64).saturating_mul(64).min(limit).max(1);
             bounds[2] = capacity(bounds[2], self.width);
             bounds[3] = capacity(bounds[3], self.height);
-            let mask = &mut self.masks[*index];
-            mask.bounds = bounds;
-            if mask
-                .target
-                .as_ref()
-                .is_none_or(|target| target.width != bounds[2] || target.height != bounds[3])
-            {
-                mask.target = Some(target(
-                    &self.device,
-                    &self.texture_layout,
-                    &self.sampler,
-                    bounds[2],
-                    bounds[3],
-                    1,
-                    self.samples,
-                ));
-            }
+            self.masks[*index].bounds = bounds;
         }
+        self.prepare_mask_targets(&order);
         let mut uniforms = std::mem::take(&mut self.uniform_data);
         uniforms.clear();
         let mut passes = vec![];
         for index in &order {
+            let bounds = self.masks[*index].bounds;
+            let viewport_origin = self.mask_tile(*index).map_or([0; 2], |tile| tile.origin);
             let jobs = self.masks[*index]
                 .sources
                 .iter()
@@ -230,7 +236,10 @@ impl Renderer {
                         s.mask,
                         s.inverted,
                         DrawKind::Mask,
-                        self.masks[*index].bounds,
+                        DrawTarget {
+                            bounds,
+                            viewport_origin,
+                        },
                         &mut uniforms,
                     )
                 })
@@ -255,7 +264,10 @@ impl Renderer {
                     self.parts[index].mask,
                     r[10] > 0.5,
                     DrawKind::Color,
-                    [0, 0, self.width, self.height],
+                    DrawTarget {
+                        bounds: [0, 0, self.width, self.height],
+                        viewport_origin: [0; 2],
+                    },
                     &mut uniforms,
                 )
             })
@@ -309,8 +321,38 @@ impl Renderer {
         }
         self.draws = 0;
         self.batches = 0;
-        self.mask_passes = order.len() as u32;
-        for planned in &passes {
+        let atlas_active = self.active_mask_atlas().is_some();
+        self.mask_passes = if let Some(atlas) = self.active_mask_atlas() {
+            let (mut batches, mut draws) = (0, 0);
+            for (depth, target) in atlas.targets.iter().enumerate() {
+                let mut pass =
+                    start_color_pass(&mut encoder, &target.view, target.multisampled.as_ref());
+                for planned in passes.iter().filter(|planned| {
+                    planned
+                        .mask
+                        .is_some_and(|index| self.masks[index].depth == depth)
+                }) {
+                    let index = planned.mask.unwrap();
+                    let [x, y] = self.mask_tile(index).unwrap().origin;
+                    let [_, _, width, height] = self.masks[index].bounds;
+                    pass.set_viewport(x as f32, y as f32, width as f32, height as f32, 0.0, 1.0);
+                    pass.set_scissor_rect(x, y, width, height);
+                    batches +=
+                        self.draw_batches(&mut pass, &planned.jobs, true, positions, culling);
+                    draws += planned.jobs.len() as u32;
+                }
+            }
+            let layers = atlas.targets.len() as u32;
+            self.batches += batches;
+            self.draws += draws;
+            layers
+        } else {
+            order.len() as u32
+        };
+        for planned in passes
+            .iter()
+            .filter(|pass| !atlas_active || pass.mask.is_none())
+        {
             // The final color pass resolves directly into the surface. Only masks need
             // separate resolved textures because later passes sample them.
             let (resolved, multisampled) = match planned.mask {
@@ -320,24 +362,7 @@ impl Renderer {
                 }
                 None => (color_view, self.multisampled_output.as_ref()),
             };
-            let attachments = [Some(wgpu::RenderPassColorAttachment {
-                view: multisampled.unwrap_or(resolved),
-                depth_slice: None,
-                resolve_target: multisampled.map(|_| resolved),
-                ops: wgpu::Operations {
-                    load: wgpu::LoadOp::Clear(wgpu::Color::TRANSPARENT),
-                    // Only the resolved image is sampled by later passes.
-                    store: if multisampled.is_some() {
-                        wgpu::StoreOp::Discard
-                    } else {
-                        wgpu::StoreOp::Store
-                    },
-                },
-            })];
-            let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
-                color_attachments: &attachments,
-                ..Default::default()
-            });
+            let mut pass = start_color_pass(&mut encoder, resolved, multisampled);
             let batches = self.draw_batches(
                 &mut pass,
                 &planned.jobs,
@@ -378,4 +403,29 @@ impl Renderer {
         frame.present();
         Ok(())
     }
+}
+
+fn start_color_pass<'a>(
+    encoder: &'a mut wgpu::CommandEncoder,
+    resolved: &wgpu::TextureView,
+    multisampled: Option<&wgpu::TextureView>,
+) -> wgpu::RenderPass<'a> {
+    let attachments = [Some(wgpu::RenderPassColorAttachment {
+        view: multisampled.unwrap_or(resolved),
+        depth_slice: None,
+        resolve_target: multisampled.map(|_| resolved),
+        ops: wgpu::Operations {
+            load: wgpu::LoadOp::Clear(wgpu::Color::TRANSPARENT),
+            // Only the resolved image is sampled by later passes.
+            store: if multisampled.is_some() {
+                wgpu::StoreOp::Discard
+            } else {
+                wgpu::StoreOp::Store
+            },
+        },
+    })];
+    encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
+        color_attachments: &attachments,
+        ..Default::default()
+    })
 }

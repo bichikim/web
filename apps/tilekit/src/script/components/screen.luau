@@ -21,7 +21,22 @@ local function text(value, limit, name)
     return value
 end
 
-return function(host, api, properties, owner, invoke, enqueue)
+local function next_button(actions, index, delta)
+    for _ = 1, #actions do
+        index = (index - 1 + delta) % #actions + 1
+        if actions[index].enabled then return index end
+    end
+    return 0
+end
+
+local function selected_button(screen, body)
+    local index = screen.selected()
+    if index > #body.actions then index = #body.actions end
+    if body.actions[index] and body.actions[index].enabled then return index end
+    return next_button(body.actions, 0, 1)
+end
+
+return function(host, api, properties, owner, invoke, enqueue, render_ui, ui_callback)
     local screens = {}
     local watched = {}
     local next_id, open_order = 0, 0
@@ -36,7 +51,7 @@ return function(host, api, properties, owner, invoke, enqueue)
         local on_close = properties.callback(options.on_close, "Screen의 on_close")
         next_id += 1
         local selected, select = api.create_signal(1)
-        local screen = {id = next_id, scope = scope, on_select = on_select, on_cancel = on_cancel,
+        local screen = {id = next_id, scope = scope, selected = selected, on_select = on_select, on_cancel = on_cancel,
             on_open = on_open, on_close = on_close, opened = false}
         screen.is_open = api.create_memo(function()
             local value = props.open
@@ -44,7 +59,7 @@ return function(host, api, properties, owner, invoke, enqueue)
             if kind(open) ~= "boolean" then fail("Screen의 open은 불리언이어야 합니다.", 0) end
             return open
         end)
-        screen.view = api.create_memo(function()
+        screen.body = api.create_memo(function()
             if not screen.is_open() then return nil end
             local choices = read(props.choices)
             if choices == nil then choices = {} end
@@ -55,9 +70,12 @@ return function(host, api, properties, owner, invoke, enqueue)
             if #choices > 0 and not properties.handler(options.on_select, "Screen의 on_select") then
                 fail("Screen의 선택지에는 on_select가 필요합니다.", 0)
             end
-            for _, label in choices do
+            local actions = {}
+            for index, label in choices do
+                actions[index] = {enabled = true}
                 if text(label, 128, "선택지") == "" then fail("Screen의 선택지 이름을 지정하세요.", 0) end
             end
+            local content = render_ui(props.children, actions)
             local title = text(read(props.title), 128, "제목")
             if title == "" then fail("Screen에 제목을 지정하세요.", 0) end
             local message = read(props.text)
@@ -67,11 +85,9 @@ return function(host, api, properties, owner, invoke, enqueue)
                 cancel = text(if cancel == nil then "닫기" else cancel, 128, "닫기 버튼")
                 if cancel == "" then fail("Screen의 닫기 버튼 이름을 지정하세요.", 0) end
             end
-            local index = selected()
             return {
                 id = screen.id, title = title, text = text(if message == nil then "" else message, 1024, "본문"),
-                choices = choices, selected = if index <= #choices then index else #choices,
-                cancel = cancel,
+                choices = choices, cancel = cancel, content = content, actions = actions,
             }
         end)
         screen.select = select
@@ -161,24 +177,31 @@ return function(host, api, properties, owner, invoke, enqueue)
 
     local function choose(index)
         if not active then return end
-        local view = active.view()
-        if view and view.choices[index] then
+        local view = active.body()
+        local action = view and view.actions[index]
+        if action and action.enabled then
             active.select(index)
-            invoke(active.scope, active.on_select, index)
+            if action.node then
+                local callback = ui_callback(action.node)
+                if callback then invoke(active.scope, callback) end
+            else
+                invoke(active.scope, active.on_select, index)
+            end
         end
     end
 
     local function dispatch(action)
         if not active then return false end
-        local view = active.view()
+        local view = active.body()
+        local selected = if view then selected_button(active, view) else 0
         if action == "cancel" and view and view.cancel then
             invoke(active.scope, active.on_cancel)
-        elseif view and #view.choices > 0 then
+        elseif view and selected > 0 then
             if action == "interact" then
-                choose(view.selected)
-            elseif action == "up" or action == "down" then
-                local delta = if action == "up" then -1 else 1
-                active.select((view.selected - 1 + delta) % #view.choices + 1)
+                choose(selected)
+            elseif action == "up" or action == "down" or (#view.content > 0 and (action == "left" or action == "right")) then
+                local delta = if action == "up" or action == "left" then -1 else 1
+                active.select(next_button(view.actions, selected, delta))
             end
         end
         return true
@@ -187,6 +210,9 @@ return function(host, api, properties, owner, invoke, enqueue)
     return {
         focus = focus, choose = choose, dispatch = dispatch,
         collect_events = collect_events,
-        view = function() return if active then active.view() else nil end,
+        view = function()
+            local body = if active then active.body() else nil
+            return body, if body then selected_button(active, body) else 0
+        end,
     }
 end

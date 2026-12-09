@@ -80,6 +80,50 @@ describe('SFileTree streaming', () => {
     cleanup()
     vi.unstubAllGlobals()
   })
+  it('should expand a folder immediately and replace its skeleton with its files', async () => {
+    const {port, stream} = setup()
+    const initial = stream()
+    render(() => <SFileTree port={port} session={session} visible />)
+    const root = await initial
+    root.send(rootBatch)
+    root.finish()
+    const folder = await screen.findByRole('treeitem', {name: 'src'})
+    const expansion = stream()
+    folder.focus()
+    fireEvent.keyDown(folder, {key: 'ArrowRight'})
+    expect(folder).toHaveAttribute('aria-expanded', 'true')
+    expect(folder).toHaveAttribute('aria-busy', 'true')
+    expect(screen.getByText('불러오는 중…')).toHaveClass('sr-only')
+    fireEvent.keyDown(folder, {key: 'ArrowDown'})
+    expect(folder).toHaveFocus()
+
+    const expanded = await expansion
+    expanded.send(sourceBatch)
+    expanded.finish()
+    await screen.findByRole('treeitem', {name: 'main.ts'})
+    expect(screen.queryByRole('status')).toBeNull()
+    expect(folder).not.toHaveAttribute('aria-busy')
+    expect(folder).toHaveFocus()
+  })
+
+  it('should show an empty folder only after its listing is complete', async () => {
+    const {port, stream} = setup()
+    const initial = stream()
+    render(() => <SFileTree port={port} session={session} visible />)
+    const root = await initial
+    root.send(rootBatch)
+    root.finish()
+    const folder = await screen.findByRole('treeitem', {name: 'src'})
+    const expansion = stream()
+    fireEvent.click(folder)
+    expect(screen.getByRole('status')).toHaveTextContent('불러오는 중…')
+    const expanded = await expansion
+    expanded.send({...sourceBatch, files: []})
+    expanded.finish()
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('빈 폴더'))
+    fireEvent.click(folder)
+    expect(screen.queryByRole('status')).toBeNull()
+  })
   it('should retain unchanged branches when the server sends only the changed directory', async () => {
     const {port, stream} = setup()
     const [revision, setRevision] = createSignal(0)
@@ -220,6 +264,109 @@ describe('SFileTree streaming', () => {
     expect(screen.queryByRole('treeitem', {name: 'src'})).toBeNull()
     await waitFor(() => expect(first.cancelled).toHaveBeenCalledOnce())
   })
+
+  it('should only send the latest folder scope after a pending tree request', async () => {
+    const {port, stream} = setup()
+    render(() => <SFileTree port={port} session={session} visible />)
+    const root = await stream()
+    const folders = {...rootBatch, directories: ['docs', 'notes', 'src']}
+    root.send(folders)
+    root.finish()
+    const source = await screen.findByRole('treeitem', {name: 'src'})
+    await waitFor(() => expect(screen.getByRole('tree')).toHaveAttribute('aria-busy', 'false'))
+
+    const started = Promise.withResolvers<Awaited<ReturnType<ViewerPort['call']>>>()
+    vi.mocked(port.call).mockClear().mockReturnValueOnce(started.promise)
+    try {
+      fireEvent.click(source)
+      fireEvent.click(screen.getByRole('treeitem', {name: 'docs'}))
+      fireEvent.click(screen.getByRole('treeitem', {name: 'notes'}))
+      expect(port.call).toHaveBeenCalledExactlyOnceWith('code.tree', {
+        directories: ['', 'src'],
+        session: 'first',
+        stream: true,
+      })
+    } finally {
+      started.resolve({
+        content: [],
+        structuredContent: {url: 'http://127.0.0.1:4321/scan/replaced'},
+      })
+    }
+
+    const current = await stream()
+    expect(port.call).toHaveBeenCalledTimes(2)
+    expect(port.call).toHaveBeenLastCalledWith('code.tree', {
+      directories: ['', 'docs', 'notes', 'src'],
+      session: 'first',
+      stream: true,
+    })
+    current.send(folders)
+    current.send({
+      ...sourceBatch,
+      directory: 'notes',
+      files: [{openable: true, path: 'notes/new.ts'}],
+    })
+    current.finish()
+    await screen.findByRole('treeitem', {name: 'new.ts'})
+  })
+
+  it('should discard the queued scope when a different session opens', async () => {
+    const {port, stream} = setup()
+    const [current, setCurrent] = createSignal(session)
+    const [revision, setRevision] = createSignal(0)
+    const started = Promise.withResolvers<Awaited<ReturnType<ViewerPort['call']>>>()
+    vi.mocked(port.call).mockReturnValueOnce(started.promise)
+    render(() => <SFileTree port={port} session={current()} revision={revision()} visible />)
+    try {
+      setRevision(1)
+      expect(port.call).toHaveBeenCalledOnce()
+      setCurrent({session: 'second', workspace: '/other'})
+      expect(port.call).toHaveBeenLastCalledWith('code.tree', {
+        directories: [''],
+        session: 'second',
+        stream: true,
+      })
+    } finally {
+      started.resolve({content: [], structuredContent: {url: 'http://127.0.0.1:4321/scan/old'}})
+    }
+    const replacement = await stream()
+    replacement.send({...rootBatch, files: [{openable: true, path: 'current.ts'}]})
+    replacement.finish()
+    await screen.findByRole('treeitem', {name: 'current.ts'})
+    expect(port.call).toHaveBeenCalledTimes(2)
+  })
+
+  it('should restart observation after the previous stop request finishes', async () => {
+    const {port, stream} = setup()
+    const [visible, setVisible] = createSignal(true)
+    render(() => <SFileTree port={port} session={session} visible={visible()} />)
+    const initial = await stream()
+    initial.send(rootBatch)
+    initial.finish()
+    await screen.findByRole('treeitem', {name: 'src'})
+    await waitFor(() => expect(screen.getByRole('tree')).toHaveAttribute('aria-busy', 'false'))
+
+    const stopped = Promise.withResolvers<Awaited<ReturnType<ViewerPort['call']>>>()
+    vi.mocked(port.call).mockClear().mockReturnValueOnce(stopped.promise)
+    try {
+      setVisible(false)
+      expect(port.call).toHaveBeenLastCalledWith('code.tree', {
+        directories: [],
+        session: 'first',
+        stream: true,
+      })
+      setVisible(true)
+      expect(port.call).toHaveBeenCalledOnce()
+    } finally {
+      stopped.resolve({content: []})
+    }
+
+    const resumed = await stream()
+    resumed.send({...rootBatch, files: [{openable: true, path: 'restored.ts'}]})
+    resumed.finish()
+    await screen.findByRole('treeitem', {name: 'restored.ts'})
+  })
+
   it('should remove deleted cached descendants after their visible parent refreshes', async () => {
     const {port, stream} = setup()
     const initial = stream()

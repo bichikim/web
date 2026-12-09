@@ -237,3 +237,22 @@ it('should replace the checking notice with an auth error and recover after auth
   expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   expect(listCalendarConnections).toHaveBeenCalledTimes(1)
 })
+
+it('should replace the visible connections when the Toss session changes', async () => {
+  const [session, setSession] = createSignal({kind: 'authenticated', provider: 'toss'} as const)
+  const nextConnections =
+    Promise.withResolvers<Awaited<ReturnType<typeof listCalendarConnections>>>()
+  vi.mocked(useAuth).mockReturnValue({session, state: session})
+  render(() => <CalendarConnections />)
+  expect(await screen.findByText('person@example.com')).toBeVisible()
+
+  vi.mocked(listCalendarConnections).mockReturnValueOnce(nextConnections.promise)
+  setSession({kind: 'authenticated', provider: 'toss'})
+
+  expect(screen.queryByText('person@example.com')).not.toBeInTheDocument()
+  expect(listCalendarConnections).toHaveBeenCalledTimes(2)
+  nextConnections.resolve([
+    {accountLabel: 'second-calendar@example.com', id: 'connection-2', provider: 'google'},
+  ])
+  expect(await screen.findByText('second-calendar@example.com')).toBeVisible()
+})

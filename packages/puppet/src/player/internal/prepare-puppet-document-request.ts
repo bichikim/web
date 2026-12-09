@@ -11,6 +11,7 @@ interface PreparePuppetDocumentValueRequest {
 }
 
 interface PreparePuppetDocumentBlobRequest {
+  readonly binaryTextures?: true
   readonly limits?: PoffoDecodeLimits | undefined
   readonly source: Blob
   readonly type: 'blob'

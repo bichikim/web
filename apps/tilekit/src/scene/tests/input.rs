@@ -52,7 +52,15 @@ fn check_pose(world: &World, camera: Entity, expected: f32) {
 
 #[test]
 fn native_keys_walk_on_committed_cells_and_camera_follows_the_interpolated_step() {
-    let mut script = GameScript::new(include_str!("../../../assets/explore.luau").into()).unwrap();
+    let mut script = GameScript::with_modules(
+        include_str!("../../../assets/explore.luau").into(),
+        "explore.luau",
+        vec![(
+            "common/controls.luau".into(),
+            include_str!("../../../assets/common/controls.luau").into(),
+        )],
+    )
+    .unwrap();
     script.enable_frame_metrics();
     let mut initial = script.start_layout().unwrap();
     initial.scenes = script.scene_snapshot().scenes;
@@ -152,4 +160,39 @@ fn queued_actions_use_the_active_callback_after_the_previous_scope_unmounts() {
     script.dispatch_next_action().unwrap();
     script.flush_frame().unwrap();
     assert_eq!(script.example_preview(), "leftinteract");
+}
+
+#[test]
+fn unmounting_the_input_handler_releases_its_held_action() {
+    let mut script = GameScript::new(
+        r#"return function()
+            local repeats = 0
+            local Controls = engine.component(function()
+                engine.on_input(function(event)
+                    if event.kind == "key" and event.pressed then engine.input.hold_action("aim") end
+                end)
+                return {}
+            end)
+            local unmount = engine.mount(Controls())
+            engine.on_action(function(action)
+                if action == "aim" then repeats += 1 else unmount() end
+            end)
+            return nil, function() return "반복 " .. repeats end
+        end"#
+            .into(),
+    )
+    .unwrap();
+    script.enable_frame_metrics();
+    script.start_layout().unwrap();
+    script.set_input_key("KeyJ".into(), true);
+    script.dispatch_next_action().unwrap();
+    script.flush_frame().unwrap();
+    assert_eq!(script.example_preview(), "반복 1");
+
+    script.queue_action(crate::Action::Cancel);
+    script.dispatch_next_action().unwrap();
+    script.flush_frame().unwrap();
+    script.dispatch_next_action().unwrap();
+    script.flush_frame().unwrap();
+    assert_eq!(script.example_preview(), "반복 1");
 }

@@ -95,16 +95,20 @@ test.each([png, webp])(
   },
 )
 
-test('should bound unique decoded textures when reading a native model', async () => {
-  const {serializePoffoDocument} = await import('../serialize-poffo-document')
-  const shared = await serializePoffoDocument(textureDocument(png))
-  const separate = await serializePoffoDocument(textureDocument(png, webp))
-  expect(await parseDocumentBlob({limits: textureLimits, source: shared})).toMatchObject({ok: true})
-  expect(await parseDocumentBlob({limits: textureLimits, source: separate})).toEqual({
-    error: {code: 'invalid-texture'},
-    ok: false,
-  })
-})
+test.each([false, true])(
+  'should bound unique decoded native textures with binaryTextures=%s',
+  async (binaryTextures) => {
+    const {serializePoffoDocument} = await import('../serialize-poffo-document')
+    const shared = await serializePoffoDocument(textureDocument(png))
+    const separate = await serializePoffoDocument(textureDocument(png, webp))
+    const options = {binaryTextures, limits: textureLimits}
+    expect(await parseDocumentBlob({...options, source: shared})).toMatchObject({ok: true})
+    expect(await parseDocumentBlob({...options, source: separate})).toEqual({
+      error: {code: 'invalid-texture'},
+      ok: false,
+    })
+  },
+)
 
 test('should require an embedded texture with readable dimensions when pixels are limited', async () => {
   const document = textureDocument('https://assets.example/character.png')

@@ -50,6 +50,8 @@ const localBackground = (
   resolveAsset: (id: string) => string,
 ): WallpaperContent => {
   switch (background.mode) {
+    case 'none':
+      return background
     case 'album':
       return {...background, mediaIds: background.mediaIds.map(resolveAsset)}
     case 'puppet':

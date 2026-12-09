@@ -728,6 +728,12 @@ return function(host, props, core)
     end
 
     return {
+        unmount_scene = function(scene)
+            for _, root in roots do
+                if root.scope.active and root.scene == scene then cleanup(root.scope) end
+            end
+            core.request_sync()
+        end,
         physics_block = function(model, options, children) return declare_block(model, options, children, true) end,
         sync = sync,
         status = status,

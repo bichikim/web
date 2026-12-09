@@ -1,0 +1,1 @@
+ALTER TABLE "historical_moments" ALTER COLUMN "generation_model" SET DATA TYPE text;

@@ -49,6 +49,7 @@ describe('PMusicPlayer control paths', () => {
     const activate = vi.fn()
     const soundEffects: SoundEffectsController = {
       activate,
+      activatePlayback: vi.fn(),
       effects: () => [],
       getPlayback: () => undefined,
       isStopped: () => false,
@@ -73,6 +74,7 @@ describe('PMusicPlayer control paths', () => {
     const activate = vi.fn()
     const soundEffects: SoundEffectsController = {
       activate,
+      activatePlayback: vi.fn(),
       effects: () => [],
       getPlayback: () => undefined,
       isStopped: () => true,

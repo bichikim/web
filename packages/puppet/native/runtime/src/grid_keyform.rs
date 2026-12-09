@@ -3,7 +3,10 @@ use poffo_format::document::{
     KeyToleranceUnit, KeyformSampling, NumberPrecision, Parameter, ParameterBinding,
 };
 
-use crate::keyform::{Segment, locate_one};
+use crate::{
+    geometry::Vec2,
+    keyform::{Segment, locate_one},
+};
 use std::collections::HashMap;
 
 /// `keyTolerance` when a sampling policy omits it.
@@ -51,6 +54,22 @@ impl GridCoordinates<'_> {
         let get = |i: usize| self.channels[i].get(axis).copied().unwrap_or(fallback);
         let origin = get(0);
         (0..self.count).fold(origin, |sum, i| sum + (get(i) - origin) * self.weights[i])
+    }
+
+    #[inline]
+    pub(crate) fn point(&self, index: usize, fallback: Vec2) -> Vec2 {
+        if self.count == 0 {
+            return fallback;
+        }
+        // Posed deformer keyforms have the same complete point pairs as their rest shape.
+        let get = |channel: &[f64]| Vec2::from(channel.as_chunks::<2>().0[index]);
+        let origin = get(self.channels[0]);
+        self.channels[..self.count]
+            .iter()
+            .zip(&self.weights)
+            .fold(origin, |sum, (channel, &weight)| {
+                sum + (get(channel) - origin) * weight
+            })
     }
 }
 

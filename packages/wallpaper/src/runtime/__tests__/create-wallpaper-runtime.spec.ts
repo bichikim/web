@@ -83,6 +83,23 @@ it('should close removed and disconnected wallpapers and release owned windows o
   expect(surfaces.open).toHaveBeenCalledTimes(2)
 })
 
+it('should close only the disabled monitor and reopen it when a background is selected', async () => {
+  const runtime = createWallpaperRuntime(surfaces)
+  const first = website('https://example.com')
+  const second = {...first, monitorId: 'second'}
+  const connectedIds = ['first', 'second']
+  const disabled = {...first, content: {mode: 'none' as const}}
+  await runtime.synchronize({connectedIds, settings: [first, second]})
+  await runtime.synchronize({connectedIds, settings: [disabled, second]})
+  await runtime.synchronize({connectedIds, settings: [disabled, second]})
+  expect(surfaces.close).toHaveBeenCalledExactlyOnceWith('first', 'surface-first')
+  expect(surfaces.open).toHaveBeenCalledTimes(2)
+
+  await runtime.synchronize({connectedIds, settings: [first, second]})
+  expect(surfaces.open).toHaveBeenCalledTimes(3)
+  expect(surfaces.navigate).toHaveBeenLastCalledWith('surface-first', 'https://example.com')
+})
+
 it('should retry failed native navigation on the next synchronization', async () => {
   const runtime = createWallpaperRuntime(surfaces)
   vi.mocked(surfaces.navigate).mockRejectedValueOnce(new Error('navigation failed'))

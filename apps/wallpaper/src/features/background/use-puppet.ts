@@ -56,7 +56,14 @@ const selectBrowserPresentation = (
     !nativeFailed &&
     !retrying &&
     typeof canvas.transferControlToOffscreen === 'function'
-  return {gpuPresentation: direct ? 'worker-canvas' : 'animation-frame', renderer: 'wgpu'}
+  return {
+    // Avoid round-tripping deformed meshes through the WebKit GPU process at widget cadence.
+    ...(nativeSurface === true && navigator.platform.startsWith('Mac')
+      ? {geometryEvaluation: 'cpu'}
+      : {}),
+    gpuPresentation: direct ? 'worker-canvas' : 'animation-frame',
+    renderer: 'wgpu',
+  }
 }
 
 const useAgentInputs = (inputs: PlayerInputs, props: UsePuppetProps) => {
@@ -91,6 +98,8 @@ export const usePuppet = (props: UsePuppetProps): PuppetControls => {
   return usePoffoPlayer({
     ...props,
     connectAdditionalInputs: (inputs) => useAgentInputs(inputs, props),
+    desktopWidget: props.nativeSurface === true && isTauri(),
+    ...(props.nativeSurface === true ? {maximumFrameRate: 30} : {}),
     openNativePlayer: (options, signal) => openNativePlayer(options, props.nativeSurface, signal),
     selectBrowserPresentation: (context) => selectBrowserPresentation(context, props.nativeSurface),
     subscribeLipSync,

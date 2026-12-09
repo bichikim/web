@@ -234,7 +234,7 @@ fn a_gate_push_updates_the_grid_mover_and_follow_camera_before_the_next_input() 
     let pushed = dispatch(&mut script, Action::Interact);
     assert_eq!(pushed.moves.len(), 1);
     assert_eq!(pushed.moves[0].world_cell.x, 0);
-    assert_eq!(pushed.nodes.unwrap()[0].position.x, 0.5);
+    assert_eq!(pushed.nodes.iter().next().unwrap().position.x, 0.5);
     assert_eq!(script.example_preview(), "0/0/0/1");
     dispatch(&mut script, Action::Right);
     assert_eq!(script.example_preview(), "0/0/0/1");

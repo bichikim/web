@@ -2,34 +2,24 @@ import {createMemo, createSignal, For, type JSX, Show} from 'solid-js'
 import {THEME_NAME_LIMIT} from '@winter-love/wallpaper/theme'
 import type {WallpaperContent} from '@winter-love/wallpaper/settings/model'
 import {createWallpaperContent} from '@winter-love/wallpaper/settings/create-wallpaper-content'
+import {hasWallpaperContent} from '@winter-love/wallpaper/runtime/create-wallpaper-runtime'
 import type {WallpaperLibraryController} from '../features/library'
 import {text as uiText} from '../features/localization'
 import type {WallpaperController} from '../features/settings'
 import type {ThemesController} from '../features/themes'
-import {backgroundModeLabel} from '../features/themes/background-mode-label'
+import {backgroundModeLabel} from '../features/settings/background-mode-label'
 import {findThemeWidgetMonitor} from '../features/themes/placement'
 import {SThemeBackgroundFields} from './SThemeBackgroundFields'
 import {SThemeWidgetChoices} from './SThemeWidgetChoices'
 
 type BackgroundMode = WallpaperContent['mode']
-const MODES = ['website', 'album', 'puppet'] as const
+const MODES = ['website', 'album', 'puppet', 'none'] as const
 
 interface SThemeExportProps {
   readonly controller: WallpaperController
   readonly library: WallpaperLibraryController
   readonly monitorId: string
   readonly themes: ThemesController
-}
-
-const backgroundReady = (content: WallpaperContent) => {
-  switch (content.mode) {
-    case 'website':
-      return content.url !== null
-    case 'album':
-      return content.mediaIds.length > 0
-    case 'puppet':
-      return content.assetId !== null
-  }
 }
 
 export const SThemeExport = (props: SThemeExportProps) => {
@@ -82,11 +72,15 @@ export const SThemeExport = (props: SThemeExportProps) => {
         .filter((option) => !ids.includes(option.id))
         .map((option) => option.id),
     )
+  const backgroundReady = () => {
+    const content = background()
+    return content.mode === 'none' || hasWallpaperContent(content)
+  }
   const canSave = () =>
     !props.themes.busy() &&
     props.library.ready() &&
     name().trim() !== '' &&
-    (withBackground() ? backgroundReady(background()) : widgetIds().length > 0)
+    (withBackground() ? backgroundReady() : widgetIds().length > 0)
 
   const changeMode = (value: string) => {
     const mode = MODES.find((option) => option === value)

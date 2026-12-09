@@ -19,6 +19,7 @@ interface EntryEditingOptions {
 
 export const useEntryEditing = (options: EntryEditingOptions) => {
   const [entry, setEntry] = createSignal<PictureDiaryEntry>()
+  const drafts = new Map<string, PictureDiaryEntry>()
   let isDisposed = false
 
   onCleanup(() => {
@@ -35,6 +36,7 @@ export const useEntryEditing = (options: EntryEditingOptions) => {
       }
       options.onSaved(updated)
       if (!isDisposed) {
+        drafts.delete(draft.id)
         setEntry(undefined)
       }
     },
@@ -44,13 +46,18 @@ export const useEntryEditing = (options: EntryEditingOptions) => {
     persistence.state().status === 'error' ? m.picture_diary_save_failed() : undefined
 
   const update = (change: Partial<PictureDiaryEntry>) => {
-    if (!saving()) {
-      setEntry((current) => current && {...current, ...change})
+    const current = entry()
+    if (current !== undefined && !saving()) {
+      const draft = {...current, ...change}
+      drafts.set(draft.id, draft)
+      setEntry(draft)
       persistence.reset()
     }
   }
   const close = () => {
-    if (!saving()) {
+    const current = entry()
+    if (current !== undefined && !saving()) {
+      drafts.delete(current.id)
       setEntry(undefined)
       persistence.reset()
     }
@@ -89,7 +96,7 @@ export const useEntryEditing = (options: EntryEditingOptions) => {
   }
   const open = (value: PictureDiaryEntry) => {
     if (!saving()) {
-      setEntry(value)
+      setEntry(drafts.get(value.id) ?? value)
       persistence.reset()
     }
   }
