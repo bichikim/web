@@ -12,6 +12,7 @@ export const SAdminLogin = (props: SAdminLoginProps) => {
   const [otp, setOtp] = createSignal('')
   const [sent, setSent] = createSignal(false)
   const [notice, setNotice] = createSignal<string | null>(null)
+  const requestingCode = () => !sent() && props.busy
   const requestCode = async () => {
     const result = await props.onRequestCode(email())
     if (result === null) {
@@ -84,9 +85,29 @@ export const SAdminLogin = (props: SAdminLoginProps) => {
             />
           </label>
         </Show>
-        <button class="admin-primary" type="submit" disabled={props.busy}>
-          {sent() ? '로그인' : '인증 코드 받기'}
+        <button
+          class="admin-primary"
+          type="submit"
+          aria-busy={requestingCode() ? 'true' : undefined}
+          disabled={props.busy}
+        >
+          <span class="relative inline-block">
+            {sent() ? '로그인' : '인증 코드 받기'}
+            <Show when={requestingCode()}>
+              <span
+                aria-hidden="true"
+                class="absolute inset-y-0 left-full my-auto ml-2 box-border size-4 animate-spin
+                  rounded-full border-2 border-solid border-current border-r-transparent
+                  motion-reduce:animate-none"
+              />
+            </Show>
+          </span>
         </button>
+        <Show when={!sent()}>
+          <span role="status" class="sr-only">
+            {requestingCode() ? '인증 코드 요청 중…' : ''}
+          </span>
+        </Show>
         <Show when={sent()}>
           <div class="grid grid-cols-2 gap-2">
             <button

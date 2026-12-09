@@ -7,6 +7,7 @@ const baseModel = {model: 'gpt-6-luna', provider: 'openai'} as const
 test('accepts a previously delivered code after a duplicate delivery request', async ({page}) => {
   let signedIn = false
   let codeRequests = 0
+  const releaseFirstRequest = Promise.withResolvers<void>()
   await page.route('**/api/v1/admin/model', (route) =>
     signedIn
       ? route.fulfill({
@@ -19,8 +20,11 @@ test('accepts a previously delivered code after a duplicate delivery request', a
         })
       : route.fulfill({json: {error: 'login'}, status: 401}),
   )
-  await page.route('**/api/v1/auth/code', (route) => {
+  await page.route('**/api/v1/auth/code', async (route) => {
     codeRequests += 1
+    if (codeRequests === 1) {
+      await releaseFirstRequest.promise
+    }
     return route.fulfill({
       headers: {'Retry-After': codeRequests === 1 ? '35' : '600'},
       json: codeRequests === 1 ? {error: 'limit', reason: 'recent_code'} : {error: 'limit'},
@@ -35,7 +39,21 @@ test('accepts a previously delivered code after a duplicate delivery request', a
 
   await page.goto('/admin')
   await page.getByLabel('관리자 이메일').fill('admin@example.test')
-  await page.getByRole('button', {name: '인증 코드 받기'}).click()
+  const request = page.getByRole('button', {name: '인증 코드 받기'})
+  const label = request.getByText('인증 코드 받기', {exact: true})
+  const previous = await label.boundingBox()
+  await request.click()
+  try {
+    await expect(request).toBeDisabled()
+    await expect(request).toHaveAttribute('aria-busy', 'true')
+    await expect(request.locator('[aria-hidden="true"]')).toBeVisible()
+    await expect(page.getByRole('status')).toHaveText('인증 코드 요청 중…')
+    expect(await label.boundingBox()).toEqual(previous)
+    await request.evaluate((button) => (button as HTMLButtonElement).click())
+    await expect.poll(() => codeRequests).toBe(1)
+  } finally {
+    releaseFirstRequest.resolve()
+  }
   await expect(page.getByRole('status')).toContainText('받은 인증 코드를 입력해 주세요')
   await expect(page.getByRole('status')).toContainText('35초 후')
   await expect(page.getByRole('alert')).toHaveCount(0)
