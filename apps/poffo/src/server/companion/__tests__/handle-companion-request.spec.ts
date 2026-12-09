@@ -390,7 +390,8 @@ test.each([
 )
 
 test('should give the model emotion descriptions and return neutral and validated segments', async () => {
-  const {send, upstream} = setup()
+  const {env, send, upstream} = setup()
+  env.COMPANION_OPENAI_MODEL = undefined
   const emotions = [
     {
       description: '좋은 소식이나 성취가 기쁜 상황',
@@ -426,12 +427,29 @@ test('should give the model emotion descriptions and return neutral and validate
     segments: [segments[0], segments[1], {...segments[2], emotion: null}],
     text: '잘됐어요! 결과를 저장했습니다. 내일 다시 볼 수 있어요.',
   })
-  const prompt = JSON.parse(String(upstream.mock.calls[1]?.[1]?.body)).input
+  const requestBody = JSON.parse(String(upstream.mock.calls[1]?.[1]?.body))
+  const prompt = requestBody.input
   expect(prompt[0]).toMatchObject({
     content: expect.stringContaining(emotions[0]?.description),
     role: 'system',
   })
   expect(prompt[1]).toEqual(messages[0])
+  expect(requestBody.text.format).toMatchObject({
+    name: 'poffo_narration',
+    schema: {
+      properties: {
+        segments: {
+          items: {
+            properties: {emotion: {enum: ['joy', null]}},
+            required: ['text', 'emotion'],
+          },
+        },
+      },
+      required: ['segments'],
+    },
+    strict: true,
+    type: 'json_schema',
+  })
   expect(upstream).toHaveBeenCalledTimes(2)
 })
 

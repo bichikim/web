@@ -4,6 +4,7 @@ import type {CompanionModel} from '../../companion/model-settings.js'
 import {
   type EmotionOption,
   type NarratedReply,
+  narrationFormat,
   readNarratedReply,
 } from '../../companion/narrated-reply.js'
 import {HTTP, readJson} from './http.js'
@@ -125,8 +126,9 @@ const routerModeration = z.object({
 const selectProvider = (
   {provider, model}: CompanionModel,
   messages: ReadonlyArray<Message>,
-  maximumTokens: number,
+  emotions: readonly EmotionOption[],
 ) => {
+  const maximumTokens = emotions.length > 0 ? NARRATED_OUTPUT_TOKENS : MAXIMUM_OUTPUT_TOKENS
   switch (provider) {
     case 'openai': {
       return {
@@ -137,6 +139,9 @@ const selectProvider = (
           model,
           ...(model === DEFAULT_OPENAI_MODEL ? {reasoning: {effort: 'none'}} : {}),
           store: false,
+          ...(model === DEFAULT_OPENAI_MODEL && emotions.length > 0
+            ? {text: {format: narrationFormat(emotions)}}
+            : {}),
         },
         url: 'https://api.openai.com/v1/responses',
       }
@@ -184,11 +189,7 @@ export const generateReply = async (
   if (!key) {
     return {ok: false, reason: 'missing-provider-key'}
   }
-  const provider = selectProvider(
-    selection,
-    messages,
-    emotions.length > 0 ? NARRATED_OUTPUT_TOKENS : MAXIMUM_OUTPUT_TOKENS,
-  )
+  const provider = selectProvider(selection, messages, emotions)
   const response = await fetch(provider.url, {
     body: JSON.stringify(provider.body),
     headers: {Authorization: `Bearer ${key}`, 'Content-Type': 'application/json'},
