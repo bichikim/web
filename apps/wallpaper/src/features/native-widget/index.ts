@@ -28,6 +28,52 @@ const loadTexture = async (source: string | Blob): Promise<Uint8Array<ArrayBuffe
 
 const connect = (id: string, kind: NativePlayerSurfaceKind): NativePlayerSurface => {
   const coordinates = createCoordinateReceiver()
+  let pendingPlayback: ReturnType<NativePlayerSurface['playback']> | undefined
+  const requestPlayback: NativePlayerSurface['playback'] = async (message, target) => {
+    const section = message.kind === 'initialize-section' ? message : undefined
+    if (section !== undefined || message.kind === 'initialize') {
+      coordinates.clear()
+    }
+    const request =
+      message.kind === 'initialize' ? {...message, deferGeometry: kind === 'dx12'} : message
+    const bytes =
+      section === undefined
+        ? encoder.encode(JSON.stringify(request, encodeWorkerValue))
+        : new Uint8Array(await section.runtimeSection.arrayBuffer())
+    const response = await invoke<ArrayBuffer>(
+      'play_widget_native',
+      encodePacket(
+        {
+          id,
+          length: bytes.length,
+          section: section?.id,
+          target:
+            target === undefined
+              ? undefined
+              : {
+                  alpha:
+                    target.alpha === undefined
+                      ? undefined
+                      : [target.alpha.width, target.alpha.height],
+                  nativeMask: target.alpha?.nativeMask,
+                  size: [target.width, target.height],
+                  view: target.view,
+                },
+        },
+        [bytes],
+      ),
+    )
+    if (target === undefined && message.kind === 'produce') {
+      coordinates.preserve(message.request.buffer)
+    }
+    return decodePlayback({
+      bytes: response,
+      ...(target === undefined ? {} : {applyCoordinates: coordinates.apply}),
+      decode: decodeWorkerResponse,
+      id,
+      message,
+    })
+  }
   return {
     close() {
       invoke('close_widget_native', {id}).catch((cause: unknown) => {
@@ -35,46 +81,17 @@ const connect = (id: string, kind: NativePlayerSurfaceKind): NativePlayerSurface
       })
     },
     async playback(message, target) {
-      const section = message.kind === 'initialize-section' ? message : undefined
-      if (section !== undefined || message.kind === 'initialize') {
-        coordinates.clear()
+      const send = () => requestPlayback(message, target)
+      // Reinitialization must wait for the previous reply to finish updating the delta base.
+      const playback = pendingPlayback === undefined ? send() : pendingPlayback.then(send, send)
+      pendingPlayback = playback
+      try {
+        return await playback
+      } finally {
+        if (pendingPlayback === playback) {
+          pendingPlayback = undefined
+        }
       }
-      const request =
-        message.kind === 'initialize' ? {...message, deferGeometry: kind === 'dx12'} : message
-      const bytes =
-        section === undefined
-          ? encoder.encode(JSON.stringify(request, encodeWorkerValue))
-          : new Uint8Array(await section.runtimeSection.arrayBuffer())
-      const response = await invoke<ArrayBuffer>(
-        'play_widget_native',
-        encodePacket(
-          {
-            id,
-            length: bytes.length,
-            section: section?.id,
-            target:
-              target === undefined
-                ? undefined
-                : {
-                    alpha:
-                      target.alpha === undefined
-                        ? undefined
-                        : [target.alpha.width, target.alpha.height],
-                    nativeMask: target.alpha?.nativeMask,
-                    size: [target.width, target.height],
-                    view: target.view,
-                  },
-          },
-          [bytes],
-        ),
-      )
-      return decodePlayback({
-        bytes: response,
-        ...(target === undefined ? {} : {applyCoordinates: coordinates.apply}),
-        decode: decodeWorkerResponse,
-        id,
-        message,
-      })
     },
     async present({alpha, display, frame, height, vertices, view, width}) {
       const response = await invoke<ArrayBuffer>(

@@ -10,6 +10,7 @@ import {mixMotionVertices, type MotionMix} from '../playback/mix-motion-frames'
 import {getPartRenderFrame, type PartRenderFrame} from './render-plan'
 import type {NativeDeformation} from './create-native-deformation'
 import type {NativePlayerTarget} from '../native-backend'
+import type {NativeVertexPatch} from '../native-vertex-ranges'
 import type {RenderOverrides} from './render-overrides'
 import {applySceneDeformers} from './scene-deformation'
 
@@ -22,6 +23,8 @@ export interface ComputedRenderFrame {
   /** Exact geometry inputs before public query rounding; omitted by non-buffered callers. */
   readonly parameterValues?: PuppetParameterValueMap
   readonly frame: PartRenderFrame
+  /** Native changes relative to the preceding geometry reply. */
+  readonly vertexPatch?: NativeVertexPatch
   readonly vertices: Float32Array
 }
 
