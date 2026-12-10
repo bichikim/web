@@ -1,7 +1,7 @@
 import {type Accessor, createEffect, createMemo, onCleanup} from 'solid-js'
 import type {Player} from '@winter-love/puppet/player'
 import type {SemanticBinding} from '@winter-love/wallpaper/settings/semantics'
-import type {TrackingParameter} from '../tracking/types'
+import type {TrackingParameter} from '@winter-love/poffo-player/tracking/types'
 import {semanticMatches, semanticParameters} from './parameters'
 import {useSemanticFrame} from './use-semantic-frame'
 

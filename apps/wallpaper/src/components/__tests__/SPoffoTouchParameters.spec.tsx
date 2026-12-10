@@ -2,7 +2,7 @@
 import {cleanup, fireEvent, render, screen, within} from '@solidjs/testing-library'
 import {createStore, reconcile} from 'solid-js/store'
 import {afterEach, expect, it, vi} from 'vitest'
-import type {TouchParameterBinding} from '@winter-love/wallpaper/settings/touch'
+import type {TouchParameterBinding} from '@winter-love/poffo-player/touch/settings'
 import {SPoffoTouchParameters} from '../SPoffoTouchParameters'
 import {interfaceLanguage, nativeLanguage} from '../../features/localization'
 

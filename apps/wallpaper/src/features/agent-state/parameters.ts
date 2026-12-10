@@ -3,7 +3,7 @@ import {
   type AgentSignals,
   type AgentStateBindings,
 } from '@winter-love/wallpaper/settings/agent-state'
-import type {TrackingParameter} from '../tracking/types'
+import type {TrackingParameter} from '@winter-love/poffo-player/tracking/types'
 
 /** Maps connected state inputs to bounded parameter values; active inputs win when sharing a parameter. */
 export const agentParameters = (

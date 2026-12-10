@@ -4,7 +4,7 @@ Puppet의 Solid 컴포넌트를 직접 사용하는 서비스 앱이다. Poffo �
 
 ## 개발
 
-저장소 루트에서 `pnpm --filter @winter-love/poffo dev`로 실행한다. 개발 서버는 기존 캐릭터 예제를 제공하고, 프로덕션은 빈 문서 또는 Editor 복구 문서로 시작한다. `/`는 `/editor`로 이동한다. `/editor`, `/studio`, `/viewer`, `/converter`를 직접 열 수 있다.
+저장소 루트에서 `pnpm --filter @winter-love/poffo dev`로 실행한다. 개발 서버는 기존 캐릭터 예제를 제공하고, 프로덕션 편집기는 빈 문서 또는 복구 문서로 시작한다. 웹의 `/`는 소개 페이지이며 데스크톱 앱은 편집기를 바로 연다. `/editor`, `/studio`, `/viewer`, `/converter`를 직접 열 수 있다.
 
 macOS 데스크톱 앱은 `pnpm --filter @winter-love/poffo dev:desktop`으로 실행하고, 설치 파일은 `pnpm --filter @winter-love/poffo build:desktop:mac`으로 만든다. Windows NSIS 설치 파일은 Windows에서 `pnpm --filter @winter-love/poffo build:desktop:windows`로 만든다. 두 macOS 아키텍처와 Windows x64 빌드는 수동 실행 가능한 [데스크톱 빌드 워크플로](../../.github/workflows/poffo-desktop-build.yml)에서 각각 내려받을 수 있다.
 
@@ -33,12 +33,14 @@ GitHub Actions만 배포 경로로 사용한다. PR 검증은 자동 실행하�
 
 [Deploy Poffo](../../.github/workflows/poffo-deploy.yml)의 수동 실행에서 브랜치와 `environment`를 고른다.
 
-| 배포      | 소스 브랜치 | `environment` | Vercel 환경 |
-| --------- | ----------- | ------------- | ----------- |
-| 개발 확인 | `dev`       | `dev`         | Preview     |
-| 운영 공개 | `main`      | `production`  | Production  |
+| 배포      | 소스 브랜치                            | `environment` | Vercel 환경 |
+| --------- | -------------------------------------- | ------------- | ----------- |
+| 개발 확인 | `dev` 또는 `dev` 대상의 열린 PR 브랜치 | `dev`         | Preview     |
+| 운영 공개 | `main`                                 | `production`  | Production  |
 
 운영에 공개할 변경은 먼저 `main`에 반영한다. 각 배포는 표에 적힌 브랜치와 환경을 함께 선택해야 시작한다. 개발 배포는 Vercel이 반환하는 Preview URL을 사용하며, 개발 전용 커스텀 도메인은 이번 변경에서 추가하지 않는다.
+
+컴패니언 API를 프리뷰에서 검증할 때는 Neon에 `preview-pr-<PR 번호>` 브랜치를 준비하고, **Deploy Poffo**를 실행할 때 그 브랜치 ID를 `neon_preview_branch`에 지정한다. 워크플로가 해당 DB 연결 문자열과 Auth URL을 그 프리뷰 배포에 설정한다.
 
 두 배포 모두 코드·타입·단위·통합 테스트와 빌드를 검사하고, 해당 Vercel 환경의 설정으로 만든 산출물에 브라우저 검사를 수행한다. 운영 배포만 `--prod --skip-domain`으로 배포한 뒤 원격 경로·자산 응답을 확인하고 승격한다. 실패하면 승격하지 않는다. 개발 배포는 `--target=preview`를 사용하며 운영 도메인을 승격하지 않는다. 배포 URL과 커밋 SHA는 Actions 요약에 기록한다.
 
@@ -48,7 +50,38 @@ GitHub Actions만 배포 경로로 사용한다. PR 검증은 자동 실행하�
 - 빌드·출력·라우트·Git 자동 배포 비활성화: [vercel.json](vercel.json).
 - CLI는 [Vercel의 모노레포 지침](https://vercel.com/docs/monorepos)에 따라 저장소 루트에서 실행한다. [build](https://vercel.com/docs/cli/build) 후 [prebuilt 배포](https://vercel.com/docs/cli/deploy)를 사용한다.
 
-현재 소스 검증은 원격 Actions 성공이나 `poffo.io`의 HTTPS 동작을 증명하지 않는다. 2026-10-26 조회에서 도메인은 프로젝트에 등록되어 있으나 Porkbun DNS가 다른 IP를 가리켜 Vercel이 `misconfigured: true`를 반환했다. 최초 Actions 배포 확인 후 당시 Vercel이 제시하는 DNS 값으로 연결하고 직접 검증한다.
+운영 배포를 승격한 뒤 `https://poffo.io/`와 `https://poffo.io/api/health`의 HTTPS 응답을 확인한다.
+
+## Companion API
+
+Vercel 프로젝트의 [API 함수](src/server/companion/vercel.ts)가 `/api/v1`의 이메일 인증, 대화, 로그아웃을 처리한다. Android 앱은 기본으로 `https://poffo.io/api`를 사용한다. 검증용 APK는 빌드 시 `POFFO_COMPANION_API_ORIGIN`에 테스트 주소를 지정한다.
+
+`/admin`은 이메일 인증을 마쳤고 Poffo의 Neon Auth에서 `admin` 역할을 받은 계정이 사용할 수 있다. Neon 콘솔의 **Auth → Users**에서 역할을 관리한다. 배포 전에 같은 DB에 [모델 설정](neon/migrations/002-companion-model-settings.sql), [모델 우선순위](neon/migrations/003-companion-model-priority.sql), [사용자 한도](neon/migrations/004-companion-daily-limits.sql) 마이그레이션을 순서대로 적용한다.
+
+대화는 저장한 모델을 우선순위대로 시도한다. 서버에 키가 설정된 제공자만 선택할 수 있으며, **서버 기본값으로 되돌리기**는 환경 변수로 지정한 모델 한 개를 사용한다. 사용자 한도에는 전체 기본값과 계정별 일일 한도 또는 무제한을 저장할 수 있다. 첫 요청부터 24시간을 기준으로 사용자 메시지 한 건을 한 번만 집계하며, 제공자별 한도는 실제 호출에 별도로 적용한다.
+
+Vercel의 대상 환경에 아래 값을 설정한 뒤 배포한다. `neon deploy`에서 생성한 환경 변수를 Vercel 환경에도 설정한다.
+DB에 [요청 제한 마이그레이션](neon/migrations/001-companion-rate-limits.sql)을 적용하고 Neon Auth의 Trusted Domains에 앱이 호출할 HTTPS 출처를 등록한다.
+
+장기 기억을 사용하려면 같은 DB에 [장기 기억 마이그레이션](neon/migrations/005-companion-memory.sql)을 적용한다. 포포는 [대화 압축](../poffo-companion/src/features/conversation/cloud.ts) 요청에서 계정별 기억을 추출하고, 같은 내용이 있으면 저장을 건너뛴다. [정기 정리](vercel.json)는 수정된 기억을 검토하고 아직 벡터가 없는 기억의 임베딩을 다시 시도한다.
+
+[대화 압축 설정 마이그레이션](neon/migrations/006-companion-compaction-settings.sql)을 적용하면 **관리자 → 대화 모델 → 대화 압축**에서 기준을 바꿀 수 있다. 기본은 입력 토큰이 모델 한도의 65%에 도달할 때다. 테스트할 때는 **완료된 대화 횟수**를 선택해 최소 3회로 설정할 수 있다. 변경한 기준은 앱에 다음 클라우드 답변부터 전달되며, 최근 두 번의 대화는 원문으로 유지된다.
+
+[장기기억 삭제 마이그레이션](neon/migrations/007-companion-memory-deletions.sql)을 배포 전에 같은 DB에 적용한다. 사용자는 **계정 → 장기기억**에서 자기 기억을 삭제할 수 있다. 삭제하면 내용, 근거, 검색 벡터를 지우고, 이전 대화 압축에서 같은 기억을 다시 저장하지 않도록 해시와 삭제 시각을 남긴다.
+
+[장기기억 상한 마이그레이션](neon/migrations/008-companion-memory-capacity.sql)을 배포 전에 적용한다. 계정별 활성 기억을 100개까지 저장한다. 한도에 도달하면 한 번의 대화 압축에서 중복과 종료를 각각 판단한 뒤, 중복은 병합하고 사용자가 더 이상 필요 없다고 확인한 항목은 보관 처리한다. 정리할 근거가 없으면 기존 기억을 유지하고 새 항목을 건너뛴다.
+
+| 환경 변수                                                | 용도                                                |
+| -------------------------------------------------------- | --------------------------------------------------- |
+| `NEON_AUTH_BASE_URL`                                     | Companion 전용 Neon Auth URL                        |
+| `DATABASE_URL`                                           | Neon Postgres 연결 주소                             |
+| `CRON_SECRET`                                            | 장기 기억 정리 작업 인증값                          |
+| `COMPANION_OPENAI_KEY`                                   | OpenAI 답변 및 장기 기억 임베딩 API 키              |
+| `COMPANION_OPENAI_MODEL`                                 | OpenAI 모델 지정. 기본값은 `gpt-6-luna`             |
+| `COMPANION_MODEL_PROVIDER`                               | `openai`가 기본값이며 `openrouter`로 전환할 수 있다 |
+| `COMPANION_OPENROUTER_KEY`, `COMPANION_OPENROUTER_MODEL` | OpenRouter를 선택할 때 사용하는 키와 모델 ID        |
+
+`GET /api/health`는 배포된 함수에 접근할 수 있는지 확인한다. 이메일 인증, 선택한 모델의 답변, 로그아웃은 Android 앱에서 확인한다.
 
 ## 외부 호스트
 

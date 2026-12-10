@@ -1,6 +1,6 @@
 import {text as uiText} from '../features/localization'
 import {Match, Show, Switch} from 'solid-js'
-import type {VoiceStatus} from '../features/voice/readout'
+import type {VoiceStatus} from '@winter-love/voice-readout/readout'
 
 interface SSpeechVoiceActivityProps {
   readonly state?: VoiceStatus

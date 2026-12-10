@@ -3,7 +3,7 @@ import type {
   SemanticLanguageExamples,
 } from '@winter-love/wallpaper/settings/semantics'
 import {withSemanticExamples} from '@winter-love/wallpaper/settings/with-semantic-examples'
-import ash from './ash.json'
+import ash from '@winter-love/wallpaper/settings/builtin/ash.json'
 import korean from './examples/ko.json'
 
 const defaults = new Map(ash.connections.semanticBindings.map((binding) => [binding.id, binding]))

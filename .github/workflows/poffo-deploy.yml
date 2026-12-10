@@ -8,6 +8,7 @@ on:
   pull_request:
     paths:
       - apps/poffo/**
+      - apps/wallpaper-web/public/wallpapers/ash-afternoon/window.webp
       - packages/**
       - package.json
       - pnpm-lock.yaml
@@ -27,9 +28,14 @@ on:
         options:
           - dev
           - production
+      neon_preview_branch:
+        description: Existing Neon branch ID for a Companion PR preview
+        required: false
+        type: string
 
 permissions:
   contents: read
+  pull-requests: read
 
 env:
   VERCEL_ORG_ID: team_Ic8YKQ9jWkFLhVzeljhB4ZLV
@@ -38,20 +44,33 @@ env:
 
 jobs:
   verify-and-deploy-dev:
-    if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.environment == 'dev' && github.ref == 'refs/heads/dev')
+    if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.environment == 'dev' && github.ref_type == 'branch')
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     concurrency:
-      group: poffo-${{ github.event_name == 'workflow_dispatch' && 'dev' || github.ref }}
+      group: poffo-${{ github.ref }}
       cancel-in-progress: false
     steps:
       - name: Validate dev source
         if: github.event_name == 'workflow_dispatch'
+        id: preview-source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NEON_PREVIEW_BRANCH: ${{ inputs.neon_preview_branch }}
         run: |
-          test "${GITHUB_REF}" = "refs/heads/dev" || {
-            echo "::error::Select the dev branch for preview deployment."
+          if [[ "$GITHUB_REF_NAME" != "dev" ]]; then
+            pr_number=$(gh api "repos/${GITHUB_REPOSITORY}/pulls" --method GET \
+              -f "head=${GITHUB_REPOSITORY_OWNER}:${GITHUB_REF_NAME}" -f base=dev -f state=open \
+              --jq '.[0].number // empty')
+            if [[ -z "$pr_number" ]]; then
+              echo "::error::Select dev or a branch with an open pull request into dev."
+              exit 1
+            fi
+            echo "pr_number=$pr_number" >> "$GITHUB_OUTPUT"
+          elif [[ -n "$NEON_PREVIEW_BRANCH" ]]; then
+            echo "::error::A PR Neon branch must be deployed from that PR branch."
             exit 1
-          }
+          fi
       - uses: actions/checkout@v5
       - name: Verify source and document contracts
         uses: ./.github/actions/poffo/verify
@@ -78,9 +97,33 @@ jobs:
         id: deploy
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+          NEON_PREVIEW_BRANCH: ${{ inputs.neon_preview_branch }}
+          PR_NUMBER: ${{ steps.preview-source.outputs.pr_number }}
         run: |
+          preview_env=()
+          if [[ -n "$NEON_PREVIEW_BRANCH" ]]; then
+            [[ "$NEON_PREVIEW_BRANCH" =~ ^br-[a-z0-9-]+$ && "$PR_NUMBER" =~ ^[0-9]+$ ]]
+            neon_project="https://console.neon.tech/api/v2/projects/weathered-sky-56161626"
+            neon_get() {
+              curl --fail --silent --show-error --max-time 30 \
+                --header "Authorization: Bearer $NEON_API_KEY" "$1"
+            }
+            branch_name=$(neon_get "$neon_project/branches/$NEON_PREVIEW_BRANCH" | jq -er '.branch.name')
+            if [[ "$branch_name" != "preview-pr-$PR_NUMBER" ]]; then
+              echo "::error::Select the Neon branch for this pull request."
+              exit 1
+            fi
+            database_url=$(neon_get "$neon_project/connection_uri?branch_id=$NEON_PREVIEW_BRANCH&database_name=neondb&role_name=neondb_owner" | jq -er '.uri')
+            auth_url=$(neon_get "$neon_project/branches/$NEON_PREVIEW_BRANCH/auth" | jq -er '.base_url')
+            echo "::add-mask::$database_url"
+            echo "::add-mask::$auth_url"
+            preview_env=(--env "DATABASE_URL=$database_url" --env "NEON_AUTH_BASE_URL=$auth_url")
+          fi
+          unset NEON_API_KEY
           deployment_url="$(pnpm dlx vercel@${VERCEL_CLI_VERSION} deploy \
             --prebuilt --target=preview --yes --local-config=apps/poffo/vercel.json \
+            "${preview_env[@]}" \
             --token="$VERCEL_TOKEN" --meta githubCommitSha="$GITHUB_SHA" \
             --meta githubCommitRef="$GITHUB_REF_NAME")"
           echo "url=${deployment_url}" >> "$GITHUB_OUTPUT"
@@ -92,9 +135,10 @@ jobs:
           DEPLOYMENT_URL: ${{ steps.deploy.outputs.url }}
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: |
-          for path in /editor /studio /viewer /converter /tracking/worker.js /tracking/vendor/vision_wasm_internal.wasm; do
-            pnpm dlx vercel@${VERCEL_CLI_VERSION} curl "$path" --deployment="$DEPLOYMENT_URL" \
-              --token="$VERCEL_TOKEN" -- --fail --silent --show-error --max-time 30 --output /dev/null
+          for path in / /api/health /admin /editor /studio /viewer /converter /tracking/worker.js /tracking/vendor/vision_wasm_internal.wasm; do
+            pnpm dlx vercel@${VERCEL_CLI_VERSION} --token="$VERCEL_TOKEN" \
+              curl "$path" --deployment="$DEPLOYMENT_URL" \
+              -- --fail --silent --show-error --max-time 30 --output /dev/null
           done
       - uses: actions/upload-artifact@v4
         if: failure()
@@ -155,7 +199,7 @@ jobs:
           DEPLOYMENT_URL: ${{ steps.deploy.outputs.url }}
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: |
-          for path in /editor /studio /viewer /converter /tracking/worker.js /tracking/vendor/vision_wasm_internal.wasm; do
+          for path in / /api/health /editor /studio /viewer /converter /tracking/worker.js /tracking/vendor/vision_wasm_internal.wasm; do
             pnpm dlx vercel@${VERCEL_CLI_VERSION} curl "$path" --deployment="$DEPLOYMENT_URL" \
               --token="$VERCEL_TOKEN" -- --fail --silent --show-error --max-time 30 --output /dev/null
           done

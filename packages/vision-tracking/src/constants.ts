@@ -1,0 +1,2 @@
+export const CAMERA_SENSITIVITY = 3
+export const POSE_ROTATION_DEGREES = 30

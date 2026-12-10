@@ -13,7 +13,7 @@ import {
 } from '../../src/features/codex'
 import {SPoffoSpeechSurface} from '../../src/components/SPoffoSpeechSurface'
 import {invoke, isTauri} from '@tauri-apps/api/core'
-import {createLibraryRepository} from '@winter-love/wallpaper/settings/library-repository'
+import {createLibraryRepository} from '../../src/features/library/repository'
 import 'virtual:uno.css'
 
 vi.mock('@tauri-apps/api/core', async (original) => ({

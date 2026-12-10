@@ -2,13 +2,13 @@ import {afterEach, expect, it, vi} from 'vitest'
 import {cleanup, render} from '@solidjs/testing-library'
 import {createSignal} from 'solid-js'
 import {page} from 'vitest/browser'
-import type {PoffoLipSync} from '@winter-love/wallpaper/settings/lipsync'
+import type {PoffoLipSync} from '@winter-love/poffo-player/lipsync/settings'
 import {synthesizeVowel} from '../../../../packages/puppet/src/player/voice/__tests__/support/synthesize-vowel'
 import {useMicrophoneLipSync} from '../../src/features/lipsync/use-microphone-lipsync'
 import {type LipSyncFrame, subscribeLipSync} from '../../src/features/lipsync/channel'
 import {SPoffoMicrophoneSettings} from '../../src/components/SPoffoMicrophoneSettings'
 import {subscribeMicrophoneState} from '../../src/features/lipsync/microphone-channel'
-import type {MicrophoneState} from '../../src/features/lipsync/types'
+import type {MicrophoneState} from '@winter-love/poffo-player/lipsync/types'
 
 afterEach(() => {
   cleanup()

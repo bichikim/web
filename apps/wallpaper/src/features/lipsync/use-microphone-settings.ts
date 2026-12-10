@@ -1,6 +1,6 @@
 import {type Accessor, createEffect, createSignal, onCleanup} from 'solid-js'
 import {requestMicrophone, subscribeMicrophoneState} from './microphone-channel'
-import type {MicrophoneDevice, MicrophoneState} from './types'
+import type {MicrophoneDevice, MicrophoneState} from '@winter-love/poffo-player/lipsync/types'
 import {readMicrophones} from './read-microphones'
 interface UseMicrophoneSettingsProps {
   /** Owner widget; omission keeps device discovery available without live telemetry. */

@@ -1,5 +1,5 @@
 import {text as uiText} from '../features/localization'
-import type {VoiceStatus} from '../features/voice/readout'
+import type {VoiceStatus} from '@winter-love/voice-readout/readout'
 import {createSignal, For, onCleanup, Show} from 'solid-js'
 import {
   chatTone,

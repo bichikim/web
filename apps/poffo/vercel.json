@@ -1,15 +1,17 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "crons": [{"path": "/api/v1/internal/memory-maintenance", "schedule": "17 18 * * *"}],
   "framework": "vite",
   "buildCommand": "cd ../.. && pnpm exec turbo run build --filter=@winter-love/poffo...",
   "outputDirectory": "dist",
   "installCommand": "pnpm install --frozen-lockfile",
   "git": {"deploymentEnabled": false},
-  "redirects": [{"source": "/", "destination": "/editor", "permanent": false}],
+  "functions": {"api/**/*.ts": {"maxDuration": 70}},
   "rewrites": [
     {"source": "/editor", "destination": "/index.html"},
     {"source": "/studio", "destination": "/index.html"},
     {"source": "/viewer", "destination": "/index.html"},
-    {"source": "/converter", "destination": "/index.html"}
+    {"source": "/converter", "destination": "/index.html"},
+    {"source": "/admin", "destination": "/index.html"}
   ]
 }

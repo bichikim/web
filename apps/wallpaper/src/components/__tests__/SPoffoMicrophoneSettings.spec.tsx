@@ -2,7 +2,7 @@
 import {cleanup, fireEvent, render, screen} from '@solidjs/testing-library'
 import {createSignal} from 'solid-js'
 import {afterEach, expect, it, vi} from 'vitest'
-import type {PoffoLipSync} from '@winter-love/wallpaper/settings/lipsync'
+import type {PoffoLipSync} from '@winter-love/poffo-player/lipsync/settings'
 import {SPoffoMicrophoneSettings} from '../SPoffoMicrophoneSettings'
 import {useMicrophoneSettings} from '../../features/lipsync/use-microphone-settings'
 

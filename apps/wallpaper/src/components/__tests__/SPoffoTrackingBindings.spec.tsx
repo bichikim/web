@@ -2,7 +2,7 @@
 import {createSignal} from 'solid-js'
 import {cleanup, fireEvent, render, screen} from '@solidjs/testing-library'
 import {afterAll, afterEach, beforeAll, expect, test, vi} from 'vitest'
-import type {PoffoTrackingBindings} from '@winter-love/wallpaper/settings/tracking'
+import type {PoffoTrackingBindings} from '@winter-love/poffo-player/tracking/settings'
 import {useParameters} from '../../features/tracking/use-parameters'
 import {SPoffoTrackingBindings} from '../SPoffoTrackingBindings'
 import {interfaceLanguage, nativeLanguage} from '../../features/localization'

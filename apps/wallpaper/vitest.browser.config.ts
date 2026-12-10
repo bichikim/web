@@ -4,8 +4,8 @@ import solid from 'vite-plugin-solid'
 import UnoCSS from 'unocss/vite'
 import {defineConfig} from 'vitest/config'
 import {viteStaticCopy} from 'vite-plugin-static-copy'
-import {dictationAssets} from './scripts/dictation-assets.mjs'
-import {prepareTrackingAssets, trackingAssets} from './scripts/prepare-tracking-assets.mjs'
+import {dictationAssets} from '@winter-love/speech-input/assets'
+import {prepareTrackingAssets, trackingAssets} from '@winter-love/vision-tracking/assets'
 import uno from './uno.config'
 
 await prepareTrackingAssets()
@@ -13,7 +13,7 @@ await prepareTrackingAssets()
 export default defineConfig({
   optimizeDeps: {
     exclude: ['es-toolkit'],
-    include: ['@tauri-apps/api/webviewWindow', '@mediapipe/tasks-vision'],
+    include: ['@tauri-apps/api/webviewWindow'],
   },
   plugins: [
     viteStaticCopy({targets: [...dictationAssets, ...trackingAssets]}),

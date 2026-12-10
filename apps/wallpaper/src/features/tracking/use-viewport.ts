@@ -1,7 +1,7 @@
 import {type Accessor, createEffect, createSignal, onCleanup} from 'solid-js'
 import {isTauri} from '@tauri-apps/api/core'
 import {currentMonitor, getCurrentWindow} from '@tauri-apps/api/window'
-import type {TrackingViewport} from './types'
+import type {TrackingViewport} from '@winter-love/poffo-player/tracking/types'
 
 export const useViewport = (enabled: Accessor<boolean>, onError: (cause: unknown) => void) => {
   const [viewport, setViewport] = createSignal<TrackingViewport | null>(null)

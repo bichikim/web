@@ -660,7 +660,8 @@ it.each([
 ])(
   'should apply saved language examples for any character ($assetId)',
   async ({assetId, expected}) => {
-    const {builtinConnectionProfile} = await import('../../connection-profiles/builtin-profile')
+    const {builtinConnectionProfile} =
+      await import('@winter-love/wallpaper/settings/builtin/profile')
     const binding = builtinConnectionProfile('builtin:ash')!.connections.semanticBindings![0]!
     const embed = vi.fn(async (texts: readonly string[]) =>
       texts.map((text) => (text.includes('기쁘고 행복해서') ? [1, 0] : [0, 1])),

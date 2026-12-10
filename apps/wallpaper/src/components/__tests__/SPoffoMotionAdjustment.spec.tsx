@@ -3,7 +3,7 @@ import '@testing-library/jest-dom/vitest'
 import {createSignal} from 'solid-js'
 import {cleanup, fireEvent, render, screen} from '@solidjs/testing-library'
 import {afterEach, expect, test} from 'vitest'
-import type {PoffoTrackingOptions} from '@winter-love/wallpaper/settings/tracking'
+import type {PoffoTrackingOptions} from '@winter-love/poffo-player/tracking/settings'
 import {SPoffoMotionAdjustment} from '../SPoffoMotionAdjustment'
 
 afterEach(cleanup)

@@ -1,6 +1,6 @@
 import type {AgentState, AgentStateBinding} from '@winter-love/wallpaper/settings/agent-state'
 import type {CharacterAction} from '../features/semantics/types'
-import type {TrackingParameter} from '../features/tracking/types'
+import type {TrackingParameter} from '@winter-love/poffo-player/tracking/types'
 import {useSemanticRuntime} from '../features/semantics/context'
 import {SPoffoActionPreview} from './SPoffoActionPreview'
 

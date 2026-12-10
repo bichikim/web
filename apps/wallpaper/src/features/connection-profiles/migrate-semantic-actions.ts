@@ -4,7 +4,7 @@ import {
   semanticBindingsSchema,
 } from '@winter-love/wallpaper/settings/semantics'
 import ashActions from './ash-actions.json'
-import ash from './ash.json'
+import ash from '@winter-love/wallpaper/settings/builtin/ash.json'
 import previous from './legacy-bindings.json'
 import revisions from './previous-bindings.json'
 import names from './previous-names.json'

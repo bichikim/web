@@ -1,5 +1,5 @@
 import {expect, test} from 'vitest'
-import {builtinConnectionProfile} from '../builtin-profile'
+import {builtinConnectionProfile} from '@winter-love/wallpaper/settings/builtin/profile'
 import {semanticExamples} from '@winter-love/wallpaper/settings/semantic-examples'
 import {semanticTargets} from '@winter-love/wallpaper/settings/semantic-targets'
 import {chooseRandomAction, selectSemanticActions} from '../../semantics/select-actions'

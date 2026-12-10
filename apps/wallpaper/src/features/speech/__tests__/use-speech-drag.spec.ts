@@ -2,12 +2,12 @@
 import {createRoot} from 'solid-js'
 import {afterEach, expect, it, vi} from 'vitest'
 import {invoke, isTauri} from '@tauri-apps/api/core'
-import {createLibraryRepository} from '@winter-love/wallpaper/settings/library-repository'
+import {createLibraryRepository} from '../../library/repository'
 import type {CodexSpeechTarget} from '../../codex/types'
 import {useSpeechDrag} from '../use-speech-drag'
 
 vi.mock('@tauri-apps/api/core', () => ({invoke: vi.fn(), isTauri: vi.fn()}))
-vi.mock('@winter-love/wallpaper/settings/library-repository', () => ({
+vi.mock('../../library/repository', () => ({
   createLibraryRepository: vi.fn(),
 }))
 afterEach(() => vi.resetAllMocks())

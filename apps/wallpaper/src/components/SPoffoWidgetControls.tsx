@@ -1,6 +1,6 @@
 import type {PoffoWidget} from '@winter-love/wallpaper/settings/library-model'
-import type {PoffoTouch} from '@winter-love/wallpaper/settings/touch'
-import type {PoffoTracking} from '@winter-love/wallpaper/settings/tracking'
+import type {PoffoTouch} from '@winter-love/poffo-player/touch/settings'
+import type {PoffoTracking} from '@winter-love/poffo-player/tracking/settings'
 import {text as uiText} from '../features/localization'
 import type {ParameterSource} from '../features/tracking/use-parameters'
 import {HSettingsScope} from './HSettingsScope'

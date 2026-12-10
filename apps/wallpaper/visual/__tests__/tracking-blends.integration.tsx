@@ -9,9 +9,9 @@ import {
   PUPPET_DOCUMENT_VERSION,
   type PuppetDocument,
 } from '@winter-love/puppet/player'
-import type {PoffoTrackingBindings} from '@winter-love/wallpaper/settings/tracking'
+import type {PoffoTrackingBindings} from '@winter-love/poffo-player/tracking/settings'
 import {SPoffoTrackingBindings} from '../../src/components/SPoffoTrackingBindings'
-import {useTracking} from '../../src/features/tracking/use-tracking'
+import {useTracking} from '@winter-love/poffo-player/tracking/use-tracking'
 import 'virtual:uno.css'
 
 afterEach(cleanup)

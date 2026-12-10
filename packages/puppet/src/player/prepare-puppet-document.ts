@@ -11,6 +11,7 @@ import {requestPuppetDocument} from './internal/request-puppet-document'
 // oxlint-disable-next-line import/default -- Vite returns the emitted Worker URL.
 import sharedWorkerUrl from './internal/prepare-puppet-document-shared-worker.ts?sharedworker&url'
 import {parseDocumentBlob} from './parse-document-blob'
+import type {PoffoDecodeLimits} from './poffo-file/types'
 import {
   parseDocument,
   type ParseDocumentFailure,
@@ -23,11 +24,13 @@ export type {PreparedPuppetDocument} from './internal/prepared-document'
 export interface PreparePuppetDocumentSourceOptions {
   /** Cancels validation and releases its Worker; omitted to finish validation. */
   readonly signal?: AbortSignal
+  /** Bounds source file bytes and native decoded content when the source is a Blob. */
+  readonly limits?: PoffoDecodeLimits | undefined
   /** JSON text or a file read in the validation Worker without expanding large files to text. */
   readonly source: string | Blob
   /** Shares preparation of the same immutable source across windows. Omitted to use a dedicated Worker. */
   readonly sharedSourceKey?: string
-  /** Keeps packed .poffo textures as verified blobs. Omitted to preserve their data URLs. */
+  /** Keeps packed .poffo textures as verified blobs when texture dimension limits are omitted. */
   readonly binaryTextures?: boolean
 }
 
@@ -59,6 +62,7 @@ const prepareWithoutWorker = (
     ? parseDocument(options.source)
     : parseDocumentBlob({
         ...(options.binaryTextures === true ? {binaryTextures: true} : {}),
+        limits: options.limits,
         signal: options.signal,
         source: options.source,
       })
@@ -70,6 +74,7 @@ const prepareRequest = (options: PreparePuppetDocumentOptions): PreparePuppetDoc
       ? {source: options.source, type: 'source'}
       : {
           ...(options.binaryTextures === true ? {binaryTextures: true} : {}),
+          ...(options.limits === undefined ? {} : {limits: options.limits}),
           source: options.source,
           type: 'blob',
         }
@@ -95,7 +100,11 @@ const prepareInWorker = async (
     typeof SharedWorker !== 'undefined'
   ) {
     try {
-      const name = JSON.stringify([options.sharedSourceKey, options.binaryTextures === true])
+      const name = JSON.stringify([
+        options.sharedSourceKey,
+        options.binaryTextures === true,
+        options.limits,
+      ])
       return await requestPuppetDocument(
         new SharedWorker(sharedWorkerUrl, {name, type: 'module'}),
         request,

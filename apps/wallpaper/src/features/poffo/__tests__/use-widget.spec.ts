@@ -19,9 +19,9 @@ afterEach(() => {
 
 it('should ignore a stale widget read after a newer notification has loaded', async () => {
   vi.mocked(isTauri).mockReturnValue(false)
-  const actual = await vi.importActual<
-    typeof import('@winter-love/wallpaper/settings/library-repository')
-  >('@winter-love/wallpaper/settings/library-repository')
+  const actual = await vi.importActual<typeof import('../../library/repository')>(
+    '../../library/repository',
+  )
   const repository = actual.createLibraryRepository(`widget-read-race-${crypto.randomUUID()}`)
   const stale = Promise.withResolvers<WallpaperLibrary>()
   const current: PoffoWidget = {
@@ -57,9 +57,9 @@ it('should ignore a stale widget read after a newer notification has loaded', as
 
 it('should ignore a stale read failure after a newer widget read has succeeded', async () => {
   vi.mocked(isTauri).mockReturnValue(false)
-  const actual = await vi.importActual<
-    typeof import('@winter-love/wallpaper/settings/library-repository')
-  >('@winter-love/wallpaper/settings/library-repository')
+  const actual = await vi.importActual<typeof import('../../library/repository')>(
+    '../../library/repository',
+  )
   const repository = actual.createLibraryRepository(`widget-error-race-${crypto.randomUUID()}`)
   const stale = Promise.withResolvers<WallpaperLibrary>()
   const current: PoffoWidget = {assetId: 'character', id: 'widget', x: null, y: null}
@@ -92,9 +92,9 @@ it('should ignore a stale read failure after a newer widget read has succeeded',
 
 it('should feed the selected input profile to the character renderer after input changes', async () => {
   vi.mocked(isTauri).mockReturnValue(false)
-  const actual = await vi.importActual<
-    typeof import('@winter-love/wallpaper/settings/library-repository')
-  >('@winter-love/wallpaper/settings/library-repository')
+  const actual = await vi.importActual<typeof import('../../library/repository')>(
+    '../../library/repository',
+  )
   const repository = actual.createLibraryRepository(`widget-inputs-${crypto.randomUUID()}`)
   let snapshot: PoffoWidget = {
     assetId: 'character',
@@ -141,9 +141,9 @@ it('should feed the selected input profile to the character renderer after input
 
 it('should retain tracking inputs on unrelated snapshots and react to actual nested changes', async () => {
   vi.mocked(isTauri).mockReturnValue(false)
-  const actual = await vi.importActual<
-    typeof import('@winter-love/wallpaper/settings/library-repository')
-  >('@winter-love/wallpaper/settings/library-repository')
+  const actual = await vi.importActual<typeof import('../../library/repository')>(
+    '../../library/repository',
+  )
   const repository = actual.createLibraryRepository(`widget-snapshot-${crypto.randomUUID()}`)
   let snapshot: PoffoWidget = {
     assetId: 'builtin:ash',
@@ -232,9 +232,9 @@ it('should retain tracking inputs on unrelated snapshots and react to actual nes
 
 it('should report a failed menu update without leaving a rejected event handler', async () => {
   vi.mocked(isTauri).mockReturnValue(false)
-  const actual = await vi.importActual<
-    typeof import('@winter-love/wallpaper/settings/library-repository')
-  >('@winter-love/wallpaper/settings/library-repository')
+  const actual = await vi.importActual<typeof import('../../library/repository')>(
+    '../../library/repository',
+  )
   const repository = actual.createLibraryRepository(`widget-menu-failure-${crypto.randomUUID()}`)
   const failure = new Error('Storage unavailable')
   const toggle = vi.fn().mockRejectedValueOnce(failure).mockResolvedValue(undefined)
@@ -258,9 +258,9 @@ it('should apply current Ash arm defaults when opening a widget without opening 
   const actual = await vi.importActual<
     typeof import('../../builtin-assets/create-builtin-library')
   >('../../builtin-assets/create-builtin-library')
-  const storage = await vi.importActual<
-    typeof import('@winter-love/wallpaper/settings/library-repository')
-  >('@winter-love/wallpaper/settings/library-repository')
+  const storage = await vi.importActual<typeof import('../../library/repository')>(
+    '../../library/repository',
+  )
   const name = `widget-arms-${crypto.randomUUID()}`
   const legacy = storage.createLibraryRepository(name)
   const saved = await legacy.addWidget('builtin:ash')

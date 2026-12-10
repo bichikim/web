@@ -1,7 +1,7 @@
 /** @vitest-environment jsdom */
 import {createRoot, createSignal} from 'solid-js'
 import {afterEach, expect, it, vi} from 'vitest'
-import type {PoffoLipSync} from '@winter-love/wallpaper/settings/lipsync'
+import type {PoffoLipSync} from '@winter-love/poffo-player/lipsync/settings'
 import {startMicrophone} from '../start-microphone'
 import {createLipSyncPublisher} from '../channel'
 import {createMicrophonePublisher, subscribeMicrophoneRequests} from '../microphone-channel'

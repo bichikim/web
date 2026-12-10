@@ -6,7 +6,7 @@ import {
 } from '@winter-love/wallpaper/settings/model'
 import type {PoffoWidget} from '@winter-love/wallpaper/settings/library-model'
 import {mergeConnections} from '@winter-love/wallpaper/settings/merge-connections'
-import {builtinConnectionProfile} from '../connection-profiles/builtin-profile'
+import {builtinConnectionProfile} from '@winter-love/wallpaper/settings/builtin/profile'
 import {readPuppetFile} from '../settings/read-puppet-file'
 import type {WallpaperMonitor} from '../settings/monitors'
 import {findThemeWidgetMonitor, importPlacement} from './placement'

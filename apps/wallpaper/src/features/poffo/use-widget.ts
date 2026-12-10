@@ -5,7 +5,7 @@ import {createStore, reconcile} from 'solid-js/store'
 import {menuActions} from '../semantics/menu-actions'
 import {createBuiltinLibrary, createBuiltinSettings} from '../builtin-assets'
 import type {PoffoWidget, WidgetSize} from '@winter-love/wallpaper/settings/library-model'
-import {trackingProfile} from '@winter-love/wallpaper/settings/tracking-profile'
+import {trackingProfile} from '@winter-love/poffo-player/tracking/profile'
 import {useWidgetSilhouette} from './use-widget-silhouette'
 import type {FrameAlphaSample} from '@winter-love/puppet/player'
 

@@ -47,6 +47,24 @@ test('should decode by its bytes without a filename or MIME type', async () => {
   expect(await decodeFile(new Blob([await fixture()]))).toMatchObject(createEmptyDocument())
 })
 
+test.each(['section', 'total'] as const)(
+  'should reject an ordinary file exceeding its %s budget before decoding metadata',
+  async (kind) => {
+    const bytes = await fixture()
+    const header = decodeHeader(bytes.subarray(0, POFFO_HEADER_BYTES))
+    const limits = {
+      sectionBytes: kind === 'section' ? header.decodedLength - 1 : bytes.length * 4,
+      totalBytes: kind === 'total' ? header.indexLength + header.decodedLength : bytes.length * 4,
+    }
+    const source = new Blob([bytes])
+    const slice = vi.spyOn(source, 'slice')
+
+    await expect(decodeFile(source, {limits})).rejects.toThrow('Poffo decoded byte budget exceeded')
+    const metadataOffset = POFFO_HEADER_BYTES + header.indexLength
+    expect(slice).not.toHaveBeenCalledWith(metadataOffset, metadataOffset + header.encodedLength)
+  },
+)
+
 test('should retain packed textures as bytes while preserving the same image in other fields', async () => {
   const image = 'data:image/png;base64,AAECAw=='
   const source = {

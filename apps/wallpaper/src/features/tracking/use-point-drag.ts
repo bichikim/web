@@ -1,5 +1,5 @@
 import {type Accessor, createMemo, createSignal, onCleanup} from 'solid-js'
-import type {TrackingPoint} from './types'
+import type {TrackingPoint} from '@winter-love/vision-tracking'
 export interface PointBounds {
   readonly minX: number
   readonly minY: number

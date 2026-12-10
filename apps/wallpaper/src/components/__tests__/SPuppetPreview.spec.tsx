@@ -10,9 +10,12 @@ beforeEach(() => {
   vi.mocked(usePuppet).mockReturnValue({
     cancel: vi.fn(),
     canvasKey: () => document,
+    error: () => null,
     finish: vi.fn(),
+    loading: () => false,
     lostCapture: vi.fn(),
     move: vi.fn(),
+    parameters: () => [],
     ready: () => true,
     start: vi.fn(),
   })
@@ -38,9 +41,12 @@ test('should replace the Canvas only after a different asset finishes preparatio
   vi.mocked(usePuppet).mockReturnValue({
     cancel: vi.fn(),
     canvasKey: key,
+    error: () => null,
     finish: vi.fn(),
+    loading: () => false,
     lostCapture: vi.fn(),
     move: vi.fn(),
+    parameters: () => [],
     ready: () => true,
     start: vi.fn(),
   })

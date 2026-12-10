@@ -2,7 +2,7 @@
 import {createSignal} from 'solid-js'
 import {cleanup, fireEvent, render, screen} from '@solidjs/testing-library'
 import {afterEach, expect, test, vi} from 'vitest'
-import type {PoffoTrackingOptions} from '@winter-love/wallpaper/settings/tracking'
+import type {PoffoTrackingOptions} from '@winter-love/poffo-player/tracking/settings'
 import {SPoffoFacePosition} from '../SPoffoFacePosition'
 
 vi.mock('../../features/background/use-puppet', () => ({usePuppet: vi.fn()}))

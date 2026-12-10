@@ -1,12 +1,12 @@
 import {type Accessor, createEffect, createSignal, onCleanup, untrack} from 'solid-js'
 import {emit} from '@tauri-apps/api/event'
 import {isTauri} from '@tauri-apps/api/core'
-import {createCameraSession} from '../features/tracking/create-camera-session'
-import type {FacePosition} from '../features/tracking/types'
+import {createCameraSession, type FacePosition} from '@winter-love/vision-tracking'
 
 interface SPoffoCameraProps {
   readonly pose?: Accessor<boolean>
   readonly enabled: Accessor<boolean>
+  readonly onPoint?: (value: FacePosition) => void
   readonly onError: (cause: unknown) => void
 }
 export const SPoffoCamera = (props: SPoffoCameraProps) => {
@@ -19,7 +19,9 @@ export const SPoffoCamera = (props: SPoffoCameraProps) => {
       return
     }
     const publish = (point: FacePosition) => {
-      if (isTauri()) {
+      if (props.onPoint !== undefined) {
+        untrack(() => props.onPoint?.(point))
+      } else if (isTauri()) {
         emit('poffo-face', point).catch((cause: unknown) => untrack(() => props.onError(cause)))
       }
     }

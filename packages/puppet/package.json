@@ -48,6 +48,7 @@
       "import": "./dist/editor-element.js"
     },
     "./uno": "./uno.config.ts",
+    "./uno/poffo-theme": "./uno/poffo-theme.ts",
     "./examples/*": "./examples/*",
     "./vite/*": "./vite/*.ts"
   },

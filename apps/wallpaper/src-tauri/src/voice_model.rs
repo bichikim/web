@@ -38,7 +38,9 @@ async fn prepare(
     model: VoiceModel,
     downloading: &Channel<()>,
 ) -> Result<String, model_cache::Error> {
-    let manifest: Manifest = serde_json::from_str(include_str!("../../voice-model.json"))?;
+    let manifest: Manifest = serde_json::from_str(include_str!(
+        "../../../../packages/supertonic/voice-model.json"
+    ))?;
     let directory = window
         .app_handle()
         .path()

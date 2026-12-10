@@ -1,0 +1,26 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Poffo Companion",
+  "identifier": "io.pomofi.poffocompanion",
+  "version": "0.1.0",
+  "build": {
+    "beforeBuildCommand": "pnpm exec vite build",
+    "beforeDevCommand": "pnpm exec vite",
+    "devUrl": "http://localhost:1432",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [{"label": "main", "title": "Poffo Companion", "useHttpsScheme": true}],
+    "security": {
+      "csp": {
+        "default-src": "'self'",
+        "script-src": "'self' 'wasm-unsafe-eval' blob:",
+        "style-src": "'self' 'unsafe-inline'",
+        "connect-src": "'self' ipc: http://ipc.localhost https://ipc.localhost https://www.pomofi.io https://pomofi.io https://storage.pomofi.io https://wallpaper-files.pomofi.io https://huggingface.co https://*.huggingface.co https://*.hf.co https://*.xethub.hf.co blob:",
+        "img-src": "'self' data: blob:",
+        "media-src": "'self' data: blob:",
+        "worker-src": "'self' blob:"
+      }
+    }
+  }
+}

@@ -1,8 +1,8 @@
 import {afterEach, expect, it, vi} from 'vitest'
 import {DEFAULT_POFFO_VOICE} from '@winter-love/wallpaper/settings/voice'
 import {createVoiceClient} from '../client'
-import * as alignment from '../align-speech-shapes'
-import type {LipSyncCue} from '../../lipsync/types'
+import * as alignment from '@winter-love/voice-readout/align-speech-shapes'
+import type {LipSyncCue} from '@winter-love/poffo-player/lipsync/types'
 import type {VoiceAudio} from '../synthesis'
 
 const {local, chatgpt, player} = vi.hoisted(() => ({
@@ -13,7 +13,7 @@ const {local, chatgpt, player} = vi.hoisted(() => ({
 vi.mock('../resident-synthesis', () => ({createResidentSynthesis: vi.fn(() => local)}))
 vi.mock('../synthesis', () => ({createSynthesis: vi.fn(() => local)}))
 vi.mock('../live-synthesis', () => ({createLiveSynthesis: () => chatgpt}))
-vi.mock('../audio-player', () => ({createAudioPlayer: () => player}))
+vi.mock('@winter-love/voice-readout/audio-player', () => ({createAudioPlayer: () => player}))
 afterEach(() => {
   vi.clearAllMocks()
   vi.restoreAllMocks()

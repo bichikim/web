@@ -1,7 +1,7 @@
 import {DEFAULT_POFFO_SPEECH, type PoffoWidget} from './library-model'
 import type {PoffoConnections} from './connections'
 import {mergeTrackingProfiles} from './merge-tracking-profiles'
-import {poffoTrackingOptionsSchema} from './tracking'
+import {poffoTrackingOptionsSchema} from '@winter-love/poffo-player/tracking/settings'
 
 export type ConnectionUpdateMode = 'merge' | 'replace' | 'missing'
 

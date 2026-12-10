@@ -2,7 +2,7 @@
 import {cleanup, fireEvent, render, screen} from '@solidjs/testing-library'
 import {afterEach, expect, it, vi} from 'vitest'
 import flushPromises from 'flush-promises'
-import {startSpeechTurn} from '../../features/dictation/start-speech-turn'
+import {startSpeechTurn} from '@winter-love/speech-input/start-speech-turn'
 import {transcribeAudio} from '../../features/dictation/transcribe-audio'
 import {SSpeechComposer} from '../SSpeechComposer'
 import {createDictationPreferences} from '../../features/dictation/preferences'
@@ -10,7 +10,7 @@ import {createSignal} from 'solid-js'
 import {isTauri} from '@tauri-apps/api/core'
 import {getCurrentWebviewWindow} from '@tauri-apps/api/webviewWindow'
 
-vi.mock('../../features/dictation/start-speech-turn', () => ({startSpeechTurn: vi.fn()}))
+vi.mock('@winter-love/speech-input/start-speech-turn', () => ({startSpeechTurn: vi.fn()}))
 vi.mock('../../features/dictation/transcribe-audio', () => ({transcribeAudio: vi.fn()}))
 vi.mock('../../features/dictation/preferences', () => ({createDictationPreferences: vi.fn()}))
 vi.mock('@tauri-apps/api/core', () => ({isTauri: vi.fn()}))

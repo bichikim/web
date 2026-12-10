@@ -2,11 +2,11 @@
 import {createRoot, createSignal} from 'solid-js'
 import {afterEach, beforeEach, expect, it, vi} from 'vitest'
 import {useVoiceConversation} from '../use-voice-conversation'
-import {startSpeechTurn} from '../start-speech-turn'
+import {startSpeechTurn} from '@winter-love/speech-input/start-speech-turn'
 import {transcribeAudio} from '../transcribe-audio'
 import {createDictationPreferences} from '../preferences'
 
-vi.mock('../start-speech-turn', () => ({startSpeechTurn: vi.fn()}))
+vi.mock('@winter-love/speech-input/start-speech-turn', () => ({startSpeechTurn: vi.fn()}))
 vi.mock('../transcribe-audio', () => ({transcribeAudio: vi.fn()}))
 vi.mock('../preferences', () => ({createDictationPreferences: vi.fn()}))
 beforeEach(() => {

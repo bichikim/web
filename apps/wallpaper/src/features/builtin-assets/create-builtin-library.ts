@@ -1,21 +1,18 @@
-import {
-  createLibraryRepository,
-  type LibraryRepository,
-} from '@winter-love/wallpaper/settings/library-repository'
+import {createLibraryRepository, type LibraryRepository} from '../library/repository'
 import type {PoffoWidget} from '@winter-love/wallpaper/settings/library-model'
-import {builtinConnectionProfile} from '../connection-profiles/builtin-profile'
+import {builtinConnectionProfile} from '@winter-love/wallpaper/settings/builtin/profile'
 import {migrateSemanticActions} from '../connection-profiles/migrate-semantic-actions'
 import {isolateHairTouch} from './isolate-hair-touch'
 import {migrateAgentActions} from '../connection-profiles/migrate-agent-actions'
-import type {PoffoTouch} from '@winter-love/wallpaper/settings/touch'
-import {touchJointChains} from '@winter-love/wallpaper/settings/touch-joint-chains'
+import type {PoffoTouch} from '@winter-love/poffo-player/touch/settings'
+import {touchJointChains} from '@winter-love/poffo-player/touch/joint-chains'
 import type {PoffoConnections} from '@winter-love/wallpaper/settings/connections'
 import {SEMANTIC_LIMIT, type SemanticBinding} from '@winter-love/wallpaper/settings/semantics'
 import {
   type PoffoTrackingBindings,
   poffoTrackingSchema,
-} from '@winter-love/wallpaper/settings/tracking'
-import {trackingProfile} from '@winter-love/wallpaper/settings/tracking-profile'
+} from '@winter-love/poffo-player/tracking/settings'
+import {trackingProfile} from '@winter-love/poffo-player/tracking/profile'
 
 const CUSTOM_TOUCH_VERSION = 4
 const BODY_TOUCH_VERSION = 5
