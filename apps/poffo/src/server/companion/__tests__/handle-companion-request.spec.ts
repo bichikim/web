@@ -220,11 +220,16 @@ test('should save only user-grounded memories returned by the same summary call'
     expect.any(AbortSignal),
   )
   const body = JSON.parse(String(upstream.mock.calls[1]?.[1]?.body))
-  expect(body.text.format.schema.required).toEqual(['summary', 'memories', 'retirements'])
+  expect(body.text.format.schema.required).toEqual([
+    'summary',
+    'memories',
+    'duplicates',
+    'obsolete',
+  ])
   expect(upstream).toHaveBeenCalledTimes(2)
 })
 
-test('should retire grounded obsolete memories and duplicates without retiring the retained copy', async () => {
+test('should apply both memory reviews in one compaction and retain the important copy', async () => {
   const store = memoryFixtures()
   const {env, send, upstream} = setup(undefined, store)
   env.COMPANION_OPENAI_MODEL = undefined
@@ -258,34 +263,22 @@ test('should retire grounded obsolete memories and duplicates without retiring t
           content: [
             {
               text: JSON.stringify({
+                duplicates: [{keepKey: retained.key, key: repeated.key}],
                 memories: [],
-                retirements: [
+                obsolete: [
                   {
                     evidence: observed,
-                    keepKey: null,
                     key: oldProject.key,
-                    reason: 'obsolete',
                     sourceIndex: 0,
                   },
                   {
-                    evidence: null,
-                    keepKey: retained.key,
-                    key: repeated.key,
-                    reason: 'duplicate',
-                    sourceIndex: null,
-                  },
-                  {
                     evidence: observed,
-                    keepKey: null,
                     key: retained.key,
-                    reason: 'obsolete',
                     sourceIndex: 0,
                   },
                   {
                     evidence: '사용자가 말하지 않은 내용',
-                    keepKey: null,
                     key: other.key,
-                    reason: 'obsolete',
                     sourceIndex: 0,
                   },
                 ],
@@ -321,16 +314,18 @@ test('should retire grounded obsolete memories and duplicates without retiring t
     [],
     expect.any(AbortSignal),
     [
-      {id: oldProject.id, keep: null, sourceId: oldProject.sourceId},
       {
         id: repeated.id,
         keep: {id: retained.id, sourceId: retained.sourceId},
         sourceId: repeated.sourceId,
       },
+      {id: oldProject.id, keep: null, sourceId: oldProject.sourceId},
     ],
   )
   const requested = JSON.parse(String(upstream.mock.calls[1]?.[1]?.body))
   expect(JSON.stringify(requested.input)).toContain('Do not retire a memory based on age')
+  expect(JSON.stringify(requested.input)).toContain('complete both reviews')
+  expect(upstream).toHaveBeenCalledTimes(2)
 })
 
 test('should give the reply model only relevant memories recalled for the verified account', async () => {

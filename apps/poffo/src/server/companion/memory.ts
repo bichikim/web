@@ -2,6 +2,7 @@ import {conversationSummaryPrompt} from '../../companion/conversation-context.js
 import {
   MAXIMUM_ACCOUNT_MEMORIES,
   MAXIMUM_MEMORY_CANDIDATES,
+  MAXIMUM_MEMORY_REVIEW_ITEMS,
   type MemoryRetirement,
   type MemorySource,
   readMemorySummary,
@@ -39,13 +40,18 @@ const memoryFacts = (facts: readonly CompanionMemoryFact[]) =>
   JSON.stringify(facts.map(({category, key, text}) => ({category, key, text})))
 
 const RETIREMENT_INSTRUCTIONS = [
-  `The saved memory list is full. Return up to ${MAXIMUM_MEMORY_CANDIDATES} retirements, ` +
-    'with clear duplicates before obsolete items.',
-  'For a duplicate, use reason duplicate. Identify the saved key to retire and its keepKey. ' +
-    'Use null for sourceIndex and evidence. Retire it only when the kept copy contains every durable detail.',
-  'Use a single retained key for each group. Leave contradictory or merely related facts alone.',
-  'For obsolete, identify a saved key the user explicitly says no longer applies or needs keeping. ' +
-    'Cite the exact user quote and its sourceIndex. Use null for keepKey.',
+  'The saved memory list is full. Independently complete both reviews and return both lists in this response. ' +
+    'Continue both reviews after finding a candidate or freeing enough space for new memories.',
+  `Duplicates review: compare saved memories with each other. Return up to ${MAXIMUM_MEMORY_REVIEW_ITEMS} ` +
+    'redundant copies as {key, keepKey}, even if the current conversation never mentions them.',
+  'The retained copy must include every durable detail of the redundant copy. Keep one key per group. ' +
+    'Leave contradictory or merely related facts alone.',
+  `Obsolete review: compare saved memories with numbered user messages. Return up to ${MAXIMUM_MEMORY_REVIEW_ITEMS} ` +
+    'saved facts the user explicitly says no longer apply or need keeping, as {key, sourceIndex, evidence}.',
+  'Copy evidence verbatim from the numbered user message. Use the number in its [Source message N] label. ' +
+    'Do not choose a memory as keepKey if it belongs in obsolete.',
+  'Example: if two saved journal rules have the same meaning and the user says a separate project is finished, ' +
+    'include the redundant journal rule in duplicates and the finished project in obsolete.',
   'Do not retire a memory based on age, lack of recent mention, or because the new memory is newer. ' +
     'Keep durable or explicitly important memories when unsure.',
 ]
@@ -94,12 +100,14 @@ export const summaryWithMemory = (
       'Example: “likes pale blue” and “likes light blue” describe the same value and are unchanged.',
       'Use temporary for anything limited to a particular time, trial, or task. ' +
         'Omit it if no classification is needed.',
-      'Return JSON with summary, memories, and retirements. Each memory has decision, category, key, text, ' +
+      'Return JSON with summary, memories, duplicates, and obsolete. Each memory has decision, category, key, text, ' +
         'sourceIndex and evidence.',
       'The category must be one of fact, preference, or project.',
       ...(existing.length >= MAXIMUM_ACCOUNT_MEMORIES
         ? RETIREMENT_INSTRUCTIONS
-        : ['The saved memory list is below its limit. Return an empty retirements array.']),
+        : [
+            'The saved memory list is below its limit. Return empty duplicates and obsolete arrays.',
+          ]),
     ],
     [
       'Write the summary using the conversation above. Exclude facts that appear only in the comparison data below.',

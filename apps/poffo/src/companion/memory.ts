@@ -21,8 +21,8 @@ export interface CompanionMemoryPage {
 export const MEMORY_VECTOR_DIMENSIONS = 512
 export const MAXIMUM_MEMORY_CANDIDATES = 8
 export const MAXIMUM_ACCOUNT_MEMORIES = 100
+export const MAXIMUM_MEMORY_REVIEW_ITEMS = 4
 const MEMORY_DECISIONS = ['new', 'changed', 'unchanged', 'temporary'] as const
-const RETIREMENT_REASONS = ['duplicate', 'obsolete'] as const
 const MAXIMUM_MEMORY_LENGTH = 280
 const MAXIMUM_MEMORY_KEY = 100
 
@@ -44,27 +44,24 @@ const memoryCandidate = z.object({
   text: z.string().trim().min(1).max(MAXIMUM_MEMORY_LENGTH),
 })
 
-const memoryRetirement = z.discriminatedUnion('reason', [
-  z.object({
-    evidence: z.null(),
-    keepKey: memoryKey,
-    key: memoryKey,
-    reason: z.literal('duplicate'),
-    sourceIndex: z.null(),
-  }),
-  z.object({
+const duplicateMemory = z
+  .object({keepKey: memoryKey, key: memoryKey})
+  .transform((item) => ({...item, reason: 'duplicate' as const}))
+const obsoleteMemory = z
+  .object({
     evidence: z.string().trim().min(1).max(MAXIMUM_MEMORY_LENGTH),
-    keepKey: z.null(),
     key: memoryKey,
-    reason: z.literal('obsolete'),
     sourceIndex: z.int().nonnegative(),
-  }),
-])
-export type MemoryRetirement = z.infer<typeof memoryRetirement>
+  })
+  .transform((item) => ({...item, reason: 'obsolete' as const}))
+export type MemoryRetirement = z.output<typeof duplicateMemory> | z.output<typeof obsoleteMemory>
+
+const reviewItems = z.array(z.unknown()).max(MAXIMUM_MEMORY_REVIEW_ITEMS).catch([])
 
 const memorySummary = z.object({
+  duplicates: reviewItems,
   memories: z.array(z.unknown()).max(MAXIMUM_MEMORY_CANDIDATES),
-  retirements: z.array(z.unknown()).max(MAXIMUM_MEMORY_CANDIDATES).catch([]),
+  obsolete: reviewItems,
   summary: z.string().trim().min(1).max(MAXIMUM_SUMMARY_LENGTH),
 })
 
@@ -73,15 +70,20 @@ export const readMemorySummary = (text: string) => {
   if (!parsed.success) {
     return undefined
   }
+  const duplicates = parsed.data.duplicates.flatMap((item) => {
+    const duplicate = duplicateMemory.safeParse(item)
+    return duplicate.success ? [duplicate.data] : []
+  })
+  const obsolete = parsed.data.obsolete.flatMap((item) => {
+    const retirement = obsoleteMemory.safeParse(item)
+    return retirement.success ? [retirement.data] : []
+  })
   return {
     memories: parsed.data.memories.flatMap((item) => {
       const candidate = memoryCandidate.safeParse(item)
       return candidate.success ? [candidate.data] : []
     }),
-    retirements: parsed.data.retirements.flatMap((item) => {
-      const retirement = memoryRetirement.safeParse(item)
-      return retirement.success ? [retirement.data] : []
-    }),
+    retirements: [...duplicates, ...obsolete],
     summary: parsed.data.summary,
   }
 }
@@ -93,6 +95,18 @@ export const conversationMemoryFormat = {
     ...conversationSummaryFormat.schema,
     properties: {
       ...conversationSummaryFormat.schema.properties,
+      duplicates: {
+        description:
+          'Redundant saved copies whose durable details are covered by a retained memory.',
+        items: {
+          additionalProperties: false,
+          properties: {keepKey: {type: 'string'}, key: {type: 'string'}},
+          required: ['key', 'keepKey'],
+          type: 'object',
+        },
+        maxItems: MAXIMUM_MEMORY_REVIEW_ITEMS,
+        type: 'array',
+      },
       memories: {
         items: {
           additionalProperties: false,
@@ -110,23 +124,22 @@ export const conversationMemoryFormat = {
         maxItems: MAXIMUM_MEMORY_CANDIDATES,
         type: 'array',
       },
-      retirements: {
+      obsolete: {
+        description: 'Saved facts explicitly invalidated by a numbered user message.',
         items: {
           additionalProperties: false,
           properties: {
-            evidence: {type: ['string', 'null']},
-            keepKey: {type: ['string', 'null']},
+            evidence: {type: 'string'},
             key: {type: 'string'},
-            reason: {enum: RETIREMENT_REASONS, type: 'string'},
-            sourceIndex: {type: ['integer', 'null']},
+            sourceIndex: {type: 'integer'},
           },
-          required: ['key', 'reason', 'keepKey', 'sourceIndex', 'evidence'],
+          required: ['key', 'sourceIndex', 'evidence'],
           type: 'object',
         },
-        maxItems: MAXIMUM_MEMORY_CANDIDATES,
+        maxItems: MAXIMUM_MEMORY_REVIEW_ITEMS,
         type: 'array',
       },
     },
-    required: ['summary', 'memories', 'retirements'],
+    required: ['summary', 'memories', 'duplicates', 'obsolete'],
   },
 } as const
