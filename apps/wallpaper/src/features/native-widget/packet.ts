@@ -1,4 +1,4 @@
-import type {NativePlayerSurface} from '@winter-love/puppet/native'
+import type {NativePlayerSurface, NativeVertexPatch} from '@winter-love/puppet/native'
 
 const encoder = new TextEncoder()
 const decoder = new TextDecoder()
@@ -32,7 +32,8 @@ type PlaybackMessage = Parameters<NativePlayerSurface['playback']>[0]
 type PlaybackResponse = Awaited<ReturnType<NativePlayerSurface['playback']>>
 
 interface DecodePlaybackOptions {
-  readonly applyCoordinates?: (delta: Uint32Array, destination: ArrayBuffer) => void
+  /** Reconstructs native deltas for submitted frames. Omission decodes full coordinates. */
+  readonly applyCoordinates?: (delta: Uint32Array, destination: ArrayBuffer) => NativeVertexPatch
   readonly bytes: ArrayBuffer
   readonly id: string
   readonly message: PlaybackMessage
@@ -67,10 +68,12 @@ export const decodePlayback = ({
   const vertexEnd = numeric + vertexLength * WORD_BYTES
   const partEnd = vertexEnd + partLength * NUMERIC_ALIGNMENT
   const vertices = new Float32Array(message.request.buffer)
+  const vertexPatch = applyCoordinates?.(
+    new Uint32Array(bytes, numeric, vertexLength),
+    message.request.buffer,
+  )
   if (applyCoordinates === undefined) {
     vertices.set(new Float32Array(bytes, numeric, vertexLength))
-  } else {
-    applyCoordinates(new Uint32Array(bytes, numeric, vertexLength), message.request.buffer)
   }
   const {computed} = reply.frame
   return {
@@ -85,6 +88,7 @@ export const decodePlayback = ({
           parts: new Float64Array(bytes, vertexEnd, partLength),
         },
         ...(frameId === 0 ? {} : {geometry: {connection: 0, frame: frameId, owner: id}}),
+        ...(vertexPatch === undefined ? {} : {vertexPatch}),
         vertices,
       },
     },

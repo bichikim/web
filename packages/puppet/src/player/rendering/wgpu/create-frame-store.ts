@@ -4,6 +4,7 @@ import {type ComputedRenderFrame, computeRenderFrame} from '../../internal/compu
 import {deferNativeDeformation} from '../../internal/create-native-deformation'
 import {findHitArea} from '../../internal/hit-area'
 import {canReusePartResources} from '../../internal/render-plan'
+import {applyNativeVertexRanges} from '../../native-vertex-ranges'
 import {supportsWgpuDocument} from './supports-document'
 
 const reusableGeometry = (document: PuppetDocument, next: PuppetDocument) =>
@@ -29,12 +30,14 @@ export const createGpuFrameStore = (initial: PuppetDocument) => {
   let candidate: ComputedRenderFrame | undefined
   let prepared: ComputedRenderFrame | undefined
   let displayed: ComputedRenderFrame | undefined
+  let displayedRevision: symbol | undefined
   let displayedDocument = initial
   let pending: PuppetDocument | undefined
   const partIndex = new Map(document.parts.map((part, index) => [part.id, index]))
   const storage = new Float32Array(
     document.parts.reduce((sum, part) => sum + part.mesh.vertices.length, 0),
   )
+  const storageWords = new Uint32Array(storage.buffer)
   let offset = 0
   const current = new Map(
     document.parts.map((part) => {
@@ -110,8 +113,14 @@ export const createGpuFrameStore = (initial: PuppetDocument) => {
     // Buffered frames belong to the playback session until their presentation settles.
     redrawable: () => (prepared === undefined ? candidate : displayed),
     show(frame: ComputedRenderFrame, source: PuppetDocument) {
-      storage.set(frame.vertices)
-      displayed = {...frame, geometry: undefined, vertices: storage}
+      const patch = frame.vertexPatch
+      if (patch?.base !== undefined && patch.base === displayedRevision) {
+        applyNativeVertexRanges(patch.ranges, storageWords)
+      } else {
+        storage.set(frame.vertices)
+      }
+      displayedRevision = patch?.revision
+      displayed = {...frame, geometry: undefined, vertexPatch: undefined, vertices: storage}
       displayedDocument = source
       if (prepared === frame) {
         prepared = undefined
