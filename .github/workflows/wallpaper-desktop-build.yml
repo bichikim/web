@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       publish:
-        description: Publish signed installers to wallpaper.poffo.io from main
+        description: Publish notarized macOS and unsigned Windows installers from main
         type: boolean
         default: false
       publish_beta:
@@ -30,7 +30,9 @@ jobs:
     name: Build ${{ matrix.target }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 60
-    environment: ${{ inputs.publish && github.ref == 'refs/heads/main' && 'Production – wallpaper' || '' }}
+    environment: >-
+      ${{ inputs.publish && github.ref == 'refs/heads/main' &&
+        endsWith(matrix.target, '-apple-darwin') && 'Production – wallpaper' || '' }}
     strategy:
       fail-fast: false
       matrix:
@@ -92,10 +94,6 @@ jobs:
       - name: Build Puppet distribution
         run: pnpm --filter @winter-love/puppet build
 
-      - name: Prepare Windows signing tool
-        if: inputs.publish && runner.os == 'Windows'
-        run: cargo install artifact-signing-cli --locked --version 0.12.0
-
       - name: Build desktop installer
         env:
           BUILD_TARGET: ${{ matrix.target }}
@@ -104,13 +102,6 @@ jobs:
           APPLE_CERTIFICATE: ${{ inputs.publish && runner.os == 'macOS' && secrets.WALLPAPER_APPLE_CERTIFICATE || '' }}
           APPLE_CERTIFICATE_PASSWORD: ${{ inputs.publish && runner.os == 'macOS' && secrets.WALLPAPER_APPLE_CERTIFICATE_PASSWORD || '' }}
           APPLE_SIGNING_IDENTITY: ${{ inputs.publish && runner.os == 'macOS' && vars.WALLPAPER_APPLE_SIGNING_IDENTITY || '' }}
-          AZURE_CLIENT_ID: ${{ inputs.publish && runner.os == 'Windows' && secrets.WALLPAPER_WINDOWS_AZURE_CLIENT_ID || '' }}
-          AZURE_CLIENT_SECRET: ${{ inputs.publish && runner.os == 'Windows' && secrets.WALLPAPER_WINDOWS_AZURE_CLIENT_SECRET || '' }}
-          AZURE_TENANT_ID: ${{ inputs.publish && runner.os == 'Windows' && secrets.WALLPAPER_WINDOWS_AZURE_TENANT_ID || '' }}
-          AZURE_ARTIFACT_SIGNING_ENDPOINT: ${{ inputs.publish && runner.os == 'Windows' && vars.WALLPAPER_WINDOWS_SIGNING_ENDPOINT || '' }}
-          AZURE_ARTIFACT_SIGNING_ACCOUNT: ${{ inputs.publish && runner.os == 'Windows' && vars.WALLPAPER_WINDOWS_SIGNING_ACCOUNT || '' }}
-          AZURE_ARTIFACT_SIGNING_CERTIFICATE_PROFILE: ${{ inputs.publish && runner.os == 'Windows' && vars.WALLPAPER_WINDOWS_SIGNING_PROFILE || '' }}
-          AZURE_ARTIFACT_SIGNING_DESCRIPTION: Poffo Wallpaper
         run: |
           require_settings() {
             for setting in "$@"; do
@@ -125,12 +116,6 @@ jobs:
           if [[ "$RUNNER_OS" == Windows ]]; then
             # Keep Vite's static copy source on the workspace drive.
             export LOCALAPPDATA="$GITHUB_WORKSPACE/.cache/desktop-build"
-            if [[ "$PUBLISH" == true ]]; then
-              require_settings AZURE_CLIENT_ID AZURE_CLIENT_SECRET AZURE_TENANT_ID \
-                AZURE_ARTIFACT_SIGNING_ENDPOINT AZURE_ARTIFACT_SIGNING_ACCOUNT \
-                AZURE_ARTIFACT_SIGNING_CERTIFICATE_PROFILE
-              bundle_config='{"bundle":{"active":true,"windows":{"signCommand":"artifact-signing-cli %1"}}}'
-            fi
           elif [[ "$PUBLISH" == true ]]; then
             require_settings APPLE_CERTIFICATE APPLE_CERTIFICATE_PASSWORD APPLE_SIGNING_IDENTITY
             if [[ "$APPLE_SIGNING_IDENTITY" != "Developer ID Application:"* ]]; then
@@ -177,19 +162,6 @@ jobs:
           trap 'hdiutil detach "$mount_path"; rmdir "$mount_path"' EXIT
           app="$mount_path/Wallpaper.app"
           codesign --verify --deep --strict "$app"
-
-      - name: Verify Windows installer signature
-        if: inputs.publish && runner.os == 'Windows'
-        shell: pwsh
-        env:
-          BUILD_TARGET: ${{ matrix.target }}
-        run: |
-          $installers = @(Get-ChildItem "apps/wallpaper/src-tauri/target/$env:BUILD_TARGET/release/bundle/nsis/*.exe")
-          if ($installers.Count -ne 1) { throw 'Expected one Windows installer.' }
-          $signature = Get-AuthenticodeSignature -LiteralPath $installers[0].FullName
-          if ($signature.Status -ne 'Valid' -or !$signature.TimeStamperCertificate) {
-            throw "Wallpaper installer signature or timestamp failed verification: $($signature.Status)"
-          }
 
       - name: Upload installer
         id: installer
