@@ -127,7 +127,7 @@ test.each([
   }
 })
 
-test('should pass the native Poffo download to its validation Worker without gzip or JSON text', async () => {
+test('should prepare the native Poffo download with binary textures', async () => {
   const text = vi.spyOn(Response.prototype, 'text')
   const hook = setup()
   await waitFor(() => expect(createPlayer).toHaveBeenCalledOnce(), {interval: 1})
@@ -138,6 +138,7 @@ test('should pass the native Poffo download to its validation Worker without gzi
   if (!('source' in options) || typeof options.source === 'string') {
     throw new Error('Expected a Blob source')
   }
+  expect(options.binaryTextures).toBe(true)
   expect(options.source).toBeInstanceOf(Blob)
   expect(options.source.size).toBe(2)
   expect(DecompressionStream).not.toHaveBeenCalled()

@@ -87,11 +87,17 @@ test('animates the speech composer in both directions without intrinsic-size int
 })
 
 test('plays a bundled speech preset and stops without fetching synthesis models', async ({
+  baseURL,
   page,
 }) => {
+  if (baseURL === undefined) {
+    throw new Error('The Wallpaper web project must define its base URL')
+  }
+
+  const origin = new URL(baseURL).origin
   const external: string[] = []
   page.on('request', (request) => {
-    if (new URL(request.url()).origin !== 'http://127.0.0.1:4185') {
+    if (new URL(request.url()).origin !== origin) {
       external.push(request.url())
     }
   })

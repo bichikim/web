@@ -43,7 +43,7 @@ test('keeps the current artwork visible until the next cover can transition', as
     await release.promise
     await route.continue()
   })
-  await page.goto('/')
+  await page.goto('/', {waitUntil: 'domcontentloaded'})
   await expect(page.getByRole('alert')).toContainText('캐릭터를 불러오지 못했어요.')
   await page.keyboard.press('PageDown')
   const artwork = page.getByRole('img', {name: '노트북 앨범 배경'})

@@ -39,10 +39,13 @@ export default defineConfig({
     browser: {
       enabled: true,
       headless: true,
-      instances: [
-        {browser: 'chromium', viewport: {height: 900, width: 1280}},
-        {browser: 'webkit', viewport: {height: 900, width: 1280}},
-      ],
+      instances: (['chromium', 'webkit'] as const).map((browser) => ({
+        browser,
+        screenshotDirectory: fileURLToPath(
+          new URL(`./.vitest-attachments/screenshots/${browser}/`, import.meta.url),
+        ),
+        viewport: {height: 900, width: 1280},
+      })),
       provider: playwright(),
     },
     include: ['src/**/*.integration.tsx'],

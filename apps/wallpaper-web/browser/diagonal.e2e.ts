@@ -1,6 +1,8 @@
 import {expect, type Page, test} from 'playwright/test'
 
 interface DiagonalSample {
+  readonly duration: number
+  readonly edgesCovered: boolean
   readonly keys: string[]
   readonly scenes: {
     readonly x: number
@@ -22,11 +24,10 @@ const sampleDiagonal = (page: Page, phase: 'cover' | 'reveal', key: string | nul
           ),
         ]
         const sample = () => {
-          if (
-            document.querySelector(
-              `[data-story-style="diagonal"][data-story-transition="${phase}"]`,
-            ) === null
-          ) {
+          const overlay = document.querySelector<HTMLDivElement>(
+            `[data-story-style="diagonal"][data-story-transition="${phase}"]`,
+          )
+          if (overlay === null) {
             return false
           }
           observer.disconnect()
@@ -47,7 +48,24 @@ const sampleDiagonal = (page: Page, phase: 'cover' | 'reveal', key: string | nul
               return {height, width, x, y}
             },
           )
-          resolve({keys, scenes})
+          const overlayAnimations = overlay.getAnimations({subtree: true})
+          const duration = Math.max(
+            ...overlayAnimations.map((animation) =>
+              Number(animation.effect!.getComputedTiming().endTime),
+            ),
+          )
+          overlayAnimations.forEach((animation) => {
+            animation.currentTime = phase === 'cover' ? duration - 1 : 0
+          })
+          overlay.style.pointerEvents = 'auto'
+          const edgesCovered = [1, innerWidth - 2].every((x) =>
+            [1, innerHeight / 2, innerHeight - 2].every((y) => {
+              const painted = document.elementFromPoint(x, y)
+              return painted !== overlay && overlay.contains(painted)
+            }),
+          )
+          overlay.style.removeProperty('pointer-events')
+          resolve({duration, edgesCovered, keys, scenes})
           return true
         }
         const observer = new MutationObserver(sample)
@@ -91,6 +109,7 @@ for (const viewport of [
     expect(reverse.keys).not.toContain('clipPath')
     const reverseReveal = await sampleDiagonal(page, 'reveal', null)
     for (const sample of [forward, reveal, reverse, reverseReveal]) {
+      expect(sample.edgesCovered).toBe(true)
       expect(sample.scenes.length).toBeGreaterThan(0)
       for (const scene of sample.scenes) {
         expect(scene.x).toBeCloseTo(0, 1)
@@ -99,6 +118,9 @@ for (const viewport of [
         expect(scene.height).toBeCloseTo(viewport.height, 1)
       }
     }
+    const duration = forward.duration + reveal.duration
+    expect(duration).toBeGreaterThanOrEqual(650)
+    expect(duration).toBeLessThanOrEqual(750)
     await page.evaluate(() => {
       document.querySelectorAll('[data-story-transition],[data-story-mask]').forEach((element) => {
         element.getAnimations({subtree: true}).forEach((animation) => animation.finish())

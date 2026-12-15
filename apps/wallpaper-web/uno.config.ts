@@ -22,26 +22,39 @@ const planeCounter = (shift: number) =>
   `translateX(calc(var(--wipe-center,0%) - (${shift}vw * var(--wipe-direction))))
     matrix(1,0,calc(-1 * ${PLANE_SHEAR}),1,0,0)`
 
+const WIPE_EDGE_EXTENSION =
+  Math.ceil(
+    WIPE_COMPOSITION.center +
+      WIPE_COMPOSITION.slant -
+      WIPE_COMPOSITION.halfWidth -
+      WIPE_COMPOSITION.spread,
+  ) + 1
+const CHAPTER_COVER = '260ms'
+const CHAPTER_REVEAL = '360ms'
+const WIPE_STAGGER = 16
+const PLANE_DELAY = `calc(var(--wipe-index) * ${WIPE_STAGGER}ms)`
+const MASK_DELAY = `${2 * WIPE_STAGGER}ms`
+
 const STORY_MOTION: Record<string, StoryMotion> = {
   'desktop-wallpaper': {
     duration: '3s',
     frames: '{from{opacity:1}to{opacity:1}}',
   },
   'story-band-cover': {
-    delay: 'calc(var(--band-index) * 32ms)',
-    duration: '440ms',
+    delay: 'calc(var(--band-index) * 12ms)',
+    duration: CHAPTER_COVER,
     frames: `{0%{transform:translateX(calc(110% * var(--band-direction)))}
       100%{transform:translateX(0)}}`,
   },
   'story-band-reveal': {
-    delay: 'calc(var(--band-index) * 32ms)',
-    duration: '580ms',
+    delay: 'calc(var(--band-index) * 12ms)',
+    duration: CHAPTER_REVEAL,
     frames: `{0%{transform:translateX(0)}
       100%{transform:translateX(calc(-110% * var(--band-direction)))}}`,
   },
   'story-caption': {
-    duration: '1040ms',
-    frames: `{0%,40%{opacity:0;transform:translateY(18px)}100%{opacity:1;transform:translateY(0)}}`,
+    duration: '340ms',
+    frames: `{0%,12%{opacity:0;transform:translateY(18px)}100%{opacity:1;transform:translateY(0)}}`,
   },
   'story-cover': {
     duration: '460ms',
@@ -59,113 +72,113 @@ const STORY_MOTION: Record<string, StoryMotion> = {
       76%,100%{transform:translateX(0) skewX(-12deg)}}`,
   },
   'story-iris-back-cover': {
-    duration: '460ms',
+    duration: CHAPTER_COVER,
     frames: `{0%{clip-path:circle(0% at var(--iris-x) var(--iris-y))}
       80%,100%{clip-path:circle(145% at var(--iris-x) var(--iris-y))}}`,
   },
   'story-iris-back-reveal': {
-    duration: '640ms',
+    duration: CHAPTER_REVEAL,
     frames: `{0%,18%{clip-path:circle(145% at var(--iris-x) var(--iris-y))}
       100%{clip-path:circle(0% at var(--iris-x) var(--iris-y))}}`,
   },
   'story-iris-cover': {
-    duration: '460ms',
+    duration: CHAPTER_COVER,
     frames: `{0%,12%{clip-path:circle(0% at var(--iris-x) var(--iris-y))}
       100%{clip-path:circle(145% at var(--iris-x) var(--iris-y))}}`,
   },
   'story-iris-reveal': {
-    duration: '640ms',
+    duration: CHAPTER_REVEAL,
     frames: `{0%{clip-path:circle(145% at var(--iris-x) var(--iris-y))}
       88%,100%{clip-path:circle(0% at var(--iris-x) var(--iris-y))}}`,
   },
   // Scale the 30deg artwork path from a 16:10 composition into the viewport.
   'story-original-cover-back': {
-    delay: 'calc(var(--wipe-index) * 32ms)',
-    duration: '440ms',
+    delay: PLANE_DELAY,
+    duration: CHAPTER_COVER,
     frames: `{from{transform:translate(calc(180% * var(--wipe-direction)),
         calc(-110.8512517dvh * var(--wipe-direction))) rotate(-28deg)}
       to{transform:translate(calc(-17.8022% * var(--wipe-direction)),
         calc(10.9633120dvh * var(--wipe-direction))) rotate(-28deg)}}`,
   },
   'story-original-cover-front': {
-    delay: 'calc(var(--wipe-index) * 32ms)',
-    duration: '440ms',
+    delay: PLANE_DELAY,
+    duration: CHAPTER_COVER,
     frames: `{0%{transform:translate(calc(180% * var(--wipe-direction)),
         calc(-110.8512517dvh * var(--wipe-direction))) rotate(-28deg)}
       100%{transform:translate(calc(17.8022% * var(--wipe-direction)),
         calc(-10.9633120dvh * var(--wipe-direction))) rotate(-28deg)}}`,
   },
   'story-original-cover-mid': {
-    delay: 'calc(var(--wipe-index) * 32ms)',
-    duration: '440ms',
+    delay: PLANE_DELAY,
+    duration: CHAPTER_COVER,
     frames: `{0%{transform:translate(calc(180% * var(--wipe-direction)),
         calc(-110.8512517dvh * var(--wipe-direction))) rotate(-28deg)}
       100%{transform:translate(0,0) rotate(-28deg)}}`,
   },
   'story-original-reveal-back': {
-    delay: 'calc(var(--wipe-index) * 32ms)',
-    duration: '580ms',
+    delay: PLANE_DELAY,
+    duration: CHAPTER_REVEAL,
     frames: `{0%{transform:translate(calc(-17.8022% * var(--wipe-direction)),
         calc(10.9633120dvh * var(--wipe-direction))) rotate(-28deg)}
       100%{transform:translate(calc(-180% * var(--wipe-direction)),
         calc(110.8512517dvh * var(--wipe-direction))) rotate(-28deg)}}`,
   },
   'story-original-reveal-front': {
-    delay: 'calc(var(--wipe-index) * 32ms)',
-    duration: '580ms',
+    delay: PLANE_DELAY,
+    duration: CHAPTER_REVEAL,
     frames: `{from{transform:translate(calc(17.8022% * var(--wipe-direction)),
         calc(-10.9633120dvh * var(--wipe-direction))) rotate(-28deg)}
       to{transform:translate(calc(-180% * var(--wipe-direction)),
         calc(110.8512517dvh * var(--wipe-direction))) rotate(-28deg)}}`,
   },
   'story-original-reveal-mid': {
-    delay: 'calc(var(--wipe-index) * 32ms)',
-    duration: '580ms',
+    delay: PLANE_DELAY,
+    duration: CHAPTER_REVEAL,
     frames: `{0%{transform:translate(0,0) rotate(-28deg)}
       100%{transform:translate(calc(-180% * var(--wipe-direction)),
         calc(110.8512517dvh * var(--wipe-direction))) rotate(-28deg)}}`,
   },
   'story-original-type-cover': {
-    duration: '440ms',
+    duration: CHAPTER_COVER,
     frames: `{from{transform:translateX(calc(-45% * var(--row-direction)))}to{transform:translateX(0)}}`,
   },
   'story-original-type-reveal': {
-    duration: '580ms',
+    duration: CHAPTER_REVEAL,
     frames: `{from{transform:translateX(0)}to{transform:translateX(calc(45% * var(--row-direction)))}}`,
   },
   'story-plane-cover-back': {
-    delay: 'calc(var(--wipe-index) * 32ms)',
-    duration: '440ms',
+    delay: PLANE_DELAY,
+    duration: CHAPTER_COVER,
     frames: `{from{transform:${planeTransform(WIPE_COMPOSITION.far)}}
       to{transform:${planeTransform(-WIPE_COMPOSITION.spread)}}}`,
   },
   'story-plane-cover-front': {
-    delay: 'calc(var(--wipe-index) * 32ms)',
-    duration: '440ms',
+    delay: PLANE_DELAY,
+    duration: CHAPTER_COVER,
     frames: `{from{transform:${planeTransform(WIPE_COMPOSITION.far)}}
       to{transform:${planeTransform(WIPE_COMPOSITION.spread)}}}`,
   },
   'story-plane-cover-mid': {
-    delay: 'calc(var(--wipe-index) * 32ms)',
-    duration: '440ms',
+    delay: PLANE_DELAY,
+    duration: CHAPTER_COVER,
     frames: `{from{transform:${planeTransform(WIPE_COMPOSITION.far)}}
       to{transform:${planeTransform(0)}}}`,
   },
   'story-plane-reveal-back': {
-    delay: 'calc(var(--wipe-index) * 32ms)',
-    duration: '580ms',
+    delay: PLANE_DELAY,
+    duration: CHAPTER_REVEAL,
     frames: `{from{transform:${planeTransform(-WIPE_COMPOSITION.spread)}}
       to{transform:${planeTransform(-WIPE_COMPOSITION.far)}}}`,
   },
   'story-plane-reveal-front': {
-    delay: 'calc(var(--wipe-index) * 32ms)',
-    duration: '580ms',
+    delay: PLANE_DELAY,
+    duration: CHAPTER_REVEAL,
     frames: `{from{transform:${planeTransform(WIPE_COMPOSITION.spread)}}
       to{transform:${planeTransform(-WIPE_COMPOSITION.far)}}}`,
   },
   'story-plane-reveal-mid': {
-    delay: 'calc(var(--wipe-index) * 32ms)',
-    duration: '580ms',
+    delay: PLANE_DELAY,
+    duration: CHAPTER_REVEAL,
     frames: `{from{transform:${planeTransform(0)}}
       to{transform:${planeTransform(-WIPE_COMPOSITION.far)}}}`,
   },
@@ -185,47 +198,47 @@ const STORY_MOTION: Record<string, StoryMotion> = {
       100%{transform:translateX(calc(-115% * var(--wipe-direction))) skewX(-12deg)}}`,
   },
   'story-scene-cover': {
-    delay: '64ms',
-    duration: '440ms',
+    delay: MASK_DELAY,
+    duration: CHAPTER_COVER,
     frames: `{from{transform:${planeTransform(WIPE_COMPOSITION.far)}}
       to{transform:${planeTransform(WIPE_COMPOSITION.spread)}}}`,
   },
   'story-scene-reveal': {
-    delay: '64ms',
-    duration: '580ms',
+    delay: MASK_DELAY,
+    duration: CHAPTER_REVEAL,
     frames: `{from{transform:${planeTransform(WIPE_COMPOSITION.spread)}}
       to{transform:${planeTransform(-WIPE_COMPOSITION.far)}}}`,
   },
   'story-split-cover': {
-    delay: 'calc(var(--panel-order) * 70ms)',
-    duration: '460ms',
+    delay: 'calc(var(--panel-order) * 28ms)',
+    duration: CHAPTER_COVER,
     frames: `{0%{transform:translateY(calc(115% * var(--panel-direction)))}
       100%{transform:translateY(0)}}`,
   },
   'story-split-reveal': {
-    delay: 'calc(var(--panel-order) * 70ms)',
-    duration: '640ms',
+    delay: 'calc(var(--panel-order) * 28ms)',
+    duration: CHAPTER_REVEAL,
     frames: `{0%{transform:translate(0,0) rotate(0)}
       100%{transform:translate(calc(30% * var(--panel-direction)),calc(130% * var(--panel-direction)))
         rotate(calc(8deg * var(--panel-direction)))}}`,
   },
   'story-title': {
-    duration: '920ms',
+    duration: '300ms',
     frames: `{0%,12%{clip-path:inset(0 100% 0 0);transform:translateX(-12%) skewX(12deg)}
       70%{transform:translateX(2%) skewX(-2deg)}100%{clip-path:inset(0);transform:translateX(0) skewX(0)}}`,
   },
   'story-title-alt': {
-    duration: '980ms',
+    duration: '330ms',
     frames: `{0%,18%{clip-path:inset(0 0 0 100%);transform:translateX(22%) skewX(-16deg)}
       78%{transform:translateX(-2%) skewX(2deg)}100%{clip-path:inset(0);transform:translateX(0) skewX(0)}}`,
   },
   'story-type-cover': {
-    duration: '460ms',
+    duration: CHAPTER_COVER,
     frames: `{0%{transform:translate(24%,-38%) rotate(12deg) scale(1.4)}
       100%{transform:translate(-6%,-50%) rotate(-8deg) scale(1.06)}}`,
   },
   'story-type-reveal': {
-    duration: '640ms',
+    duration: CHAPTER_REVEAL,
     frames: `{0%{transform:translate(-6%,-50%) rotate(-8deg) scale(1.06)}
       100%{transform:translate(-52%,-62%) rotate(-23deg) scale(1.5)}}`,
   },
@@ -240,8 +253,8 @@ const PLANE_CONTENT: Record<string, StoryMotion> = Object.fromEntries(
     [
       `story-plane-content-cover-${layer}`,
       {
-        delay: 'calc(var(--wipe-index) * 32ms)',
-        duration: '440ms',
+        delay: PLANE_DELAY,
+        duration: CHAPTER_COVER,
         frames: `{from{transform:${planeCounter(WIPE_COMPOSITION.far)}}
       to{transform:${planeCounter(shift)}}}`,
       },
@@ -249,8 +262,8 @@ const PLANE_CONTENT: Record<string, StoryMotion> = Object.fromEntries(
     [
       `story-plane-content-reveal-${layer}`,
       {
-        delay: 'calc(var(--wipe-index) * 32ms)',
-        duration: '580ms',
+        delay: PLANE_DELAY,
+        duration: CHAPTER_REVEAL,
         frames: `{from{transform:${planeCounter(shift)}}
       to{transform:${planeCounter(-WIPE_COMPOSITION.far)}}}`,
       },
@@ -261,14 +274,14 @@ const storyEntries = Object.entries({
   ...STORY_MOTION,
   ...PLANE_CONTENT,
   'story-scene-content-cover': {
-    delay: '64ms',
-    duration: '440ms',
+    delay: MASK_DELAY,
+    duration: CHAPTER_COVER,
     frames: `{from{transform:${planeCounter(WIPE_COMPOSITION.far)}}
       to{transform:${planeCounter(WIPE_COMPOSITION.spread)}}}`,
   },
   'story-scene-content-reveal': {
-    delay: '64ms',
-    duration: '580ms',
+    delay: MASK_DELAY,
+    duration: CHAPTER_REVEAL,
     frames: `{from{transform:${planeCounter(WIPE_COMPOSITION.spread)}}
       to{transform:${planeCounter(-WIPE_COMPOSITION.far)}}}`,
   },
@@ -320,10 +333,14 @@ export default defineConfig({
       '0_28%,2%_26%,2%_21%,0_23%)]',
     ].join(''),
     'story-plane': 'absolute -inset-y-[18%] -left-[42vmax] w-[calc(100%+84vmax)]',
-    'story-plane-content':
-      'absolute inset-y-0 left-1/2 w-[var(--story-width)] [--wipe-center:-50%]',
-    'story-plane-shape': `absolute inset-y-0 left-[calc(50%_-_${WIPE_COMPOSITION.halfWidth}vw)]
-      w-[${WIPE_COMPOSITION.halfWidth * 2}vw] overflow-hidden`,
+    'story-plane-content': `absolute inset-y-0 w-[var(--story-width)] [--wipe-center:-50%]
+      left-[calc(${WIPE_COMPOSITION.halfWidth}vw_+_var(--wipe-left,0vw))]`,
+    // Extend only the outside edge of each outer plane, keeping the overlap and artwork aligned.
+    'story-plane-edge': `[--wipe-extension:${WIPE_EDGE_EXTENSION}vw]
+      [--wipe-left:calc(var(--wipe-extension)*(1_-_var(--wipe-edge))/2)]`,
+    'story-plane-shape': `absolute inset-y-0 overflow-hidden
+      left-[calc(50%_-_${WIPE_COMPOSITION.halfWidth}vw_-_var(--wipe-left,0vw))]
+      w-[calc(${WIPE_COMPOSITION.halfWidth * 2}vw_+_var(--wipe-extension,0vw))]`,
     'story-print-dots': [
       '[background-image:radial-gradient(circle,currentColor_50%,transparent_54%)]',
       '[background-size:clamp(4px,1dvh,8px)_clamp(4px,1dvh,8px)]',
