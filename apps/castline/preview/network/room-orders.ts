@@ -104,7 +104,7 @@ export type PlaceOrder = (
   request: OrderRequest,
 ) => Promise<SubmissionResult>
 
-export function createOrderPlacement(rooms: Rooms, entry: URL): PlaceOrder {
+export function createOrderPlacement(rooms: Rooms | undefined, entry: URL): PlaceOrder {
   const run = createServerTactics(entry)
   const failures = new CallerFailures()
   const limited: SubmissionResult = {
@@ -117,7 +117,7 @@ export function createOrderPlacement(rooms: Rooms, entry: URL): PlaceOrder {
   }
 
   return async (room, seat, {base, caller, revision, source}) => {
-    if (rooms.get(room.code) !== room) {
+    if (rooms && rooms.get(room.code) !== room) {
       return missingRoom
     }
     const phase = submissionPhase(room, seat, revision)
@@ -154,7 +154,7 @@ export function createOrderPlacement(rooms: Rooms, entry: URL): PlaceOrder {
       if (typeof current !== 'string') {
         return current
       }
-      if (rooms.get(room.code) !== room) {
+      if (rooms && rooms.get(room.code) !== room) {
         return missingRoom
       }
       const submitted = submit(room, seat.side, order, result)

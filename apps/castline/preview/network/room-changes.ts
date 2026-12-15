@@ -1,6 +1,6 @@
 export class RoomChanges {
   private readonly events = new EventTarget()
-  private version = 0
+  constructor(private version = 0) {}
 
   get cursor(): number {
     return this.version

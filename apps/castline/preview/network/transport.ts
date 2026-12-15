@@ -17,6 +17,59 @@ export const sameOriginFrameHeaders = {
   'x-frame-options': 'SAMEORIGIN',
 }
 
+interface RelayedPeer {
+  readonly address: string
+  readonly origin: string
+}
+
+const relayedPeers = new WeakMap<IncomingMessage, RelayedPeer>()
+
+export function acceptVercelPeer(request: IncomingMessage): boolean {
+  const {host} = request.headers
+  const address = request.headers['x-vercel-forwarded-for']
+  if (
+    request.headers['x-forwarded-proto'] !== 'https' ||
+    typeof host !== 'string' ||
+    typeof address !== 'string'
+  ) {
+    return false
+  }
+  const origin = `https://${host}`
+  const url = URL.parse(origin)
+  if (
+    url?.protocol !== 'https:' ||
+    url.origin !== origin ||
+    hostName(url.host) === undefined ||
+    (!isIPv4(address) && !isIPv6(address))
+  ) {
+    return false
+  }
+  relayedPeers.set(request, {address, origin})
+  return true
+}
+
+export function roomOrigin(request: IncomingMessage): string {
+  const {socket} = request
+  const scheme = 'encrypted' in socket && socket.encrypted ? 'https' : 'http'
+  return relayedPeers.get(request)?.origin ?? `${scheme}://${request.headers.host ?? '127.0.0.1'}`
+}
+
+export function roomCaller(request: IncomingMessage): string {
+  return callerNetwork(relayedPeers.get(request)?.address ?? request.socket.remoteAddress)
+}
+
+export function hasRelayedPeer(request: IncomingMessage): boolean {
+  return relayedPeers.has(request)
+}
+
+export function allowsRequestOrigin(request: IncomingMessage): boolean {
+  const {headers, socket} = request
+  const peer = relayedPeers.get(request)
+  return peer
+    ? headers.origin === undefined || headers.origin === peer.origin
+    : allowsRoomOrigin(headers, socket)
+}
+
 export function json(response: ServerResponse, status: number, value: unknown): void {
   response.writeHead(status, jsonHeaders)
   response.end(JSON.stringify(value))
@@ -116,11 +169,11 @@ export function allowsRoomOrigin(
   return URL.parse(`${scheme}://${host}`)?.origin === origin
 }
 
-export function roomMutationIssue({headers, socket}: IncomingMessage) {
-  if (!allowsRoomOrigin(headers, socket)) {
+export function roomMutationIssue(request: IncomingMessage) {
+  if (!allowsRequestOrigin(request)) {
     return {message: 'Castline 페이지에서 요청하세요.', status: HTTP_FORBIDDEN}
   }
-  const mediaType = headers['content-type']?.split(';', 1)[0]?.trim().toLowerCase()
+  const mediaType = request.headers['content-type']?.split(';', 1)[0]?.trim().toLowerCase()
   return mediaType === 'application/json'
     ? null
     : {message: '대결방 변경에는 JSON 요청이 필요합니다.', status: HTTP_UNSUPPORTED_MEDIA_TYPE}

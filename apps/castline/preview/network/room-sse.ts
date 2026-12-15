@@ -1,6 +1,6 @@
 import {once} from 'node:events'
 import {type IncomingMessage, type ServerResponse} from 'node:http'
-import {allowsRoomOrigin, json, sameOriginFrameHeaders} from './transport'
+import {allowsRequestOrigin, json, sameOriginFrameHeaders} from './transport'
 import {type RoomStream} from './types'
 
 const HTTP_OK = 200
@@ -8,13 +8,13 @@ const HTTP_FORBIDDEN = 403
 const DRAIN_DEADLINE_MS = 10_000
 
 export function rejectCrossOriginStream(
-  {headers, socket}: IncomingMessage,
+  request: IncomingMessage,
   response: ServerResponse,
 ): boolean {
-  const site = headers['sec-fetch-site']
+  const site = request.headers['sec-fetch-site']
   if (
     (site === undefined || site === 'none' || site === 'same-origin') &&
-    allowsRoomOrigin(headers, socket)
+    allowsRequestOrigin(request)
   ) {
     return false
   }
