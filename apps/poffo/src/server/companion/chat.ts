@@ -206,6 +206,13 @@ const admitChat = async (
     const reserve = await reserveAccountUsage(id, quotaStore, signal)
     return typeof reserve === 'string' ? blockedUsageResponse(reserve) : reserve
   }
+  if (summarize && quotaStore !== undefined) {
+    const {defaultLimit, override, used} = await quotaStore.read(id, signal)
+    const limit = override ?? defaultLimit
+    if (limit !== 'unlimited' && used >= limit) {
+      return blockedUsageResponse('po_exhausted')
+    }
+  }
   const dailyKey = summarize ? `${key}:day` : dailyAccountKey(id)
   return (await rateLimit(dailyKey, DAILY_REQUEST_LIMIT, DAY_SECONDS))
     ? undefined
@@ -262,7 +269,7 @@ export const reply = async (request: Request, options: CompanionOptions): Promis
   const saved = configuration?.priority ?? null
   const priority = saved === null ? fallback : activeModelPriority(env, saved, metered).priority
   const generate = (signal: AbortSignal, onUpdate?: (update: ReplyUpdate) => void) =>
-    replyByPriority(priority, {...input, onUpdate}, options, signal)
+    replyByPriority(priority, {...input, accountId: account.id, onUpdate}, options, signal)
   if (chat.data.stream && !summarize) {
     return streamReplyResponse(
       request.signal,

@@ -336,3 +336,32 @@ test('should keep a provider refusal without trying another model', async () => 
   expect(await response.json()).toEqual({text: '답변할 수 없어요.'})
   expect(answer).toHaveBeenCalledTimes(1)
 })
+
+test('should mark the final narrated segment when OpenAI reaches its output limit', async () => {
+  const {answer, send} = setup()
+  await send(modelPath, {priority: [primary, backup]})
+  const parsed = {
+    segments: [
+      {emotion: 'happy', text: '안녕하세요.'},
+      {emotion: null, text: '함께 가요.'},
+    ],
+  }
+  answer.mockResolvedValueOnce(
+    Response.json({
+      incomplete_details: {reason: 'max_output_tokens'},
+      output: [{content: [{text: JSON.stringify(parsed), type: 'output_text'}], type: 'message'}],
+      status: 'incomplete',
+    }),
+  )
+
+  const response = await send('/api/v1/chat', {
+    ...chat,
+    emotions: [{description: '기쁨', id: 'happy'}],
+  })
+  expect(response.status).toBe(200)
+  expect(await response.json()).toEqual({
+    segments: [parsed.segments[0], {emotion: null, text: '함께 가요.…'}],
+    text: '안녕하세요. 함께 가요.…',
+  })
+  expect(answer).toHaveBeenCalledTimes(1)
+})

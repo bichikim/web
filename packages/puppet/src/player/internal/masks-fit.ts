@@ -50,5 +50,9 @@ export const masksFit = (document: PuppetDocument, limits: PoffoMaskLimits): boo
       return false
     }
   }
-  return true
+  return (
+    remaining === limits.sources ||
+    limits.viewportEdge === undefined ||
+    Math.max(document.viewport.width, document.viewport.height) <= limits.viewportEdge
+  )
 }

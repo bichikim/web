@@ -66,6 +66,8 @@ import {
   isParameterVisibility,
 } from './internal/parse-parameter-visibility'
 import {isFiniteNumber, isFiniteNumberArray, isRecord} from './internal/parse-primitives'
+import {complexityFits} from './internal/complexity-fits'
+import type {PoffoComplexityLimits} from './poffo-file/types'
 
 export type ParseDocumentErrorCode =
   | 'invalid-document'
@@ -520,7 +522,13 @@ const normalizeLegacyFormat = (value: unknown): unknown =>
     ? {...value, format: PUPPET_DOCUMENT_FORMAT}
     : value
 
-export const parseDocumentValue = (value: unknown): ParseDocumentResult => {
+export const parseDocumentValue = (
+  value: unknown,
+  limits?: PoffoComplexityLimits,
+): ParseDocumentResult => {
+  if (limits !== undefined && !complexityFits(value, limits)) {
+    return {error: {code: 'invalid-document'}, ok: false}
+  }
   const normalizedValue = normalizeLegacyTrackKinds(
     normalizeLegacyFormat(expandDocumentTextureAssets(value)),
   )
@@ -547,7 +555,10 @@ export const parseDocumentValue = (value: unknown): ParseDocumentResult => {
   }
 }
 
-export const parseDocument = (source: string): ParseDocumentResult => {
+export const parseDocument = (
+  source: string,
+  limits?: PoffoComplexityLimits,
+): ParseDocumentResult => {
   let value: unknown
 
   try {
@@ -556,5 +567,5 @@ export const parseDocument = (source: string): ParseDocumentResult => {
     return {error: {code: 'invalid-json'}, ok: false}
   }
 
-  return parseDocumentValue(value)
+  return parseDocumentValue(value, limits)
 }

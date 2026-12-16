@@ -1,11 +1,13 @@
 import {JSONParser} from '@streamparser/json'
 import {type ParseDocumentResult, parseDocumentValue} from './parse-document'
+import type {PoffoComplexityLimits} from './poffo-file/types'
 
 export interface ParseDocumentStreamOptions {
   /** Consumed JSON bytes. Parsing errors and cancellation cancel the stream and release its lock. */
   readonly source: ReadableStream<Uint8Array>
   /** Cancels validation and reading; omitted to consume the complete stream. */
   readonly signal?: AbortSignal
+  readonly complexity?: PoffoComplexityLimits
 }
 
 const STRING_BUFFER = 65_536
@@ -32,7 +34,7 @@ export const parseDocumentStream = async (
     if (!parser.isEnded) {
       parser.end()
     }
-    return parseDocumentValue(value)
+    return parseDocumentValue(value, options.complexity)
   } catch (error) {
     signal?.throwIfAborted()
     if (error instanceof SyntaxError) {

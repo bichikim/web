@@ -41,7 +41,7 @@ const parseNativeDocument = async ({
       signal,
       storeTexture: textures === undefined ? undefined : (key, bytes) => textures.set(key, bytes),
     })
-    const result = parseDocumentValue(value)
+    const result = parseDocumentValue(value, limits?.complexity)
     if (!result.ok) {
       return result
     }
@@ -92,9 +92,9 @@ const readDocumentBlob = async (
   if (source.size < TEXT_LIMIT) {
     const text = await withAbort(() => source.text(), signal)
     signal?.throwIfAborted()
-    return parseDocument(text.replace(/^\uFEFF/u, ''))
+    return parseDocument(text.replace(/^\uFEFF/u, ''), limits?.complexity)
   }
-  return parseDocumentStream({signal, source: source.stream()})
+  return parseDocumentStream({complexity: limits?.complexity, signal, source: source.stream()})
 }
 
 export const parseDocumentBlob = async (

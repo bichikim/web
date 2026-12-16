@@ -8,6 +8,7 @@ import type {
   CompanionConversationStore,
   CompanionEnvironment,
   CompanionMemoryStore,
+  CompanionOptions,
   CompanionRateLimit,
   CompanionRateLimitCheck,
   CompanionVoiceCatalog,
@@ -25,6 +26,7 @@ const setup = (
   conversationStore?: CompanionConversationStore,
   codeDelivery?: CompanionCodeDelivery,
   voiceCatalog?: CompanionVoiceCatalog,
+  sessionAdmission?: CompanionOptions['sessionAdmission'],
 ) => {
   const rateLimit = vi.fn<CompanionRateLimit>(async () => true)
   const env: CompanionEnvironment = {
@@ -68,6 +70,7 @@ const setup = (
         fetch: upstream,
         memoryStore,
         rateLimit,
+        sessionAdmission,
         voiceCatalog,
         voiceQueue,
       },
@@ -938,6 +941,46 @@ test('should keep an existing account signed in when its session has no email', 
   const response = await send('/api/v1/account', undefined, true)
   expect(response.status).toBe(200)
   expect(await response.json()).toEqual({authenticated: true})
+})
+
+test('should keep provider-verified session traffic separate from the unknown session pool', async () => {
+  const admission = {forget: vi.fn(), has: vi.fn().mockResolvedValue(true), remember: vi.fn()}
+  const {rateLimit, send, upstream} = setup(
+    undefined,
+    undefined,
+    undefined,
+    undefined,
+    undefined,
+    admission,
+  )
+  rateLimit.mockImplementation(async (key) => key !== 'auth:session:unknown:global')
+  upstream.mockResolvedValueOnce(
+    Response.json({
+      session: {userId: 'member'},
+      user: {emailVerified: true, id: 'member'},
+    }),
+  )
+  expect((await send('/api/v1/account', undefined, true)).status).toBe(200)
+  expect(rateLimit.mock.calls).toEqual([
+    ['auth:session:verified:ip:127.0.0.1', 60],
+    ['auth:session:verified:global', 480],
+  ])
+  expect(upstream).toHaveBeenCalledOnce()
+})
+
+test('should stop before generation when the shared input budget is unavailable', async () => {
+  const {rateLimit, send, upstream} = setup()
+  rateLimit.mockImplementation(async (key) => key !== 'chat:input:global')
+  upstream.mockResolvedValueOnce(
+    Response.json({
+      session: {userId: 'member'},
+      user: {emailVerified: true, id: 'member'},
+    }),
+  )
+
+  expect((await send('/api/v1/chat', {messages}, true)).status).toBe(429)
+  expect(rateLimit).toHaveBeenCalledWith('chat:input:global', 32_000_000, 86_400, 22)
+  expect(upstream).toHaveBeenCalledOnce()
 })
 
 test.describe.each([

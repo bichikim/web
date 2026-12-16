@@ -173,6 +173,22 @@ test('should distinguish a depleted PO balance from another reply being in progr
   expect(upstream).toHaveBeenCalledTimes(1)
 })
 
+test('should reject summary generation for an account with a zero PO limit', async () => {
+  const {request, quotaStore, upstream} = setup('user')
+  quotaStore.read.mockResolvedValueOnce({defaultLimit: 5000, override: 0, used: 0})
+  const response = await request('/api/v1/chat', {
+    messages: [
+      {content: '안녕', role: 'user'},
+      {content: '반가워요.', role: 'assistant'},
+    ],
+    summarize: true,
+  })
+  expect(response.status).toBe(429)
+  expect(await response.json()).toEqual({error: 'po_exhausted'})
+  expect(quotaStore.reserve).not.toHaveBeenCalled()
+  expect(upstream).toHaveBeenCalledTimes(1)
+})
+
 test.each([
   {override: null, remaining: 4999.53, used: 0.47},
   {override: 7500, remaining: 7499.53, used: 0.47},

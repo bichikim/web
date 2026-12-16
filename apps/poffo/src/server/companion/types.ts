@@ -7,6 +7,7 @@ import type {AdminVoiceCatalog, VoiceCatalogUpdate} from '../../companion/voice-
 import type {conversationWrite} from '../../companion/conversation-archive.js'
 import type {createPostgresConversationStore} from './postgres-conversation-store.js'
 import type {createPostgresVoiceArchive} from './postgres-voice-archive.js'
+import type {createPostgresSessionAdmission} from './postgres-session-admission.js'
 import type {z} from 'zod'
 
 export type ConversationWrite = z.infer<typeof conversationWrite>
@@ -29,12 +30,14 @@ export type CompanionRateLimit = (
   key: string,
   limit: number,
   windowSeconds?: number,
+  weight?: number,
 ) => Promise<boolean>
 
 export type CompanionRateLimitCheck = (
   key: string,
   limit: number,
   windowSeconds?: number,
+  weight?: number,
 ) => Promise<{readonly allowed: boolean; readonly retryAfterSeconds?: number}>
 
 export type CompanionCodeDelivery = (
@@ -202,6 +205,7 @@ export interface CompanionOptions {
   readonly modelStore?: CompanionModelStore | undefined
   readonly quotaStore?: CompanionQuotaStore | undefined
   readonly rateLimit: CompanionRateLimit
+  readonly sessionAdmission?: ReturnType<typeof createPostgresSessionAdmission> | undefined
   readonly voiceArchive?: CompanionVoiceArchive | undefined
   readonly voiceCatalog?: CompanionVoiceCatalog | undefined
   readonly voiceQueue?: CompanionVoiceQueue | undefined

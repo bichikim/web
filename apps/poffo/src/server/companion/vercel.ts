@@ -6,6 +6,7 @@ import {createPostgresMemoryStore} from './postgres-memory-store.js'
 import {createPostgresModelStore} from './postgres-model-store.js'
 import {createPostgresQuotaStore} from './postgres-quota-store.js'
 import {createPostgresRateLimit} from './postgres-rate-limit.js'
+import {createPostgresSessionAdmission} from './postgres-session-admission.js'
 import {createPostgresVoiceCatalog} from './postgres-voice-catalog.js'
 import {createPostgresVoiceArchive} from './postgres-voice-archive.js'
 import {createPostgresVoiceQueue} from './postgres-voice-queue.js'
@@ -30,10 +31,11 @@ let codeDelivery: CompanionCodeDelivery | undefined
 let voiceQueue: CompanionVoiceQueue | undefined
 let voiceCatalog: CompanionVoiceCatalog | undefined
 let voiceArchive: ReturnType<typeof createPostgresVoiceArchive> | undefined
+let sessionAdmission: ReturnType<typeof createPostgresSessionAdmission> | undefined
 
-const checkRateLimit: CompanionRateLimitCheck = (key, limit, windowSeconds) => {
+const checkRateLimit: CompanionRateLimitCheck = (...args) => {
   rateLimit ??= createPostgresRateLimit(process.env.DATABASE_URL)
-  return rateLimit(key, limit, windowSeconds)
+  return rateLimit(...args)
 }
 const limitRequest: CompanionRateLimit = async (...args) => (await checkRateLimit(...args)).allowed
 
@@ -46,6 +48,7 @@ export default {
       memoryStore ??= createPostgresMemoryStore(env.DATABASE_URL)
       modelStore ??= createPostgresModelStore(env.DATABASE_URL)
       quotaStore ??= createPostgresQuotaStore(env.DATABASE_URL)
+      sessionAdmission ??= createPostgresSessionAdmission(env.DATABASE_URL)
       voiceQueue ??= createPostgresVoiceQueue(env.DATABASE_URL)
       voiceCatalog ??= createPostgresVoiceCatalog(env.DATABASE_URL)
       voiceArchive ??= createPostgresVoiceArchive(env.DATABASE_URL)
@@ -71,6 +74,7 @@ export default {
       modelStore,
       quotaStore,
       rateLimit: limitRequest,
+      sessionAdmission,
       voiceArchive,
       voiceCatalog,
       voiceQueue,

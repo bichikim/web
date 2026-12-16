@@ -361,6 +361,7 @@ async fn check_response(response: Response) -> Result<Response, &'static str> {
             let body = response.json::<Value>().await.ok();
             match body.as_ref().and_then(|body| body["error"].as_str()) {
                 Some("voice_pending") => Err("voice-pending"),
+                Some("archive_full") => Err("archive-full"),
                 _ => Err("conversation-changed"),
             }
         }

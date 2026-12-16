@@ -8,7 +8,7 @@ import {
   saveCharacter,
   saveCharacterSilhouette,
 } from './store'
-import {COMPANION_DOCUMENT_LIMITS} from './document-limits'
+import {BUNDLED_CHARACTER_LIMITS, COMPANION_DOCUMENT_LIMITS} from './document-limits'
 import type {ParseDocumentErrorCode, PreparedPuppetDocument} from '@winter-love/puppet/player'
 import type {PuppetAssetSource} from '@winter-love/poffo-player'
 import {renderCharacterSilhouette} from './render-character-silhouette'
@@ -24,9 +24,9 @@ const importErrors = {
   'invalid-texture': '캐릭터 이미지가 너무 크거나 지원하지 않는 형식이에요.',
 } satisfies Record<ParseDocumentErrorCode, string>
 
-const prepare = async (source: Blob) => {
+const prepare = async (source: Blob, limits = COMPANION_DOCUMENT_LIMITS) => {
   const {preparePuppetDocument} = await import('@winter-love/puppet/player')
-  return preparePuppetDocument({binaryTextures: true, limits: COMPANION_DOCUMENT_LIMITS, source})
+  return preparePuppetDocument({binaryTextures: true, limits, source})
 }
 
 interface PreparedCharacter {
@@ -71,7 +71,11 @@ export const useLibrary = () => {
       if (!response.ok) {
         throw new Error('기본 캐릭터를 불러올 수 없어요.')
       }
-      return response.blob()
+      const result = await prepare(await response.blob(), BUNDLED_CHARACTER_LIMITS)
+      if (!result.ok) {
+        throw new Error(importErrors[result.error.code])
+      }
+      return result.document
     }
     const file = files().find((entry) => entry.id === id)
     if (file === undefined) {

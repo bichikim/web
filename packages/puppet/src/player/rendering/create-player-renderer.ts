@@ -32,7 +32,6 @@ import {configureBatchGradients} from './configure-batch-gradients'
 import type {RuntimeLayer, RuntimePart} from './types'
 import {createPartPicker} from './create-part-picker'
 
-const MINIMUM_MASK_RESOLUTION = 0.01
 const MILLISECONDS_PER_SECOND = 1000
 
 export interface CreatePlayerRendererOptions extends PlayerRenderingOptions {
@@ -161,13 +160,16 @@ const renderPartMasks = (options: RenderPartMasksOptions) => {
   }
   const {application, root} = options
   const zoom = root.scale.x
+  if (!Number.isFinite(zoom) || zoom <= 0) {
+    return
+  }
   const viewport = {
     height: application.screen.height / zoom,
     width: application.screen.width / zoom,
     x: -root.position.x / zoom,
     y: -root.position.y / zoom,
   }
-  const resolution = Math.max(MINIMUM_MASK_RESOLUTION, application.renderer.resolution * zoom)
+  const resolution = application.renderer.resolution * zoom
   if (options.externalRendering) {
     // External drawing can change the shared WebGL state before the mask passes.
     application.renderer.resetState()

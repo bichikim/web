@@ -14,6 +14,7 @@ const AUTH_INPUT_BYTES = 4096
 const SESSION_BYTES = 16_384
 const SESSION_CLIENT_RATE_LIMIT = 60
 const SESSION_GLOBAL_RATE_LIMIT = 600
+const SESSION_UNKNOWN_RATE_LIMIT = 120
 const MAXIMUM_EMAIL_LENGTH = 254
 const COOKIE_NAME = '__Secure-neon-auth.session_token'
 const emailSchema = z
@@ -50,12 +51,31 @@ const findSessionCookie = (value: string): string | undefined =>
 const sessionCookie = (request: Request): string | undefined =>
   findSessionCookie(request.headers.get('Cookie') ?? '')
 
-const allowSessionForward = async ({
-  clientAddress,
-  rateLimit,
-}: CompanionOptions): Promise<boolean> =>
-  (await rateLimit(`auth:session:ip:${clientAddress}`, SESSION_CLIENT_RATE_LIMIT)) &&
-  rateLimit('auth:session:global', SESSION_GLOBAL_RATE_LIMIT)
+const allowSessionForward = async (
+  cookie: string,
+  {clientAddress, rateLimit, sessionAdmission}: CompanionOptions,
+) => {
+  if (!sessionAdmission) {
+    return {
+      allowed:
+        (await rateLimit(`auth:session:ip:${clientAddress}`, SESSION_CLIENT_RATE_LIMIT)) &&
+        (await rateLimit('auth:session:global', SESSION_GLOBAL_RATE_LIMIT)),
+      known: false,
+    }
+  }
+  const known = await sessionAdmission.has(cookie)
+  const pool = known ? 'verified' : 'unknown'
+  const allowed =
+    (await rateLimit(`auth:session:${pool}:ip:${clientAddress}`, SESSION_CLIENT_RATE_LIMIT)) &&
+    (await rateLimit(
+      `auth:session:${pool}:global`,
+      known ? SESSION_GLOBAL_RATE_LIMIT - SESSION_UNKNOWN_RATE_LIMIT : SESSION_UNKNOWN_RATE_LIMIT,
+    ))
+  return {allowed, known}
+}
+
+const rememberSession = (cookie: string, {sessionAdmission}: CompanionOptions) =>
+  sessionAdmission?.remember(cookie).catch(() => console.warn('companion_session_admission_failed'))
 
 const forwardAuth = async (
   request: Request,
@@ -95,10 +115,12 @@ export const requireAccount = async (
   request: Request,
   options: CompanionOptions,
 ): Promise<VerifiedAccount | Response> => {
-  if (sessionCookie(request) === undefined) {
+  const cookie = sessionCookie(request)
+  if (cookie === undefined) {
     return json({error: 'login'}, HTTP.UNAUTHORIZED)
   }
-  if (!(await allowSessionForward(options))) {
+  const {allowed, known} = await allowSessionForward(cookie, options)
+  if (!allowed) {
     return json({error: 'limit'}, HTTP.TOO_MANY_REQUESTS)
   }
   const response = await forwardAuth(request, options, '/get-session?disableCookieCache=true')
@@ -111,6 +133,9 @@ export const requireAccount = async (
   const session = identity.safeParse(await readJson(response, SESSION_BYTES))
   if (!session.success || session.data.user.id !== session.data.session.userId) {
     return json({error: 'login'}, HTTP.UNAUTHORIZED)
+  }
+  if (!known) {
+    await rememberSession(cookie, options)
   }
   const {email, id, role} = session.data.user
   const roles = typeof role === 'string' ? role.split(',').map((value) => value.trim()) : role
@@ -302,6 +327,7 @@ export const signIn = async (request: Request, options: CompanionOptions): Promi
   if (session === undefined) {
     return json({error: 'unavailable'}, HTTP.SERVICE_UNAVAILABLE)
   }
+  await rememberSession(session, options)
   const result = json(null, HTTP.NO_CONTENT)
   result.headers.set('Set-Cookie', `${session}; Path=/api/v1; Secure; HttpOnly; SameSite=Strict`)
   return result
@@ -317,15 +343,20 @@ const clearSessionCookie = (): Response => {
 }
 
 export const signOut = async (request: Request, options: CompanionOptions): Promise<Response> => {
-  if (sessionCookie(request) === undefined) {
+  const cookie = sessionCookie(request)
+  if (cookie === undefined) {
     return clearSessionCookie()
   }
-  if (!(await allowSessionForward(options))) {
+  if (!(await allowSessionForward(cookie, options)).allowed) {
     return json({error: 'limit'}, HTTP.TOO_MANY_REQUESTS)
   }
   const response = await forwardAuth(request, options, '/sign-out', {})
   await response.body?.cancel()
-  return response.ok || response.status === HTTP.UNAUTHORIZED
-    ? clearSessionCookie()
-    : authError(response.status, false)
+  if (response.ok || response.status === HTTP.UNAUTHORIZED) {
+    await options.sessionAdmission
+      ?.forget(cookie)
+      .catch(() => console.warn('companion_session_admission_failed'))
+    return clearSessionCookie()
+  }
+  return authError(response.status, false)
 }

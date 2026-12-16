@@ -1,0 +1,96 @@
+import type {PoffoComplexityLimits} from '../poffo-file/types'
+import {isRecord} from './parse-primitives'
+
+const INDICES_PER_TRIANGLE = 3
+
+const entries = (value: unknown): readonly unknown[] => (Array.isArray(value) ? value : [])
+
+const meshesFit = (parts: readonly unknown[], limits: PoffoComplexityLimits) => {
+  let coordinates = 0
+  let indices = 0
+  for (const part of parts) {
+    if (!isRecord(part) || !isRecord(part.mesh)) {
+      return false
+    }
+    const count = entries(part.mesh.indices).length
+    coordinates += entries(part.mesh.vertices).length
+    indices += count
+    if (
+      count > limits.trianglesPerPart * INDICES_PER_TRIANGLE ||
+      coordinates > limits.vertices * 2 ||
+      indices > limits.indices
+    ) {
+      return false
+    }
+  }
+  return true
+}
+
+const motionsFit = (motions: readonly unknown[], limits: PoffoComplexityLimits) => {
+  let tracks = 0
+  let keyframes = 0
+  for (const motion of motions) {
+    if (!isRecord(motion)) {
+      return false
+    }
+    const current = entries(motion.tracks)
+    tracks += current.length
+    if (tracks > limits.tracks) {
+      return false
+    }
+    for (const track of current) {
+      if (!isRecord(track)) {
+        return false
+      }
+      keyframes += entries(track.keyframes).length
+      if (keyframes > limits.keyframes) {
+        return false
+      }
+    }
+  }
+  return true
+}
+
+const sceneFits = (scene: unknown, limits: PoffoComplexityLimits) => {
+  const roots = isRecord(scene) ? entries(scene.roots) : []
+  if (roots.length > limits.sceneNodes) {
+    return false
+  }
+  const nodes = roots.map((node) => ({depth: 1, node}))
+  let offscreenLayers = 0
+  for (const {node, depth} of nodes) {
+    if (!isRecord(node) || depth > limits.sceneDepth) {
+      return false
+    }
+    if (node.kind === 'group' && isRecord(node.properties) && node.properties.offscreen === true) {
+      offscreenLayers += 1
+      if (offscreenLayers > limits.offscreenLayers) {
+        return false
+      }
+    }
+    const children = entries(node.children)
+    if (nodes.length + children.length > limits.sceneNodes) {
+      return false
+    }
+    for (const child of children) {
+      nodes.push({depth: depth + 1, node: child})
+    }
+  }
+  return true
+}
+
+/** Checks work budgets before normalizing and validating document contents. */
+export const complexityFits = (value: unknown, limits: PoffoComplexityLimits) => {
+  if (!isRecord(value)) {
+    return false
+  }
+  const parts = entries(value.parts)
+  const motions = entries(value.motions)
+  return (
+    parts.length <= limits.parts &&
+    motions.length <= limits.motions &&
+    meshesFit(parts, limits) &&
+    motionsFit(motions, limits) &&
+    sceneFits(value.scene, limits)
+  )
+}

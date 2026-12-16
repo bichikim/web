@@ -23,7 +23,7 @@ import {
 } from '../../../../poffo/src/companion/compaction-policy'
 import {
   COMPANION_CHAT_MAXIMUM_ANSWER_LENGTH,
-  COMPANION_CHAT_MAXIMUM_BYTES,
+  COMPANION_CHAT_MAXIMUM_CONTEXT_BYTES,
   COMPANION_CHAT_MAXIMUM_MESSAGE_LENGTH,
 } from '../../../../poffo/src/companion/chat-limits'
 import {
@@ -54,6 +54,7 @@ interface MeasuredContext {
   readonly compaction: CloudCompactionPolicy
   readonly first: ConversationMessage | undefined
   readonly outgoing: ConversationMessage | undefined
+  readonly omittedHistory: boolean
   readonly summary: string | undefined
   readonly usage: CloudContextUsage | undefined
 }
@@ -87,7 +88,7 @@ const selectCloudMessages = ({messages, ...fields}: CloudRequest) => {
       break
     }
     size += turnBytes(user, assistant)
-    if (size > COMPANION_CHAT_MAXIMUM_BYTES) {
+    if (size > COMPANION_CHAT_MAXIMUM_CONTEXT_BYTES) {
       break
     }
     start -= 2
@@ -98,18 +99,18 @@ const selectCloudMessages = ({messages, ...fields}: CloudRequest) => {
 const selectCloudPrefix = ({messages, ...fields}: CloudRequest) => {
   let size = jsonBytes({...fields, messages: []}) - 1
   let count = 0
-  const oldest = messages.length - RECENT_CONVERSATION_MESSAGES
-  while (count + 2 <= oldest) {
+  const oldest = Math.min(messages.length - RECENT_CONVERSATION_MESSAGES, MAXIMUM_CONTEXT_MESSAGES)
+  while (count + MESSAGES_PER_TURN <= oldest) {
     const user = messages[count]
     const assistant = messages[count + 1]
     if (user === undefined || assistant === undefined) {
       break
     }
     size += turnBytes(user, assistant)
-    if (size > COMPANION_CHAT_MAXIMUM_BYTES) {
+    if (size > COMPANION_CHAT_MAXIMUM_CONTEXT_BYTES) {
       break
     }
-    count += 2
+    count += MESSAGES_PER_TURN
   }
   return messages.slice(0, count)
 }
@@ -223,7 +224,7 @@ const needsCompaction = ({messages, summary}: ConversationHistory, measured?: Me
     return false
   }
   const {compaction, usage} = measured
-  if (messages.length >= MAXIMUM_CONTEXT_TURNS * MESSAGES_PER_TURN) {
+  if (measured.omittedHistory || messages.length >= MAXIMUM_CONTEXT_TURNS * MESSAGES_PER_TURN) {
     return true
   }
   return compaction.method === 'turns'
@@ -356,10 +357,11 @@ export const createCloudProvider = (
         }
         voiceRequest?.abort()
         voiceRequest = shouldNarrate() ? new AbortController() : undefined
+        const context = selectCloudMessages(input)
         const answer = await requestReply(
           {
             ...input,
-            messages: selectCloudMessages(input),
+            messages: context,
             ...(voiceRequest === undefined ? {} : {voiceProfileId: voice?.profileId?.()}),
           },
           voiceRequest === undefined ? signal : AbortSignal.any([signal, voiceRequest.signal]),
@@ -372,6 +374,7 @@ export const createCloudProvider = (
           compaction:
             cloudCompactionPolicy.safeParse(metadata?.compaction).data ?? DEFAULT_CLOUD_COMPACTION,
           first: messages[0],
+          omittedHistory: context.length < messages.length,
           outgoing,
           summary,
           usage: metadata?.contextUsage,

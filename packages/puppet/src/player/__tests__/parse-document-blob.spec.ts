@@ -153,11 +153,78 @@ test('should bound nested mask sources across part and offscreen group plans', a
   const results = await Promise.all([
     parseDocumentBlob({limits: {...limits, masks: tooDeep}, source}),
     parseDocumentBlob({limits: {...limits, masks: tooMany}, source}),
+    parseDocumentBlob({limits: {...limits, masks: {...limits.masks, viewportEdge: 1}}, source}),
   ])
   expect(results).toEqual([
     {error: {code: 'invalid-mask'}, ok: false},
     {error: {code: 'invalid-mask'}, ok: false},
+    {error: {code: 'invalid-mask'}, ok: false},
   ])
+})
+
+test('should apply imported complexity limits to both JSON and native documents', async () => {
+  const {serializePoffoDocument} = await import('../serialize-poffo-document')
+  const document = createDemoDocument()
+  const limits = {
+    complexity: {
+      indices: 4096,
+      keyframes: 512,
+      motions: 32,
+      offscreenLayers: 32,
+      parts: 32,
+      sceneDepth: 16,
+      sceneNodes: 64,
+      tracks: 128,
+      trianglesPerPart: 512,
+      vertices: 1024,
+    },
+    sectionBytes: 100_000,
+    totalBytes: 200_000,
+  }
+  const json = new Blob([serializeDocument(document)], {type: 'application/json'})
+  const packed = await serializePoffoDocument(document)
+  expect(await parseDocumentBlob({limits, source: packed})).toMatchObject({ok: true})
+  await expect(
+    parseDocumentBlob({
+      limits: {...limits, complexity: {...limits.complexity, trianglesPerPart: 1}},
+      source: packed,
+    }),
+  ).resolves.toEqual({error: {code: 'invalid-document'}, ok: false})
+  await expect(
+    parseDocumentBlob({
+      limits: {...limits, complexity: {...limits.complexity, sceneDepth: 1}},
+      source: json,
+    }),
+  ).resolves.toEqual({error: {code: 'invalid-document'}, ok: false})
+})
+
+test('should bound keyframes across motion tracks before preparing a document', async () => {
+  const document = createDemoDocument()
+  const count = document.motions
+    .flatMap((motion) => motion.tracks)
+    .reduce((total, track) => total + track.keyframes.length, 0)
+  expect(count).toBeGreaterThan(0)
+  const source = new Blob([serializeDocument(document)], {type: 'application/json'})
+  const complexity = {
+    indices: 4096,
+    keyframes: count,
+    motions: 32,
+    offscreenLayers: 32,
+    parts: 32,
+    sceneDepth: 16,
+    sceneNodes: 64,
+    tracks: 128,
+    trianglesPerPart: 512,
+    vertices: 1024,
+  }
+  const limits = {complexity, sectionBytes: 100_000, totalBytes: 200_000}
+  await expect(parseDocumentBlob({limits, source})).resolves.toMatchObject({ok: true})
+  await expect(
+    parseDocumentBlob({
+      limits: {...limits, complexity: {...complexity, keyframes: count - 1}},
+      source,
+    }),
+  ).resolves.toEqual({error: {code: 'invalid-document'}, ok: false})
 })
 
 vi.mock('brotli-wasm', () => ({

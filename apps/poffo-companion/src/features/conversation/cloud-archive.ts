@@ -28,6 +28,12 @@ const request = async (operation: object, signal: AbortSignal): Promise<unknown>
     if (cause === 'conversation-changed') {
       throw new ConversationArchiveConflictError('다른 기기에서 대화가 바뀌었어요.', {cause})
     }
+    if (cause === 'archive-full') {
+      throw new Error(
+        '대화 보관함이 가득 찼어요. 기존 대화방을 초기화하면 다시 저장할 수 있어요.',
+        {cause},
+      )
+    }
     throw new Error('대화 기록을 서버에 저장하거나 불러오지 못했어요.', {cause})
   }
 }

@@ -52,6 +52,7 @@ type FailedReply = {readonly ok: false} & ReplyFailure
 interface ProviderReply {
   readonly ok: true
   readonly text: string
+  readonly truncated?: true
   readonly inputTokens?: number | undefined
   readonly model?: string | undefined
 }
@@ -118,7 +119,7 @@ const openAiAnswer = z
     }
     if (incomplete_details?.reason === 'max_output_tokens') {
       return text
-        ? reply(text.endsWith('…') ? text : `${text}\n\n…`)
+        ? {inputTokens: usage?.input_tokens, model, ok: true, text, truncated: true}
         : {ok: false, reason: 'output-token-limit'}
     }
     return {ok: false, reason: 'incomplete-response'}
@@ -238,7 +239,20 @@ const normalizeReply = (
     return {ok: false, reason: 'invalid-response'}
   }
   const reply = readNarratedReply(providerResult.text, emotions)
-  return reply === undefined ? {ok: false, reason: 'invalid-response'} : {ok: true, reply}
+  if (reply === undefined) {
+    return {ok: false, reason: 'invalid-response'}
+  }
+  if (!providerResult.truncated || summarize || reply.text.endsWith('…')) {
+    return {ok: true, reply}
+  }
+  const narration = reply.segments
+  if (narration === undefined) {
+    return {ok: true, reply: {text: `${reply.text}\n\n…`}}
+  }
+  const segments = narration.map((segment, index) =>
+    index === narration.length - 1 ? {...segment, text: `${segment.text}…`} : segment,
+  )
+  return {ok: true, reply: {segments, text: segments.map(({text}) => text).join(' ')}}
 }
 
 const resolveReply = async (

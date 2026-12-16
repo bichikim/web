@@ -187,6 +187,35 @@ test.each([0, 682_499])(
   },
 )
 
+test('should compact only whole turns within the API message limit', async () => {
+  vi.mocked(isTauri).mockReturnValue(true)
+  vi.mocked(invoke)
+    .mockResolvedValueOnce({text: '답변'})
+    .mockResolvedValueOnce({text: '{"summary":"이전 대화"}'})
+  const cloud = createCloudProvider(vi.fn(), () => [])
+  const {signal} = new AbortController()
+  const history = Array.from(
+    {length: 246},
+    (_, index): ConversationMessage => ({
+      content: `메시지 ${index + 1}`,
+      role: index % 2 === 0 ? 'user' : 'assistant',
+    }),
+  )
+
+  await cloud.reply(history.slice(0, -1), signal, vi.fn())
+  await expect(cloud.summarize?.({messages: history}, signal)).resolves.toEqual({
+    messageCount: 240,
+    text: '이전 대화',
+  })
+  expect(invoke).toHaveBeenLastCalledWith(
+    'companion_reply',
+    expect.objectContaining({
+      messages: history.slice(0, 240),
+      summarize: true,
+    }),
+  )
+})
+
 test('should start compaction at the reported token threshold and keep answering while it runs', async () => {
   const compression = Promise.withResolvers<{text: string}>()
   const usage = {contextWindow: 1_050_000, inputTokens: 682_500}

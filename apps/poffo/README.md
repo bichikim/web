@@ -33,14 +33,14 @@ GitHub Actions만 배포 경로로 사용한다. PR 검증은 자동 실행하�
 
 [Deploy Poffo](../../.github/workflows/poffo-deploy.yml)의 수동 실행에서 브랜치와 `environment`를 고른다.
 
-| 배포      | 소스 브랜치                            | `environment` | Vercel 환경 |
-| --------- | -------------------------------------- | ------------- | ----------- |
-| 개발 확인 | `dev` 또는 `dev` 대상의 열린 PR 브랜치 | `dev`         | Preview     |
-| 운영 공개 | `main`                                 | `production`  | Production  |
+| 배포      | 소스 브랜치 | `environment` | Vercel 환경 |
+| --------- | ----------- | ------------- | ----------- |
+| 개발 확인 | `dev`       | `dev`         | Preview     |
+| 운영 공개 | `main`      | `production`  | Production  |
 
 운영에 공개할 변경은 먼저 `main`에 반영한다. 각 배포는 표에 적힌 브랜치와 환경을 함께 선택해야 시작한다. 개발 배포는 Vercel이 반환하는 Preview URL을 사용하며, 개발 전용 커스텀 도메인은 이번 변경에서 추가하지 않는다.
 
-컴패니언 API를 프리뷰에서 검증할 때는 Neon에 `preview-pr-<PR 번호>` 브랜치를 준비하고, **Deploy Poffo**를 실행할 때 그 브랜치 ID를 `neon_preview_branch`에 지정한다. 워크플로가 해당 DB 연결 문자열과 Auth URL을 그 프리뷰 배포에 설정한다.
+PR 검증 작업은 배포 자격 증명 없이 실행한다. 개발 배포는 Vercel Preview에 구성한 Neon 데이터베이스와 Auth URL을 사용한다.
 
 두 배포 모두 코드·타입·단위·통합 테스트와 빌드를 검사하고, 해당 Vercel 환경의 설정으로 만든 산출물에 브라우저 검사를 수행한다. 운영 배포만 `--prod --skip-domain`으로 배포한 뒤 원격 경로·자산 응답을 확인하고 승격한다. 실패하면 승격하지 않는다. 개발 배포는 `--target=preview`를 사용하며 운영 도메인을 승격하지 않는다. 배포 URL과 커밋 SHA는 Actions 요약에 기록한다.
 
@@ -62,6 +62,8 @@ Vercel 프로젝트의 [API 함수](src/server/companion/vercel.ts)가 `/api/v1`
 
 Vercel의 대상 환경에 아래 값을 설정한 뒤 배포한다. `neon deploy`에서 생성한 환경 변수를 Vercel 환경에도 설정한다.
 DB에 [요청 제한 마이그레이션](neon/migrations/001-companion-rate-limits.sql)을 적용하고 Neon Auth의 Trusted Domains에 앱이 호출할 HTTPS 출처를 등록한다.
+
+배포 전에 [Neon 마이그레이션 디렉터리](neon/migrations)의 미적용 SQL을 번호 순서대로 적용한다. [세션 검증 용량 분리](neon/migrations/022-companion-session-admission.sql)와 [대화 보관함 상한](neon/migrations/023-companion-conversation-archive-limits.sql)도 포함한다. 대화 보관함은 계정당 대화 키 128개, 대화 10,000턴, 본문 32 MiB까지 저장한다. 기존 대화는 보존하며 대화방 초기화로 해당 방의 턴과 본문 용량을 반환한다.
 
 장기 기억을 사용하려면 같은 DB에 [장기 기억 마이그레이션](neon/migrations/005-companion-memory.sql)을 적용한다. 포포는 [대화 압축](../poffo-companion/src/features/conversation/cloud.ts) 요청에서 계정별 기억을 추출하고, 같은 내용이 있으면 저장을 건너뛴다. [정기 정리](vercel.json)는 수정된 기억을 검토하고 아직 벡터가 없는 기억의 임베딩을 다시 시도한다.
 

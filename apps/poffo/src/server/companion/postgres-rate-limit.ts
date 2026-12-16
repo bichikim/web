@@ -15,28 +15,33 @@ export const rateLimitHash = (key: string): string => createHash('sha256').updat
 export const createPostgresRateLimit = (url: string | undefined): CompanionRateLimitCheck => {
   const sql = url ? neon(url) : undefined
 
-  return async (key, limit, windowSeconds = DEFAULT_WINDOW_SECONDS) => {
+  return async (key, limit, windowSeconds = DEFAULT_WINDOW_SECONDS, weight = 1) => {
     if (sql === undefined) {
       throw new Error('Companion rate limit is not configured')
+    }
+    if (weight > limit) {
+      return {allowed: false, retryAfterSeconds: windowSeconds}
     }
     const digest = rateLimitHash(key)
     const [rows] = await sql.transaction(
       [
         sql.query(
           `INSERT INTO companion_rate_limits (key_hash, count, expires_at)
-          VALUES ($1, 1, now() + make_interval(secs => $3::integer))
+          VALUES ($1, $4::integer, now() + make_interval(secs => $3::integer))
           ON CONFLICT (key_hash) DO UPDATE
           SET count = CASE
-            WHEN companion_rate_limits.expires_at <= now() THEN 1
-            ELSE LEAST(companion_rate_limits.count + 1, $2::integer + 1)
+            WHEN companion_rate_limits.expires_at <= now() THEN EXCLUDED.count
+            ELSE companion_rate_limits.count + EXCLUDED.count
           END,
           expires_at = CASE
             WHEN companion_rate_limits.expires_at <= now() THEN EXCLUDED.expires_at
             ELSE companion_rate_limits.expires_at
           END
+          WHERE companion_rate_limits.expires_at <= now()
+            OR companion_rate_limits.count + EXCLUDED.count <= $2::integer
           RETURNING count,
             greatest(0, ceil(extract(epoch FROM expires_at - now())))::integer AS "retryAfterSeconds"`,
-          [digest, limit, windowSeconds],
+          [digest, limit, windowSeconds, weight],
         ),
         sql.query(
           `DELETE FROM companion_rate_limits
@@ -51,6 +56,15 @@ export const createPostgresRateLimit = (url: string | undefined): CompanionRateL
       ],
       {fetchOptions: {signal: AbortSignal.timeout(QUERY_TIMEOUT)}},
     )
+    if (rows?.length === 0) {
+      const [active] = await sql.query(
+        `SELECT greatest(0, ceil(extract(epoch FROM expires_at - now())))::integer AS "retryAfterSeconds"
+         FROM companion_rate_limits WHERE key_hash = $1`,
+        [digest],
+        {fetchOptions: {signal: AbortSignal.timeout(QUERY_TIMEOUT)}},
+      )
+      return {allowed: false, retryAfterSeconds: active?.retryAfterSeconds ?? 0}
+    }
     const {count, retryAfterSeconds} = counter.parse(rows?.[0])
     return {allowed: count <= limit, retryAfterSeconds}
   }

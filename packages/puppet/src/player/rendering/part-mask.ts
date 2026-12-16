@@ -6,6 +6,8 @@ import {resizeMaskTexture} from './mask-texture-pool'
 
 const MASK_TEXTURE_BLOCK_SIZE = 64
 const MASK_CAPACITY_SHRINK_RATIO = 2
+const MAXIMUM_MASK_TEXTURE_EDGE = 4096
+const MASK_EDGE_HEADROOM = MASK_TEXTURE_BLOCK_SIZE
 
 interface CreateRuntimePartMaskOptions {
   /** Matches the owning renderer. Omitted, preserve multisampling. */
@@ -184,7 +186,7 @@ const renderEmptyMask = (mask: RuntimePartMask, renderer: Renderer) => {
 
 /** Rasterizes one mask after its nested masks have already been prepared. */
 export const renderMaskTexture = (options: RenderRuntimeMaskOptions) => {
-  const {mask, renderer, resolution, vertexSets, viewport} = options
+  const {mask, renderer, vertexSets, viewport} = options
   mask.sprite.texture = mask.texture
   if (isRuntimeMaskEmpty(mask)) {
     renderEmptyMask(mask, renderer)
@@ -193,10 +195,8 @@ export const renderMaskTexture = (options: RenderRuntimeMaskOptions) => {
   transparentMasks.get(renderer)?.delete(mask)
   // Align in physical pixels so the margin stays small even when zoomed far into the model.
   const bounds = getVertexBounds(vertexSets)
-  const left =
-    Math.floor(Math.max(bounds.left ?? 0, viewport?.x ?? -Infinity) * resolution) / resolution
-  const top =
-    Math.floor(Math.max(bounds.top ?? 0, viewport?.y ?? -Infinity) * resolution) / resolution
+  const visibleLeft = Math.max(bounds.left ?? 0, viewport?.x ?? -Infinity)
+  const visibleTop = Math.max(bounds.top ?? 0, viewport?.y ?? -Infinity)
   const right = Math.min(
     bounds.right,
     viewport === undefined ? Infinity : viewport.x + viewport.width,
@@ -205,6 +205,21 @@ export const renderMaskTexture = (options: RenderRuntimeMaskOptions) => {
     bounds.bottom,
     viewport === undefined ? Infinity : viewport.y + viewport.height,
   )
+  const span = Math.max(right - visibleLeft, bottom - visibleTop)
+  if (!Number.isFinite(span) || right <= visibleLeft || bottom <= visibleTop) {
+    renderEmptyMask(mask, renderer)
+    return
+  }
+  const resolution = Math.min(
+    options.resolution,
+    (MAXIMUM_MASK_TEXTURE_EDGE - MASK_EDGE_HEADROOM) / span,
+  )
+  if (!Number.isFinite(resolution) || resolution <= 0) {
+    renderEmptyMask(mask, renderer)
+    return
+  }
+  const left = Math.floor(visibleLeft * resolution) / resolution
+  const top = Math.floor(visibleTop * resolution) / resolution
   const {source} = mask.texture
   const sameResolution = source.resolution === resolution
   const width = retainMaskSize(

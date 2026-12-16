@@ -109,10 +109,28 @@ export const easeProgress = (easing: PuppetEasing | undefined, progress: number)
   }
 }
 
-export const sampleKeyframes = (keyframes: ReadonlyArray<PuppetKeyframe>, time: number) => {
-  const nextIndex = keyframes.findIndex((keyframe) => keyframe.time >= time)
+const nextKeyframeIndex = (
+  keyframes: ReadonlyArray<PuppetKeyframe>,
+  time: number,
+  inclusive: boolean,
+) => {
+  let start = 0
+  let end = keyframes.length
+  while (start < end) {
+    const middle = Math.floor((start + end) / 2)
+    const key = keyframes[middle]!
+    if (key.time > time || (inclusive && key.time === time)) {
+      end = middle
+    } else {
+      start = middle + 1
+    }
+  }
+  return start
+}
 
-  if (nextIndex === -1) {
+export const sampleKeyframes = (keyframes: ReadonlyArray<PuppetKeyframe>, time: number) => {
+  const nextIndex = nextKeyframeIndex(keyframes, time, true)
+  if (nextIndex === keyframes.length) {
     return keyframes.at(-1)?.value ?? 0
   }
 
@@ -143,10 +161,8 @@ export const sampleKeyframes = (keyframes: ReadonlyArray<PuppetKeyframe>, time: 
 }
 
 export const sampleDiscreteKeyframes = (keyframes: ReadonlyArray<PuppetKeyframe>, time: number) => {
-  const nextIndex = keyframes.findIndex((keyframe) => keyframe.time > time)
-  return nextIndex === -1
-    ? (keyframes.at(-1)?.value ?? 0)
-    : (keyframes[Math.max(0, nextIndex - 1)]?.value ?? 0)
+  const nextIndex = nextKeyframeIndex(keyframes, time, false)
+  return keyframes[Math.max(0, nextIndex - 1)]?.value ?? 0
 }
 
 export const isParameterTrack = (track: PuppetTrack): track is PuppetParameterTrack =>

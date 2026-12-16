@@ -1,3 +1,4 @@
+import {Buffer} from 'node:buffer'
 import type {CompanionModel, ModelProvider} from '../../companion/model-settings.js'
 import type {CloudCompactionPolicy} from '../../companion/compaction-policy.js'
 import {
@@ -13,11 +14,15 @@ import {readProviderKey} from './model-environment.js'
 import type {CompanionMemoryFact, CompanionOptions} from './types.js'
 
 const DAILY_PROVIDER_LIMIT = 1000
+const DAILY_ACCOUNT_INPUT_BUDGET = 2_000_000
+const DAILY_GLOBAL_INPUT_BUDGET = 32_000_000
+const INPUT_FRAMING_ESTIMATE = 8
 const DAY_SECONDS = 86_400
 const MODEL_REPLY_BUDGET = 50_000
 type FailedAttempt = CompanionModel & ReplyFailure & {readonly elapsedMs: number}
 
 interface ReplyInput {
+  readonly accountId: string
   readonly compaction?: CloudCompactionPolicy | undefined
   readonly messages: readonly MemorySourceMessage[]
   readonly emotions?: readonly EmotionOption[] | undefined
@@ -87,6 +92,24 @@ const unavailableReason = (request: AbortSignal, budget: AbortSignal, attempts: 
   return attempts > 0 ? 'model-attempts-failed' : 'no-model-attempted'
 }
 
+const reserveInput = async (
+  rateLimit: CompanionOptions['rateLimit'],
+  accountId: string,
+  weight: number,
+) =>
+  (await rateLimit(
+    `chat:input:account:${accountId}`,
+    DAILY_ACCOUNT_INPUT_BUDGET,
+    DAY_SECONDS,
+    weight,
+  )) && rateLimit('chat:input:global', DAILY_GLOBAL_INPUT_BUDGET, DAY_SECONDS, weight)
+
+const canAttemptProvider = (
+  env: CompanionOptions['env'],
+  limited: ReadonlySet<ModelProvider>,
+  provider: ModelProvider,
+) => !limited.has(provider) && Boolean(readProviderKey(env, provider))
+
 export const replyByPriority = async (
   priority: ReadonlyArray<CompanionModel>,
   request: ReplyInput,
@@ -104,18 +127,29 @@ export const replyByPriority = async (
     ? {}
     : {compaction, memoryAvailable: options.memoryStore === undefined ? undefined : true}
   const input = inputForModel(request)
+  // UTF-8 bytes plus framing are a conservative input estimate across configured tokenizers.
+  const weight = input.reduce(
+    (size, {content}) => size + Buffer.byteLength(content) + INPUT_FRAMING_ESTIMATE,
+    INPUT_FRAMING_ESTIMATE,
+  )
   // oxlint-disable no-await-in-loop -- A lower priority model only runs after the previous attempt fails.
   for (const model of priority) {
     if (signal.aborted) {
       break
     }
-    if (readProviderKey(env, model.provider) && !limited.has(model.provider)) {
+    if (canAttemptProvider(env, limited, model.provider)) {
       const allowed = await rateLimit(
         `chat:provider:day:${model.provider}`,
         DAILY_PROVIDER_LIMIT,
         DAY_SECONDS,
       )
       if (allowed && !signal.aborted) {
+        if (!(await reserveInput(rateLimit, request.accountId, weight))) {
+          return json({error: 'limit'}, HTTP.TOO_MANY_REQUESTS)
+        }
+        if (signal.aborted) {
+          break
+        }
         const attempt = AbortSignal.any([signal, AbortSignal.timeout(attemptBudget)])
         const started = Date.now()
         const result = await generateReply(env, model, input, {
