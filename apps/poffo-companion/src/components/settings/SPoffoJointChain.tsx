@@ -75,7 +75,7 @@ export const SPoffoJointChain = (props: SPoffoJointChainProps) => {
   return (
     <fieldset
       aria-label={label()}
-      class="m-0 grid min-w-0 gap-3 rounded-lg border border-solid border-stone-200 p-3"
+      class="m-0 grid min-w-0 gap-3 rounded-lg border border-solid border-ui-line p-3"
     >
       <div class="flex min-w-0 items-center gap-2">
         <input
@@ -96,14 +96,14 @@ export const SPoffoJointChain = (props: SPoffoJointChainProps) => {
           aria-label={formatText('{value0} 삭제', {value0: String(label())})}
           onClick={handleRemove}
           disabled={props.disabled || props.onRemove === undefined}
-          class="h-8 w-8 shrink-0 cursor-pointer rounded border-0 bg-transparent text-stone-500
-            hover:bg-stone-100 focus-visible:outline-solid focus-visible:outline-2
-            focus-visible:outline-blue-700 disabled:opacity-40"
+          class="h-8 w-8 shrink-0 cursor-pointer rounded border-0 bg-transparent text-ui-muted
+            hover:bg-ui-hover focus-visible:outline-solid focus-visible:outline-2
+            focus-visible:outline-ui-focus disabled:opacity-40"
         >
           ×
         </button>
       </div>
-      <div class="grid grid-cols-[1rem_minmax(0,1fr)_4.5rem_4.5rem] gap-1.5 text-xs text-stone-600">
+      <div class="grid grid-cols-[1rem_minmax(0,1fr)_4.5rem_4.5rem] gap-1.5 text-xs text-ui-muted">
         <span class="col-span-2">{'시작 → 끝'}</span>
         <span class="text-center">{'반응 %'}</span>
         <span class="sr-only">{'순서·삭제'}</span>
@@ -140,7 +140,7 @@ export const SPoffoJointChain = (props: SPoffoJointChainProps) => {
           {'+ 관절'}
         </button>
         <Show when={props.value.joints.length >= ORIENTATION_JOINTS}>
-          <label class="flex items-center gap-2 text-xs text-stone-600">
+          <label class="flex items-center gap-2 text-xs text-ui-muted">
             {'끝 방향 유지'}
             <SSwitch
               label={formatText('{value0} 끝 방향 유지', {value0: String(label())})}
@@ -153,7 +153,7 @@ export const SPoffoJointChain = (props: SPoffoJointChainProps) => {
       </div>
       <Show when={message()}>
         {(text) => (
-          <p role="status" class="m-0 text-xs leading-relaxed text-stone-500">
+          <p role="status" class="m-0 text-xs leading-relaxed text-ui-muted">
             {text()}
           </p>
         )}

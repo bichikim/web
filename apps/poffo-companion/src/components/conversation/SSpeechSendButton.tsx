@@ -6,10 +6,9 @@ export const SSpeechSendButton = (props: SSpeechSendButtonProps) => (
     type="submit"
     aria-label={'보내기'}
     title={'보내기'}
-    class="grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-lg border-0 bg-stone-800 p-0
-    text-white hover:bg-stone-700 focus-visible:outline-solid focus-visible:outline-2
-    focus-visible:outline-offset-2 focus-visible:outline-blue-700
-    disabled:cursor-default disabled:bg-stone-100 disabled:text-stone-400"
+    class="companion-composer-button companion-primary-action
+    focus-visible:outline-offset-2
+    disabled:cursor-default disabled:bg-ui-disabled disabled:text-ui-disabled-text"
     disabled={props.disabled}
   >
     <svg aria-hidden="true" viewBox="0 0 24 24" class="h-4 w-4 fill-none stroke-current stroke-2">

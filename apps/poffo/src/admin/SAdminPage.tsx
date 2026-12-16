@@ -1,15 +1,21 @@
-import {createSignal, Match, Show, Switch} from 'solid-js'
+import {createSignal, For, Match, Show, Switch} from 'solid-js'
 import {SAdminLogin} from './SAdminLogin'
 import {SAdminModel} from './SAdminModel'
 import {SAdminCompaction} from './SAdminCompaction'
 import {SAdminUsage} from './SAdminUsage'
+import {SAdminVoice} from './SAdminVoice'
+import {SAdminVoiceCatalog} from './SAdminVoiceCatalog'
 import {useAdminModel} from './use-admin-model'
+
+const sections = [
+  {id: 'model', title: '대화 모델'},
+  {id: 'voice', title: '음성 모델'},
+  {id: 'usage', title: '사용자 한도'},
+] as const
 
 export const SAdminPage = () => {
   const admin = useAdminModel()
-  const [view, setView] = createSignal<'model' | 'usage'>('model')
-  const handleModel = () => setView('model')
-  const handleUsage = () => setView('usage')
+  const [view, setView] = createSignal<(typeof sections)[number]['id']>('model')
   const settings = () => {
     const current = admin.screen()
     return current.kind === 'ready' ? current.settings : null
@@ -83,34 +89,46 @@ export const SAdminPage = () => {
             {(model) => (
               <>
                 <nav aria-label="관리자 설정" class="flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    aria-pressed={view() === 'model' ? 'true' : 'false'}
-                    onClick={handleModel}
-                    class="admin-tab"
-                  >
-                    대화 모델
-                  </button>
-                  <button
-                    type="button"
-                    aria-pressed={view() === 'usage' ? 'true' : 'false'}
-                    onClick={handleUsage}
-                    class="admin-tab"
-                  >
-                    사용자 한도
-                  </button>
+                  <For each={sections}>
+                    {(section) => (
+                      <button
+                        type="button"
+                        aria-pressed={view() === section.id ? 'true' : 'false'}
+                        onClick={() => setView(section.id)}
+                        class="admin-tab"
+                      >
+                        {section.title}
+                      </button>
+                    )}
+                  </For>
                 </nav>
-                <Show when={view() === 'model'} fallback={<SAdminUsage />}>
-                  <h1 class="m-0 text-2xl font-bold tracking-tight sm:text-3xl">
-                    컴패니언 대화 모델
-                  </h1>
-                  <SAdminModel settings={model()} busy={admin.busy()} onSave={admin.save} />
-                  <SAdminCompaction
-                    policy={model().compaction}
-                    busy={admin.busy()}
-                    onSave={admin.saveCompaction}
-                  />
-                </Show>
+                <Switch>
+                  <Match when={view() === 'model'}>
+                    <h1 class="m-0 text-2xl font-bold tracking-tight sm:text-3xl">
+                      컴패니언 대화 모델
+                    </h1>
+                    <SAdminModel settings={model()} busy={admin.busy()} onSave={admin.save} />
+                    <SAdminCompaction
+                      policy={model().compaction}
+                      busy={admin.busy()}
+                      onSave={admin.saveCompaction}
+                    />
+                  </Match>
+                  <Match when={view() === 'voice'}>
+                    <h1 class="m-0 text-2xl font-bold tracking-tight sm:text-3xl">
+                      컴패니언 음성 모델
+                    </h1>
+                    <SAdminVoice
+                      settings={model().voice}
+                      busy={admin.busy()}
+                      onSave={admin.saveVoice}
+                    />
+                    <SAdminVoiceCatalog />
+                  </Match>
+                  <Match when={view() === 'usage'}>
+                    <SAdminUsage />
+                  </Match>
+                </Switch>
               </>
             )}
           </Match>

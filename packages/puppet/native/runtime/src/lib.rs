@@ -6,6 +6,8 @@
 //! Deformed vertices are stored as `f32` at the same points as the TypeScript
 //! `Float32Array`s so results match the reference player.
 
+#[cfg(target_os = "android")]
+pub mod android_trace;
 mod apply;
 mod chain;
 mod compose;
@@ -38,6 +40,22 @@ mod player;
 #[cfg(feature = "parallel")]
 pub fn parallel_threads() -> usize {
     rayon::current_num_threads()
+}
+
+#[cfg(all(target_os = "android", feature = "parallel"))]
+pub fn android_worker_threads() -> &'static [i32] {
+    static WORKERS: std::sync::OnceLock<Vec<i32>> = std::sync::OnceLock::new();
+    WORKERS.get_or_init(|| {
+        unsafe extern "C" {
+            fn gettid() -> i32;
+        }
+        let threads = std::thread::available_parallelism().map_or(1, |count| count.get().min(2));
+        let _ = rayon::ThreadPoolBuilder::new()
+            .num_threads(threads)
+            .thread_name(|index| format!("Puppet geometry {index}"))
+            .build_global();
+        rayon::broadcast(|_| unsafe { gettid() })
+    })
 }
 mod pose;
 mod pose_cache;

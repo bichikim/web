@@ -142,7 +142,7 @@ describe('SupertonicEngine', () => {
     }
   })
 
-  it('should execute duration, text, eight denoising steps, and vocoder in order', async () => {
+  it.each([5, 8] as const)('should run %s denoising passes', async (expectedSteps) => {
     let draws = 0
     const random = vi.spyOn(Math, 'random').mockImplementation(() => {
       draws += 1
@@ -179,6 +179,7 @@ describe('SupertonicEngine', () => {
       runtime,
     )
     const onProgress = vi.fn()
+    const beforeInference = vi.fn()
     const voice = getResultValue(
       parseSupertonicVoice(runtime, {
         style_dp: {data: [0], dims: [1]},
@@ -187,6 +188,8 @@ describe('SupertonicEngine', () => {
     )
 
     const samples = await engine.generate({
+      ...(expectedSteps === 5 ? {denoisingSteps: expectedSteps} : {}),
+      beforeInference,
       language: 'en',
       onProgress,
       speed: 1,
@@ -204,9 +207,21 @@ describe('SupertonicEngine', () => {
     expect(String.fromCodePoint(...Array.from(textIds.data, Number))).toBe('<en>Hello.</en>')
     expect(durationRun).toHaveBeenCalledTimes(1)
     expect(textRun).toHaveBeenCalledTimes(1)
-    expect(vectorRun).toHaveBeenCalledTimes(8)
+    expect(vectorRun.mock.calls.map(([feeds]) => feeds.total_step.data)).toEqual(
+      Array.from({length: expectedSteps}, () => Float32Array.of(expectedSteps)),
+    )
     expect(vocoderRun).toHaveBeenCalledTimes(1)
-    expect(onProgress).toHaveBeenCalledTimes(8)
+    expect(onProgress).toHaveBeenCalledTimes(expectedSteps)
+    expect(beforeInference).toHaveBeenCalledTimes(expectedSteps + 3)
+    const inferenceOrder = [durationRun, textRun, vectorRun, vocoderRun].flatMap(
+      (run) => run.mock.invocationCallOrder,
+    )
+    expect(
+      beforeInference.mock.invocationCallOrder.every(
+        (call, index) =>
+          call < inferenceOrder[index] && (index === 0 || call > inferenceOrder[index - 1]),
+      ),
+    ).toBe(true)
     expect(random).toHaveBeenCalledTimes(4)
     expect(Array.from(samples)).toEqual([
       expect.closeTo(0.1),

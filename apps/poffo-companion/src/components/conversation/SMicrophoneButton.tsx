@@ -7,14 +7,16 @@ interface SMicrophoneButtonProps {
   readonly disabled?: boolean
   readonly onClick?: () => void
   readonly continuous?: boolean
+  readonly replyPending?: boolean
 }
 
 export const SMicrophoneButton = (props: SMicrophoneButtonProps) => {
   const recording = () => props.state === 'recording'
   const waiting = () => props.continuous === true && props.state === 'waiting'
+  const canInterrupt = () => waiting() || (props.replyPending === true && props.state === 'idle')
   const processing = () => props.state === 'starting' || props.state === 'transcribing'
   const label = () => {
-    if (waiting()) {
+    if (canInterrupt()) {
       return '답변 중단하고 말하기'
     }
     if (props.continuous) {
@@ -45,7 +47,7 @@ export const SMicrophoneButton = (props: SMicrophoneButtonProps) => {
       }
       aria-busy={processing()}
       title={
-        waiting()
+        canInterrupt()
           ? '마이크 대기 중 · 누르면 답변을 멈추고 듣기 · Alt+M'
           : recording()
             ? '듣는 중 · Alt+M으로 전송 · Esc로 종료'
@@ -54,18 +56,16 @@ export const SMicrophoneButton = (props: SMicrophoneButtonProps) => {
       disabled={props.disabled}
       onClick={() => props.onClick?.()}
       style={{'--microphone-level': recording() ? (props.level ?? 0) : 0}}
-      class="relative grid h-8 w-8 shrink-0 cursor-pointer place-items-center overflow-hidden
-      rounded-lg border-0 bg-transparent p-0 text-stone-600 hover:bg-stone-100
-      aria-pressed:bg-red-50 aria-pressed:text-red-700
-      data-[waiting=true]:bg-stone-100 data-[waiting=true]:text-stone-600
-      focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-blue-700
+      class="companion-composer-button relative overflow-hidden bg-ui-soft text-ui-muted hover:bg-ui-hover
+      aria-pressed:bg-ui-danger-surface aria-pressed:text-ui-danger
+      data-[waiting=true]:bg-ui-soft data-[waiting=true]:text-ui-muted
       disabled:cursor-default disabled:opacity-40"
       data-waiting={waiting()}
     >
       <Show when={recording()}>
         <span
           aria-hidden="true"
-          class="pointer-events-none absolute inset-1 rounded-full border border-solid border-red-400
+          class="pointer-events-none absolute inset-1 rounded-full border border-solid border-ui-danger
           [border-width:calc(1px+var(--microphone-level)*2px)] [opacity:calc(.25+var(--microphone-level)*.5)]"
         />
       </Show>
@@ -108,7 +108,7 @@ export const SMicrophoneButton = (props: SMicrophoneButtonProps) => {
           aria-label={'마이크 대기 중'}
           viewBox="0 0 12 12"
           class="pointer-events-none absolute right-0.5 bottom-0.5 h-3 w-3
-          fill-stone-100 stroke-stone-600 [stroke-width:1.3]"
+          fill-ui-soft stroke-ui-muted [stroke-width:1.3]"
         >
           <circle cx="6" cy="6" r="5" />
           <path d="M4.5 3.5v5m3-5v5" />

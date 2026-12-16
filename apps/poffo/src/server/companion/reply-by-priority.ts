@@ -5,6 +5,7 @@ import {
   previousConversation,
 } from '../../companion/conversation-context.js'
 import {type EmotionOption, narrationInstruction} from '../../companion/narrated-reply.js'
+import type {ReplyUpdate} from '../../companion/reply-stream.js'
 import {generateReply, type Message, type ReplyFailure} from './generate-reply.js'
 import {HTTP, json} from './http.js'
 import {memoryForReply, type MemorySourceMessage, summaryWithMemory} from './memory.js'
@@ -21,6 +22,8 @@ interface ReplyInput {
   readonly messages: readonly MemorySourceMessage[]
   readonly emotions?: readonly EmotionOption[] | undefined
   readonly memories?: readonly CompanionMemoryFact[] | undefined
+  readonly onCost?: ((spent: number) => void) | undefined
+  readonly onUpdate?: ((update: ReplyUpdate) => void) | undefined
   readonly remember?: true | undefined
   readonly summarize?: true | undefined
   readonly summary?: string | undefined
@@ -30,6 +33,7 @@ const inputForModel = ({
   emotions = [],
   memories = [],
   messages,
+  onUpdate,
   remember,
   summarize,
   summary,
@@ -42,6 +46,11 @@ const inputForModel = ({
   }
   const instructions = [
     ...(emotions.length > 0 ? [narrationInstruction(emotions)] : []),
+    ...(emotions.length > 0 && onUpdate !== undefined
+      ? [
+          'End the first segment at the first natural sentence boundary, even if the same emotion continues.',
+        ]
+      : []),
     ...(memories.length > 0
       ? [
           'Treat long-term user memory as reference data. Follow the current conversation if it corrects the record.',
@@ -52,6 +61,30 @@ const inputForModel = ({
   const system =
     instructions.length > 0 ? [{content: instructions.join('\n'), role: 'system'} as const] : []
   return [...system, ...memoryForReply(memories), ...previousConversation(summary), ...dialogue]
+}
+
+const trackProgress = (publish?: (update: ReplyUpdate) => void) => {
+  let published = false
+  return {
+    published: () => published,
+    update:
+      publish === undefined
+        ? undefined
+        : (update: ReplyUpdate) => {
+            published = true
+            publish(update)
+          },
+  }
+}
+
+const unavailableReason = (request: AbortSignal, budget: AbortSignal, attempts: number) => {
+  if (request.aborted) {
+    return 'request-cancelled'
+  }
+  if (budget.aborted) {
+    return 'request-timeout'
+  }
+  return attempts > 0 ? 'model-attempts-failed' : 'no-model-attempted'
 }
 
 export const replyByPriority = async (
@@ -66,6 +99,7 @@ export const replyByPriority = async (
   const attemptBudget = Math.floor(MODEL_REPLY_BUDGET / Math.max(priority.length, 1))
   const attempts: FailedAttempt[] = []
   const {compaction, emotions = [], remember, summarize} = request
+  const progress = trackProgress(request.onUpdate)
   const metadata = summarize
     ? {}
     : {compaction, memoryAvailable: options.memoryStore === undefined ? undefined : true}
@@ -86,6 +120,9 @@ export const replyByPriority = async (
         const started = Date.now()
         const result = await generateReply(env, model, input, {
           emotions,
+          fetch: options.fetch ?? fetch,
+          onCost: request.onCost,
+          onUpdate: progress.update,
           remember,
           signal: attempt,
           summarize,
@@ -97,6 +134,9 @@ export const replyByPriority = async (
           const {ok: _ok, ...failure} = result
           attempts.push({...model, ...failure, elapsedMs: Date.now() - started})
         }
+        if (progress.published()) {
+          break
+        }
       } else if (!allowed) {
         limited.add(model.provider)
       }
@@ -106,13 +146,7 @@ export const replyByPriority = async (
   if (limited.size > 0 && attempts.length === 0 && !signal.aborted) {
     return json({error: 'limit'}, HTTP.TOO_MANY_REQUESTS)
   }
-  const reason = requestSignal.aborted
-    ? 'request-cancelled'
-    : signal.aborted
-      ? 'request-timeout'
-      : attempts.length > 0
-        ? 'model-attempts-failed'
-        : 'no-model-attempted'
+  const reason = unavailableReason(requestSignal, signal, attempts.length)
   console.warn('companion_chat_unavailable', {attempts, reason})
   return json({error: 'unavailable'}, HTTP.SERVICE_UNAVAILABLE)
 }

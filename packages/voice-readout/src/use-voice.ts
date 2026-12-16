@@ -1,15 +1,26 @@
 import type {LipSyncOutput} from '@winter-love/poffo-player/lipsync/types'
-import {type Accessor, createEffect, createMemo, createSignal, onCleanup, untrack} from 'solid-js'
+import {
+  type Accessor,
+  createEffect,
+  createMemo,
+  createSignal,
+  on,
+  onCleanup,
+  untrack,
+} from 'solid-js'
 import type {PoffoSpeech} from '@winter-love/wallpaper/settings/library-model'
 import {DEFAULT_POFFO_VOICE, poffoVoiceSchema} from '@winter-love/wallpaper/settings/voice'
 import type {CreateVoiceClient} from './client'
 import {createReadout, type VoiceStatus} from './readout'
 import type {SpeechSegmentation, VoiceMessage} from '@winter-love/character-conversation'
 import type {VoicePlayback} from './types'
+import type {OpenStoredAudio} from './stream-replay'
 
 export interface UseVoiceProps extends SpeechSegmentation {
   readonly speech: Accessor<PoffoSpeech>
   readonly message: Accessor<VoiceMessage | null>
+  readonly openStoredAudio?: OpenStoredAudio | undefined
+  readonly replaySourceKey?: Accessor<string | undefined> | undefined
   readonly onShape?: LipSyncOutput
   readonly onLevel?: (level: number) => void
 }
@@ -22,6 +33,7 @@ export const useVoice = (props: UseVoiceProps, createVoiceClient: CreateVoiceCli
     return {...value, enabled: speech.enabled && value.enabled}
   })
   const [readoutId, setReadoutId] = createSignal<string | undefined>(undefined)
+  const [selected, setSelected] = createSignal<VoiceMessage | null>(null)
   const [status, setStatus] = createSignal<VoiceStatus>('idle')
   const [playback, setPlayback] = createSignal<VoicePlayback | null>(null)
   const [error, setError] = createSignal<string | null>(null)
@@ -30,12 +42,13 @@ export const useVoice = (props: UseVoiceProps, createVoiceClient: CreateVoiceCli
     setError(cause instanceof Error ? cause.message : '음성 생성에 실패했어요.')
   }
   const reader = createReadout({
+    maximumSegmentCharacters: props.maximumSegmentCharacters,
     onError,
     onPlayback: setPlayback,
     onStatus: (status) => {
       setStatus(status)
       if (status === 'playing') {
-        setReadoutId(props.message()?.id)
+        setReadoutId(selected()?.id)
       }
       if (status === 'idle') {
         setReadoutId(undefined)
@@ -44,6 +57,7 @@ export const useVoice = (props: UseVoiceProps, createVoiceClient: CreateVoiceCli
         setError(null)
       }
     },
+    openStoredAudio: props.openStoredAudio,
     port: createVoiceClient({
       analyzeSpeech: () => props.speech().lipsync?.source === 'voice',
       onLevel: (level) => props.onLevel?.(level),
@@ -56,15 +70,42 @@ export const useVoice = (props: UseVoiceProps, createVoiceClient: CreateVoiceCli
   createEffect(() => {
     const message = props.message()
     const settings = voice()
-    untrack(() => reader.update(message, settings))
+    untrack(() => {
+      setSelected(message)
+      reader.update(message, settings)
+    })
   })
   onCleanup(reader.dispose)
+  const clear = () => {
+    if (selected() !== null) {
+      setSelected(null)
+      reader.update(null, voice())
+    }
+    setError(null)
+  }
+  if (props.replaySourceKey !== undefined) {
+    createEffect(
+      on(
+        props.replaySourceKey,
+        () => {
+          clear()
+          reader.clearReplay()
+        },
+        {defer: true},
+      ),
+    )
+  }
+  const canPlay = (message: VoiceMessage | null) =>
+    voice().enabled && (message?.text.trim().length ?? 0) > 0
+  const toggle = () => reader.toggle().catch(onError)
   return {
-    available: () => voice().enabled && (props.message()?.text.trim().length ?? 0) > 0,
+    available: () => canPlay(selected()),
+    canPlay,
+    clear,
     error,
     playback: () => {
       const active = playback()
-      const message = props.message()
+      const message = selected()
       if (active === null || message === null || active.message.chat !== message.chat) {
         return null
       }
@@ -72,8 +113,20 @@ export const useVoice = (props: UseVoiceProps, createVoiceClient: CreateVoiceCli
         ? {...active, message}
         : active
     },
-    readoutId: () => (readoutId() === props.message()?.id ? readoutId() : undefined),
+    readoutId: () => (readoutId() === selected()?.id ? readoutId() : undefined),
+    selected,
     status,
-    toggle: () => reader.toggle().catch(onError),
+    toggle,
+    toggleMessage(message: VoiceMessage) {
+      if (!canPlay(message)) {
+        return
+      }
+      const current = selected()
+      if (current?.id === message.id && current.chat === message.chat) {
+        return toggle()
+      }
+      setSelected(message)
+      reader.update(message, voice(), 'replay')
+    },
   }
 }

@@ -69,8 +69,11 @@ pub(super) fn apply<'a, 'm: 'a>(
     steps: &[Step],
     identity: &Transform<'a>,
     evaluation: &mut SceneEvaluation<'a, 'm>,
+    first_part: usize,
     vertices: &mut [Vec<f32>],
 ) {
+    #[cfg(target_os = "android")]
+    let mut cost = crate::android_trace::DeformerCost::begin();
     let mut weighted = vec![false; evaluation.active_deformers.len()];
     let mut cursor = 0;
     while let Some(step) = steps.get(cursor) {
@@ -101,6 +104,8 @@ pub(super) fn apply<'a, 'm: 'a>(
                         evaluation.transforms[evaluation.coordinate_ids[index]].as_ref()
                     })
                     .unwrap_or(identity);
+                #[cfg(target_os = "android")]
+                let started = cost.as_ref().map(crate::android_trace::DeformerCost::stamp);
                 evaluation.transforms[key] = Some(crate::deform::parent::compose(
                     node,
                     Rc::clone(transform),
@@ -110,6 +115,10 @@ pub(super) fn apply<'a, 'm: 'a>(
                         .execution
                         .prepare_grid(&mut evaluation.projections[key]),
                 ));
+                #[cfg(target_os = "android")]
+                if let (Some(cost), Some(started)) = (&mut cost, started) {
+                    cost.compose += started.elapsed();
+                }
             }
             Step::Part {
                 index,
@@ -117,7 +126,7 @@ pub(super) fn apply<'a, 'm: 'a>(
                 skin,
             } => {
                 let Some(points) = vertices
-                    .get_mut(*index)
+                    .get_mut(index.wrapping_sub(first_part))
                     .filter(|_| evaluation.active[*index])
                 else {
                     continue;
@@ -129,6 +138,8 @@ pub(super) fn apply<'a, 'm: 'a>(
                 let transform = key
                     .and_then(|key| evaluation.transforms[key].as_ref())
                     .unwrap_or(identity);
+                #[cfg(target_os = "android")]
+                let started = cost.as_ref().map(crate::android_trace::DeformerCost::stamp);
                 apply_part(
                     *index,
                     points,
@@ -138,6 +149,14 @@ pub(super) fn apply<'a, 'm: 'a>(
                     projection,
                     evaluation.execution.deferred(),
                 );
+                #[cfg(target_os = "android")]
+                if let (Some(cost), Some(started)) = (&mut cost, started) {
+                    if skin.is_some() {
+                        cost.skin += started.elapsed();
+                    } else {
+                        cost.vertices += started.elapsed();
+                    }
+                }
             }
         }
     }
@@ -266,7 +285,7 @@ mod tests {
             point + Vec2::new(1.0, 2.0)
         });
         let mut vertices = [vec![0.0, 1.0], vec![2.0, 3.0], vec![4.0, 5.0]];
-        apply(&plan, &root_transform, &mut evaluation, &mut vertices);
+        apply(&plan, &root_transform, &mut evaluation, 0, &mut vertices);
         assert_eq!(vertices, [vec![0.0, 1.0], vec![2.0, 3.0], vec![5.0, 7.0]]);
     }
 }

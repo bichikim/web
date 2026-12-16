@@ -4,9 +4,110 @@ import {
   type CloudCompactionPolicy,
   DEFAULT_CLOUD_COMPACTION,
 } from '../src/companion/compaction-policy'
+import {DEFAULT_VOICE_SETTINGS} from '../src/companion/voice-settings'
+import type {AdminVoiceCatalog} from '../src/companion/voice-catalog'
 import {USAGE_PAGE_SIZE, type UserLimit} from '../src/companion/usage-settings'
 
 const baseModel = {model: 'gpt-6-luna', provider: 'openai'} as const
+
+test('registers multiple Fish voices and assigns the default in the admin panel', async ({
+  page,
+}) => {
+  let catalog: AdminVoiceCatalog = {defaultVoiceProfileId: null, voices: []}
+  await page.route('**/api/v1/admin/model', (route) =>
+    route.fulfill({
+      json: {
+        email: 'admin@example.test',
+        priority: [baseModel],
+        providers: [{defaultModel: baseModel.model, id: baseModel.provider}],
+        source: 'saved',
+      },
+    }),
+  )
+  await page.route('**/api/v1/admin/voice-catalog', async (route) => {
+    if (route.request().method() === 'POST') {
+      const action = route.request().postDataJSON()
+      if (action.action === 'register') {
+        catalog = {
+          ...catalog,
+          voices: [
+            ...catalog.voices,
+            {
+              enabled: true,
+              id: crypto.randomUUID(),
+              name: action.name,
+              referenceId: action.referenceId,
+            },
+          ],
+        }
+      } else {
+        expect(action).toEqual({action: 'set-default', id: catalog.voices[1]?.id})
+        catalog = {...catalog, defaultVoiceProfileId: action.id}
+      }
+    }
+    await route.fulfill({json: catalog})
+  })
+
+  await page.goto('/admin')
+  await page.getByRole('button', {name: '음성 모델'}).click()
+  const section = page.getByRole('region', {name: '목소리 관리'})
+  const register = async (name: string, referenceId: string) => {
+    await section.getByLabel('표시 이름').fill(name)
+    await section.getByLabel('Fish Audio 목소리 ID').fill(referenceId)
+    await section.getByRole('button', {name: '목소리 등록'}).click()
+    await expect(section.getByText(name, {exact: true})).toBeVisible()
+  }
+  await register('유나', 'yuna-fish-id')
+  await register('하린', 'harin-fish-id')
+  const harin = section.getByRole('listitem').filter({hasText: '하린'})
+  await harin.getByRole('button', {name: '기본으로 지정'}).click()
+  await expect(harin.getByText('기본 목소리')).toBeVisible()
+  await page.reload()
+  await page.getByRole('button', {name: '음성 모델'}).click()
+  await expect(harin.getByText('기본 목소리')).toBeVisible()
+})
+
+test('saves the Fish Audio model and shared concurrency limit from the admin panel', async ({
+  page,
+}) => {
+  let voice = DEFAULT_VOICE_SETTINGS
+  await page.route('**/api/v1/admin/model', async (route) => {
+    if (route.request().method() === 'POST') {
+      const update = route.request().postDataJSON()
+      expect(Object.keys(update)).toEqual(['voice'])
+      voice = update.voice
+    }
+    await route.fulfill({
+      json: {
+        email: 'admin@example.test',
+        priority: [baseModel],
+        providers: [{defaultModel: baseModel.model, id: baseModel.provider}],
+        source: 'saved',
+        voice,
+      },
+    })
+  })
+
+  await page.goto('/admin')
+  await page.getByRole('button', {name: '음성 모델'}).click()
+  const section = page.getByRole('region', {name: 'Fish Audio 설정'})
+  const model = section.getByLabel('Fish Audio 모델')
+  const concurrency = section.getByLabel(/^동시 음성 합성 한도/u)
+  const save = section.getByRole('button', {name: '음성 설정 적용'})
+  await expect(model).toHaveValue('s3-pro-free')
+  await expect(concurrency).toHaveValue('5')
+  await concurrency.fill('51')
+  await expect(save).toBeDisabled()
+  await model.selectOption('s3-pro')
+  await concurrency.fill('15')
+  await save.click()
+  await expect(save).toBeDisabled()
+  expect(voice).toEqual({concurrency: 15, model: 's3-pro'})
+  await page.reload()
+  await page.getByRole('button', {name: '음성 모델'}).click()
+  await expect(model).toHaveValue('s3-pro')
+  await expect(concurrency).toHaveValue('15')
+})
 
 test('accepts a previously delivered code after a duplicate delivery request', async ({page}) => {
   let signedIn = false
@@ -273,7 +374,7 @@ test('searches and pages users, and updates a daily allowance from its row', asy
       const accounts = matches.slice(offset, offset + USAGE_PAGE_SIZE).map((email) => ({
         email,
         override: email === customer ? override : null,
-        used: email === customer ? 3 : 0,
+        used: email === customer ? 3.47 : 0,
       }))
       await route.fulfill({json: {accounts, defaultLimit, total: matches.length}})
       return
@@ -286,7 +387,7 @@ test('searches and pages users, and updates a daily allowance from its row', asy
       expect(body.email).toBe(customer)
       override = body.limit
     }
-    const account = body?.email === undefined ? null : {email: body.email, override, used: 3}
+    const account = body?.email === undefined ? null : {email: body.email, override, used: 3.47}
     await route.fulfill({json: {account, defaultLimit}})
   })
   await page.goto('/admin')
@@ -297,13 +398,14 @@ test('searches and pages users, and updates a daily allowance from its row', asy
   await expect(page.getByLabel('변경할 기본 한도')).toHaveValue('100')
   await page.getByLabel('변경할 기본 한도').fill('50')
   await page.getByRole('button', {name: '기본 한도 저장'}).click()
-  await expect(page.getByText('현재 기본 한도 50회')).toBeVisible()
+  await expect(page.getByText('현재 기본 한도 50 PO')).toBeVisible()
 
   const previous = page.getByRole('button', {exact: true, name: '이전'})
   const next = page.getByRole('button', {exact: true, name: '다음'})
   await expect(previous).toBeDisabled()
   await next.click()
   await expect(table.getByRole('rowheader', {name: customer})).toBeVisible()
+  await expect(table.getByRole('cell', {exact: true, name: '3.47 PO'})).toBeVisible()
   await expect(page.getByText('2 / 2 페이지')).toBeVisible()
   await expect(next).toBeDisabled()
 
@@ -316,16 +418,16 @@ test('searches and pages users, and updates a daily allowance from its row', asy
   const dialog = page.getByRole('dialog', {name: '사용자 한도 편집'})
   await edit.click()
   await expect(dialog).toBeVisible()
-  await expect(page.getByText('현재 사용 3회 · 한도 50회 (기본)')).toBeVisible()
+  await expect(page.getByText('현재 사용 3.47 PO · 한도 50 PO (기본)')).toBeVisible()
   await page.getByLabel('이 사용자의 일일 한도').fill('5')
   await page.getByRole('button', {name: '사용자 한도 저장'}).click()
-  await expect(page.getByText('현재 사용 3회 · 한도 5회', {exact: true})).toBeVisible()
+  await expect(page.getByText('현재 사용 3.47 PO · 한도 5 PO', {exact: true})).toBeVisible()
   await page.getByLabel('일일 한도 무제한').check()
   await page.getByRole('button', {name: '사용자 한도 저장'}).click()
-  await expect(page.getByText('현재 사용 3회 · 한도 무제한')).toBeVisible()
+  await expect(page.getByText('현재 사용 3.47 PO · 한도 무제한')).toBeVisible()
   await expect(table.getByText('무제한')).toBeVisible()
   await page.getByRole('button', {name: '기본 한도로 복구'}).click()
-  await expect(page.getByText('현재 사용 3회 · 한도 50회 (기본)')).toBeVisible()
+  await expect(page.getByText('현재 사용 3.47 PO · 한도 50 PO (기본)')).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(dialog).not.toBeVisible()
   await expect(edit).toBeFocused()

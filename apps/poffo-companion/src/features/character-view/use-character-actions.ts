@@ -10,6 +10,7 @@ import type {
   CharacterAction,
   SemanticPlayer,
 } from '../../../../wallpaper/src/features/semantics/types'
+import {ashGestureBindings, ashGestureIds} from '../library/ash-gestures'
 import {useNarrationExpressions} from '../voice/use-narration-expressions'
 import {narrationEmotions} from './narration-emotions'
 
@@ -28,41 +29,60 @@ const ashLabels = new Map([
   ['Walk Forward', '앞으로 걷기'],
   ['Remove Coat', '외투 벗기'],
 ])
+const speechPoses = new Set([
+  'ash:cat-paws',
+  'ash:coffee',
+  'ash:controller',
+  'ash:finger-heart',
+  'ash:microphone',
+  'ash:noodles',
+  'ash:notes-detail',
+  'ash:thumbs-up',
+])
+
+const availableNarration = (
+  settings: readonly SemanticBinding[],
+  actions: readonly CharacterAction[] | null,
+  ash: boolean,
+) => {
+  const described = settings.flatMap((binding) => {
+    if (binding.enabled && (binding.category ?? 'emotion') === 'emotion') {
+      return [binding]
+    }
+    return binding.enabled && ash && binding.category === 'behavior' && speechPoses.has(binding.id)
+      ? [{...binding, category: 'emotion' as const}]
+      : []
+  })
+  return (ash ? [...described, ...ashGestureBindings] : described).flatMap((binding) => {
+    const targets = semanticTargets(binding).filter(
+      (target) => actions === null || matchesAction(actions, target),
+    )
+    return targets.length === 0 ? [] : [{...binding, actions: targets}]
+  })
+}
 
 const matchesAction = (actions: readonly CharacterAction[], target: CharacterAction['action']) =>
   actions.some(({action}) => action.kind === target.kind && action.id === target.id)
 
 export const useCharacterActions = (props: UseCharacterActionsProps) => {
+  const ash = () => props.widgetId() === 'ash'
   const actions = createMemo(() => {
     const document = props.document()
-    return document === null ? [] : modelActions(document)
+    if (document === null) {
+      return []
+    }
+    return modelActions(document).map((item) =>
+      ash() && item.action.kind === 'motion' && ashGestureIds.has(item.action.id)
+        ? {...item, motionOptions: {blend: 'add' as const, loop: false}}
+        : item,
+    )
   })
   const menuBindings = createMemo(
     () => props.bindings()?.filter((binding) => binding.category === 'menu') ?? [],
   )
-  const narrationBindings = createMemo(
-    () =>
-      (props.bindings() ?? []).filter(
-        (binding) => binding.enabled && (binding.category ?? 'emotion') === 'emotion',
-      ),
-    [],
-    {
-      equals: (previous, next) =>
-        previous.length === next.length &&
-        previous.every((binding, index) => binding === next[index]),
-    },
+  const narrationBindings = createMemo(() =>
+    availableNarration(props.bindings() ?? [], props.document() === null ? null : actions(), ash()),
   )
-  const expressionBindings = createMemo(() => {
-    const documentReady = props.document() !== null
-    const available = actions()
-    return narrationBindings().flatMap((binding) => {
-      const targets = semanticTargets(binding).filter(
-        (target) =>
-          target.kind === 'expression' && (!documentReady || matchesAction(available, target)),
-      )
-      return targets.length === 0 ? [] : [{...binding, actions: targets}]
-    })
-  })
   const menu = createMemo(() => {
     const available = new Set(
       menuBindings()
@@ -75,7 +95,7 @@ export const useCharacterActions = (props: UseCharacterActionsProps) => {
       .filter(({id}) => available.has(id))
       .map((item) => ({
         ...item,
-        label: props.widgetId() === 'ash' ? (ashLabels.get(item.label) ?? item.label) : item.label,
+        label: ash() ? (ashLabels.get(item.label) ?? item.label) : item.label,
       }))
   })
   const frame = useNarrationExpressions({
@@ -95,11 +115,11 @@ export const useCharacterActions = (props: UseCharacterActionsProps) => {
       playback.sync(
         selectSemanticActions({
           actions: actions(),
-          bindings: [...menuBindings(), ...expressionBindings()],
+          bindings: [...menuBindings(), ...narrationBindings()],
           frame: current?.widgetId === props.widgetId() ? current : null,
         }),
       )
     })
   })
-  return {emotions: createMemo(() => narrationEmotions(expressionBindings())), menu}
+  return {emotions: createMemo(() => narrationEmotions(narrationBindings())), menu}
 }

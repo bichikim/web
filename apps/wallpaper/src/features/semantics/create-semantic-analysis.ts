@@ -14,6 +14,7 @@ export const createSemanticAnalysis = (
   embed: (texts: readonly string[]) => Promise<readonly (readonly number[])[]>,
 ) => {
   const cache = new Map<string, SemanticFrame['scores']>()
+  const pending = new Map<string, Promise<SemanticFrame['scores']>>()
   return async (options: SemanticAnalysisOptions): Promise<SemanticFrame['scores']> => {
     const key = JSON.stringify([options.bindings, options.text])
     const cached = cache.get(key)
@@ -22,11 +23,20 @@ export const createSemanticAnalysis = (
       cache.set(key, cached)
       return cached
     }
-    const scores = await classifySemantics({...options, embed})
-    if (cache.size >= CACHE_LIMIT) {
-      cache.delete(cache.keys().next().value!)
+    const existing = pending.get(key)
+    if (existing !== undefined) {
+      return existing
     }
-    cache.set(key, scores)
-    return scores
+    const analysis = classifySemantics({...options, embed})
+      .then((scores) => {
+        if (cache.size >= CACHE_LIMIT) {
+          cache.delete(cache.keys().next().value!)
+        }
+        cache.set(key, scores)
+        return scores
+      })
+      .finally(() => pending.delete(key))
+    pending.set(key, analysis)
+    return analysis
   }
 }

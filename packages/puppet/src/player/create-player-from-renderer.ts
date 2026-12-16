@@ -21,6 +21,11 @@ export const createPlayerFromRenderer = async (
     throw new RangeError('Maximum frame rate must be positive and finite')
   }
   const renderer = await createRenderer()
+  const {initialViewCamera} = options
+  const camera = typeof initialViewCamera === 'function' ? initialViewCamera() : initialViewCamera
+  if (camera !== undefined) {
+    renderer.setViewCamera(camera)
+  }
   const runtime = createPlayerRuntime({
     ...options,
     deferred: options.buffering === true && options.random === undefined,
@@ -29,6 +34,7 @@ export const createPlayerFromRenderer = async (
     renderer,
   })
   const buffering = createBufferingController({
+    frameRateLimit: options.bufferedFrameRateLimit,
     maximumFrameRate: options.maximumFrameRate,
     onChange: options.onBufferingChange,
     renderer,

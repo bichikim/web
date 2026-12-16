@@ -60,6 +60,8 @@ export const initializeRuntimeParts = async (options: InitializeRuntimePartsOpti
       uvs: new Float32Array(part.mesh.uvs),
       vertices,
     })
+    // The frame application already submits the current vertices for the parts it draws.
+    mesh.onRender = null
 
     options.partById.set(part.id, {mesh, partId: part.id, restVertices, vertices})
   }

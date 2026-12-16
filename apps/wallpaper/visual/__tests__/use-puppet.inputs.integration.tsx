@@ -38,6 +38,7 @@ test('should retain a vowel pose, gaze and state inputs together without replaci
     usePuppet({
       agentBindings: () => ({working: {parameterId: 'waiting'}}),
       assetId: () => 'combined-inputs',
+      browserRenderer: 'pixi-webgl',
       canvas,
       lipsync,
       lipsyncId: () => 'combined-widget',
@@ -85,6 +86,7 @@ test('should apply vowel poses and semantic expressions to the bundled Ash playe
     const [canvas, setCanvas] = createSignal<HTMLCanvasElement | null>(null)
     usePuppet({
       assetId: () => 'builtin:ash',
+      browserRenderer: 'pixi-webgl',
       canvas,
       lipsync: () => ({gain: 1, source: 'voice'}),
       lipsyncId: () => 'ash-widget',
@@ -307,6 +309,7 @@ test('should activate each builtin detail together with its prop and release the
     const [canvas, setCanvas] = createSignal<HTMLCanvasElement | null>(null)
     usePuppet({
       assetId: () => 'builtin:ash',
+      browserRenderer: 'pixi-webgl',
       canvas,
       lipsyncId: () => 'prop-widget',
       load: async () => blob,

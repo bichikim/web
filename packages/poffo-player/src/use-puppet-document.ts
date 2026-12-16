@@ -2,9 +2,12 @@ import {type Accessor, createEffect, createMemo, createSignal, onCleanup} from '
 import type {PoffoDecodeLimits, PreparedPuppetDocument} from '@winter-love/puppet/player'
 import {SAMPLE_PUPPET_ID} from './constants'
 
+export type PuppetAssetSource = string | Blob | PreparedPuppetDocument
+
 interface UsePuppetDocumentProps {
   readonly assetId: Accessor<string | null>
-  readonly load: (id: string) => Promise<string | Blob>
+  readonly load: (id: string) => Promise<PuppetAssetSource>
+  readonly binaryTextures?: boolean
   readonly documentLimits?: PoffoDecodeLimits | undefined
   readonly onError: (cause: unknown) => void
   /** Desktop widgets keep verified texture bytes and share preparation where the WebView supports it. */
@@ -12,7 +15,7 @@ interface UsePuppetDocumentProps {
 }
 interface PreparedAsset {
   readonly document: PreparedPuppetDocument
-  readonly source: string | Blob | null
+  readonly source: PuppetAssetSource | null
 }
 export interface PuppetDocumentSource {
   /** Latest prepared document, retained while a replacement loads. */
@@ -70,6 +73,10 @@ export const usePuppetDocument = (props: UsePuppetDocumentProps): PuppetDocument
         commit(id, current)
         return
       }
+      if (source !== null && typeof source !== 'string' && !(source instanceof Blob)) {
+        commit(id, {document: source, source})
+        return
+      }
       const desktopWidget = props.desktopWidget === true
       // WKWebView can stall when a SharedWorker replies with a large prepared document.
       const sharePreparation = desktopWidget && !navigator.platform.startsWith('Mac')
@@ -77,7 +84,7 @@ export const usePuppetDocument = (props: UsePuppetDocumentProps): PuppetDocument
         source === null
           ? {document: createDemoDocument(), signal: cancellation.signal}
           : {
-              ...(desktopWidget ? {binaryTextures: true} : {}),
+              ...(desktopWidget || props.binaryTextures ? {binaryTextures: true} : {}),
               ...(props.documentLimits === undefined ? {} : {limits: props.documentLimits}),
               ...(sharePreparation ? {sharedSourceKey: id} : {}),
               signal: cancellation.signal,

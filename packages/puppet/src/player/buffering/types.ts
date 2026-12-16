@@ -8,6 +8,7 @@ import type {PlayerFrame} from '../player-types'
 import type {PackedRenderFrame} from './render-frame/types'
 
 export type PlayerWorkerRuntime = 'javascript' | 'rust'
+export type PlayerFrameRateLimit = number | (() => number | undefined)
 
 export const PLAYER_BUFFER_FRAMES = 3
 
@@ -53,6 +54,8 @@ export interface PackedBufferFrame extends Omit<BufferFrame, 'computed'> {
   readonly computed: PackedComputedFrame
 }
 export interface ProduceBufferFrame {
+  readonly running?: boolean
+  readonly frameRateLimit?: number
   readonly acknowledgedNotices?: number
   readonly input?: BufferedInput
   readonly buffer: ArrayBuffer
@@ -84,13 +87,19 @@ export interface CompactWorkerInput {
   readonly revision: number
   readonly settle: boolean
 }
+export interface NativeControlInput {
+  readonly kind: 'live-controls'
+  readonly adjustments?: PlayerRuntimeState['adjustments']
+  readonly parameterValues?: PlayerRuntimeState['parameterValues']
+  readonly revision: number
+}
 export type WasmBufferRequest =
   | Exclude<BufferRequest, {readonly kind: 'produce'}>
   | {
       readonly id: number
       readonly kind: 'produce'
       readonly request: Omit<ProduceBufferFrame, 'input'> & {
-        readonly input?: BufferedInput | CompactWorkerInput
+        readonly input?: BufferedInput | CompactWorkerInput | NativeControlInput
       }
     }
 export type RustBufferRequest = WasmBufferRequest | InitializeRuntimeSectionRequest
@@ -192,6 +201,7 @@ export interface RuntimeInputPatch extends Partial<
 export interface BufferedInput {
   /** Original checkpoint for an adjustments-only change. Host transport metadata. */
   readonly adjustmentBase?: PlayerRuntimeState
+  readonly nativeControls?: Pick<NativeControlInput, 'adjustments' | 'parameterValues'>
   readonly revision: number
   readonly state: PlayerRuntimeState
   readonly settle: boolean

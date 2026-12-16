@@ -299,7 +299,18 @@ const compileNodes = (
   const transforms: NativeTransform[] = []
   const parts: CompiledPart[] = []
   const shared = new Map<NativeTransform | undefined, Map<string, NativeTransform>>()
-  const transformKey = createNativeTransformKey(document.parameterBindings ?? [])
+  const deformerIds = new Set<string>()
+  const collectDeformers = (node: PuppetSceneNode) => {
+    if (node.kind === 'part') {
+      return
+    }
+    if (node.kind === 'deformer') {
+      deformerIds.add(node.id)
+    }
+    node.children.forEach(collectDeformers)
+  }
+  nodes.forEach(collectDeformers)
+  const transformKey = createNativeTransformKey(document.parameterBindings ?? [], deformerIds)
   const transformOf = (node: PuppetSceneDeformerNode, parent: NativeTransform | undefined) => {
     let group = shared.get(parent)
     if (group === undefined) {
@@ -389,6 +400,55 @@ const applyParts = (
     if (vertices !== undefined) {
       part.apply(vertices)
     }
+  }
+}
+
+/** Samples requested vertices on supported branches, keeping their authored indices for weights. */
+export const createNativeVertexSampler = (
+  document: PuppetDocument,
+  indicesByPart: ReadonlyMap<string, readonly number[]>,
+) => {
+  const nodes = getDocumentScene(document).roots
+  const compiled = compileNodes(
+    document,
+    nodes.every(supportsNode) ? nodes : selectNativeNodes(nodes),
+  )
+  const parts = new Map(compiled.parts.map((part) => [part.partId, part]))
+  const output = new Map<string, number[]>()
+  const prepared = [...indicesByPart].flatMap(([partId, indices]) => {
+    const part = parts.get(partId)
+    if (part === undefined) {
+      return []
+    }
+    const coordinates = Array.from({length: indices.length * 2}, () => 0)
+    output.set(partId, coordinates)
+    return [{coordinates, indices, partId, sample: part.ancestors.at(-1)?.sample ?? identity}]
+  })
+  if (prepared.length !== indicesByPart.size) {
+    return undefined
+  }
+  const input = {x: 0, y: 0}
+  const vertex = {partId: '', vertexIndex: 0}
+  return (
+    values: PuppetParameterValueMap,
+    verticesByPart: ReadonlyMap<string, readonly number[]>,
+  ) => {
+    for (const transform of compiled.transforms) {
+      transform.update(values)
+    }
+    for (const {coordinates, indices, partId, sample} of prepared) {
+      const vertices = verticesByPart.get(partId)!
+      vertex.partId = partId
+      for (const [index, vertexIndex] of indices.entries()) {
+        input.x = vertices[vertexIndex * 2]!
+        input.y = vertices[vertexIndex * 2 + 1]!
+        vertex.vertexIndex = vertexIndex
+        const point = sample(input, vertex)
+        coordinates[index * 2] = point.x
+        coordinates[index * 2 + 1] = point.y
+      }
+    }
+    return output
   }
 }
 

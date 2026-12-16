@@ -13,9 +13,13 @@ import {
   narrationFormat,
   readNarratedReply,
 } from '../../companion/narrated-reply.js'
+import type {ReplyUpdate} from '../../companion/reply-stream.js'
 import {HTTP, readJson} from './http.js'
+import {createNarrationStream} from './narration-stream.js'
 import {readModelContextWindow} from './model-context.js'
 import {DEFAULT_OPENAI_MODEL, readProviderKey} from './model-environment.js'
+import {readProviderStream} from './provider-stream.js'
+import {readReplyCost} from './reply-cost.js'
 import type {CompanionEnvironment} from './types.js'
 
 const MAXIMUM_OUTPUT_TOKENS = 384
@@ -157,7 +161,12 @@ const routerModeration = z.object({
 const selectProvider = (
   {provider, model}: CompanionModel,
   messages: ReadonlyArray<Message>,
-  {emotions, remember, summarize}: Omit<GenerateReplyOptions, 'signal'>,
+  {
+    emotions,
+    onCost,
+    remember,
+    summarize,
+  }: Pick<GenerateReplyOptions, 'emotions' | 'onCost' | 'remember' | 'summarize'>,
 ) => {
   const maximumTokens = remember
     ? MEMORY_OUTPUT_TOKENS
@@ -194,6 +203,7 @@ const selectProvider = (
           messages,
           model,
           provider: {data_collection: 'deny'},
+          ...(onCost === undefined ? {} : {usage: {include: true}}),
         },
         url: 'https://openrouter.ai/api/v1/chat/completions',
       }
@@ -203,6 +213,9 @@ const selectProvider = (
 interface GenerateReplyOptions {
   readonly signal: AbortSignal
   readonly emotions: readonly EmotionOption[]
+  readonly fetch: typeof fetch
+  readonly onCost?: ((spent: number) => void) | undefined
+  readonly onUpdate?: ((update: ReplyUpdate) => void) | undefined
   readonly remember?: true | undefined
   readonly summarize?: true | undefined
 }
@@ -232,13 +245,18 @@ const resolveReply = async (
   providerResult: ProviderResult,
   selection: CompanionModel,
   key: string,
-  {emotions, remember, summarize}: Omit<GenerateReplyOptions, 'signal'>,
+  {emotions, fetch: requestFetch, remember, summarize}: Omit<GenerateReplyOptions, 'signal'>,
 ): Promise<ReplyResult> => {
   const answer = normalizeReply(providerResult, emotions, summarize, remember)
   if (!answer.ok || summarize || !providerResult.ok || providerResult.inputTokens === undefined) {
     return answer
   }
-  const contextWindow = await readModelContextWindow(selection, providerResult.model, key)
+  const contextWindow = await readModelContextWindow(
+    selection,
+    providerResult.model,
+    key,
+    requestFetch,
+  )
   return contextWindow === undefined
     ? answer
     : {
@@ -250,11 +268,49 @@ const resolveReply = async (
       }
 }
 
+const readReplyPayload = (
+  response: Response,
+  selection: CompanionModel,
+  {emotions, onUpdate, signal}: Pick<GenerateReplyOptions, 'emotions' | 'onUpdate' | 'signal'>,
+): Promise<unknown> =>
+  onUpdate === undefined || !response.headers.get('Content-Type')?.includes('text/event-stream')
+    ? readJson(response, MAXIMUM_REPLY_BYTES)
+    : readProviderStream(
+        response,
+        selection.provider,
+        signal,
+        createNarrationStream(emotions, onUpdate),
+      ).catch(() => undefined)
+
+const recordReplyCost = (
+  selection: CompanionModel,
+  payload: unknown,
+  onCost: GenerateReplyOptions['onCost'],
+) => {
+  if (onCost === undefined) {
+    return
+  }
+  const spent = readReplyCost(selection, payload)
+  if (spent === undefined) {
+    console.warn('companion_reply_usage_missing', selection)
+  } else {
+    onCost(spent)
+  }
+}
+
 export const generateReply = async (
   env: CompanionEnvironment,
   selection: CompanionModel,
   messages: ReadonlyArray<Message>,
-  {emotions: requestedEmotions, remember, signal, summarize}: GenerateReplyOptions,
+  {
+    emotions: requestedEmotions,
+    fetch: requestFetch,
+    onCost,
+    onUpdate,
+    remember,
+    signal,
+    summarize,
+  }: GenerateReplyOptions,
 ): Promise<ReplyResult> => {
   const key = readProviderKey(env, selection.provider)
   if (signal.aborted) {
@@ -264,9 +320,9 @@ export const generateReply = async (
     return {ok: false, reason: 'missing-provider-key'}
   }
   const emotions = summarize ? [] : requestedEmotions
-  const provider = selectProvider(selection, messages, {emotions, remember, summarize})
-  const response = await fetch(provider.url, {
-    body: JSON.stringify(provider.body),
+  const provider = selectProvider(selection, messages, {emotions, onCost, remember, summarize})
+  const response = await requestFetch(provider.url, {
+    body: JSON.stringify(onUpdate === undefined ? provider.body : {...provider.body, stream: true}),
     headers: {Authorization: `Bearer ${key}`, 'Content-Type': 'application/json'},
     method: 'POST',
     redirect: 'manual',
@@ -298,11 +354,18 @@ export const generateReply = async (
     }
     return {ok: false, reason: 'provider-http-error', upstreamStatus: response.status}
   }
-  const result = provider.answer.safeParse(await readJson(response, MAXIMUM_REPLY_BYTES))
+  const payload = await readReplyPayload(response, selection, {emotions, onUpdate, signal})
+  recordReplyCost(selection, payload, onCost)
+  const result = provider.answer.safeParse(payload)
   if (signal.aborted) {
     return interruption(signal.reason)
   }
   return result.success
-    ? resolveReply(result.data, selection, key, {emotions, remember, summarize})
+    ? resolveReply(result.data, selection, key, {
+        emotions,
+        fetch: requestFetch,
+        remember,
+        summarize,
+      })
     : {ok: false, reason: 'invalid-response'}
 }

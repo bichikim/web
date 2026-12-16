@@ -187,6 +187,48 @@ it('should hand physical parameters to the model and animate only the remaining 
   expect(test.player.patchParameterBlends).toHaveBeenLastCalledWith({z: undefined}, 'interaction')
 })
 
+it('should ease out an opted-out binding while handing other bindings to physics', () => {
+  const test = setup()
+  test.setOptions({...test.options(), parameters: {x: {releaseMode: 'ease-out'}, y: {}}})
+  test.player.releaseParameterPhysics.mockReturnValue(['y'])
+  test.result.start(test.event())
+  test.result.move(test.event(40, 20))
+  test.result.finish(test.event(40, 20))
+  expect(test.player.releaseParameterPhysics).toHaveBeenCalledExactlyOnceWith(['y'])
+  test.frame(0)
+  expect(test.player.patchParameterBlends).toHaveBeenLastCalledWith(
+    {x: {mode: 'add', value: 0.4}},
+    'interaction',
+  )
+  test.frame(225)
+  expect(test.player.patchParameterBlends).toHaveBeenLastCalledWith(
+    {x: {mode: 'add', value: 0.05}},
+    'interaction',
+  )
+  test.frame(450)
+  expect(test.player.patchParameterBlends).toHaveBeenLastCalledWith({x: undefined}, 'interaction')
+})
+
+it('should release a spring binding from its held pose with only a small rebound', () => {
+  const test = setup()
+  test.setOptions({...test.options(), parameters: {x: {releaseMode: 'spring'}}})
+  test.result.start(test.event())
+  test.result.move(test.event(40))
+  test.result.finish(test.event(40))
+  expect(test.player.releaseParameterPhysics).not.toHaveBeenCalled()
+  test.frame(0)
+  expect(test.player.patchParameterBlends).toHaveBeenLastCalledWith(
+    {x: {mode: 'add', value: 0.4}},
+    'interaction',
+  )
+  test.frame(225)
+  const rebound = test.player.patchParameterBlends.mock.lastCall?.[0]?.x?.value
+  expect(rebound).toBeLessThan(0)
+  expect(rebound).toBeGreaterThan(-0.02)
+  test.frame(450)
+  expect(test.player.patchParameterBlends).toHaveBeenLastCalledWith({x: undefined}, 'interaction')
+})
+
 it('should release a click pulse into model physics at its peak without applying it twice', () => {
   vi.spyOn(Math, 'random').mockReturnValue(0.75)
   const test = setup()
@@ -219,6 +261,7 @@ it('should solve an opted-in joint chain from both canvas axes and release only 
   expect(test.player.createParameterDrag).toHaveBeenCalledWith({
     mobility: [1, 1, 1],
     parameterIds: ['x', 'y', 'z'],
+    partId: 'face',
     point: {x: 10, y: 20},
     preserveAngle: true,
   })
@@ -277,6 +320,7 @@ it('should use named character joints and their own weights without manual param
   expect(test.player.createParameterDrag).toHaveBeenCalledWith({
     mobility: [0.2, 0.5, 1],
     parameterIds: ['x', 'y', 'z'],
+    partId: 'face',
     point: {x: 0, y: 0},
     preserveAngle: true,
   })

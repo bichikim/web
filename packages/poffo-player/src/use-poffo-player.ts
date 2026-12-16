@@ -10,7 +10,11 @@ import type {
   PoffoDecodeLimits,
   PreparedPuppetDocument,
 } from '@winter-love/puppet/player'
-import {usePuppetDocument} from './use-puppet-document'
+import {
+  type PuppetAssetSource,
+  type PuppetDocumentSource,
+  usePuppetDocument,
+} from './use-puppet-document'
 import {type TrackingInput, useTracking} from './tracking/use-tracking'
 import {modelParameters} from './tracking/model-parameters'
 import type {FacePosition} from '@winter-love/vision-tracking'
@@ -39,9 +43,15 @@ export interface UsePoffoPlayerProps
   readonly connectAdditionalInputs?: (inputs: PlayerInputs) => void
   /** Overrides GPU backend selection for a host with already known renderer constraints. */
   readonly browserRenderer?: BrowserPresentation['renderer']
+  /** Uses the host's chosen antialiasing; omission retains the renderer default. */
+  readonly antialiasing?: CreatePlayerOptions['antialiasing']
+  /** Upper rate for predicted playback, in frames per second. Omitted, follows the display. */
+  readonly bufferedFrameRateLimit?: CreatePlayerOptions['bufferedFrameRateLimit']
+  readonly initialViewCamera?: CreatePlayerOptions['initialViewCamera']
   readonly canvas: Accessor<HTMLCanvasElement | null>
   readonly assetId: Accessor<string | null>
-  readonly load: (id: string) => Promise<string | Blob>
+  readonly load: (id: string) => Promise<PuppetAssetSource>
+  readonly binaryTextures?: boolean
   readonly documentLimits?: PoffoDecodeLimits | undefined
   /** Enables desktop widget source preparation. */
   readonly desktopWidget?: boolean | undefined
@@ -58,6 +68,7 @@ export interface UsePoffoPlayerProps
   readonly trackingOptions?: Accessor<PoffoTrackingOptions | undefined>
 }
 export interface PuppetControls extends TouchHandlers, ParameterSource {
+  readonly nativeSurface?: Accessor<ReturnType<Player['getRenderingInfo']>['nativeSurface']>
   /** Changes after asset preparation or renderer recovery so the player receives a fresh Canvas. */
   readonly canvasKey: Accessor<object>
   /** True only after the requested asset's configured first frame has been submitted. */
@@ -140,12 +151,22 @@ const usePuppetPresentation = (
         }
       )
     },
-    handleFailure(presentation: BrowserPresentation | undefined, ready: boolean, cause: unknown) {
+    handleFailure(
+      presentation: BrowserPresentation | undefined,
+      ready: boolean,
+      cause: unknown,
+      native: boolean,
+    ) {
       const previous = retry()
       const error =
         previous === null
           ? cause
           : new AggregateError([previous.cause, cause], 'Browser widget rendering failed')
+      if (native && previous === null) {
+        console.warn('Puppet native renderer stopped; recreating the browser player.', cause)
+        setFailure({asset: asset(), cause: error, next: 'pixi'})
+        return
+      }
       if (
         presentation?.renderer === 'wgpu' &&
         (presentation.gpuPresentation === 'worker-canvas' || !ready)
@@ -184,16 +205,44 @@ const observePlayerSize = (
   })
 }
 
+const observeInitialFrame = (
+  signal: AbortSignal,
+  initial: () => void,
+  afterRender: (() => void) | undefined,
+) => {
+  let observed = false
+  return () => {
+    if (!observed && !signal.aborted) {
+      observed = true
+      initial()
+    }
+    afterRender?.()
+  }
+}
+
+const usePlayerReadiness = (source: PuppetDocumentSource, active: Accessor<Player | null>) => {
+  const [rendered, setRendered] = createSignal<PreparedPuppetDocument | null>(null)
+  const [receivedFrame, setReceivedFrame] = createSignal(false)
+  const ready = createMemo(
+    () =>
+      source.ready() &&
+      active() !== null &&
+      rendered() === source.document() &&
+      (active()?.getRenderingInfo().nativeSurface !== 'android' || receivedFrame()),
+  )
+  return {ready, setReceivedFrame, setRendered}
+}
+
 export const usePoffoPlayer = (props: UsePoffoPlayerProps): PuppetControls => {
   const source = usePuppetDocument(props)
   const {document} = source
   const presentation = usePuppetPresentation(props, () => document() ?? source)
   const [active, setActive] = createSignal<Player | null>(null)
+  const nativeSurfaceKind = () => active()?.getRenderingInfo().nativeSurface
   createEffect(() => active()?.setFit(props.fit?.() ?? 'contain'))
+  const {ready, setReceivedFrame, setRendered} = usePlayerReadiness(source, active)
   const renderingInfo = () =>
     props.alphaCapture === undefined ? undefined : active()?.getRenderingInfo()
-  const [rendered, setRendered] = createSignal<PreparedPuppetDocument | null>(null)
-  const ready = createMemo(() => source.ready() && active() !== null && rendered() === document())
   const [parameters, setParameters] = createSignal<readonly TrackingParameter[]>([])
   const documentParameters = createMemo(() => modelParameters(document() ?? {}))
   const touchParameters = createMemo(() =>
@@ -237,8 +286,11 @@ export const usePoffoPlayer = (props: UsePoffoPlayerProps): PuppetControls => {
     let player: Player | null = null
     let mode: BrowserPresentation | undefined
     let initialized = false
+    let nativeSurface = false
     const handleRenderError = (cause: unknown) =>
-      cancellation.signal.aborted ? undefined : presentation.handleFailure(mode, initialized, cause)
+      cancellation.signal.aborted
+        ? undefined
+        : presentation.handleFailure(mode, initialized, cause, nativeSurface)
     const start = async () => {
       const {configurePlayerBuffering, createPlayer, flushPlayerInputs} =
         await import('@winter-love/puppet/player')
@@ -249,12 +301,19 @@ export const usePoffoPlayer = (props: UsePoffoPlayerProps): PuppetControls => {
       const buffering = canvas.ownerDocument.visibilityState !== 'hidden'
       const options = {
         alphaCapture: props.alphaCapture,
+        antialiasing: props.antialiasing,
+        bufferedFrameRateLimit: props.bufferedFrameRateLimit,
         buffering,
         canvas,
         document: prepared,
         fit: untrack(() => props.fit?.()),
+        initialViewCamera: props.initialViewCamera,
         ...(props.maximumFrameRate === undefined ? {} : {maximumFrameRate: props.maximumFrameRate}),
-        onAfterRender: props.onAfterRender,
+        onAfterRender: observeInitialFrame(
+          cancellation.signal,
+          () => setReceivedFrame(true),
+          props.onAfterRender,
+        ),
         onRenderError: handleRenderError,
         renderGeometryOnly: true,
         workerRuntime: 'rust',
@@ -263,6 +322,7 @@ export const usePoffoPlayer = (props: UsePoffoPlayerProps): PuppetControls => {
         presentation.retry() === null
           ? await props.openNativePlayer?.(options, cancellation.signal)
           : undefined
+      nativeSurface = native?.getRenderingInfo().nativeSurface === 'android'
       if (cancellation.signal.aborted) {
         native?.destroy()
         return
@@ -305,6 +365,7 @@ export const usePoffoPlayer = (props: UsePoffoPlayerProps): PuppetControls => {
     onCleanup(() => {
       cancellation.abort()
       setRendered(null)
+      setReceivedFrame(false)
       setActive(null)
       player?.destroy()
     })
@@ -316,6 +377,7 @@ export const usePoffoPlayer = (props: UsePoffoPlayerProps): PuppetControls => {
     error: () => (source.failed() ? '파라미터를 불러올 수 없어요.' : null),
     loading: source.loading,
     nativeAlpha: () => renderingInfo()?.nativeSurface === 'metal',
+    nativeSurface: nativeSurfaceKind,
     parameters: () => (source.ready() ? documentParameters() : []),
     ready,
     touchParameters: () => (source.ready() ? touchParameters() : []),

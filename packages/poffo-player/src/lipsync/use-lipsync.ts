@@ -34,16 +34,25 @@ export const useLipSync = (props: UseLipSyncProps) => {
     if (id === undefined || options === undefined || options.source === 'off' || player === null) {
       return
     }
-    const connections = LIP_SYNC_SHAPES.flatMap((shape) => {
+    const primary = LIP_SYNC_SHAPES.flatMap((shape) => {
       const binding = options.shapes?.[shape] ?? {}
       const parameter = resolveLipSyncParameter(parameters, binding.parameterId, shape)
       return parameter === undefined ? [] : [{binding, parameter, shape}]
     })
+    const additional = LIP_SYNC_SHAPES.flatMap((shape) => {
+      const binding = options.shapes?.[shape]?.additionalParameter
+      if (binding === undefined) {
+        return []
+      }
+      const parameter = parameters.find(({id}) => id === binding.parameterId)
+      return parameter === undefined ? [] : [{amount: binding.amount, binding, parameter, shape}]
+    })
+    const connections = [...primary, ...additional]
     const pair = resolveMouthPair(parameters)
     const automatic = LIP_SYNC_SHAPES.filter(
       (shape) =>
         options.shapes?.[shape]?.parameterId === undefined &&
-        !connections.some((connection) => connection.shape === shape),
+        !primary.some((connection) => connection.shape === shape),
     )
     const paired = pair !== undefined && automatic.length > 0 ? pair : undefined
     if (connections.length === 0 && paired === undefined) {

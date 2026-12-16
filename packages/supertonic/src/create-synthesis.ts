@@ -1,4 +1,10 @@
-import type {SynthesisReply, SynthesisRequest, SynthesisSettings} from './protocol'
+import type {SupertonicDenoisingSteps} from './engine'
+import type {
+  SynthesisCommand,
+  SynthesisReply,
+  SynthesisRequest,
+  SynthesisSettings,
+} from './protocol'
 
 export interface VoiceAudio {
   readonly text?: string
@@ -25,11 +31,18 @@ interface ModelPreparation {
 }
 
 interface SynthesisOptions {
+  /** Optional rendering checkpoint supplied by the host. Abortion is tied to the utterance. */
+  readonly beforeInference?: (signal: AbortSignal) => Promise<void>
+  /** Denoising passes per utterance. Defaults to eight. */
+  readonly denoisingSteps?: SupertonicDenoisingSteps
+  /** Resolves a prepared weight directory for the requested model. Omit to use the configured asset source. */
   readonly prepareModel?: (input: ModelPreparation) => Promise<string>
+  /** Fetches weights from the pinned remote source when true. Defaults to local weights. */
   readonly remoteWeights?: boolean
 }
 
 export const createSynthesis = (options: SynthesisOptions = {}): SynthesisClient => {
+  const {denoisingSteps} = options
   let worker: Worker | null = null
   let nextId = 0
   let disposed = false
@@ -85,6 +98,21 @@ export const createSynthesis = (options: SynthesisOptions = {}): SynthesisClient
             if (message.id !== id) {
               return
             }
+            if (message.type === 'render-yield') {
+              const wait = options.beforeInference?.(signal) ?? Promise.resolve()
+              wait
+                .then(() => {
+                  if (cancel === abort) {
+                    runtime.postMessage({id, type: 'render-ready'} satisfies SynthesisCommand)
+                  }
+                })
+                .catch(() => {
+                  if (cancel === abort) {
+                    fail()
+                  }
+                })
+              return
+            }
             if (message.type === 'status') {
               status(message.status)
             } else {
@@ -106,12 +134,14 @@ export const createSynthesis = (options: SynthesisOptions = {}): SynthesisClient
             }
             try {
               runtime.postMessage({
+                ...(denoisingSteps === undefined ? {} : {denoisingSteps}),
                 id,
                 text,
                 type: 'generate',
                 voice: settings,
                 ...(modelPath === undefined ? {} : {modelPath}),
                 ...(options.remoteWeights === true ? {remoteWeights: true} : {}),
+                ...(options.beforeInference === undefined ? {} : {paceForRendering: true}),
               } satisfies SynthesisRequest)
             } catch (cause) {
               clean()

@@ -71,12 +71,12 @@ export const SPoffoLipSyncBinding = (props: SPoffoLipSyncBindingProps) => {
   const handleInvert = () => props.onChange?.({...props.value, inverted: !props.value?.inverted})
   return (
     <div class="grid grid-cols-[4rem_minmax(0,1fr)] items-center gap-3">
-      <span class="flex min-w-0 items-center justify-between gap-1 text-stone-600">
+      <span class="flex min-w-0 items-center justify-between gap-1 text-ui-muted">
         <span>{props.label}</span>
         <button
           type="button"
           class="companion-ui-chain-action grid shrink-0 place-items-center p-0
-          aria-pressed:bg-blue-50 aria-pressed:text-blue-800"
+          aria-pressed:bg-ui-selected aria-pressed:text-ui-accent"
           aria-label={formatText('{value0} 입모양 방향 반전', {value0: String(props.label)})}
           title={props.value?.inverted ? '방향 반전 해제' : '방향 반전'}
           aria-pressed={props.value?.inverted ?? false}

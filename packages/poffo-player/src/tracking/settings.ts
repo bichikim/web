@@ -1,4 +1,5 @@
 import {z} from 'zod'
+import {CAMERA_POSITION_LIMIT} from '@winter-love/vision-tracking'
 export type PoffoTracking = 'off' | 'cursor' | 'camera' | 'camera-pose'
 export const poffoTrackingSchema = z.enum(['off', 'cursor', 'camera', 'camera-pose'])
 export interface PoffoTrackingOptions {
@@ -47,6 +48,15 @@ export interface PoffoTrackingOptions {
   readonly distance?: number
   readonly screenDiagonal?: number
   readonly cameraFov?: number
+  readonly cameraGainX?: number
+  readonly cameraGainY?: number
+  readonly cameraDirectionX?: -1 | 1
+  readonly cameraDirectionY?: -1 | 1
+  readonly poseHeadCenterX?: number
+  readonly poseHeadCenterY?: number
+  readonly poseHeadCenterZ?: number
+  readonly poseEyeCenterX?: number
+  readonly poseEyeCenterY?: number
   readonly centerX?: number
   readonly centerY?: number
   readonly faceX?: number
@@ -55,7 +65,11 @@ export interface PoffoTrackingOptions {
 export const DEFAULT_TRACKING_OPTIONS: Required<PoffoTrackingOptions> = {
   bodyFollowSpeed: 0.3,
   bodyScale: 1,
+  cameraDirectionX: 1,
+  cameraDirectionY: 1,
   cameraFov: 60,
+  cameraGainX: 1,
+  cameraGainY: 1,
   cameraX: 0.5,
   cameraY: 0,
   centerX: 0,
@@ -94,16 +108,23 @@ export const DEFAULT_TRACKING_OPTIONS: Required<PoffoTrackingOptions> = {
   headResponseZ: 1,
   headScale: 1,
   headVerticalScale: 2.5,
+  poseEyeCenterX: 0,
+  poseEyeCenterY: 0,
+  poseHeadCenterX: 0,
+  poseHeadCenterY: 0,
+  poseHeadCenterZ: 0,
   screenDiagonal: 27,
 }
 export const TRACKING_LIMITS = {
   bodyFollowSpeed: {max: 5, min: 0.1},
   bodyScale: {max: 1, min: 0},
   cameraFov: {max: 120, min: 20},
+  cameraGainX: {max: 3, min: 0},
+  cameraGainY: {max: 3, min: 0},
   cameraX: {max: 4, min: -3},
   cameraY: {max: 4, min: -3},
-  centerX: {max: 1, min: -1},
-  centerY: {max: 1, min: -1},
+  centerX: {max: CAMERA_POSITION_LIMIT, min: -CAMERA_POSITION_LIMIT},
+  centerY: {max: CAMERA_POSITION_LIMIT, min: -CAMERA_POSITION_LIMIT},
   cursorReach: {max: 3, min: 0.1},
   distance: {max: 300, min: 20},
   eyeCenterX: {max: 100, min: -100},
@@ -140,6 +161,7 @@ export const TRACKING_LIMITS = {
   headVerticalScale: {max: 5, min: 0},
   screenDiagonal: {max: 100, min: 10},
 } as const
+const poseCenterSchema = z.number().min(-1).max(1).optional()
 export const poffoTrackingOptionsSchema: z.ZodType<PoffoTrackingOptions> = z
   .object({
     bodyFollowSpeed: z
@@ -152,10 +174,22 @@ export const poffoTrackingOptionsSchema: z.ZodType<PoffoTrackingOptions> = z
       .min(TRACKING_LIMITS.bodyScale.min)
       .max(TRACKING_LIMITS.bodyScale.max)
       .optional(),
+    cameraDirectionX: z.union([z.literal(-1), z.literal(1)]).optional(),
+    cameraDirectionY: z.union([z.literal(-1), z.literal(1)]).optional(),
     cameraFov: z
       .number()
       .min(TRACKING_LIMITS.cameraFov.min)
       .max(TRACKING_LIMITS.cameraFov.max)
+      .optional(),
+    cameraGainX: z
+      .number()
+      .min(TRACKING_LIMITS.cameraGainX.min)
+      .max(TRACKING_LIMITS.cameraGainX.max)
+      .optional(),
+    cameraGainY: z
+      .number()
+      .min(TRACKING_LIMITS.cameraGainY.min)
+      .max(TRACKING_LIMITS.cameraGainY.max)
       .optional(),
     cameraX: z
       .number()
@@ -339,6 +373,11 @@ export const poffoTrackingOptionsSchema: z.ZodType<PoffoTrackingOptions> = z
       .min(TRACKING_LIMITS.headVerticalScale.min)
       .max(TRACKING_LIMITS.headVerticalScale.max)
       .optional(),
+    poseEyeCenterX: poseCenterSchema,
+    poseEyeCenterY: poseCenterSchema,
+    poseHeadCenterX: poseCenterSchema,
+    poseHeadCenterY: poseCenterSchema,
+    poseHeadCenterZ: poseCenterSchema,
     screenDiagonal: z
       .number()
       .min(TRACKING_LIMITS.screenDiagonal.min)

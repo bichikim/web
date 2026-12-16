@@ -44,6 +44,8 @@ impl Player {
     }
 
     pub(super) fn apply_frame(&mut self, delta: f64, settle: bool) {
+        #[cfg(target_os = "android")]
+        let effects = crate::android_trace::section(c"Puppet evaluate effects");
         let model = Arc::clone(&self.model);
         let motions = &model.document.motions;
         let frames: Vec<MotionFrame> = self
@@ -218,6 +220,21 @@ impl Player {
             self.pose.is_none(),
         );
         self.pose = Some(pose_state);
+        #[cfg(target_os = "android")]
+        drop(effects);
+        #[cfg(target_os = "android")]
+        let planner = crate::android_trace::section(c"Puppet pose and plan");
+        #[cfg(feature = "parallel")]
+        let parallel = self.native_geometry.as_ref().is_none_or(|work| work.helper);
+        #[cfg(not(feature = "parallel"))]
+        let parallel = false;
+        #[cfg(feature = "parallel")]
+        if parallel {
+            self.pose_cache.prepare(&model, &values);
+        } else {
+            self.pose_cache.prepare_inline(&model, &values);
+        }
+        #[cfg(not(feature = "parallel"))]
         self.pose_cache.prepare(&model, &values);
         let posed = self.pose_cache.pose(&model, &values);
         let poses = model.spatial_poses(&posed);
@@ -230,33 +247,61 @@ impl Player {
             .render_geometry_only
             .then(|| vertices::required_parts(&model, &plans));
         let required = required.as_deref();
+        #[cfg(target_os = "android")]
+        drop(planner);
         let mut vertices = std::mem::take(&mut self.frame.vertices);
         vertices.resize_with(model.parts.len(), Vec::new);
-        vertices::compose_vertices(
-            &model,
-            &values,
-            &mix,
-            &poses,
-            &mut vertices,
-            &mut self.vertex_scratch,
-            required,
-        );
-        let geometry = match &mut self.deferred {
-            Some(batch) => GeometryExecution::Deferred(batch),
-            None => GeometryExecution::Cpu(CpuGridPreparation::for_frame(
-                required.is_some(),
-                self.maximum_frame_rate,
-            )),
+        {
+            #[cfg(target_os = "android")]
+            let _section = crate::android_trace::section(c"Puppet compose meshes");
+            vertices::compose_vertices(
+                &model,
+                &values,
+                &mix,
+                &poses,
+                &mut vertices,
+                &mut self.vertex_scratch,
+                (required, parallel),
+            );
+        }
+        let preparation =
+            CpuGridPreparation::for_frame(required.is_some(), self.maximum_frame_rate);
+        #[cfg(feature = "parallel")]
+        let applied_in_parallel = if let Some(work) = self
+            .native_geometry
+            .as_mut()
+            .filter(|work| work.helper && self.deferred.is_none())
+        {
+            work.apply(
+                &model,
+                &posed,
+                &mut self.geometry_cache,
+                &mut vertices,
+                (required, &values, preparation),
+            );
+            true
+        } else {
+            false
         };
-        apply_scene_geometry(
-            &model,
-            &posed,
-            &mut self.geometry_cache,
-            &mut vertices,
-            geometry,
-            required,
-        );
+        #[cfg(not(feature = "parallel"))]
+        let applied_in_parallel = false;
+        if !applied_in_parallel {
+            let geometry = match &mut self.deferred {
+                Some(batch) => GeometryExecution::Deferred(batch),
+                None => GeometryExecution::Cpu(preparation),
+            };
+            apply_scene_geometry(
+                &model,
+                &posed,
+                &mut self.geometry_cache,
+                &mut vertices,
+                geometry,
+                required,
+            );
+        }
         if self.deferred.is_none() {
+            #[cfg(target_os = "android")]
+            let _section = crate::android_trace::section(c"Puppet apply glue");
             let glue = self.glue_cache.resolve(&model, &values);
             let connections = glue.connections(&model);
             if let Some(required) = required {

@@ -109,6 +109,7 @@ export const createGpuFrameStore = (initial: PuppetDocument) => {
         vertices: getPartVertices,
       })
     },
+    isDisplayed: (frame: ComputedRenderFrame) => displayed === frame,
     partIndex,
     // Buffered frames belong to the playback session until their presentation settles.
     redrawable: () => (prepared === undefined ? candidate : displayed),

@@ -1,3 +1,4 @@
+import type {SupertonicDenoisingSteps} from './engine'
 import type {SupertonicLanguage} from './language'
 import type {SupertonicModelId, SupertonicVoiceId} from './model'
 
@@ -10,12 +11,14 @@ export interface SynthesisSettings {
 }
 
 export interface SynthesisRequest {
+  readonly denoisingSteps?: SupertonicDenoisingSteps
   readonly type: 'generate'
   readonly id: number
   readonly text: string
   readonly voice: SynthesisSettings
   readonly modelPath?: string
   readonly remoteWeights?: boolean
+  readonly paceForRendering?: boolean
 }
 export type SynthesisReply =
   | {readonly id: number; readonly type: 'status'; readonly status: 'download' | 'generating'}
@@ -26,5 +29,9 @@ export type SynthesisReply =
       readonly sampleRate: number
     }
   | {readonly id: number; readonly type: 'error'; readonly message: string}
+  | {readonly id: number; readonly type: 'render-yield'}
 
-export type SynthesisCommand = SynthesisRequest | {readonly type: 'cancel'; readonly id: number}
+export type SynthesisCommand =
+  | SynthesisRequest
+  | {readonly type: 'cancel'; readonly id: number}
+  | {readonly type: 'render-ready'; readonly id: number}

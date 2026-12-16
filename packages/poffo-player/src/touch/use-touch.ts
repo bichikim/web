@@ -6,7 +6,13 @@ import {snapshotTouchSettings} from './snapshot-touch-settings'
 import type {PuppetParameterBlend} from '@winter-love/puppet/player'
 import {createTouchSession, type TouchPlayer, type TouchSession} from './create-touch-session'
 import type {PoffoTouch} from './settings'
-import type {TouchHandlers, TouchParameter, TouchPoint} from './types'
+import {
+  TOUCH_DRAG_THRESHOLD,
+  type TouchHandlers,
+  type TouchParameter,
+  type TouchPoint,
+} from './types'
+import {canvasPoint} from './canvas-point'
 
 interface UseTouchOptions {
   readonly canvas: Accessor<HTMLCanvasElement | null>
@@ -14,20 +20,38 @@ interface UseTouchOptions {
   readonly parameters: Accessor<readonly TouchParameter[]>
   readonly options: Accessor<PoffoTouch | undefined>
 }
-const DRAG_THRESHOLD = 4
-const additiveBlends = (
-  values: Readonly<Record<string, number>>,
-): Readonly<Record<string, PuppetParameterBlend>> =>
+type TouchOffsets = Readonly<Record<string, number>>
+const additiveBlends = (values: TouchOffsets): Readonly<Record<string, PuppetParameterBlend>> =>
   Object.fromEntries(Object.entries(values).map(([id, value]) => [id, {mode: 'add', value}]))
+
+const releaseOffsets = (
+  configuration: PoffoTouch,
+  offsets: TouchOffsets,
+  player: TouchPlayer | null,
+) => {
+  const targets = Object.keys(offsets).filter(
+    (id) => configuration.parameters?.[id]?.releaseMode === undefined,
+  )
+  if (targets.length === 0 || player === null) {
+    return offsets
+  }
+  const physical = new Set(player.releaseParameterPhysics(targets))
+  return Object.fromEntries(Object.entries(offsets).filter(([id]) => !physical.has(id)))
+}
+
+const springParameters = (configuration: PoffoTouch, offsets: TouchOffsets) =>
+  new Set(
+    Object.keys(offsets).filter((id) => configuration.parameters?.[id]?.releaseMode === 'spring'),
+  )
 
 /** Adds transient touch offsets without replacing tracking, speech, or animation inputs. */
 export const useTouch = (options: UseTouchOptions): TouchHandlers => {
   const settings = createMemo(() => snapshotTouchSettings(options.options()))
   let session: TouchSession | null = null
   let owner: ReturnType<UseTouchOptions['player']> = null
-  let offsets: Readonly<Record<string, number>> = {}
+  let offsets: TouchOffsets = {}
   let stopAnimation: (() => void) | undefined
-  const write = (values: Readonly<Record<string, number>>) => {
+  const write = (values: TouchOffsets) => {
     offsets = values
     owner?.patchParameterBlends(additiveBlends(values), 'interaction')
   }
@@ -48,22 +72,22 @@ export const useTouch = (options: UseTouchOptions): TouchHandlers => {
     session = null
     clear()
   }
-  const animate = (values: Readonly<Record<string, number>>, duration: number, pulse: boolean) => {
+  const release = (configuration: PoffoTouch) => {
+    offsets = releaseOffsets(configuration, offsets, owner)
+    return offsets
+  }
+  const animate = (values: TouchOffsets, configuration: PoffoTouch, pulse: boolean) => {
     stopAnimation = startTouchAnimation({
-      duration,
+      duration: configuration.returnDuration,
       onComplete: clear,
       onFrame: write,
-      onPeak: pulse ? release : undefined,
+      onPeak: pulse ? () => release(configuration) : undefined,
       pulse,
+      springParameters: pulse ? undefined : springParameters(configuration, values),
       values,
     })
   }
-  const release = () => {
-    const physical = new Set(owner?.releaseParameterPhysics(Object.keys(offsets)) ?? [])
-    offsets = Object.fromEntries(Object.entries(offsets).filter(([id]) => !physical.has(id)))
-    return offsets
-  }
-  const start = (event: PointerEvent) => {
+  const start: TouchHandlers['start'] = (event, startOptions) => {
     const configuration = settings()
     const player = options.player()
     const canvas = options.canvas()
@@ -93,8 +117,10 @@ export const useTouch = (options: UseTouchOptions): TouchHandlers => {
     }
     owner = player
     session = current
-    canvas.setPointerCapture(event.pointerId)
-    event.preventDefault()
+    if (startOptions?.capturePointer !== false) {
+      canvas.setPointerCapture(event.pointerId)
+      event.preventDefault()
+    }
   }
   const move = (event: PointerEvent) => {
     const current = session
@@ -104,7 +130,7 @@ export const useTouch = (options: UseTouchOptions): TouchHandlers => {
     const point = {x: event.clientX, y: event.clientY}
     const dragged =
       current.dragged ||
-      Math.hypot(point.x - current.origin.x, point.y - current.origin.y) > DRAG_THRESHOLD
+      Math.hypot(point.x - current.origin.x, point.y - current.origin.y) > TOUCH_DRAG_THRESHOLD
     if (!dragged) {
       return
     }
@@ -122,8 +148,7 @@ export const useTouch = (options: UseTouchOptions): TouchHandlers => {
           }),
         )
       } else {
-        const bounds = current.canvas.getBoundingClientRect()
-        current.joints.move({x: point.x - bounds.left, y: point.y - bounds.top})
+        current.joints.move(canvasPoint(current.canvas, point))
       }
     }
     current.previous = point
@@ -137,9 +162,9 @@ export const useTouch = (options: UseTouchOptions): TouchHandlers => {
     current.joints?.cancel()
     session = null
     if (current.dragged) {
-      release()
+      release(current.settings)
       if (Object.keys(offsets).length > 0) {
-        animate(offsets, current.settings.returnDuration, false)
+        animate(offsets, current.settings, false)
       } else {
         clear()
       }
@@ -149,7 +174,7 @@ export const useTouch = (options: UseTouchOptions): TouchHandlers => {
         settings: current.settings,
         values: owner?.getParameterValues() ?? {},
       })
-      animate(values, current.settings.returnDuration, true)
+      animate(values, current.settings, true)
     } else {
       clear()
     }

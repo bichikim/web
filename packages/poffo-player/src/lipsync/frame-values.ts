@@ -7,6 +7,7 @@ import {type MouthPair, mouthPairValues} from './mouth-pair'
 import {lipSyncValue} from './parameters'
 
 interface ParameterConnection {
+  readonly amount?: number
   readonly shape: LipSyncShape
   readonly parameter: TrackingParameter
   readonly binding: PoffoTrackingBinding
@@ -76,13 +77,15 @@ export const frameValues = (
   }
   if (input !== null) {
     const {weights} = input
-    for (const {binding, parameter, shape} of options.connections) {
+    for (const {amount, binding, parameter, shape} of options.connections) {
       const weight = weights === undefined ? (input.shape === shape ? 1 : 0) : (weights[shape] ?? 0)
       if (weight > 0) {
         const settings = {...binding, gain: options.settings.gain}
+        const rest = lipSyncValue(parameter, 0, settings)
         const contribution =
-          lipSyncValue(parameter, input.level * weight, settings) -
-          lipSyncValue(parameter, 0, settings)
+          amount === undefined
+            ? lipSyncValue(parameter, input.level * weight, settings) - rest
+            : (lipSyncValue(parameter, input.level, settings) - rest) * weight * amount
         values[parameter.id] = (values[parameter.id] ?? parameter.defaultValue) + contribution
       }
     }

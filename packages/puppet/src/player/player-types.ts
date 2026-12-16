@@ -1,4 +1,8 @@
-import type {PlayerBufferingInfo, PlayerWorkerRuntime} from './buffering/types'
+import type {
+  PlayerBufferingInfo,
+  PlayerFrameRateLimit,
+  PlayerWorkerRuntime,
+} from './buffering/types'
 import type {PuppetParameterValueMap} from '../deformation'
 import type {MotionSoundError} from './audio/motion-sound-loader'
 import type {PuppetVowelWeights} from './document'
@@ -166,6 +170,8 @@ export interface PlayerCreationOptions {
   readonly buffering?: boolean
   /** Maximum animation frames per second. Omitted, follow display cadence and allow predictions. */
   readonly maximumFrameRate?: number
+  /** Upper FPS for predicted playback, read before each prediction. Omitted, follows the display. */
+  readonly bufferedFrameRateLimit?: PlayerFrameRateLimit | undefined
   /** Rust playback evaluates rendered parts and their mask and Glue dependencies in scenes without offscreen layers. Omitted, evaluates all parts. */
   readonly renderGeometryOnly?: boolean
   /** Numeric playback runtime when buffering is enabled; omitted, retain JavaScript orchestration. */
@@ -176,6 +182,8 @@ export interface PlayerCreationOptions {
   readonly externalRendering?: () => boolean
   readonly canvas: HTMLCanvasElement
   readonly document: PreparedPuppetDocument
+  /** View to apply before the renderer presents any frame. A callback reads the latest view after initialization. */
+  readonly initialViewCamera?: PlayerViewCamera | (() => PlayerViewCamera | undefined) | undefined
   readonly motionId?: string
   /** Reports asynchronous GPU failures; omitted, pending flush/presentation rejects. */
   readonly onRenderError?: (cause: Error) => void

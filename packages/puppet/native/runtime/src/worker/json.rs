@@ -79,7 +79,7 @@ pub(super) fn normalize(value: &mut Value, arrays: &[Vec<f64>]) {
 impl WorkerRuntime {
     pub fn process_json(&mut self, bytes: &[u8], arrays: &[Vec<f64>]) -> Vec<u8> {
         let mut output = Vec::new();
-        self.process_bytes(bytes, arrays, false, &mut output);
+        self.process_bytes(bytes, arrays, false, true, &mut output);
         output
     }
     /// The same checkpoint contract, with render templates and separate f64 numeric buffers.
@@ -95,24 +95,31 @@ impl WorkerRuntime {
         arrays: &[Vec<f64>],
         output: &mut Vec<u8>,
     ) -> bool {
-        self.process_bytes(bytes, arrays, true, output)
+        self.process_bytes(bytes, arrays, true, true, output)
+    }
+
+    /// Reports the current native frame without advancing an independent display clock.
+    pub fn write_native_snapshot(&mut self, bytes: &[u8], output: &mut Vec<u8>) -> bool {
+        self.process_bytes(bytes, &[], true, false, output)
     }
     fn process_bytes(
         &mut self,
         bytes: &[u8],
         arrays: &[Vec<f64>],
         packed: bool,
+        advance: bool,
         output: &mut Vec<u8>,
     ) -> bool {
         let response = match parse_message(bytes) {
             Ok(mut message) => {
                 normalize(&mut message, arrays);
                 let id = message["id"].clone();
-                self.process(&mut message, packed).unwrap_or_else(|error| {
-                    WorkerReply::Message(
-                        json!({"id":id,"kind":"error","message":error.to_string()}),
-                    )
-                })
+                self.process(&mut message, packed, advance)
+                    .unwrap_or_else(|error| {
+                        WorkerReply::Message(
+                            json!({"id":id,"kind":"error","message":error.to_string()}),
+                        )
+                    })
             }
             Err(error) => WorkerReply::Message(
                 json!({"kind":"error","id":0,"message":WorkerError::Json(error).to_string()}),

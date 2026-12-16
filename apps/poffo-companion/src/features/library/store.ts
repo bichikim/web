@@ -2,6 +2,7 @@ export interface CharacterFile {
   readonly id: string
   readonly name: string
   readonly source: Blob
+  readonly silhouette?: Blob
 }
 
 const DIRECTORY = 'characters'
@@ -36,6 +37,19 @@ export const listCharacters = (): Promise<readonly CharacterFile[]> =>
 
 export const saveCharacter = async (character: CharacterFile): Promise<void> => {
   await accessLibrary('readwrite', (directory) => directory.add(character))
+}
+
+export const saveCharacterSilhouette = async (id: string, silhouette: Blob): Promise<void> => {
+  await accessLibrary('readwrite', (directory) => {
+    const request: IDBRequest<CharacterFile | undefined> = directory.get(id)
+    request.onsuccess = () => {
+      const current = request.result
+      if (current !== undefined && current.silhouette === undefined) {
+        directory.put({...current, silhouette})
+      }
+    }
+    return request
+  })
 }
 
 export const removeCharacter = async (id: string): Promise<void> => {

@@ -1,11 +1,17 @@
 /** @vitest-environment node */
-import {afterEach, expect, test, vi} from 'vitest'
+import {decode} from '@msgpack/msgpack'
+import {expect, test, vi} from 'vitest'
 import {handleCompanionRequest} from '../handle-companion-request'
+import {MAXIMUM_CONTEXT_TURNS} from '../../../companion/conversation-archive'
 import type {
+  CompanionCodeDelivery,
+  CompanionConversationStore,
   CompanionEnvironment,
   CompanionMemoryStore,
   CompanionRateLimit,
   CompanionRateLimitCheck,
+  CompanionVoiceCatalog,
+  CompanionVoiceQueue,
 } from '../types'
 
 const origin = 'https://companion.example'
@@ -13,7 +19,13 @@ const authUrl = 'https://companion.neonauth.example/neondb/auth'
 const cookie = '__Secure-neon-auth.session_token=companion-test-session'
 const messages = [{content: '안녕', role: 'user'}]
 
-const setup = (checkRateLimit?: CompanionRateLimitCheck, memoryStore?: CompanionMemoryStore) => {
+const setup = (
+  checkRateLimit?: CompanionRateLimitCheck,
+  memoryStore?: CompanionMemoryStore,
+  conversationStore?: CompanionConversationStore,
+  codeDelivery?: CompanionCodeDelivery,
+  voiceCatalog?: CompanionVoiceCatalog,
+) => {
   const rateLimit = vi.fn<CompanionRateLimit>(async () => true)
   const env: CompanionEnvironment = {
     COMPANION_OPENAI_KEY: 'test-openai-key',
@@ -23,7 +35,13 @@ const setup = (checkRateLimit?: CompanionRateLimitCheck, memoryStore?: Companion
     NEON_AUTH_BASE_URL: authUrl,
   }
   const upstream = vi.fn<typeof fetch>()
-  vi.stubGlobal('fetch', upstream)
+  const work: Promise<void>[] = []
+  const release = vi.fn(async () => {})
+  const voiceQueue = {
+    acquire: vi.fn<CompanionVoiceQueue['acquire']>(async () => ({model: 's3-pro-free', release})),
+    read: vi.fn<CompanionVoiceQueue['read']>(),
+    save: vi.fn<CompanionVoiceQueue['save']>(),
+  }
   const send = (path: string, body?: unknown, signedIn = false, options?: RequestInit) => {
     const headers = new Headers(options?.headers ?? {Origin: origin})
     if (signedIn) {
@@ -41,16 +59,275 @@ const setup = (checkRateLimit?: CompanionRateLimitCheck, memoryStore?: Companion
       {
         ...(checkRateLimit === undefined ? {} : {checkRateLimit}),
         clientAddress: '127.0.0.1',
+        codeDelivery,
+        conversationStore,
+        defer: (task) => {
+          work.push(task)
+        },
         env,
+        fetch: upstream,
         memoryStore,
         rateLimit,
+        voiceCatalog,
+        voiceQueue,
       },
     )
   }
-  return {env, rateLimit, send, upstream}
+  return {env, rateLimit, release, send, upstream, voiceQueue, work}
 }
 
-afterEach(() => vi.unstubAllGlobals())
+test('uses each handler’s upstream transport independently for concurrent requests', async () => {
+  const first = setup()
+  const second = setup()
+  first.upstream.mockResolvedValue(
+    Response.json({
+      session: {userId: 'first'},
+      user: {email: 'first@example.test', emailVerified: true, id: 'first'},
+    }),
+  )
+  second.upstream.mockImplementation(async () =>
+    Response.json({
+      session: {userId: 'second'},
+      user: {email: 'second@example.test', emailVerified: true, id: 'second'},
+    }),
+  )
+  const replies = await Promise.all([
+    first.send('/api/v1/account', undefined, true),
+    second.send('/api/v1/account', undefined, true),
+  ])
+  expect(await Promise.all(replies.map((reply) => reply.json()))).toEqual([
+    {authenticated: true, email: 'first@example.test'},
+    {authenticated: true, email: 'second@example.test'},
+  ])
+  expect(first.upstream).toHaveBeenCalledOnce()
+  expect(second.upstream).toHaveBeenCalledOnce()
+})
+
+test('rejects oversized turn histories before starting a model request', async () => {
+  const {send, upstream} = setup()
+  const longest = Array.from({length: MAXIMUM_CONTEXT_TURNS * 2 + 1}, (_, index) => ({
+    content: '안녕',
+    role: index % 2 === 0 ? 'user' : 'assistant',
+  }))
+  const session = {session: {userId: 'member'}, user: {emailVerified: true, id: 'member'}}
+  upstream.mockImplementation(async (url) =>
+    String(url).startsWith(authUrl) ? Response.json(session) : Response.json({}, {status: 418}),
+  )
+
+  const oversized = await send(
+    '/api/v1/chat',
+    {messages: [...longest, {content: '답변', role: 'assistant'}, {content: '다음', role: 'user'}]},
+    true,
+  )
+  expect(oversized.status).toBe(400)
+  expect(upstream).toHaveBeenCalledTimes(1)
+  const supported = await send('/api/v1/chat', {messages: longest}, true)
+  expect(supported.status).toBe(503)
+  expect(upstream.mock.calls.some(([url]) => !String(url).startsWith(authUrl))).toBe(true)
+})
+
+test('should synthesize only authenticated preview speech with the free Fish model', async () => {
+  const {env, release, send, upstream, voiceQueue} = setup()
+  const path = '/api/v1/voice'
+  const body = {text: ' 안녕하세요! '}
+  expect((await send(path, body, true)).status).toBe(404)
+  env.COMPANION_FISH_KEY = 'test-preview-voice-key'
+  env.COMPANION_FISH_REFERENCE = 'YWJj'
+  expect((await send(path, body)).status).toBe(401)
+  expect(upstream).not.toHaveBeenCalled()
+  expect(voiceQueue.acquire).not.toHaveBeenCalled()
+  const pcm = Uint8Array.of(0, 1, 2, 3)
+  upstream
+    .mockResolvedValueOnce(
+      Response.json({session: {userId: 'owner'}, user: {emailVerified: true, id: 'owner'}}),
+    )
+    .mockResolvedValueOnce(new Response(pcm))
+  const response = await send(path, body, true)
+  expect(response.status).toBe(200)
+  expect(new Uint8Array(await response.arrayBuffer())).toEqual(pcm)
+  const [url, request] = upstream.mock.calls[1] ?? []
+  expect(url).toBe('https://api.fish.audio/v1/tts')
+  expect(new Headers(request?.headers).get('model')).toBe('s3-pro-free')
+  expect(decode(new Uint8Array(request?.body as Uint8Array))).toMatchObject({
+    format: 'pcm',
+    references: [{audio: Uint8Array.of(97, 98, 99)}],
+    text: '안녕하세요!',
+  })
+  expect(release).toHaveBeenCalledOnce()
+})
+
+test('keeps Fish IDs private and resolves an enabled app voice for standalone synthesis', async () => {
+  const id = '24e3a3f9-59b2-4b49-93f1-3f08f4b0f172'
+  const referenceId = 'registered-fish-voice'
+  const catalog = {
+    read: vi.fn<CompanionVoiceCatalog['read']>().mockResolvedValue({
+      defaultVoiceProfileId: null,
+      voices: [
+        {enabled: true, id, name: '하린', referenceId},
+        {
+          enabled: false,
+          id: 'dbecec48-64af-4b8a-94c7-da7132810dfa',
+          name: '숨긴 목소리',
+          referenceId: 'hidden',
+        },
+      ],
+    }),
+    resolve: vi.fn<CompanionVoiceCatalog['resolve']>().mockResolvedValue(referenceId),
+    update: vi.fn<CompanionVoiceCatalog['update']>(),
+  }
+  const {env, send, upstream} = setup(undefined, undefined, undefined, undefined, catalog)
+  env.COMPANION_FISH_KEY = 'test-fish-key'
+  upstream.mockImplementation(async (url) =>
+    url === 'https://api.fish.audio/v1/tts'
+      ? new Response(Uint8Array.of(0, 1))
+      : Response.json({session: {userId: 'owner'}, user: {emailVerified: true, id: 'owner'}}),
+  )
+
+  const path = '/api/v1/voice'
+  expect((await send(path)).status).toBe(401)
+  expect(await (await send(path, undefined, true)).json()).toEqual({
+    defaultVoiceProfileId: id,
+    voices: [{id, name: '하린'}],
+  })
+  const response = await send(path, {text: '안녕하세요.', voiceProfileId: id}, true)
+  expect(response.status).toBe(200)
+  await response.arrayBuffer()
+  expect(catalog.resolve).toHaveBeenCalledExactlyOnceWith(id, false, expect.any(AbortSignal))
+  const sent = upstream.mock.calls.find(([url]) => url === 'https://api.fish.audio/v1/tts')?.[1]
+    ?.body
+  const payload = decode(new Uint8Array(sent as Uint8Array))
+  expect(payload).toMatchObject({reference_id: referenceId, text: '안녕하세요.'})
+  expect(payload).not.toHaveProperty('references')
+  expect((await send(path, {text: '안녕하세요.', voiceProfileId: referenceId}, true)).status).toBe(
+    400,
+  )
+})
+
+test('allows only a verified admin to register a voice', async () => {
+  const catalog = {
+    read: vi
+      .fn<CompanionVoiceCatalog['read']>()
+      .mockResolvedValue({defaultVoiceProfileId: null, voices: []}),
+    resolve: vi.fn<CompanionVoiceCatalog['resolve']>(),
+    update: vi.fn<CompanionVoiceCatalog['update']>().mockResolvedValue(true),
+  }
+  const {send, upstream} = setup(undefined, undefined, undefined, undefined, catalog)
+  const path = '/api/v1/admin/voice-catalog'
+  const draft = {action: 'register', name: '하린', referenceId: 'registered-fish-voice'}
+  const session = (role: string) =>
+    Response.json({
+      session: {userId: 'owner'},
+      user: {email: 'owner@example.test', emailVerified: true, id: 'owner', role},
+    })
+  upstream
+    .mockResolvedValueOnce(session('user'))
+    .mockResolvedValueOnce(session('admin'))
+    .mockResolvedValueOnce(session('admin'))
+  expect((await send(path, draft)).status).toBe(401)
+  expect((await send(path, draft, true)).status).toBe(403)
+  expect((await send(path, {...draft, referenceId: '../invalid'}, true)).status).toBe(400)
+  expect(catalog.update).not.toHaveBeenCalled()
+  expect((await send(path, draft, true)).status).toBe(200)
+  expect(catalog.update).toHaveBeenCalledExactlyOnceWith(draft, expect.any(AbortSignal))
+})
+
+test('uses the admitted paid model and releases the voice slot when the client stops reading', async () => {
+  const {env, release, send, upstream, voiceQueue} = setup()
+  env.COMPANION_FISH_KEY = 'test-preview-voice-key'
+  env.COMPANION_FISH_REFERENCE = 'YWJj'
+  voiceQueue.acquire.mockResolvedValueOnce({model: 's3-pro', release})
+  const cancel = vi.fn()
+  const audio = new ReadableStream<Uint8Array>({
+    cancel,
+    start: (output) => output.enqueue(Uint8Array.of(0, 1)),
+  })
+  upstream
+    .mockResolvedValueOnce(
+      Response.json({session: {userId: 'owner'}, user: {emailVerified: true, id: 'owner'}}),
+    )
+    .mockResolvedValueOnce(new Response(audio))
+
+  const response = await send('/api/v1/voice', {text: '안녕하세요!'}, true)
+  expect(response.status).toBe(200)
+  expect(new Headers(upstream.mock.calls[1]?.[1]?.headers).get('model')).toBe('s3-pro')
+  expect(release).not.toHaveBeenCalled()
+  await response.body?.cancel()
+  expect(cancel).toHaveBeenCalledOnce()
+  expect(release).toHaveBeenCalledOnce()
+})
+
+test('should return a voice-only limit response when no shared slot becomes available', async () => {
+  const {env, send, upstream, voiceQueue} = setup()
+  env.COMPANION_FISH_KEY = 'test-preview-voice-key'
+  env.COMPANION_FISH_REFERENCE = 'YWJj'
+  voiceQueue.acquire.mockResolvedValueOnce(null)
+  upstream.mockResolvedValueOnce(
+    Response.json({session: {userId: 'owner'}, user: {emailVerified: true, id: 'owner'}}),
+  )
+
+  const response = await send('/api/v1/voice', {text: '안녕하세요!'}, true)
+  expect(response.status).toBe(429)
+  expect(upstream).toHaveBeenCalledOnce()
+})
+
+test('should access archived conversations only under the authenticated account', async () => {
+  const generation = '00000000-0000-4000-8000-000000000000'
+  const page = {context: [], generation, nextCursor: null, summary: null, through: null, turns: []}
+  const store = {
+    commitSummary: vi.fn().mockResolvedValue(null),
+    open: vi.fn().mockResolvedValue(page),
+    page: vi.fn().mockResolvedValue(null),
+    reset: vi.fn().mockResolvedValue(null),
+    rooms: vi.fn<CompanionConversationStore['rooms']>(),
+    write: vi.fn().mockResolvedValue('1'),
+  } satisfies CompanionConversationStore
+  const {send, upstream} = setup(undefined, undefined, store)
+  upstream.mockImplementation(async () =>
+    Response.json({
+      session: {userId: 'owner'},
+      user: {emailVerified: true, id: 'owner'},
+    }),
+  )
+  const path = '/api/v1/account/conversation?character=ash&userId=spoofed'
+  expect((await send(path)).status).toBe(401)
+  expect(
+    (
+      await send(path, undefined, true, {
+        headers: {Origin: 'https://other.example'},
+        method: 'DELETE',
+      })
+    ).status,
+  ).toBe(403)
+  expect(store.open).not.toHaveBeenCalled()
+  expect(store.reset).not.toHaveBeenCalled()
+
+  const loaded = await send(path, undefined, true)
+  expect(loaded.headers.get('Cache-Control')).toBe('no-store')
+  expect(await loaded.json()).toEqual(page)
+  expect(store.open).toHaveBeenCalledExactlyOnceWith('owner', 'ash', expect.any(AbortSignal))
+  expect(
+    (await send(`${path}&before=9223372036854775808&generation=${generation}`, undefined, true))
+      .status,
+  ).toBe(400)
+  expect((await send(`${path}&before=26&generation=${generation}`, undefined, true)).status).toBe(
+    409,
+  )
+  expect(store.page).toHaveBeenCalledExactlyOnceWith(
+    'owner',
+    'ash',
+    {before: '26', generation},
+    expect.any(AbortSignal),
+  )
+  expect(
+    (await send(`${path}&generation=${generation}`, undefined, true, {method: 'DELETE'})).status,
+  ).toBe(409)
+  expect(store.reset).toHaveBeenCalledExactlyOnceWith(
+    'owner',
+    'ash',
+    generation,
+    expect.any(AbortSignal),
+  )
+})
 
 test('should request a sign-in code from the dedicated auth instance', async () => {
   const {send, upstream} = setup()
@@ -67,6 +344,7 @@ test('should request a sign-in code from the dedicated auth instance', async () 
 })
 
 const memoryFixtures = () => ({
+  applyPending: vi.fn<CompanionMemoryStore['applyPending']>().mockResolvedValue([]),
   delete: vi.fn().mockResolvedValue(undefined),
   index: vi.fn<CompanionMemoryStore['index']>().mockResolvedValue(undefined),
   list: vi.fn().mockResolvedValue({memories: [], nextCursor: null}),
@@ -74,13 +352,53 @@ const memoryFixtures = () => ({
   pending: vi.fn<CompanionMemoryStore['pending']>().mockResolvedValue([]),
   recent: vi.fn<CompanionMemoryStore['recent']>().mockResolvedValue([]),
   reconcile: vi.fn<CompanionMemoryStore['reconcile']>().mockResolvedValue(undefined),
-  save: vi.fn<CompanionMemoryStore['save']>().mockResolvedValue([]),
   search: vi
     .fn<CompanionMemoryStore['search']>()
-    .mockResolvedValue({hasVectors: false, matches: []}),
+    .mockResolvedValue({hasDueWrites: false, hasVectors: false, matches: []}),
+})
+
+const conversationFixtures = () => ({
+  commitSummary: vi.fn<CompanionConversationStore['commitSummary']>().mockResolvedValue('1'),
+  open: vi.fn<CompanionConversationStore['open']>(),
+  page: vi.fn<CompanionConversationStore['page']>(),
+  reset: vi.fn<CompanionConversationStore['reset']>(),
+  rooms: vi.fn<CompanionConversationStore['rooms']>(),
+  write: vi.fn<CompanionConversationStore['write']>(),
 })
 
 const memoriesPath = '/api/v1/account/memories'
+
+test('lists account rooms and permits only a second room on the free plan', async () => {
+  const store = conversationFixtures()
+  const {send, upstream} = setup(undefined, undefined, store)
+  const original = {id: 'ash', number: 1}
+  const second = {id: 'room:2:fixture', number: 2}
+  store.rooms.mockResolvedValueOnce({limit: 2, rooms: [original]})
+  store.rooms.mockResolvedValueOnce({limit: 2, rooms: [original, second]})
+  upstream.mockImplementation(async () =>
+    Response.json({session: {userId: 'owner'}, user: {emailVerified: true, id: 'owner'}}),
+  )
+
+  const path = '/api/v1/account/conversation'
+  expect(await (await send(`${path}?character=ash&rooms=true`, undefined, true)).json()).toEqual({
+    limit: 2,
+    rooms: [original],
+  })
+  expect(
+    await (
+      await send(path, {characterId: 'ash', number: 2, operation: 'create-room'}, true)
+    ).json(),
+  ).toEqual({limit: 2, rooms: [original, second]})
+  expect(
+    (await send(path, {characterId: 'ash', number: 3, operation: 'create-room'}, true)).status,
+  ).toBe(409)
+  expect(
+    (await send(path, {characterId: second.id, number: 2, operation: 'create-room'}, true)).status,
+  ).toBe(400)
+  expect(store.rooms).toHaveBeenCalledTimes(2)
+  expect(store.rooms).toHaveBeenNthCalledWith(1, 'owner', 'ash', undefined, expect.any(AbortSignal))
+  expect(store.rooms).toHaveBeenNthCalledWith(2, 'owner', 'ash', 2, expect.any(AbortSignal))
+})
 
 test('should list and delete memories for the verified account only', async () => {
   const store = memoryFixtures()
@@ -136,9 +454,12 @@ test('should reject memory IDs outside the database ID range', async () => {
   expect(store.delete).not.toHaveBeenCalled()
 })
 
-test('should save only user-grounded memories returned by the same summary call', async () => {
+test('should publish the summary while the same call’s grounded memories wait for storage', async () => {
   const store = memoryFixtures()
-  const {env, send, upstream} = setup(undefined, store)
+  const archive = conversationFixtures()
+  const write = Promise.withResolvers<[]>()
+  store.applyPending.mockReturnValueOnce(write.promise)
+  const {env, send, upstream, work} = setup(undefined, store, archive)
   env.COMPANION_OPENAI_MODEL = undefined
   const statement = '포포에서는 앞으로 슈퍼토닉을 GPU로 실행해줘.'
   const source = {at: 1_780_000_000_000, id: '1bd81b5e-f134-4b8d-89e2-9b8017b79994'}
@@ -202,23 +523,37 @@ test('should save only user-grounded memories returned by the same summary call'
 
   expect(response.status).toBe(200)
   expect(await response.json()).toEqual({
-    memorySaved: true,
     text: '{"summary":"음성 합성 설정을 정했다."}',
   })
-  expect(store.save).toHaveBeenCalledExactlyOnceWith(
+  expect(archive.commitSummary).toHaveBeenCalledExactlyOnceWith(
     'companion-user',
-    [
-      expect.objectContaining({
-        category: candidate.category,
-        evidence: statement,
-        key: candidate.key,
-        observedAt: source.at,
-        sourceId: source.id,
-        text: candidate.text,
-      }),
-    ],
+    {
+      anchor: source.id,
+      batch: {
+        memories: [
+          {
+            category: candidate.category,
+            evidence: statement,
+            key: candidate.key,
+            observedAt: source.at,
+            sourceId: source.id,
+            text: candidate.text,
+          },
+        ],
+        retirements: [],
+      },
+      previous: undefined,
+      text: '음성 합성 설정을 정했다.',
+    },
     expect.any(AbortSignal),
   )
+  expect(store.applyPending).toHaveBeenCalledExactlyOnceWith(
+    'companion-user',
+    expect.any(AbortSignal),
+  )
+  expect(work).toHaveLength(1)
+  write.reject(new Error('Temporary write failure'))
+  await Promise.all(work)
   const body = JSON.parse(String(upstream.mock.calls[1]?.[1]?.body))
   expect(body.text.format.schema.required).toEqual([
     'summary',
@@ -231,7 +566,8 @@ test('should save only user-grounded memories returned by the same summary call'
 
 test('should apply both memory reviews in one compaction and retain the important copy', async () => {
   const store = memoryFixtures()
-  const {env, send, upstream} = setup(undefined, store)
+  const archive = conversationFixtures()
+  const {env, send, upstream} = setup(undefined, store, archive)
   env.COMPANION_OPENAI_MODEL = undefined
   const source = {at: 1_780_000_000_000, id: '1bd81b5e-f134-4b8d-89e2-9b8017b79994'}
   const observed = '이전 식물 이름표 프로젝트는 끝났고 앞으로 참고할 필요가 없어.'
@@ -306,21 +642,27 @@ test('should apply both memory reviews in one compaction and retain the importan
     true,
   )
   expect(await response.json()).toEqual({
-    memorySaved: true,
     text: '{"summary":"이전 프로젝트를 종료했다."}',
   })
-  expect(store.save).toHaveBeenCalledExactlyOnceWith(
+  expect(archive.commitSummary).toHaveBeenCalledExactlyOnceWith(
     'companion-user',
-    [],
-    expect.any(AbortSignal),
-    [
-      {
-        id: repeated.id,
-        keep: {id: retained.id, sourceId: retained.sourceId},
-        sourceId: repeated.sourceId,
+    {
+      anchor: source.id,
+      batch: {
+        memories: [],
+        retirements: [
+          {
+            id: repeated.id,
+            keep: {id: retained.id, sourceId: retained.sourceId},
+            sourceId: repeated.sourceId,
+          },
+          {id: oldProject.id, keep: null, sourceId: oldProject.sourceId},
+        ],
       },
-      {id: oldProject.id, keep: null, sourceId: oldProject.sourceId},
-    ],
+      previous: undefined,
+      text: '이전 프로젝트를 종료했다.',
+    },
+    expect.any(AbortSignal),
   )
   const requested = JSON.parse(String(upstream.mock.calls[1]?.[1]?.body))
   expect(JSON.stringify(requested.input)).toContain('Do not retire a memory based on age')
@@ -335,7 +677,7 @@ test('should give the reply model only relevant memories recalled for the verifi
     key: 'poffo.tts.backend',
     text: '슈퍼토닉 GPU를 우선한다.',
   } as const
-  store.search.mockResolvedValue({hasVectors: false, matches: [memory]})
+  store.search.mockResolvedValue({hasDueWrites: false, hasVectors: false, matches: [memory]})
   const {send, upstream} = setup(undefined, store)
   upstream.mockResolvedValueOnce(
     Response.json({
@@ -369,8 +711,34 @@ test('should give the reply model only relevant memories recalled for the verifi
     {content: expect.stringContaining(memory.text), role: 'assistant'},
     ...question,
   ])
-  expect(store.save).not.toHaveBeenCalled()
 })
+
+test.each([false, true])(
+  'retries memory writes during chat only when due work exists (%s)',
+  async (hasDueWrites) => {
+    const store = memoryFixtures()
+    const search = {hasDueWrites, hasVectors: false, matches: []}
+    store.search.mockResolvedValue(search)
+    const {send, upstream, work} = setup(undefined, store)
+    upstream.mockResolvedValueOnce(
+      Response.json({
+        session: {userId: 'member'},
+        user: {emailVerified: true, id: 'member'},
+      }),
+    )
+    upstream.mockResolvedValueOnce(
+      Response.json({
+        output: [{content: [{text: '안녕!', type: 'output_text'}], type: 'message'}],
+        status: 'completed',
+      }),
+    )
+    const response = await send('/api/v1/chat', {messages}, true)
+    expect(response.status).toBe(200)
+    await Promise.all(work)
+    expect(store.search).toHaveBeenCalledOnce()
+    expect(store.applyPending).toHaveBeenCalledTimes(Number(hasDueWrites))
+  },
+)
 
 test('should run memory maintenance only with the configured schedule credential', async () => {
   const store = memoryFixtures()
@@ -433,7 +801,7 @@ test.each([
     expect(first.status).toBe(204)
     expect(second.status).toBe(status)
     if (status === 429) {
-      expect(await second.json()).toEqual({error: 'limit', reason: 'recent_code'})
+      expect(await second.json()).toEqual({error: 'limit'})
     }
     expect(upstream).toHaveBeenCalledTimes(status === 204 ? 2 : 1)
     expect(upstream).toHaveBeenNthCalledWith(
@@ -443,6 +811,27 @@ test.each([
     )
   },
 )
+
+test('should retry a failed email delivery and recognize a code only after a successful send', async () => {
+  let sent = false
+  const finish = vi.fn(async (delivered: boolean) => {
+    sent = delivered
+  })
+  const delivery: CompanionCodeDelivery = async () =>
+    sent ? {kind: 'recent_code', retryAfterSeconds: 45} : {finish, kind: 'send'}
+  const {send, upstream} = setup(undefined, undefined, undefined, delivery)
+  upstream.mockResolvedValueOnce(new Response(null, {status: 503}))
+  upstream.mockResolvedValueOnce(new Response(null, {status: 204}))
+  const input = {email: 'user@example.com'}
+  expect((await send('/api/v1/auth/code', input)).status).toBe(503)
+  expect((await send('/api/v1/auth/code', input)).status).toBe(204)
+  const recent = await send('/api/v1/auth/code', input)
+  expect(recent.status).toBe(429)
+  expect(recent.headers.get('Retry-After')).toBe('45')
+  expect(await recent.json()).toEqual({error: 'limit', reason: 'recent_code'})
+  expect(finish.mock.calls).toEqual([[false], [true]])
+  expect(upstream).toHaveBeenCalledTimes(2)
+})
 
 test('should check a submitted OTP independently using the submitted address', async () => {
   const {rateLimit, send, upstream} = setup()
@@ -608,6 +997,33 @@ test('should generate a reply only after verifying a dedicated account session',
       method: 'POST',
     }),
   )
+})
+
+test('should accept a long archived answer while retaining the user input length limit', async () => {
+  const {env, send, upstream} = setup()
+  env.COMPANION_MODEL_PROVIDER = 'openrouter'
+  const account = () =>
+    Response.json({
+      session: {userId: 'companion-user'},
+      user: {emailVerified: true, id: 'companion-user'},
+    })
+  upstream
+    .mockResolvedValueOnce(account())
+    .mockResolvedValueOnce(Response.json({choices: [{message: {content: '이어서 답해요.'}}]}))
+    .mockResolvedValueOnce(account())
+  const long = '가'.repeat(4001)
+  const history = [
+    {content: '이야기를 길게 들려줘.', role: 'user'},
+    {content: long, role: 'assistant'},
+    {content: '그다음은?', role: 'user'},
+  ]
+
+  const accepted = await send('/api/v1/chat', {messages: history}, true)
+  expect(accepted.status).toBe(200)
+  expect(JSON.parse(String(upstream.mock.calls[1]?.[1]?.body)).messages).toEqual(history)
+  const invalid = await send('/api/v1/chat', {messages: [{content: long, role: 'user'}]}, true)
+  expect(invalid.status).toBe(400)
+  expect(upstream).toHaveBeenCalledTimes(3)
 })
 
 test('should forward longer cloud history and report the actual OpenAI prompt usage', async () => {
@@ -853,6 +1269,69 @@ test('should give the model emotion descriptions and return neutral and validate
     type: 'json_schema',
   })
   expect(upstream).toHaveBeenCalledTimes(2)
+})
+
+test('should stream a complete text and emotion pair before the model finishes', async () => {
+  const {env, send, upstream} = setup()
+  env.COMPANION_OPENAI_MODEL = undefined
+  const events = Promise.withResolvers<ReadableStreamDefaultController<Uint8Array>>()
+  const body = new ReadableStream<Uint8Array>({start: events.resolve})
+  upstream.mockResolvedValueOnce(
+    Response.json({
+      session: {userId: 'companion-user'},
+      user: {emailVerified: true, id: 'companion-user'},
+    }),
+  )
+  upstream.mockResolvedValueOnce(
+    new Response(body, {headers: {'Content-Type': 'text/event-stream'}}),
+  )
+  const emotions = [{description: '기쁜 상황', id: 'joy'}]
+  const response = await send('/api/v1/chat', {emotions, messages, stream: true}, true)
+  expect(response.headers.get('Content-Type')).toBe('application/x-ndjson')
+  const reader = response.body!.getReader()
+  const controller = await events.promise
+  const bytes = new TextEncoder()
+  const write = (event: object) =>
+    controller.enqueue(bytes.encode(`data: ${JSON.stringify(event)}\r\n\r\n`))
+  const delta = (value: string) => write({delta: value, type: 'response.output_text.delta'})
+  const first = {emotion: 'joy', text: '잘됐어요!'}
+  const second = {emotion: null, text: '내일 또 봐요.'}
+  const published: string[] = []
+  const decoder = new TextDecoder()
+  const pending = reader.read().then(({value}) => {
+    const line = decoder.decode(value)
+    published.push(line)
+    return JSON.parse(line)
+  })
+  delta('{"segments":[{"text":"잘됐어요!",')
+  await Promise.resolve()
+  expect(published).toEqual([])
+  delta('"emotion":"joy"},')
+  expect(await pending).toEqual({segment: first, type: 'segment'})
+
+  delta(`${JSON.stringify(second)}]}`)
+  expect(JSON.parse(decoder.decode((await reader.read()).value))).toEqual({
+    segment: second,
+    type: 'segment',
+  })
+  write({
+    response: {
+      output: [
+        {
+          content: [{text: JSON.stringify({segments: [first, second]}), type: 'output_text'}],
+          type: 'message',
+        },
+      ],
+      status: 'completed',
+    },
+    type: 'response.completed',
+  })
+  controller.close()
+  expect(JSON.parse(decoder.decode((await reader.read()).value))).toEqual({
+    reply: {segments: [first, second], text: '잘됐어요! 내일 또 봐요.'},
+    type: 'complete',
+  })
+  expect(JSON.parse(String(upstream.mock.calls[1]?.[1]?.body)).stream).toBe(true)
 })
 
 test('should summarize earlier exchanges without charging the foreground chat allowance', async () => {

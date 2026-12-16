@@ -21,8 +21,9 @@ export const embedMemoryText = async (
   key: string,
   input: readonly string[],
   signal: AbortSignal,
+  requestFetch = fetch,
 ): Promise<readonly (readonly number[])[]> => {
-  const response = await fetch('https://api.openai.com/v1/embeddings', {
+  const response = await requestFetch('https://api.openai.com/v1/embeddings', {
     body: JSON.stringify({
       dimensions: MEMORY_VECTOR_DIMENSIONS,
       encoding_format: 'float',
@@ -49,7 +50,10 @@ export const embedMemoryText = async (
 export const indexMemories = async (
   store: CompanionMemoryStore,
   rows: readonly CompanionPendingMemory[],
-  key: string | undefined,
+  {
+    fetch: requestFetch,
+    key,
+  }: {readonly fetch?: typeof fetch | undefined; readonly key: string | undefined},
   parent: AbortSignal,
 ): Promise<void> => {
   if (!key || rows.length === 0) {
@@ -61,6 +65,7 @@ export const indexMemories = async (
       key,
       rows.map(({text}) => text),
       signal,
+      requestFetch,
     )
     await store.index(
       rows.flatMap((row, index) => {

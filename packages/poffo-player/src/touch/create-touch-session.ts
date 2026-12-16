@@ -4,6 +4,7 @@ import type {TouchParameter, TouchPoint} from './types'
 import {createJointDrag, type JointDrag} from './create-joint-drag'
 import {touchJointChains} from './joint-chains'
 import {jointChainState} from './joint-chain-state'
+import {canvasPoint} from './canvas-point'
 
 export type TouchPlayer = Pick<
   Player,
@@ -36,8 +37,7 @@ interface CreateTouchSessionOptions {
 
 export const createTouchSession = (options: CreateTouchSessionOptions): TouchSession | null => {
   const {canvas, player, settings, point} = options
-  const bounds = canvas.getBoundingClientRect()
-  const local = {x: point.x - bounds.left, y: point.y - bounds.top}
+  const local = canvasPoint(canvas, point)
   const part = player.pickPart(local)
   const parameters = options.parameters.filter(
     (parameter) =>
@@ -69,7 +69,13 @@ export const createTouchSession = (options: CreateTouchSessionOptions): TouchSes
   const drag =
     connection === undefined
       ? undefined
-      : player.createParameterDrag({mobility, parameterIds: ids, point: local, preserveAngle})
+      : player.createParameterDrag({
+          mobility,
+          parameterIds: ids,
+          partId: part,
+          point: local,
+          preserveAngle,
+        })
   const joints =
     drag === undefined || connection === undefined
       ? undefined

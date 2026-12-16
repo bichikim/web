@@ -1,7 +1,7 @@
 import {Buffer} from 'node:buffer'
 import {z} from 'zod'
 import {HTTP, json, readJson} from './http.js'
-import type {CompanionEnvironment, CompanionOptions, CompanionRateLimitCheck} from './types.js'
+import type {CompanionOptions, CompanionRateLimitCheck} from './types.js'
 
 const AUTH_RATE_LIMIT = 5
 const OTP_RESEND_SECONDS = 60
@@ -59,7 +59,7 @@ const allowSessionForward = async ({
 
 const forwardAuth = async (
   request: Request,
-  env: CompanionEnvironment,
+  {env, fetch: requestFetch = fetch}: Pick<CompanionOptions, 'env' | 'fetch'>,
   path: string,
   payload?: Record<string, string>,
 ): Promise<Response> => {
@@ -82,7 +82,7 @@ const forwardAuth = async (
   if (payload !== undefined) {
     headers.set('Content-Type', 'application/json')
   }
-  return fetch(authUrl.href.replace(/\/$/u, '') + path, {
+  return requestFetch(authUrl.href.replace(/\/$/u, '') + path, {
     body: payload === undefined ? undefined : JSON.stringify(payload),
     headers,
     method: payload === undefined ? 'GET' : 'POST',
@@ -101,7 +101,7 @@ export const requireAccount = async (
   if (!(await allowSessionForward(options))) {
     return json({error: 'limit'}, HTTP.TOO_MANY_REQUESTS)
   }
-  const response = await forwardAuth(request, options.env, '/get-session?disableCookieCache=true')
+  const response = await forwardAuth(request, options, '/get-session?disableCookieCache=true')
   if (!response.ok) {
     await response.body?.cancel()
     return response.status === HTTP.UNAUTHORIZED
@@ -141,7 +141,7 @@ export const findVerifiedCompanionUser = async (
     filterValue: email,
     limit: '1',
   })
-  const response = await forwardAuth(request, options.env, `/admin/list-users?${query}`)
+  const response = await forwardAuth(request, options, `/admin/list-users?${query}`)
   if (!response.ok) {
     await response.body?.cancel()
     return json({error: 'unavailable'}, HTTP.SERVICE_UNAVAILABLE)
@@ -171,9 +171,12 @@ const deliveryMailbox = (email: string): string => {
   return `${localPart}@gmail.com`
 }
 
-const codeRateLimit = (retryAfter: string | undefined, recent?: 'recent_code'): Response => {
+const codeRateLimit = (
+  retryAfter: string | undefined,
+  reason?: 'recent_code' | 'delivery_pending',
+): Response => {
   const response = json(
-    recent === undefined ? {error: 'limit'} : {error: 'limit', reason: recent},
+    reason === undefined ? {error: 'limit'} : {error: 'limit', reason},
     HTTP.TOO_MANY_REQUESTS,
   )
   if (retryAfter !== undefined) {
@@ -182,36 +185,27 @@ const codeRateLimit = (retryAfter: string | undefined, recent?: 'recent_code'): 
   return response
 }
 
-const codeDeliveryBlock = async (
-  {checkRateLimit, clientAddress, rateLimit}: CompanionOptions,
-  email: string,
-): Promise<Response | undefined> => {
+const codeDeliveryLimit = ({checkRateLimit, rateLimit}: CompanionOptions) => {
   const check: CompanionRateLimitCheck =
     checkRateLimit ?? (async (...args) => ({allowed: await rateLimit(...args)}))
-  const blocked = async (
-    key: string,
-    limit: number,
-    windowSeconds?: number,
-    recent?: 'recent_code',
-  ) => {
+  return async (key: string, limit: number, windowSeconds?: number) => {
     const result = await check(key, limit, windowSeconds)
     const wait = result.retryAfterSeconds
-    return result.allowed
-      ? undefined
-      : codeRateLimit(wait === undefined ? undefined : String(wait), recent)
+    return result.allowed ? undefined : codeRateLimit(wait === undefined ? undefined : String(wait))
   }
-  const clientBlock =
-    (await blocked(`auth:send:ip:${clientAddress}`, AUTH_RATE_LIMIT)) ??
-    (await blocked(`auth:send:ip:hour:${clientAddress}`, OTP_CLIENT_HOURLY_LIMIT, OTP_HOUR_SECONDS))
-  if (clientBlock !== undefined) {
-    return clientBlock
+}
+
+const reserveCodeDelivery = async (options: CompanionOptions, mailbox: string, email: string) => {
+  if (options.codeDelivery === undefined) {
+    return codeDeliveryLimit(options)(`auth:send:cooldown:${mailbox}`, 1, OTP_RESEND_SECONDS)
   }
-  const recipient = await recipientDigest(deliveryMailbox(email))
-  return (
-    (await blocked(`auth:send:cooldown:${recipient}`, 1, OTP_RESEND_SECONDS, 'recent_code')) ??
-    (await blocked(`auth:send:hour:${recipient}`, OTP_RECIPIENT_HOURLY_LIMIT, OTP_HOUR_SECONDS)) ??
-    blocked('auth:send:global:hour', OTP_GLOBAL_HOURLY_LIMIT, OTP_HOUR_SECONDS)
-  )
+  const delivery = await options.codeDelivery(mailbox, await recipientDigest(email))
+  return delivery.kind === 'send'
+    ? delivery.finish
+    : codeRateLimit(
+        String(delivery.retryAfterSeconds),
+        delivery.kind === 'limit' ? undefined : delivery.kind,
+      )
 }
 
 const allowCodeVerification = async (
@@ -235,6 +229,22 @@ const authError = (status: number, verifying: boolean): Response => {
     : json({error: 'unavailable'}, HTTP.SERVICE_UNAVAILABLE)
 }
 
+const deliverCode = async (
+  request: Request,
+  options: CompanionOptions,
+  email: string,
+): Promise<Response> => {
+  const response = await forwardAuth(request, options, '/email-otp/send-verification-otp', {
+    email,
+    type: 'sign-in',
+  })
+  await response.body?.cancel()
+  if (response.status === HTTP.TOO_MANY_REQUESTS) {
+    return codeRateLimit(response.headers.get('Retry-After') ?? undefined)
+  }
+  return response.ok ? json(null, HTTP.NO_CONTENT) : authError(response.status, false)
+}
+
 export const requestCode = async (
   request: Request,
   options: CompanionOptions,
@@ -243,19 +253,33 @@ export const requestCode = async (
   if (!input.success) {
     return json({error: 'invalid_request'}, HTTP.BAD_REQUEST)
   }
-  const blocked = await codeDeliveryBlock(options, input.data.email)
-  if (blocked !== undefined) {
-    return blocked
+  const {email} = input.data
+  const {clientAddress} = options
+  const blocked = codeDeliveryLimit(options)
+  const clientBlock =
+    (await blocked(`auth:send:ip:${clientAddress}`, AUTH_RATE_LIMIT)) ??
+    (await blocked(`auth:send:ip:hour:${clientAddress}`, OTP_CLIENT_HOURLY_LIMIT, OTP_HOUR_SECONDS))
+  if (clientBlock !== undefined) {
+    return clientBlock
   }
-  const response = await forwardAuth(request, options.env, '/email-otp/send-verification-otp', {
-    ...input.data,
-    type: 'sign-in',
-  })
-  await response.body?.cancel()
-  if (response.status === HTTP.TOO_MANY_REQUESTS) {
-    return codeRateLimit(response.headers.get('Retry-After') ?? undefined)
+  const mailbox = await recipientDigest(deliveryMailbox(email))
+  const reservation = await reserveCodeDelivery(options, mailbox, email)
+  if (reservation instanceof Response) {
+    return reservation
   }
-  return response.ok ? json(null, HTTP.NO_CONTENT) : authError(response.status, false)
+  let delivered = false
+  try {
+    const limit =
+      (await blocked(`auth:send:hour:${mailbox}`, OTP_RECIPIENT_HOURLY_LIMIT, OTP_HOUR_SECONDS)) ??
+      (await blocked('auth:send:global:hour', OTP_GLOBAL_HOURLY_LIMIT, OTP_HOUR_SECONDS))
+    const response = limit ?? (await deliverCode(request, options, email))
+    delivered = response.status === HTTP.NO_CONTENT
+    return response
+  } finally {
+    await reservation?.(delivered).catch(() =>
+      console.warn('companion_code_delivery_receipt_failed'),
+    )
+  }
 }
 
 export const signIn = async (request: Request, options: CompanionOptions): Promise<Response> => {
@@ -266,7 +290,7 @@ export const signIn = async (request: Request, options: CompanionOptions): Promi
   if (!(await allowCodeVerification(options, input.data.email))) {
     return json({error: 'limit'}, HTTP.TOO_MANY_REQUESTS)
   }
-  const response = await forwardAuth(request, options.env, '/sign-in/email-otp', input.data)
+  const response = await forwardAuth(request, options, '/sign-in/email-otp', input.data)
   await response.body?.cancel()
   if (!response.ok) {
     return authError(response.status, true)
@@ -299,7 +323,7 @@ export const signOut = async (request: Request, options: CompanionOptions): Prom
   if (!(await allowSessionForward(options))) {
     return json({error: 'limit'}, HTTP.TOO_MANY_REQUESTS)
   }
-  const response = await forwardAuth(request, options.env, '/sign-out', {})
+  const response = await forwardAuth(request, options, '/sign-out', {})
   await response.body?.cancel()
   return response.ok || response.status === HTTP.UNAUTHORIZED
     ? clearSessionCookie()

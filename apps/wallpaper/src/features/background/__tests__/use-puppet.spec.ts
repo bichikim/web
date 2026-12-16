@@ -87,6 +87,7 @@ const sample = actual.createDemoDocument()
 const prepared = await actual.preparePuppetDocument({document: sample})
 
 beforeEach(() => {
+  vi.mocked(player.getRenderingInfo).mockReturnValue({antialiasing: 'msaa', renderer: 'webgl'})
   vi.mocked(configurePlayerBuffering).mockResolvedValue('applied')
   vi.mocked(createDemoDocument).mockReturnValue(sample)
   vi.mocked(preparePuppetDocument).mockResolvedValue(prepared)

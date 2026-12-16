@@ -69,11 +69,11 @@ export const SAdminUsage = () => {
                     기본 일일 한도
                   </h2>
                   <p class="mb-0 mt-1 text-sm text-ui-muted" aria-live="polite">
-                    현재 기본 한도 {settings().defaultLimit}회
+                    현재 기본 한도 {settings().defaultLimit} PO
                   </p>
                 </div>
                 <label class="grid gap-1 text-sm font-medium">
-                  변경할 기본 한도
+                  변경할 기본 한도 (PO)
                   <input
                     class="admin-input w-32"
                     type="number"

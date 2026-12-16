@@ -25,6 +25,9 @@ export const createJointDrag = (options: CreateJointDragOptions): JointDrag => {
   let frame: number | undefined
   let previous: number | undefined
   let cancelled = false
+  let solveAsync = options.drag.solveAsync?.bind(options.drag)
+  let queued: TouchPoint | undefined
+  let solving = false
   const advance = (elapsed: number) => {
     const values = options.values()
     const offsets = options.offsets()
@@ -56,9 +59,43 @@ export const createJointDrag = (options: CreateJointDragOptions): JointDrag => {
       frame = requestAnimationFrame(tick)
     }
   }
+  const apply = (solved: Readonly<Record<string, number>>) => {
+    if (cancelled) {
+      return
+    }
+    target = solved
+    if (frame === undefined) {
+      previous = undefined
+      if (advance(FRAME_DURATION)) {
+        frame = requestAnimationFrame(tick)
+      }
+    }
+  }
+  const solveLatest = async () => {
+    const point = queued
+    if (cancelled || solving || point === undefined || solveAsync === undefined) {
+      return
+    }
+    queued = undefined
+    solving = true
+    try {
+      apply(await solveAsync(point))
+    } catch {
+      if (!cancelled) {
+        solveAsync = undefined
+        apply(options.drag.solve(queued ?? point))
+        queued = undefined
+      }
+    } finally {
+      solving = false
+    }
+    await solveLatest()
+  }
   return {
     cancel() {
       cancelled = true
+      queued = undefined
+      options.drag.dispose?.()
       if (frame !== undefined) {
         cancelAnimationFrame(frame)
         frame = undefined
@@ -68,12 +105,11 @@ export const createJointDrag = (options: CreateJointDragOptions): JointDrag => {
       if (cancelled) {
         return
       }
-      target = options.drag.solve(point)
-      if (frame === undefined) {
-        previous = undefined
-        if (advance(FRAME_DURATION)) {
-          frame = requestAnimationFrame(tick)
-        }
+      if (solveAsync === undefined) {
+        apply(options.drag.solve(point))
+      } else {
+        queued = point
+        solveLatest().catch((cause: unknown) => console.warn('Cannot update the drag pose', cause))
       }
     },
   }

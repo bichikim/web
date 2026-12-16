@@ -1,6 +1,5 @@
 import {For, Show} from 'solid-js'
 import {
-  DEFAULT_POFFO_LIPSYNC,
   type LipSyncShape,
   type LipSyncSource,
   MAXIMUM_LIPSYNC_GAIN,
@@ -11,6 +10,7 @@ import type {PoffoTrackingBinding} from '@winter-love/poffo-player/tracking/sett
 import {SPoffoLipSyncBinding} from './SPoffoLipSyncBinding'
 import {SSelect} from '../controls/SSelect'
 import {SNumberInput} from '../controls/SNumberInput'
+import {DEFAULT_COMPANION_LIPSYNC} from '../../features/library/lipsync'
 
 interface SPoffoLipSyncSettingsProps {
   readonly source: ParameterSource
@@ -56,7 +56,7 @@ const SHAPES: readonly {readonly value: LipSyncShape; readonly label: string}[] 
   },
 ]
 export const SPoffoLipSyncSettings = (props: SPoffoLipSyncSettingsProps) => {
-  const value = (): PoffoLipSync => props.value ?? DEFAULT_POFFO_LIPSYNC
+  const value = (): PoffoLipSync => props.value ?? DEFAULT_COMPANION_LIPSYNC
   const update = (patch: Partial<PoffoLipSync>) => props.onChange?.({...value(), ...patch})
   const handleSource = (source: LipSyncSource) => update({source})
   const handleBinding = (shape: LipSyncShape, binding: PoffoTrackingBinding) =>
@@ -64,9 +64,9 @@ export const SPoffoLipSyncSettings = (props: SPoffoLipSyncSettingsProps) => {
   const handleGain = (gain: number) => update({gain})
   return (
     <section aria-label={'립싱크 연결'} class="grid gap-2 text-[13px]">
-      <h3 class="m-0 font-semibold text-stone-800">{'립싱크'}</h3>
+      <h3 class="m-0 font-semibold text-ui-text">{'립싱크'}</h3>
       <div class="grid grid-cols-[4rem_minmax(0,1fr)] items-center gap-3">
-        <span class="text-stone-600">{'입력'}</span>
+        <span class="text-ui-muted">{'입력'}</span>
         <SSelect
           label={'립싱크 입력'}
           value={value().source}
@@ -104,23 +104,23 @@ export const SPoffoLipSyncSettings = (props: SPoffoLipSyncSettingsProps) => {
           )}
         </For>
         <div class="grid grid-cols-[4rem_minmax(0,1fr)] items-center gap-3">
-          <span class="whitespace-nowrap text-stone-600">{'움직임 배율'}</span>
+          <span class="whitespace-nowrap text-ui-muted">{'움직임 배율'}</span>
           <div class="flex min-w-0 items-center gap-2">
             <SNumberInput
               label={'립싱크 움직임 배율'}
-              value={value().gain ?? DEFAULT_POFFO_LIPSYNC.gain}
+              value={value().gain ?? DEFAULT_COMPANION_LIPSYNC.gain}
               min={0}
               max={MAXIMUM_LIPSYNC_GAIN}
               step={0.1}
               disabled={props.onChange === undefined}
               onChange={handleGain}
             />
-            <span class="text-xs text-stone-500">×</span>
+            <span class="text-xs text-ui-muted">×</span>
           </div>
         </div>
         <Show when={props.source.error()}>
           {(message) => (
-            <p role="alert" class="m-0 text-xs text-red-700">
+            <p role="alert" class="m-0 text-xs text-ui-danger">
               {message() ?? ''}
             </p>
           )}

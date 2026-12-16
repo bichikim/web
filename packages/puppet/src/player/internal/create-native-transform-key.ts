@@ -43,7 +43,10 @@ const collectSamples = (
 }
 
 const layoutsByBindings = new WeakMap<ReadonlyArray<PuppetParameterBinding>, BindingsByNode>()
-const getBindingCoordinates = (bindings: ReadonlyArray<PuppetParameterBinding>) => {
+const getBindingCoordinates = (
+  bindings: ReadonlyArray<PuppetParameterBinding>,
+  nodeIds?: ReadonlySet<string>,
+) => {
   const cached = layoutsByBindings.get(bindings)
   if (cached !== undefined) {
     return cached
@@ -51,8 +54,13 @@ const getBindingCoordinates = (bindings: ReadonlyArray<PuppetParameterBinding>) 
   const byNode: BindingsByNode = new Map()
   const layouts = new Map<string, number>()
   const signatures = new Map<string, number>()
+  let complete = true
   for (const binding of bindings) {
-    const targets = binding.targetDeformerIds
+    const allTargets = binding.targetDeformerIds
+    const targets = nodeIds === undefined ? allTargets : allTargets?.filter((id) => nodeIds.has(id))
+    if (targets?.length !== allTargets?.length) {
+      complete = false
+    }
     if (targets !== undefined && targets.length > 0) {
       const layout = intern(layouts, {
         influenceMode: binding.influenceMode,
@@ -70,13 +78,18 @@ const getBindingCoordinates = (bindings: ReadonlyArray<PuppetParameterBinding>) 
       }
     }
   }
-  layoutsByBindings.set(bindings, byNode)
+  if (complete) {
+    layoutsByBindings.set(bindings, byNode)
+  }
   return byNode
 }
 
 /** Identifies equal coordinate calculations within one scene using its indexed binding inputs. */
-export const createNativeTransformKey = (bindings: ReadonlyArray<PuppetParameterBinding>) => {
-  const byNode = getBindingCoordinates(bindings)
+export const createNativeTransformKey = (
+  bindings: ReadonlyArray<PuppetParameterBinding>,
+  nodeIds?: ReadonlySet<string>,
+) => {
+  const byNode = getBindingCoordinates(bindings, nodeIds)
   return (node: PuppetSceneDeformerNode): string =>
     serialize([node.coordinateSpace, getDeformerShape(node), byNode.get(node.id) ?? []])
 }

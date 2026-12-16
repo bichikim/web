@@ -34,6 +34,17 @@ const post = (message: SynthesisReply, transfer: Transferable[] = []) =>
 const json = async (url: string): Promise<unknown> =>
   JSON.parse(new TextDecoder().decode(await loadModelAsset(url)))
 
+const releaseModel = async () => {
+  const engine = loaded?.engine
+  loaded = null
+  voices.clear()
+  try {
+    await engine?.release()
+  } catch (cause) {
+    console.warn('Poffo voice model release failed', cause)
+  }
+}
+
 const initialize = async (
   id: SupertonicModelId,
   gpu: boolean,
@@ -42,9 +53,7 @@ const initialize = async (
   if (loaded?.model === id && loaded.gpu === gpu) {
     return loaded
   }
-  await loaded?.engine.release()
-  loaded = null
-  voices.clear()
+  await releaseModel()
   const [config, indexer] = await Promise.all([
     json(getSupertonicAssetUrl('onnx/tts.json')).then(parseSupertonicConfig),
     json(getSupertonicAssetUrl('onnx/unicode_indexer.json')).then(parseSupertonicIndexer),
@@ -99,6 +108,21 @@ const yieldInput = () =>
     channel.port2.postMessage(null)
   })
 
+type ResumeRendering = () => void
+const waitingForRender = new Map<number, ResumeRendering>()
+const yieldToRender = (id: number, signal: AbortSignal) =>
+  new Promise<void>((resolve) => {
+    signal.throwIfAborted()
+    const resume = () => {
+      waitingForRender.delete(id)
+      signal.removeEventListener('abort', resume)
+      resolve()
+    }
+    waitingForRender.set(id, resume)
+    signal.addEventListener('abort', resume, {once: true})
+    post({id, type: 'render-yield'})
+  })
+
 const synthesize = async (request: SynthesisRequest, signal: AbortSignal): Promise<void> => {
   signal.throwIfAborted()
   if (loaded?.model !== request.voice.model || loaded.gpu !== request.voice.gpu) {
@@ -130,6 +154,9 @@ const synthesize = async (request: SynthesisRequest, signal: AbortSignal): Promi
   let samples: Float32Array
   try {
     samples = await engine.generate({
+      beforeInference:
+        request.paceForRendering === true ? () => yieldToRender(request.id, signal) : undefined,
+      denoisingSteps: request.denoisingSteps,
       language: request.voice.language,
       onProgress: yieldInput,
       signal,
@@ -144,9 +171,7 @@ const synthesize = async (request: SynthesisRequest, signal: AbortSignal): Promi
     }
     console.warn('Poffo voice GPU execution failed; using CPU', cause)
     modelSessions.disableGpu(request.voice.model)
-    await engine.release()
-    loaded = null
-    voices.clear()
+    await releaseModel()
     return synthesize(request, signal)
   }
   post({id: request.id, sampleRate: engine.sampleRate, samples, type: 'audio'}, [samples.buffer])
@@ -156,6 +181,9 @@ let pending = Promise.resolve()
 scope.onmessage = (event: MessageEvent<SynthesisCommand>) => {
   const command = event.data
   switch (command.type) {
+    case 'render-ready':
+      waitingForRender.get(command.id)?.()
+      return
     case 'cancel':
       requests.get(command.id)?.abort()
       return

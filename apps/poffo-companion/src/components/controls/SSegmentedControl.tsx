@@ -70,8 +70,8 @@ export const SSegmentedControl = <Value extends string>(props: SSegmentedControl
       aria-busy={props.deferred ? requested() !== null : undefined}
       class="m-0 flex min-w-0 gap-1 border-0"
       classList={{
-        'border-b border-solid border-stone-200 p-0': props.appearance === 'underline',
-        'rounded-lg bg-stone-200/65 p-1': props.appearance !== 'underline',
+        'border-b border-solid border-ui-line p-0': props.appearance === 'underline',
+        'rounded-lg bg-ui-soft p-1': props.appearance !== 'underline',
       }}
     >
       <legend class="sr-only">{props.label}</legend>

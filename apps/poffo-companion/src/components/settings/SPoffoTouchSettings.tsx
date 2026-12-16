@@ -103,7 +103,7 @@ export const SPoffoTouchSettings = (props: SPoffoTouchSettingsProps) => {
       <Show when={value().enabled}>
         <Show when={props.source.error()}>
           {(message) => (
-            <p role="alert" class="m-0 text-xs text-red-700">
+            <p role="alert" class="m-0 text-xs text-ui-danger">
               {message() ?? ''}
             </p>
           )}

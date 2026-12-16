@@ -1,8 +1,18 @@
-export interface SemanticRequest {
+export interface SemanticModelAsset {
+  readonly path: string
+  readonly sha256: string
+  readonly size: number
+}
+
+export interface SemanticModelSource {
+  readonly modelPath: string
+  readonly runtimePath?: string
+  readonly compactAssets?: readonly SemanticModelAsset[]
+}
+
+export interface SemanticRequest extends SemanticModelSource {
   readonly id: number
   readonly texts: readonly string[]
-  readonly modelPath: string
-  readonly runtimePath: string
 }
 export type SemanticReply =
   | {

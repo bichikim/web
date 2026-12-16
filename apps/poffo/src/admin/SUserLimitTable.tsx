@@ -1,5 +1,10 @@
 import {For, Show} from 'solid-js'
-import {USAGE_PAGE_SIZE, type UsagePage, type UserLimit} from '../companion/usage-settings'
+import {
+  formatPo,
+  USAGE_PAGE_SIZE,
+  type UsagePage,
+  type UserLimit,
+} from '../companion/usage-settings'
 
 interface SUserLimitTableProps {
   readonly busy: boolean
@@ -11,7 +16,7 @@ interface SUserLimitTableProps {
 }
 
 export const formatUserLimit = (limit: UserLimit): string =>
-  limit === 'unlimited' ? '무제한' : `${limit}회`
+  limit === 'unlimited' ? '무제한' : `${limit.toLocaleString('ko-KR')} PO`
 
 export const SUserLimitTable = (props: SUserLimitTableProps) => {
   const offset = () => (props.page - 1) * USAGE_PAGE_SIZE
@@ -62,7 +67,7 @@ export const SUserLimitTable = (props: SUserLimitTableProps) => {
                 >
                   {account().email}
                 </th>
-                <td class={`${cell} text-right tabular-nums`}>{account().used}회</td>
+                <td class={`${cell} text-right tabular-nums`}>{formatPo(account().used)}</td>
                 <td class={`${cell} text-right tabular-nums`}>
                   {formatUserLimit(account().override ?? props.data.defaultLimit)}
                   <Show when={account().override === null}>

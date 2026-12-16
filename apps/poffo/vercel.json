@@ -6,7 +6,11 @@
   "outputDirectory": "dist",
   "installCommand": "pnpm install --frozen-lockfile",
   "git": {"deploymentEnabled": false},
-  "functions": {"api/**/*.ts": {"maxDuration": 70}},
+  "functions": {
+    "api/v1/{chat,voice}.ts": {"maxDuration": 70, "supportsCancellation": true},
+    "api/v1/voice/replay.ts": {"maxDuration": 70, "supportsCancellation": true},
+    "api/**/*.ts": {"maxDuration": 70}
+  },
   "rewrites": [
     {"source": "/editor", "destination": "/index.html"},
     {"source": "/studio", "destination": "/index.html"},

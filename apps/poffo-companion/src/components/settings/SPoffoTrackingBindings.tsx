@@ -33,7 +33,7 @@ export const SPoffoTrackingBindings = (props: SPoffoTrackingBindingsProps) => {
     <Show when={(props.disclosure === false || open()) && !source().loading()}>
       <Show when={source().error()}>
         {(message) => (
-          <p role="alert" class="m-0 text-xs text-red-700">
+          <p role="alert" class="m-0 text-xs text-ui-danger">
             {message() ?? ''}
           </p>
         )}
@@ -112,7 +112,7 @@ export const SPoffoTrackingBindings = (props: SPoffoTrackingBindingsProps) => {
               />
               <button
                 type="button"
-                class="companion-ui-file-button aria-pressed:bg-blue-50 aria-pressed:text-blue-800"
+                class="companion-ui-file-button aria-pressed:bg-ui-selected aria-pressed:text-ui-accent"
                 aria-label={formatText('{value0} 방향 반전', {
                   value0: String(axis.label),
                 })}
@@ -151,7 +151,7 @@ export const SPoffoTrackingBindings = (props: SPoffoTrackingBindingsProps) => {
       when={props.disclosure !== false}
       fallback={
         <section aria-label={'입력과 파라미터 연결'} class="grid gap-2">
-          <h3 class="m-0 text-[13px] font-medium text-stone-700">{'입력과 파라미터 연결'}</h3>
+          <h3 class="m-0 text-[13px] font-medium text-ui-text">{'입력과 파라미터 연결'}</h3>
           {fields}
         </section>
       }

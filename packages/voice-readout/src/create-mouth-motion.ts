@@ -3,10 +3,10 @@ import type {
   LipSyncMotion,
   LipSyncWeights,
 } from '@winter-love/poffo-player/lipsync/types'
-import type {VoiceAudio} from './synthesis'
+import type {SpeechShapeTrack} from './synthesis'
 
 interface MouthMotionInput {
-  readonly audio: VoiceAudio
+  readonly audio: SpeechShapeTrack
   readonly elapsed: number
   readonly clock: number
   readonly fallback: LipSyncWeights
@@ -84,7 +84,7 @@ const closeWeights = (weights: LipSyncWeights, amount: number): LipSyncWeights =
 
 /** Art-directs mouth form on the audio clock; opening and loudness stay in their own channels. */
 export const createMouthMotion = () => {
-  let source: VoiceAudio | null = null
+  let source: SpeechShapeTrack | null = null
   let selected: LipSyncCue | null = null
   let selectedAt = 0
   let latest: MouthMotionInput | null = null

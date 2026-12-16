@@ -1,6 +1,7 @@
 import {afterEach, expect, it, vi} from 'vitest'
 import {analyzeSpeechFrame} from '../analyze-speech-frame'
 import {createPlaybackMeter} from '../create-playback-meter'
+import type {VoiceAudio} from '../synthesis'
 
 it('should announce only the clip on the audio clock and retain queued clip identity while paused', () => {
   let step: FrameRequestCallback = () => undefined
@@ -156,6 +157,36 @@ it('should correct vowel form from prepared cues without changing acoustic openi
   )
   expect(level).toBeCloseTo(0.6 * (1 - Math.exp(-0.04 / 0.035)))
   expect(onLevel).toHaveBeenLastCalledWith(level)
+  meter.dispose()
+})
+
+it('should soften unaligned streaming form and read later cues at the sentence offset', () => {
+  let step: FrameRequestCallback = () => undefined
+  vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
+    step = callback
+    return 1
+  })
+  vi.stubGlobal('cancelAnimationFrame', vi.fn())
+  vi.mocked(analyzeSpeechFrame).mockReturnValue({i: 1})
+  let clock = 0
+  const onShape = vi.fn()
+  const meter = createPlaybackMeter({clock: () => clock, onLevel: vi.fn(), onShape})
+  const track: {shapeCues?: VoiceAudio['shapeCues']} = {}
+  const fragment = {sampleRate: 16000, samples: new Float32Array(16000).fill(0.1)}
+  meter.track({...fragment, shapeSegment: {offset: 0, track}}, 0, 1)
+  meter.track({...fragment, shapeSegment: {offset: 1, track}}, 1, 1)
+  clock = 0.15
+  step(0)
+  const [, , {i}, {openingWeights}] = onShape.mock.lastCall!
+  expect(i).toBeLessThan(0.65)
+  expect(openingWeights.i).toBeGreaterThan(0.9)
+  track.shapeCues = [
+    {end: 0.8, shape: 'a', start: 0},
+    {end: 2, shape: 'o', start: 0.8},
+  ]
+  clock = 1.2
+  step(0)
+  expect(onShape.mock.lastCall![0]).toBe('o')
   meter.dispose()
 })
 it('should reveal the next vowel within forty milliseconds while retaining the old opening response', () => {

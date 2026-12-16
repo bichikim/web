@@ -142,3 +142,40 @@ it('should preserve audio streaming while acoustic lip sync is enabled', async (
   expect(await preparing).toBe(audio)
   client.dispose()
 })
+
+it('should play local stream fragments immediately and share their sentence alignment', async () => {
+  const fragment = {sampleRate: 16000, samples: new Float32Array(1600)}
+  const sentence = {...fragment, samples: new Float32Array(3200), text: '아오'}
+  const pending = Promise.withResolvers<typeof sentence>()
+  const alignmentResult = Promise.withResolvers<readonly LipSyncCue[]>()
+  const align = vi
+    .spyOn(alignment, 'alignSpeechShapes')
+    .mockReturnValueOnce(alignmentResult.promise)
+  local.generate.mockImplementationOnce((_text, _voice, _signal, observer) => {
+    observer.audio(fragment)
+    observer.audio(fragment)
+    return pending.promise
+  })
+  const client = createVoiceClient({analyzeSpeech: () => true})
+  const signal = new AbortController().signal
+  const receive = vi.fn((clip: VoiceAudio) => client.play(clip, DEFAULT_POFFO_VOICE, signal))
+  const preparing = client.prepare(sentence.text, DEFAULT_POFFO_VOICE, signal, {
+    audio: receive,
+    status: vi.fn(),
+  })
+  expect(player.enqueue).toHaveBeenCalledTimes(2)
+  expect(align).not.toHaveBeenCalled()
+  const [first, second] = receive.mock.calls.map(([clip]) => clip.shapeSegment)
+  expect(first?.offset).toBe(0)
+  expect(second?.offset).toBeCloseTo(0.1)
+  expect(first?.track).toBe(second?.track)
+  expect(first?.track.shapeCues).toBeUndefined()
+  pending.resolve(sentence)
+  expect(await preparing).toBe(sentence)
+  expect(align).toHaveBeenCalledExactlyOnceWith({audio: sentence, signal, text: sentence.text})
+  const cues: readonly LipSyncCue[] = [{end: 0.1, shape: 'a', start: 0}]
+  alignmentResult.resolve(cues)
+  await alignmentResult.promise
+  expect(second?.track.shapeCues).toBe(cues)
+  client.dispose()
+})

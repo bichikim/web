@@ -25,6 +25,9 @@ const ANALYSIS_SECONDS = 0.03
 const SHAPING_SECONDS = 0.06
 const FORM_SECONDS = 0.025
 const SILENT_LEVEL = 0.005
+// Acoustic estimates can overstate the wide vowel before a streamed sentence is aligned.
+const WIDE_VOWEL = 'i'
+const STREAMED_I_FORM_SCALE = 0.6
 const announceStart = (clip: PlaybackClip) => {
   if (!clip.started) {
     clip.started = true
@@ -58,6 +61,17 @@ const clipLevel = (clip: PlaybackClip, clock: number): number => {
   return Math.min(1, Math.sqrt(power / (end - offset)) * AMPLITUDE_GAIN)
 }
 
+const trackPosition = () => {
+  let positioned: PlaybackClip | undefined
+  return (clip: PlaybackClip | undefined, clock: number) => {
+    if (positioned !== clip) {
+      positioned?.audio.onPosition?.(null)
+      positioned = clip
+    }
+    clip?.audio.onPosition?.((clock - clip.start) * clip.speed)
+  }
+}
+
 /** Samples scheduled PCM against the audio clock, with fast opening and gradual closing. */
 export const createPlaybackMeter = (options: PlaybackMeterOptions) => {
   const clips = new Set<PlaybackClip>()
@@ -69,7 +83,9 @@ export const createPlaybackMeter = (options: PlaybackMeterOptions) => {
   let formed: LipSyncWeights = {}
   const motion = createMouthMotion()
   let analysis: {clip: PlaybackClip; index: number; weights: LipSyncWeights} | null = null
+  const position = trackPosition()
   const reset = () => {
+    position(undefined, 0)
     cancelAnimationFrame(frame)
     frame = 0
     level = 0
@@ -101,11 +117,15 @@ export const createPlaybackMeter = (options: PlaybackMeterOptions) => {
     const smoothing = 1 - Math.exp(-seconds / SHAPING_SECONDS)
     const {weights} = analysis
     shown = blendWeights(shown, weights, smoothing)
+    const segment = active.audio.shapeSegment
     const pose = motion.update({
-      audio: active.audio,
+      audio: segment?.track ?? active.audio,
       clock,
-      elapsed,
-      fallback: weights,
+      elapsed: elapsed + (segment?.offset ?? 0),
+      fallback:
+        segment === undefined
+          ? weights
+          : {...weights, [WIDE_VOWEL]: (weights[WIDE_VOWEL] ?? 0) * STREAMED_I_FORM_SCALE},
       speed: active.speed,
     })
     const target = pose.weights
@@ -145,6 +165,7 @@ export const createPlaybackMeter = (options: PlaybackMeterOptions) => {
     if (active !== undefined) {
       announceStart(active)
     }
+    position(active, clock)
     if (enabled && active !== undefined) {
       shape(active, clock, seconds)
     } else if (!enabled || !relax(clock)) {

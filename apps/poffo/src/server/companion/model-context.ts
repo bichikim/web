@@ -28,14 +28,16 @@ const modelSchema = z.object({
 })
 const catalogSchema = z.object({data: z.array(z.unknown())})
 
-let catalog:
-  | {expires: number; readonly windows: Promise<ReadonlyMap<string, number> | undefined>}
-  | undefined
+const catalogs = new WeakMap<
+  typeof fetch,
+  {expires: number; readonly windows: Promise<ReadonlyMap<string, number> | undefined>}
+>()
 
 const loadOpenRouterWindows = async (
   key: string,
+  requestFetch: typeof fetch,
 ): Promise<ReadonlyMap<string, number> | undefined> => {
-  const response = await fetch('https://openrouter.ai/api/v1/models', {
+  const response = await requestFetch('https://openrouter.ai/api/v1/models', {
     headers: {Authorization: `Bearer ${key}`},
     redirect: 'manual',
     signal: AbortSignal.timeout(CATALOG_TIMEOUT_MS),
@@ -62,12 +64,16 @@ const loadOpenRouterWindows = async (
   return windows
 }
 
-const openRouterWindows = (key: string) => {
+const openRouterWindows = (key: string, requestFetch: typeof fetch) => {
+  const catalog = catalogs.get(requestFetch)
   if (catalog !== undefined && Date.now() < catalog.expires) {
     return catalog.windows
   }
-  const entry = {expires: Date.now() + CATALOG_TTL_MS, windows: loadOpenRouterWindows(key)}
-  catalog = entry
+  const entry = {
+    expires: Date.now() + CATALOG_TTL_MS,
+    windows: loadOpenRouterWindows(key, requestFetch),
+  }
+  catalogs.set(requestFetch, entry)
   entry.windows.then((windows) => {
     if (windows === undefined) {
       entry.expires = Date.now() + FAILED_CATALOG_TTL_MS
@@ -80,10 +86,11 @@ export const readModelContextWindow = async (
   {model, provider}: CompanionModel,
   reportedModel: string | undefined,
   key: string,
+  requestFetch = fetch,
 ): Promise<number | undefined> => {
   if (provider === 'openai') {
     return openAiWindows.get(reportedModel ?? model) ?? openAiWindows.get(model)
   }
   // The completion can come from a different model when the selected ID is a routing alias.
-  return (await openRouterWindows(key))?.get(reportedModel ?? model)
+  return (await openRouterWindows(key, requestFetch))?.get(reportedModel ?? model)
 }

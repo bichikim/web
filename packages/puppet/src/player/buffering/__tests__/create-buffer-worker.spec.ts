@@ -291,5 +291,23 @@ test('should send adjustments against the latest Rust checkpoint and use a full 
   expect(boundary.postMessage.mock.lastCall?.[0]).not.toHaveProperty('request.input.adjustmentBase')
   respond({frame: {buffer: request.buffer, generation: 2, kind: 'stale'}, id: 4, kind: 'produced'})
   await afterReset
+
+  const nativeControls = {
+    adjustments: state.adjustments,
+    parameterValues: {mouth: 0.7},
+  }
+  const live = worker.produce({
+    ...request,
+    generation: 2,
+    input: {...input, nativeControls, revision: 2},
+  })
+  const sent = boundary.postMessage.mock.lastCall?.[0]
+  expect(sent?.kind === 'produce' ? sent.request.input : null).toEqual({
+    ...nativeControls,
+    kind: 'live-controls',
+    revision: 2,
+  })
+  respond({frame: {buffer: request.buffer, generation: 2, kind: 'stale'}, id: 5, kind: 'produced'})
+  await live
   worker.destroy()
 })

@@ -1,10 +1,19 @@
-import {createMemo, createSignal, onMount} from 'solid-js'
+import {createEffect, createMemo, createSignal, onCleanup, onMount} from 'solid-js'
 import ash from '../../../../wallpaper-web/public/models/white-cat/model.poffo?url'
-import {type CharacterFile, listCharacters, removeCharacter, saveCharacter} from './store'
+import ashPoster from '../../../../wallpaper-web/public/models/white-cat/poster.webp?inline'
+import {
+  type CharacterFile,
+  listCharacters,
+  removeCharacter,
+  saveCharacter,
+  saveCharacterSilhouette,
+} from './store'
 import {COMPANION_DOCUMENT_LIMITS} from './document-limits'
-import type {ParseDocumentErrorCode} from '@winter-love/puppet/player'
+import type {ParseDocumentErrorCode, PreparedPuppetDocument} from '@winter-love/puppet/player'
+import type {PuppetAssetSource} from '@winter-love/poffo-player'
+import {renderCharacterSilhouette} from './render-character-silhouette'
 
-const ASH = {id: 'ash', name: 'Ash'}
+const ASH: Omit<CharacterFile, 'source'> = {id: 'ash', name: 'Ash'}
 const SELECTED_CHARACTER = 'poffo-companion:character'
 const modelName = (file: File) => file.name.replace(/\.(?:poffo|json)$/iu, '').trim() || 'Poffo'
 const importErrors = {
@@ -15,13 +24,37 @@ const importErrors = {
   'invalid-texture': '캐릭터 이미지가 너무 크거나 지원하지 않는 형식이에요.',
 } satisfies Record<ParseDocumentErrorCode, string>
 
+const prepare = async (source: Blob) => {
+  const {preparePuppetDocument} = await import('@winter-love/puppet/player')
+  return preparePuppetDocument({binaryTextures: true, limits: COMPANION_DOCUMENT_LIMITS, source})
+}
+
+interface PreparedCharacter {
+  readonly id: string
+  readonly document: PreparedPuppetDocument
+}
+
 export const useLibrary = () => {
   const [files, setFiles] = createSignal<readonly CharacterFile[]>([])
+  const [loaded, setLoaded] = createSignal(false)
   const [selection, setSelection] = createSignal(localStorage.getItem(SELECTED_CHARACTER) ?? ASH.id)
   const [error, setError] = createSignal<string | null>(null)
   const [importing, setImporting] = createSignal(false)
+  const [mask, setMask] = createSignal<string>()
+  let imported: PreparedCharacter | undefined
+  let pendingSilhouette: PreparedCharacter | undefined
   const characters = createMemo(() => [ASH, ...files()])
   const selected = createMemo(() => characters().find(({id}) => id === selection()) ?? ASH)
+  const assetId = () => (loaded() || selection() === ASH.id ? selected().id : null)
+  const silhouette = () => (assetId() === ASH.id ? ashPoster : mask())
+  createEffect(() => {
+    const image = selected().silhouette
+    const url = image === undefined ? undefined : URL.createObjectURL(image)
+    setMask(url)
+    if (url !== undefined) {
+      onCleanup(() => URL.revokeObjectURL(url))
+    }
+  })
   const select = (id: string) => {
     setSelection(id)
     localStorage.setItem(SELECTED_CHARACTER, id)
@@ -30,8 +63,9 @@ export const useLibrary = () => {
     listCharacters()
       .then(setFiles)
       .catch(() => setError('캐릭터 보관함을 읽을 수 없어요.'))
+      .finally(() => setLoaded(true))
   })
-  const load = async (id: string): Promise<string | Blob> => {
+  const load = async (id: string): Promise<PuppetAssetSource> => {
     if (id === ASH.id) {
       const response = await fetch(ash)
       if (!response.ok) {
@@ -43,7 +77,39 @@ export const useLibrary = () => {
     if (file === undefined) {
       throw new Error('캐릭터 파일을 찾지 못했어요.')
     }
-    return file.source
+    if (imported?.id === id) {
+      const {document} = imported
+      imported = undefined
+      return document
+    }
+    if (file.silhouette !== undefined) {
+      return file.source
+    }
+    const result = await prepare(file.source)
+    if (!result.ok) {
+      throw new Error(importErrors[result.error.code])
+    }
+    if (selection() === id) {
+      pendingSilhouette = {document: result.document, id}
+    }
+    return result.document
+  }
+  const cacheSilhouette = (id: string) => {
+    if (pendingSilhouette?.id !== id) {
+      return
+    }
+    const {document} = pendingSilhouette
+    pendingSilhouette = undefined
+    renderCharacterSilhouette(document)
+      .then(async (image) => {
+        if (image !== undefined) {
+          await saveCharacterSilhouette(id, image)
+          setFiles((current) =>
+            current.map((file) => (file.id === id ? {...file, silhouette: image} : file)),
+          )
+        }
+      })
+      .catch((cause: unknown) => console.warn('Cannot cache the character silhouette', cause))
   }
   const importFile = async (file: File) => {
     if (importing()) {
@@ -52,14 +118,23 @@ export const useLibrary = () => {
     setImporting(true)
     setError(null)
     try {
-      const {preparePuppetDocument} = await import('@winter-love/puppet/player')
-      const result = await preparePuppetDocument({limits: COMPANION_DOCUMENT_LIMITS, source: file})
+      const result = await prepare(file)
       if (!result.ok) {
         setError(importErrors[result.error.code])
         return
       }
-      const character = {id: crypto.randomUUID(), name: modelName(file), source: file}
+      const image = await renderCharacterSilhouette(result.document).catch(() => undefined)
+      const character = {
+        id: crypto.randomUUID(),
+        name: modelName(file),
+        ...(image === undefined ? {} : {silhouette: image}),
+        source: file,
+      }
       await saveCharacter(character)
+      imported = {document: result.document, id: character.id}
+      if (image === undefined) {
+        pendingSilhouette = imported
+      }
       setFiles((current) => [...current, character])
       select(character.id)
     } catch {
@@ -83,5 +158,17 @@ export const useLibrary = () => {
       setError('캐릭터를 삭제할 수 없어요.')
     }
   }
-  return {characters, error, importFile, importing, load, remove, select, selected}
+  return {
+    assetId,
+    cacheSilhouette,
+    characters,
+    error,
+    importFile,
+    importing,
+    load,
+    remove,
+    select,
+    selected,
+    silhouette,
+  }
 }

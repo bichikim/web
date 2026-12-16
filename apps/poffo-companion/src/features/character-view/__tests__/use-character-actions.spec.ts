@@ -11,6 +11,71 @@ import {useCharacterActions} from '../use-character-actions'
 
 afterEach(cleanup)
 
+test('layers a head gesture over idle, releases it on neutral speech, and offers prepared hand poses', () => {
+  const pose: SemanticBinding = {
+    action: {id: '엄지 척', kind: 'expression'},
+    category: 'behavior',
+    enabled: true,
+    id: 'ash:thumbs-up',
+    mode: 'toggle',
+    parameterId: null,
+    text: '잘한 일을 보고 엄지를 들어요.',
+    threshold: 0.8,
+  }
+  const document = {
+    ...createEmptyDocument(),
+    expressions: [{id: '엄지 척', parameters: []}],
+    motions: ['idle', 'ash:glance-around', 'ash:nod'].map((id) => ({duration: 2, id, tracks: []})),
+  }
+  const message = {
+    chat: 'chat',
+    expressions: [
+      {emotion: 'ash:glance-around', end: 4, start: 0},
+      {emotion: 'ash:glance-around', end: 8, start: 4},
+      {emotion: null, end: 12, start: 8},
+      {emotion: 'ash:thumbs-up', end: 16, start: 12},
+    ],
+    id: 'spoken-reply',
+    text: '주변을 한번 살펴볼게요. 잘했어요.',
+  }
+  const [playback, setPlayback] = createSignal<VoicePlayback | null>(null)
+  const [status, setStatus] = createSignal<VoiceStatus>('playing')
+  const fadeOut = vi.fn()
+  const player = {
+    playMotion: vi.fn(),
+    resetMotionHistory: vi.fn(),
+    setExpressionLayer: vi.fn(() => true),
+    startMotion: vi.fn(() => ({fadeOut, stop: vi.fn()})),
+  }
+  const {result} = renderHook(() =>
+    useCharacterActions({
+      bindings: () => [pose, {...pose, id: 'ash:random-example'}],
+      document: () => document,
+      player: () => player,
+      voice: {playback, selected: () => message, status},
+      widgetId: () => 'ash',
+    }),
+  )
+  expect(result.emotions().map(({id}) => id)).toEqual([
+    'ash:thumbs-up',
+    'ash:glance-around',
+    'ash:nod',
+  ])
+  setPlayback({message, offset: 0})
+  setPlayback({message, offset: 4})
+  expect(player.startMotion).toHaveBeenCalledExactlyOnceWith('ash:glance-around', {
+    blend: 'add',
+    loop: false,
+  })
+  expect(player.playMotion).not.toHaveBeenCalled()
+  setPlayback({message, offset: 8})
+  expect(fadeOut).toHaveBeenCalledOnce()
+  setPlayback({message, offset: 12})
+  expect(player.setExpressionLayer).toHaveBeenCalledExactlyOnceWith(expect.any(String), '엄지 척')
+  setStatus('paused')
+  expect(player.setExpressionLayer).toHaveBeenLastCalledWith(expect.stringContaining('엄지 척'))
+})
+
 test('should select the audible emotion and release it for a neutral segment', () => {
   const first = '오랫동안 기다리던 일이 잘됐어요!'
   const neutral = '결과는 문서에서 확인할 수 있어요.'

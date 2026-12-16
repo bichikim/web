@@ -61,7 +61,7 @@ export const SNumberInput = (props: SNumberInputProps) => {
         onBlur={input.commit}
         onKeyDown={handleKeyboard}
       />
-      <span class="grid grid-rows-2 border-0 border-l border-solid border-stone-300">
+      <span class="grid grid-rows-2 border-0 border-l border-solid border-ui-border">
         <button
           type="button"
           tabindex="-1"

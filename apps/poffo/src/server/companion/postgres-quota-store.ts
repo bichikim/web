@@ -1,8 +1,10 @@
 import {neon} from '@neondatabase/serverless'
 import {z} from 'zod'
 import {
+  billablePoSubunits,
   dailyLimit,
   DEFAULT_DAILY_LIMIT,
+  SUBUNITS_PER_PO,
   USAGE_PAGE_SIZE,
   usagePage,
 } from '../../companion/usage-settings.js'
@@ -13,13 +15,14 @@ export const DAY_SECONDS = 86_400
 export const dailyAccountKey = (id: string) => `chat:account:day:${id}`
 
 const QUERY_TIMEOUT = 4000
+const RESERVATION_SECONDS = 120
 const UNLIMITED_LIMIT = -1
 const USER_SCOPE_PREFIX = 'user:'
 const userScope = (id: string) => `${USER_SCOPE_PREFIX}${id}`
 const usageRow = z.object({
   defaultLimit: dailyLimit,
   override: z.union([dailyLimit, z.literal(UNLIMITED_LIMIT)]).nullable(),
-  used: z.number().int().nonnegative(),
+  used: z.number().nonnegative(),
 })
 const queryOptions = (signal: AbortSignal) => ({
   fetchOptions: {signal: AbortSignal.any([signal, AbortSignal.timeout(QUERY_TIMEOUT)])},
@@ -29,7 +32,7 @@ export const createPostgresQuotaStore = (url: string): CompanionQuotaStore => {
   const sql = neon(url)
   const save = (scope: string, limit: number, signal: AbortSignal) =>
     sql.query(
-      `INSERT INTO companion_daily_limits (scope, daily_limit) VALUES ($1, $2)
+      `INSERT INTO companion_daily_po_limits (scope, daily_limit) VALUES ($1, $2)
       ON CONFLICT (scope) DO UPDATE SET daily_limit = EXCLUDED.daily_limit`,
       [scope, limit],
       queryOptions(signal),
@@ -48,7 +51,7 @@ export const createPostgresQuotaStore = (url: string): CompanionQuotaStore => {
           LIMIT $2 OFFSET $3
         )
         SELECT
-          COALESCE((SELECT daily_limit FROM companion_daily_limits WHERE scope = 'default'), $4) AS "defaultLimit",
+          COALESCE((SELECT daily_limit FROM companion_daily_po_limits WHERE scope = 'default'), $4) AS "defaultLimit",
           (SELECT count(*)::double precision FROM matching) AS total,
           COALESCE(jsonb_agg(jsonb_build_object(
             'email', page.email,
@@ -56,12 +59,12 @@ export const createPostgresQuotaStore = (url: string): CompanionQuotaStore => {
               WHEN limits.daily_limit = $7 THEN to_jsonb('unlimited'::text)
               ELSE to_jsonb(limits.daily_limit)
             END,
-            'used', COALESCE(usage.count, 0)
+            'used', COALESCE(usage.spent::double precision / $8, 0)
           ) ORDER BY page.email, page.id), '[]'::jsonb) AS accounts
         FROM page
-        LEFT JOIN companion_daily_limits limits ON limits.scope = $5 || page.id::text
-        LEFT JOIN companion_rate_limits usage
-          ON usage.key_hash = encode(sha256(convert_to($6 || page.id::text, 'UTF8')), 'hex')
+        LEFT JOIN companion_daily_po_limits limits ON limits.scope = $5 || page.id::text
+        LEFT JOIN companion_daily_po_usage usage
+          ON usage.account_key = encode(sha256(convert_to($6 || page.id::text, 'UTF8')), 'hex')
           AND usage.expires_at > now()`,
         [
           search,
@@ -71,6 +74,7 @@ export const createPostgresQuotaStore = (url: string): CompanionQuotaStore => {
           USER_SCOPE_PREFIX,
           dailyAccountKey(''),
           UNLIMITED_LIMIT,
+          SUBUNITS_PER_PO,
         ],
         queryOptions(signal),
       )
@@ -79,14 +83,16 @@ export const createPostgresQuotaStore = (url: string): CompanionQuotaStore => {
     async read(userId, signal) {
       const [row] = await sql.query(
         `SELECT COALESCE(
-            (SELECT daily_limit FROM companion_daily_limits WHERE scope = 'default'), $1
+            (SELECT daily_limit FROM companion_daily_po_limits WHERE scope = 'default'), $1
           ) AS "defaultLimit",
-          (SELECT daily_limit FROM companion_daily_limits WHERE scope = $2) AS override,
-          COALESCE((SELECT count FROM companion_rate_limits WHERE key_hash = $3 AND expires_at > now()), 0) AS used`,
+          (SELECT daily_limit FROM companion_daily_po_limits WHERE scope = $2) AS override,
+          COALESCE((SELECT spent::double precision / $4 FROM companion_daily_po_usage
+            WHERE account_key = $3 AND expires_at > now()), 0) AS used`,
         [
           DEFAULT_DAILY_LIMIT,
           userId === null ? null : userScope(userId),
           userId === null ? null : rateLimitHash(dailyAccountKey(userId)),
+          SUBUNITS_PER_PO,
         ],
         queryOptions(signal),
       )
@@ -94,33 +100,60 @@ export const createPostgresQuotaStore = (url: string): CompanionQuotaStore => {
       return {defaultLimit, override: override === UNLIMITED_LIMIT ? 'unlimited' : override, used}
     },
     async reserve(userId, signal) {
+      const key = rateLimitHash(dailyAccountKey(userId))
+      const reservation = crypto.randomUUID()
       const rows = await sql.query(
         `WITH allowance AS (
           SELECT COALESCE(
-            (SELECT daily_limit FROM companion_daily_limits WHERE scope = $1),
-            (SELECT daily_limit FROM companion_daily_limits WHERE scope = 'default'),
+            (SELECT daily_limit FROM companion_daily_po_limits WHERE scope = $1),
+            (SELECT daily_limit FROM companion_daily_po_limits WHERE scope = 'default'),
             $2::integer
           ) AS daily_limit
         )
-        INSERT INTO companion_rate_limits (key_hash, count, expires_at)
-        SELECT $3, 1, now() + make_interval(secs => $4::integer) FROM allowance WHERE daily_limit <> 0
-        ON CONFLICT (key_hash) DO UPDATE
-        SET count = CASE WHEN companion_rate_limits.expires_at <= now() THEN 1 ELSE companion_rate_limits.count + 1 END,
-          expires_at = CASE WHEN companion_rate_limits.expires_at <= now()
-            THEN EXCLUDED.expires_at ELSE companion_rate_limits.expires_at END
-        WHERE (SELECT daily_limit FROM allowance) < 0
-          OR companion_rate_limits.expires_at <= now()
-          OR companion_rate_limits.count < (SELECT daily_limit FROM allowance)
-        RETURNING count`,
+        INSERT INTO companion_daily_po_usage (account_key, expires_at, reservation, lease_until)
+        SELECT $3, now() + make_interval(secs => $4::integer),
+          $5::uuid, now() + make_interval(secs => $6::integer)
+        FROM allowance WHERE daily_limit <> 0
+        ON CONFLICT (account_key) DO UPDATE
+        SET reservation = EXCLUDED.reservation, lease_until = EXCLUDED.lease_until,
+          spent = CASE WHEN companion_daily_po_usage.expires_at <= now()
+            THEN 0 ELSE companion_daily_po_usage.spent END,
+          api_spent = CASE WHEN companion_daily_po_usage.expires_at <= now()
+            THEN 0 ELSE companion_daily_po_usage.api_spent END,
+          expires_at = CASE WHEN companion_daily_po_usage.expires_at <= now()
+            THEN EXCLUDED.expires_at ELSE companion_daily_po_usage.expires_at END
+        WHERE (companion_daily_po_usage.lease_until IS NULL OR companion_daily_po_usage.lease_until <= now())
+          AND ((SELECT daily_limit FROM allowance) < 0
+            OR companion_daily_po_usage.expires_at <= now()
+            OR companion_daily_po_usage.spent < (SELECT daily_limit FROM allowance) * $7::bigint)
+        RETURNING account_key`,
         [
           userScope(userId),
           DEFAULT_DAILY_LIMIT,
-          rateLimitHash(dailyAccountKey(userId)),
+          key,
           DAY_SECONDS,
+          reservation,
+          RESERVATION_SECONDS,
+          SUBUNITS_PER_PO,
         ],
         queryOptions(signal),
       )
-      return rows.length > 0
+      if (rows.length === 0) {
+        return null
+      }
+      return async (apiSpent) => {
+        const charged = billablePoSubunits(apiSpent)
+        const settle = () =>
+          sql.query(
+            `UPDATE companion_daily_po_usage
+           SET spent = spent + $3::bigint, api_spent = api_spent + $4::bigint,
+             reservation = NULL, lease_until = NULL
+           WHERE account_key = $1 AND reservation = $2::uuid`,
+            [key, reservation, charged, apiSpent],
+            queryOptions(AbortSignal.timeout(QUERY_TIMEOUT)),
+          )
+        await settle().catch(settle)
+      }
     },
     async saveDefault(limit, signal) {
       await save('default', limit, signal)
@@ -128,7 +161,7 @@ export const createPostgresQuotaStore = (url: string): CompanionQuotaStore => {
     async saveUser(id, limit, signal) {
       if (limit === null) {
         await sql.query(
-          'DELETE FROM companion_daily_limits WHERE scope = $1',
+          'DELETE FROM companion_daily_po_limits WHERE scope = $1',
           [userScope(id)],
           queryOptions(signal),
         )

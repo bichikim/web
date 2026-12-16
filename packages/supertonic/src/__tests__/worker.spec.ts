@@ -35,13 +35,14 @@ const fixture = async () => {
   })
   vi.stubGlobal('postMessage', post)
   await import('../worker')
-  const send = (id: number, gpu = true) => {
+  const send = (id: number, gpu = true, denoisingSteps?: 5) => {
     const completed = new Promise<SynthesisReply>((resolve) => {
       listeners.set(id, resolve)
     })
     scope.onmessage(
       new MessageEvent('message', {
         data: {
+          ...(denoisingSteps === undefined ? {} : {denoisingSteps}),
           id,
           text: '읽기',
           type: 'generate',
@@ -74,13 +75,29 @@ it('should retry a failed GPU inference on CPU once and reuse CPU for subsequent
     .mockRejectedValueOnce(new Error('Device lost'))
     .mockResolvedValue(Float32Array.of(0.2))
   const test = await fixture()
-  await expect(test.send(1)).resolves.toMatchObject({type: 'audio'})
-  await expect(test.send(2)).resolves.toMatchObject({type: 'audio'})
+  await expect(test.send(1, true, 5)).resolves.toMatchObject({type: 'audio'})
+  await expect(test.send(2, true, 5)).resolves.toMatchObject({type: 'audio'})
   expect(vi.mocked(loadSupertonicRuntime).mock.calls).toEqual([
     ['webgpu', new URL('/voice-runtime/', globalThis.location.href).href],
     ['wasm', new URL('/voice-runtime/', globalThis.location.href).href],
   ])
-  expect(engine.generate).toHaveBeenCalledTimes(3)
+  expect(engine.generate.mock.calls.map(([options]) => options.denoisingSteps)).toEqual([5, 5, 5])
+  expect(engine.release).toHaveBeenCalledOnce()
+})
+
+it('should use CPU for the same utterance when a lost GPU also fails to release its sessions', async () => {
+  engine.generate
+    .mockRejectedValueOnce(new Error('Device lost'))
+    .mockResolvedValue(Float32Array.of(0.2))
+  engine.release.mockRejectedValueOnce(new Error('GPU sessions are no longer accessible'))
+  const test = await fixture()
+
+  await expect(test.send(1)).resolves.toMatchObject({type: 'audio'})
+  await expect(test.send(2)).resolves.toMatchObject({type: 'audio'})
+  expect(vi.mocked(loadSupertonicRuntime).mock.calls.map(([backend]) => backend)).toEqual([
+    'webgpu',
+    'wasm',
+  ])
   expect(engine.release).toHaveBeenCalledOnce()
 })
 it('should retain GPU sessions after cancellation without switching to CPU', async () => {

@@ -23,6 +23,7 @@ import {replaceBackBufferPresentation} from './back-buffer-presentation'
 import {documentUsesBackdropBlend} from './part-blend-filter'
 import {initializeRuntimeParts} from './initialize-runtime-parts'
 import {destroyRuntimeMask} from './part-mask'
+import {destroyMaskTexturePool} from './mask-texture-pool'
 import {renderMaskGroups} from './render-mask-groups'
 import {configureBackdropCopies} from './backdrop-copies'
 import {configureResolvedTargets} from './resolved-targets'
@@ -282,6 +283,7 @@ export const createPlayerRenderer = async (
     options.canvas.removeEventListener('webglcontextrestored', restoreContext)
     getNative = () => undefined
     destroyRuntimeFilters([...partById.values(), ...layerById.values()])
+    destroyMaskTexturePool(application.renderer)
     for (const {mesh} of partById.values()) {
       // Mask-only parts never enter the display tree destroyed by Application.
       if (mesh.parent === null) {
@@ -476,7 +478,7 @@ export const createPlayerRenderer = async (
       }
       camera = nextCamera
       layoutRoot()
-      renderMasks()
+      masksDirty = true
       renderLoop.invalidate()
     },
     subscribeFrame(onFrame) {

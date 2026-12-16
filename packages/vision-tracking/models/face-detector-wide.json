@@ -1,0 +1,6 @@
+{
+  "path": "face-detector-wide.tflite",
+  "size": 676746,
+  "sha256": "2c3728e6da56f21e21a320433396fb06d40d9088f2247c05e5635a688d45dfe1",
+  "url": "https://huggingface.co/litert-community/MediaPipe-FaceDetector-BlazeFace-Full-Range-Sparse/resolve/06e2fd00dfe029e84b5bf1caa23e0c4c542e83e7/blaze_face_full_range_sparse.tflite"
+}

@@ -55,9 +55,11 @@ export const applyRenderFrame = (options: ApplyRenderFrameOptions): ReadonlyArra
 
   const documentPartById = new Map(options.document.parts.map((part) => [part.id, part]))
   for (const runtimePart of options.partById.values()) {
-    runtimePart.mesh.vertices = runtimePart.vertices
     const plan = planById.get(runtimePart.partId)
     if (plan !== undefined) {
+      if (plan.render && plan.visible) {
+        runtimePart.mesh.vertices = runtimePart.vertices
+      }
       applyPartRenderProperties(plan.properties, runtimePart)
     }
     const indices = documentPartById.get(runtimePart.partId)?.mesh.indices

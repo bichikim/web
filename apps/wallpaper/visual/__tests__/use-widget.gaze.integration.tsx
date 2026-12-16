@@ -69,6 +69,7 @@ test('should follow cursor distance and retain gaze across speech saves and idle
     const [canvas, setCanvas] = createSignal<HTMLCanvasElement | null>(null)
     usePuppet({
       assetId: selected.assetId,
+      browserRenderer: 'pixi-webgl',
       canvas,
       load: async () => blob,
       onAfterRender: () => ready.resolve(),
@@ -207,9 +208,10 @@ test('should follow cursor distance and retain gaze across speech saves and idle
     collecting = true
     await repository.configureSpeech(widget.id, {
       enabled: true,
-      lipsync: {source: 'off'},
       x: 0.9,
       y: 0.05,
+      ...stored?.speech,
+      lipsync: {source: 'off'},
     })
     await expect.poll(() => screen.getByRole('status', {name: '음성 입력'}).textContent).toBe('off')
     await completed.promise

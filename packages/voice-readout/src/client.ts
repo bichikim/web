@@ -14,16 +14,10 @@ export interface VoiceClientOptions {
 
 export type CreateVoiceClient = (options: VoiceClientOptions) => VoiceReadoutPort
 
-const scheduleSpeechShapes = (audio: VoiceAudio, text: string, signal: AbortSignal) => {
+const createSpeechShapeTrack = () => {
   let shapeCues: readonly LipSyncCue[] | undefined
   return {
-    clip: {
-      ...audio,
-      get shapeCues() {
-        return shapeCues
-      },
-    },
-    onScheduled() {
+    align(audio: VoiceAudio, text: string, signal: AbortSignal) {
       alignSpeechShapes({audio, signal, text})
         .then((cues) => {
           if (!signal.aborted) {
@@ -36,12 +30,17 @@ const scheduleSpeechShapes = (audio: VoiceAudio, text: string, signal: AbortSign
           }
         })
     },
+    get shapeCues() {
+      return shapeCues
+    },
   }
 }
 
 export interface VoiceProviders {
   readonly resolve: (voice: PoffoVoice) => SynthesisClient
   readonly dispose: () => void
+  /** Playback rate override for engines that synthesize at their own pace. */
+  readonly playbackSpeed?: (voice: PoffoVoice) => number
 }
 
 /** Owns playback and aligns local synthesis with mouth poses. */
@@ -57,18 +56,48 @@ export const createVoiceClient = (
     },
     play: (audio, voice, signal, onStart) => {
       const local = voice.provider === 'local'
-      const aligned =
-        local && options.analyzeSpeech?.() && audio.text !== undefined
-          ? scheduleSpeechShapes(audio, audio.text, signal)
+      const {text} = audio
+      const track =
+        local && options.analyzeSpeech?.() && text !== undefined && audio.shapeSegment === undefined
+          ? createSpeechShapeTrack()
           : undefined
-      return player.enqueue(aligned?.clip ?? audio, voice.volume, signal, {
-        ...(aligned === undefined ? {} : {onScheduled: aligned.onScheduled}),
+      const clip =
+        track === undefined
+          ? audio
+          : {
+              ...audio,
+              get shapeCues() {
+                return track.shapeCues
+              },
+            }
+      return player.enqueue(clip, voice.volume, signal, {
+        ...(track === undefined || text === undefined
+          ? {}
+          : {onScheduled: () => track.align(audio, text, signal)}),
         onStart,
-        speed: local ? 1 : voice.speed,
+        speed: providers.playbackSpeed?.(voice) ?? (local ? 1 : voice.speed),
       })
     },
-    prepare: (text, voice, signal, observer) =>
-      providers.resolve(voice).generate(text, voice, signal, observer),
+    prepare: async (text, voice, signal, observer) => {
+      const synthesis = providers.resolve(voice)
+      const receive = observer.audio
+      if (voice.provider !== 'local' || !options.analyzeSpeech?.() || receive === undefined) {
+        return synthesis.generate(text, voice, signal, observer)
+      }
+      let offset = 0
+      let track: ReturnType<typeof createSpeechShapeTrack> | undefined
+      const audio = await synthesis.generate(text, voice, signal, {
+        ...observer,
+        audio: (fragment) => {
+          track ??= createSpeechShapeTrack()
+          const shapeSegment = {offset, track}
+          offset += fragment.samples.length / fragment.sampleRate
+          receive({...fragment, shapeSegment})
+        },
+      })
+      track?.align(audio, audio.text ?? text, signal)
+      return audio
+    },
     setPaused: player.setPaused,
     stop: player.stop,
   }

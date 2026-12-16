@@ -249,6 +249,15 @@ impl GridSpace {
 }
 
 impl GridSample {
+    pub(crate) fn same_sample(&self, other: &Self) -> bool {
+        self.count == other.count
+            && self.indices[..self.count] == other.indices[..self.count]
+            && self.weights[..self.count]
+                .iter()
+                .zip(&other.weights)
+                .all(|(first, second)| first.to_bits() == second.to_bits())
+    }
+
     pub(crate) fn coordinates<'a>(
         &self,
         coordinates: impl Fn(usize) -> Option<&'a [f64]>,

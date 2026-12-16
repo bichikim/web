@@ -1,7 +1,7 @@
 import {neon, type NeonQueryFunction} from '@neondatabase/serverless'
 import {z} from 'zod'
 import {MAXIMUM_ACCOUNT_MEMORIES, MEMORY_CATEGORIES} from '../../companion/memory.js'
-import {MEMORY_ACCOUNT_LOCK, writeAccountMemories} from './postgres-memory-write.js'
+import {MEMORY_ACCOUNT_LOCK, writeQueuedMemories} from './postgres-memory-write.js'
 import type {CompanionMemoryStore} from './types.js'
 
 const QUERY_TIMEOUT_MS = 4_000
@@ -12,6 +12,8 @@ const RECENT_LIMIT = 24
 const PENDING_LIMIT = 24
 const PAGE_SIZE = 24
 const REVIEW_ACCOUNT_LIMIT = 100
+const OUTBOX_LIMIT = 12
+const pendingJobs = z.array(z.object({through: z.string(), userId: z.string()}))
 
 const fact = z.object({category: z.enum(MEMORY_CATEGORIES), key: z.string(), text: z.string()})
 const facts = z.array(fact)
@@ -29,6 +31,47 @@ const pendingRows = z.array(
 const queryOptions = (signal: AbortSignal) => ({
   fetchOptions: {signal: AbortSignal.any([signal, AbortSignal.timeout(QUERY_TIMEOUT_MS)])},
 })
+
+const applyPending = async (
+  sql: NeonQueryFunction<false, false>,
+  account: string | undefined,
+  signal: AbortSignal,
+) => {
+  const jobs = pendingJobs.parse(
+    await sql.query(
+      `SELECT through_id::text AS through, user_id AS "userId" FROM companion_memory_outbox
+     WHERE ($1::text IS NULL OR user_id = $1) AND retry_at <= clock_timestamp()
+     ORDER BY retry_at, through_id LIMIT $2`,
+      [account ?? null, OUTBOX_LIMIT],
+      queryOptions(signal),
+    ),
+  )
+  const saved: z.infer<typeof pendingRows> = []
+  for (const {through, userId} of jobs) {
+    signal.throwIfAborted()
+    // Preserve the order of pending changes within an account and bound the database concurrency.
+    try {
+      // oxlint-disable-next-line no-await-in-loop
+      const rows = await writeQueuedMemories(
+        sql,
+        userId,
+        through,
+        queryOptions(signal).fetchOptions.signal,
+      )
+      saved.push(...pendingRows.parse(rows))
+    } catch {
+      signal.throwIfAborted()
+      console.warn('companion_memory_write_pending')
+      // oxlint-disable-next-line no-await-in-loop
+      await sql.query(
+        "UPDATE companion_memory_outbox SET retry_at = now() + interval '15 seconds' WHERE through_id = $1::bigint",
+        [through],
+        queryOptions(signal),
+      )
+    }
+  }
+  return saved
+}
 
 const deleteMemory = async (
   sql: NeonQueryFunction<false, false>,
@@ -71,6 +114,7 @@ const deleteMemory = async (
 export const createPostgresMemoryStore = (url: string): CompanionMemoryStore => {
   const sql = neon(url)
   return {
+    applyPending: (userId, signal) => applyPending(sql, userId, signal),
     delete: (userId, id, signal) => deleteMemory(sql, userId, id, signal),
     async index(memories, signal) {
       await sql.query(
@@ -150,14 +194,6 @@ export const createPostgresMemoryStore = (url: string): CompanionMemoryStore => 
         queryOptions(signal),
       )
     },
-    async save(userId, memories, signal, retirements = []) {
-      const result = await writeAccountMemories(
-        sql,
-        {memories, retirements, userId},
-        queryOptions(signal).fetchOptions.signal,
-      )
-      return pendingRows.parse(result)
-    },
     async search(userId, query, signal) {
       const [row] = await sql.query(
         `WITH active AS (
@@ -171,12 +207,16 @@ export const createPostgresMemoryStore = (url: string): CompanionMemoryStore => 
           SELECT category, key, text, score, observed_at, id FROM ranked WHERE score >= $3
           ORDER BY score DESC, observed_at DESC, id DESC LIMIT $4
         ) SELECT EXISTS(SELECT 1 FROM active WHERE embedding IS NOT NULL) AS "hasVectors",
+          EXISTS(SELECT 1 FROM companion_memory_outbox
+            WHERE user_id = $1 AND retry_at <= clock_timestamp()) AS "hasDueWrites",
           COALESCE((SELECT jsonb_agg(jsonb_build_object('category', category, 'key', key, 'text', text)
             ORDER BY score DESC, observed_at DESC, id DESC) FROM matches), '[]'::jsonb) AS matches`,
         [userId, query, MINIMUM_TEXT_SIMILARITY, SEARCH_LIMIT],
         queryOptions(signal),
       )
-      return z.object({hasVectors: z.boolean(), matches: facts}).parse(row)
+      return z
+        .object({hasDueWrites: z.boolean(), hasVectors: z.boolean(), matches: facts})
+        .parse(row)
     },
   }
 }

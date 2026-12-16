@@ -1,5 +1,6 @@
 import {z} from 'zod'
 import {cloudCompactionPolicy, DEFAULT_CLOUD_COMPACTION} from './compaction-policy.js'
+import {DEFAULT_VOICE_SETTINGS, voiceSettings} from './voice-settings.js'
 
 export const MODEL_ID_MAXIMUM_LENGTH = 200
 export const MODEL_PRIORITY_MAXIMUM = 4
@@ -23,11 +24,13 @@ export const adminModelSettings = z.object({
   priority: modelPriority,
   providers: z.array(z.object({defaultModel: modelId.nullable(), id: modelProvider})),
   source: z.enum(['environment', 'saved']),
+  voice: voiceSettings.default(DEFAULT_VOICE_SETTINGS),
 })
 
 export const adminModelUpdate = z.union([
   z.strictObject({compaction: cloudCompactionPolicy.nullable()}),
   z.strictObject({priority: modelPriority.min(1).nullable()}),
+  z.strictObject({voice: voiceSettings}),
 ])
 
 export type CompanionModel = z.infer<typeof companionModel>

@@ -180,15 +180,25 @@ export const solveParameterPose = (
   if (![target.x, target.y, target.angle, angleScale].every(Number.isFinite)) {
     return options.values
   }
-  const valuesAt = (coordinates: readonly number[]) => ({
-    ...options.values,
-    ...Object.fromEntries(
-      parameters.map((parameter, index) => [
-        parameter.id,
-        parameter.minimum + coordinates[index]! * (parameter.maximum - parameter.minimum),
-      ]),
-    ),
-  })
+  const values = {...options.values}
+  const valuesAt = (coordinates: readonly number[]) => {
+    parameters.forEach((parameter, index) => {
+      values[parameter.id] =
+        parameter.minimum + coordinates[index]! * (parameter.maximum - parameter.minimum)
+    })
+    return values
+  }
+  const poses = new Map<string, ParameterPose>()
+  const sampleAt = (coordinates: readonly number[]) => {
+    const key = coordinates.join(',')
+    const cached = poses.get(key)
+    if (cached !== undefined) {
+      return cached
+    }
+    const pose = sample(valuesAt(coordinates))
+    poses.set(key, pose)
+    return pose
+  }
   const residual = (pose: ParameterPose): Vector => [
     target.x - pose.x,
     target.y - pose.y,
@@ -202,14 +212,13 @@ export const solveParameterPose = (
       1,
     ),
   )
-  const pose = sample(valuesAt(coordinates))
+  const pose = sampleAt(coordinates)
   const error = residual(pose)
   const DEFAULT_TOLERANCE = 0.000001
   const tolerance = (options.tolerance ?? DEFAULT_TOLERANCE) ** 2
   if (dot(error, error) <= tolerance) {
     return options.values
   }
-  const sampleAt = (input: readonly number[]) => sample(valuesAt(input))
   const refine = (input: readonly number[]) =>
     refinePose({angleScale, coordinates: input, mobility, residual, sample: sampleAt, tolerance})
   const first = refine(coordinates)

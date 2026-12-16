@@ -258,7 +258,7 @@ describe('createPlayerRenderer', () => {
   })
 })
 
-test('should render prepared masks once at presentation while keeping explicit redraw immediate', async () => {
+test('should render prepared masks and camera changes once on presentation', async () => {
   const destroy = vi.fn()
   const mask = {
     container: {destroy},
@@ -287,10 +287,14 @@ test('should render prepared masks once at presentation while keeping explicit r
   }
   renderer.applyPreparedFrame(frame)
   renderer.applyPreparedFrame(frame)
+  renderer.setViewCamera({x: 5, y: 10, zoom: 2})
+  renderer.setViewCamera({x: 10, y: 20, zoom: 3})
   expect(renderMaskGroups).not.toHaveBeenCalled()
   renderer.redraw()
   expect(renderMaskGroups).toHaveBeenCalledOnce()
   expect(application.render).toHaveBeenCalledOnce()
+  expect(root.scale.set).toHaveBeenLastCalledWith(3)
+  expect(root.position.set).toHaveBeenLastCalledWith(-30, -60)
   renderer.redraw()
   expect(renderMaskGroups).toHaveBeenCalledOnce()
   expect(application.render).toHaveBeenCalledTimes(2)

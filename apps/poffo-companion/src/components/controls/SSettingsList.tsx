@@ -1,5 +1,6 @@
 import {formatText} from '../text'
 import {createMemo, createSignal, For, Show} from 'solid-js'
+import {SSettingsLink} from './SSettingsLink'
 
 interface SettingsListOption {
   /** Unique selection ID; option order is preserved. */
@@ -56,43 +57,21 @@ export const SSettingsList = (props: SSettingsListProps) => {
         <For each={filtered().map((option) => option.value)}>
           {(id) => {
             const option = () => props.options.find((item) => item.value === id)!
-            const handleSelect = (event: MouseEvent & {currentTarget: HTMLButtonElement}) => {
-              event.currentTarget.focus({preventScroll: true})
-              props.onChange?.(id)
-            }
+            const handleSelect = () => props.onChange?.(id)
             return (
-              <button
-                type="button"
-                aria-label={formatText('{value0} 편집', {value0: String(option().label)})}
-                aria-description={option().description}
-                aria-pressed={props.value === id}
-                disabled={props.onChange === undefined}
-                onClick={handleSelect}
-                title={option().label}
-                class="companion-ui-settings-link aria-pressed:bg-blue-50 aria-pressed:text-blue-800"
-              >
-                <span class="min-w-0 flex-1 whitespace-normal leading-5 [overflow-wrap:anywhere]">
-                  {option().label}
-                </span>
-                <Show when={option().description}>
-                  <span class="max-w-1/2 truncate text-xs leading-5 text-stone-600">
-                    {option().description}
-                  </span>
-                </Show>
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 20 20"
-                  class="h-4 w-4 shrink-0 fill-none stroke-current text-stone-500 [stroke-width:1.5]"
-                >
-                  <path d="m7.5 5 5 5-5 5" />
-                </svg>
-              </button>
+              <SSettingsLink
+                accessibleLabel={formatText('{value0} 편집', {value0: String(option().label)})}
+                description={option().description}
+                label={option().label}
+                onSelect={props.onChange === undefined ? undefined : handleSelect}
+                selected={props.value === id}
+              />
             )
           }}
         </For>
       </div>
       <Show when={filtered().length === 0}>
-        <p role="status" class="m-0 py-2 text-xs text-stone-600">
+        <p role="status" class="m-0 py-2 text-xs text-ui-muted">
           {query().trim().length === 0
             ? (props.emptyMessage ?? '검색 결과가 없어요.')
             : '검색 결과가 없어요.'}

@@ -23,11 +23,12 @@ export const maintainMemory = async (
   if (memoryStore === undefined) {
     return json({error: 'unavailable'}, HTTP.SERVICE_UNAVAILABLE)
   }
+  await memoryStore.applyPending(undefined, request.signal)
   await memoryStore.reconcile(request.signal)
   const key = readProviderKey(env, 'openai')
   if (key) {
     const pending = await memoryStore.pending(request.signal)
-    await indexMemories(memoryStore, pending, key, request.signal)
+    await indexMemories(memoryStore, pending, {fetch: options.fetch, key}, request.signal)
   }
   return json({status: 'ok'})
 }

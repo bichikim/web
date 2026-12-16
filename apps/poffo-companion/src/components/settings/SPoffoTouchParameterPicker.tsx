@@ -132,8 +132,8 @@ export const SPoffoTouchParameterPicker = (props: SPoffoTouchParameterPickerProp
             type="button"
             aria-label={'파라미터 목록 닫기'}
             onClick={handleClose}
-            class="h-8 w-8 shrink-0 cursor-pointer rounded border-0 bg-transparent text-stone-600
-              hover:bg-stone-100 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-blue-700"
+            class="h-8 w-8 shrink-0 cursor-pointer rounded border-0 bg-transparent text-ui-muted
+              hover:bg-ui-hover focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-ui-focus"
           >
             ×
           </button>

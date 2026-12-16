@@ -19,6 +19,8 @@ android {
     namespace = "io.pomofi.poffocompanion"
     defaultConfig {
         manifestPlaceholders["usesCleartextTraffic"] = "false"
+        manifestPlaceholders["companionAppLabel"] = "@string/app_name"
+        manifestPlaceholders["companionActivityLabel"] = "@string/main_activity_title"
         applicationId = "io.pomofi.poffocompanion"
         minSdk = 24
         targetSdk = 37
@@ -28,6 +30,11 @@ android {
     buildTypes {
         getByName("debug") {
             manifestPlaceholders["usesCleartextTraffic"] = "true"
+            if (System.getenv("POFFO_COMPANION_PREVIEW_APK") == "1") {
+                this.applicationIdSuffix = ".preview"
+                manifestPlaceholders["companionAppLabel"] = "Poffo Companion Preview"
+                manifestPlaceholders["companionActivityLabel"] = "Poffo Companion Preview"
+            }
             isDebuggable = true
             isJniDebuggable = true
             isMinifyEnabled = false

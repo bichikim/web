@@ -100,3 +100,35 @@ test('should request pose inference only when a rotation tracking consumer needs
   expect(fixture.worker.postMessage).toHaveBeenCalledWith({pose: true, type: 'start'})
   session.stop()
 })
+
+test('should request the full frame coordinate range for an opted-in consumer', () => {
+  const fixture = setup()
+  const session = createCameraSession({
+    fullPositionRange: true,
+    onError: vi.fn(),
+    onPoint: vi.fn(),
+    video: fixture.video,
+  })
+  expect(fixture.worker.postMessage).toHaveBeenCalledWith({
+    fullPositionRange: true,
+    pose: false,
+    type: 'start',
+  })
+  session.stop()
+})
+
+test('should opt in to wider detection for face-position tracking', () => {
+  const fixture = setup()
+  const session = createCameraSession({
+    onError: vi.fn(),
+    onPoint: vi.fn(),
+    video: fixture.video,
+    wideFaceDetection: true,
+  })
+  expect(fixture.worker.postMessage).toHaveBeenCalledWith({
+    pose: false,
+    type: 'start',
+    wideFaceDetection: true,
+  })
+  session.stop()
+})

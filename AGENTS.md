@@ -11,6 +11,7 @@
 - Keep user-facing UI text concise; avoid verbose explanations and persistent status text whenever possible.
 - Prefer toasts or other transient feedback that does not consume layout space. Keep routine success silent; show concise feedback when the user needs to act.
 - Use persistent inline guidance only when it is necessary to complete the current task or understand the current state.
+- When a user action waits for a server response, show a visible, accessible progress state immediately. Disable duplicate triggers and guard the request handler until the operation settles, then clear the progress state on success or failure. Verify this behavior with a delayed response.
 
 ## Code review
 

@@ -15,7 +15,13 @@ afterEach(() => {
 
 test('should initialize independent task loaders and report local head, eye and shoulder pose', async () => {
   const publish = vi.fn()
-  vi.stubGlobal('postMessage', publish)
+  const ready = Promise.withResolvers<void>()
+  vi.stubGlobal('postMessage', (message: {type: string}) => {
+    publish(message)
+    if (message.type === 'ready') {
+      ready.resolve()
+    }
+  })
   const detect = vi.fn().mockReturnValue({
     detections: [{boundingBox: {height: 100, originX: 50, originY: 30, width: 100}}],
   })
@@ -40,9 +46,7 @@ test('should initialize independent task loaders and report local head, eye and 
   } as unknown as PoseLandmarker)
   await import('../face-worker')
   window.onmessage?.(new MessageEvent('message', {data: {pose: true, type: 'start'}}))
-  await Promise.resolve()
-  await Promise.resolve()
-  await Promise.resolve()
+  await ready.promise
   const detectorFiles = vi.mocked(FaceDetector.createFromOptions).mock.calls[0]![0]
   const poseFiles = vi.mocked(FaceLandmarker.createFromOptions).mock.calls[0]![0]
   expect(poseFiles.wasmLoaderPath).not.toBe(detectorFiles.wasmLoaderPath)

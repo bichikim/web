@@ -16,6 +16,8 @@ interface ShortSegmentMerge {
 }
 
 export interface SpeechSegmentation {
+  /** Maximum length of a speech chunk before optional short-sentence merging. */
+  readonly maximumSegmentCharacters?: number
   /** Groups by one sentence instead of two when enabled. */
   readonly sentenceBySentence?: boolean
   /** Keeps existing boundaries when omitted. */
@@ -36,11 +38,11 @@ const HIGH_SURROGATE_END = 0xdbff
 const SENTENCE_END = /[.!?。！？…][”’"')\]]*\s*$/u
 const sentences = new Intl.Segmenter(undefined, {granularity: 'sentence'})
 
-const boundedParts = (text: string): readonly string[] => {
+const boundedParts = (text: string, maximum: number): readonly string[] => {
   const parts: string[] = []
   let offset = 0
   while (offset < text.length) {
-    const limit = Math.min(text.length, offset + MAXIMUM_LENGTH)
+    const limit = Math.min(text.length, offset + maximum)
     const boundary = limit < text.length ? text.lastIndexOf(' ', limit - 1) : -1
     let end = boundary > offset ? boundary + 1 : limit
     const previous = text.charCodeAt(end - 1)
@@ -53,11 +55,11 @@ const boundedParts = (text: string): readonly string[] => {
   return parts
 }
 
-const segmentParagraphs = (options: SegmentTextOptions): readonly TextSegment[] =>
+const segmentParagraphs = (options: SegmentTextOptions, maximum: number): readonly TextSegment[] =>
   Array.from(options.text.matchAll(/[^\n]+/gu)).flatMap((paragraph) => {
     const base = paragraph.index
     const parts = Array.from(sentences.segment(paragraph[0])).flatMap((sentence) =>
-      boundedParts(sentence.segment),
+      boundedParts(sentence.segment, maximum),
     )
     const result: TextSegment[] = []
     let start = base
@@ -74,16 +76,13 @@ const segmentParagraphs = (options: SegmentTextOptions): readonly TextSegment[] 
       count = 0
     }
     for (const [index, part] of parts.entries()) {
-      if (count > 0 && end - start + part.length > MAXIMUM_LENGTH) {
+      if (count > 0 && end - start + part.length > maximum) {
         flush(true)
       }
       end += part.length
       count += 1
       const following = index < parts.length - 1
-      if (
-        count >= (options.sentenceBySentence ? 1 : SENTENCE_COUNT) ||
-        part.length >= MAXIMUM_LENGTH
-      ) {
+      if (count >= (options.sentenceBySentence ? 1 : SENTENCE_COUNT) || part.length >= maximum) {
         flush(following || options.complete !== false || SENTENCE_END.test(part))
       }
     }
@@ -121,17 +120,30 @@ const mergeShortSegments = (
 
 /** Groups prose while preserving offsets into the original text. */
 export const segmentText = (options: SegmentTextOptions): readonly TextSegment[] => {
+  const limit = options.maximumSegmentCharacters
+  const maximum = Math.max(2, Math.min(MAXIMUM_LENGTH, Math.floor(limit || MAXIMUM_LENGTH)))
   const segments =
     options.expressions === undefined
-      ? segmentParagraphs(options)
-      : options.expressions.map(({emotion, end, start}) => ({
-          complete: true,
-          emotion,
-          end,
-          start,
-          text: options.text.slice(start, end),
-        }))
-  return options.shortSegmentMerge === undefined
+      ? segmentParagraphs(options, maximum)
+      : options.expressions.flatMap(({emotion, end, start}) => {
+          const text = options.text.slice(start, end)
+          return options.sentenceBySentence === true || limit !== undefined
+            ? segmentParagraphs({...options, complete: true, text}, maximum).map((segment) => ({
+                ...segment,
+                emotion,
+                end: start + segment.end,
+                start: start + segment.start,
+              }))
+            : [{complete: true, emotion, end, start, text}]
+        })
+  const merge = options.shortSegmentMerge
+  return merge === undefined
     ? segments
-    : mergeShortSegments(segments, options.text, options.shortSegmentMerge)
+    : mergeShortSegments(segments, options.text, {
+        ...merge,
+        maximumCharacters:
+          limit === undefined
+            ? merge.maximumCharacters
+            : Math.min(merge.maximumCharacters, maximum),
+      })
 }

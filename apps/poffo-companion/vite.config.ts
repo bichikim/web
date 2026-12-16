@@ -1,17 +1,19 @@
 import {dictationAssets} from '@winter-love/speech-input/assets'
 import {fileURLToPath} from 'node:url'
 import {defineConfig, normalizePath, type UserConfig} from 'vite'
-import {prepareTrackingAssets, trackingAssets} from '@winter-love/vision-tracking/assets'
-import {createVoiceAssets} from '@winter-love/supertonic/assets'
+import {
+  prepareTrackingAssets,
+  prepareWideFaceTrackingAsset,
+  trackingAssets,
+  wideFaceTrackingAsset,
+} from '@winter-love/vision-tracking/assets'
 import solid from 'vite-plugin-solid'
 import UnoCSS from 'unocss/vite'
 import {viteStaticCopy} from 'vite-plugin-static-copy'
 import {PUPPET_THREAD_WORKERS} from '@winter-love/puppet/vite/thread-workers'
 
-const {prepareVoiceAssets, voiceAssets, voiceDirectory, voiceRuntime} = createVoiceAssets()
-
 export default defineConfig(async (): Promise<UserConfig> => {
-  await Promise.all([prepareTrackingAssets(), prepareVoiceAssets()])
+  await Promise.all([prepareTrackingAssets(), prepareWideFaceTrackingAsset()])
   return {
     plugins: [
       UnoCSS(),
@@ -20,18 +22,12 @@ export default defineConfig(async (): Promise<UserConfig> => {
         targets: [
           {dest: 'assets', src: PUPPET_THREAD_WORKERS},
           ...dictationAssets,
-          ...[...trackingAssets, ...voiceAssets].map((asset: {dest: string; src: string}) => ({
-            ...asset,
-            src: normalizePath(asset.src),
-          })),
-          {
-            dest: 'voice-runtime',
-            src: normalizePath(`${voiceRuntime}/ort-wasm-simd-threaded*.{mjs,wasm}`),
-          },
-          {
-            dest: 'voice-assets/licenses',
-            src: normalizePath(`${voiceDirectory}/licenses/NOTICE.txt`),
-          },
+          ...[...trackingAssets, wideFaceTrackingAsset].map(
+            (asset: {dest: string; src: string}) => ({
+              ...asset,
+              src: normalizePath(asset.src),
+            }),
+          ),
         ],
       }),
     ],

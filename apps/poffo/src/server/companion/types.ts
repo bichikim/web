@@ -2,8 +2,20 @@ import type {CompanionModel} from '../../companion/model-settings.js'
 import type {CloudCompactionPolicy} from '../../companion/compaction-policy.js'
 import type {CompanionMemoryPage, MemoryCategory} from '../../companion/memory.js'
 import type {UsagePage, UserLimit} from '../../companion/usage-settings.js'
+import type {FishVoiceModel, VoiceSettings} from '../../companion/voice-settings.js'
+import type {AdminVoiceCatalog, VoiceCatalogUpdate} from '../../companion/voice-catalog.js'
+import type {conversationWrite} from '../../companion/conversation-archive.js'
+import type {createPostgresConversationStore} from './postgres-conversation-store.js'
+import type {createPostgresVoiceArchive} from './postgres-voice-archive.js'
+import type {z} from 'zod'
+
+export type ConversationWrite = z.infer<typeof conversationWrite>
+export type CompanionConversationStore = ReturnType<typeof createPostgresConversationStore>
+export type CompanionVoiceArchive = ReturnType<typeof createPostgresVoiceArchive>
 
 export interface CompanionEnvironment {
+  COMPANION_FISH_KEY?: string | undefined
+  COMPANION_FISH_REFERENCE?: string | undefined
   COMPANION_MODEL_PROVIDER?: string | undefined
   COMPANION_OPENAI_KEY?: string | undefined
   COMPANION_OPENAI_MODEL?: string | undefined
@@ -24,6 +36,17 @@ export type CompanionRateLimitCheck = (
   limit: number,
   windowSeconds?: number,
 ) => Promise<{readonly allowed: boolean; readonly retryAfterSeconds?: number}>
+
+export type CompanionCodeDelivery = (
+  mailboxHash: string,
+  addressHash: string,
+) => Promise<
+  | {readonly kind: 'send'; readonly finish: (delivered: boolean) => Promise<void>}
+  | {
+      readonly kind: 'recent_code' | 'delivery_pending' | 'limit'
+      readonly retryAfterSeconds: number
+    }
+>
 
 export interface CompanionModelConfiguration {
   readonly compaction: CloudCompactionPolicy | null
@@ -48,13 +71,15 @@ export interface CompanionUsageRecord {
   readonly used: number
 }
 
+export type SettleCompanionUsage = (apiSpent: number) => Promise<void>
+
 export interface CompanionQuotaStore {
   readonly list: (
     query: {readonly offset: number; readonly search: string},
     signal: AbortSignal,
   ) => Promise<UsagePage>
   readonly read: (userId: string | null, signal: AbortSignal) => Promise<CompanionUsageRecord>
-  readonly reserve: (userId: string, signal: AbortSignal) => Promise<boolean>
+  readonly reserve: (userId: string, signal: AbortSignal) => Promise<SettleCompanionUsage | null>
   readonly saveDefault: (limit: number, signal: AbortSignal) => Promise<void>
   readonly saveUser: (userId: string, limit: UserLimit | null, signal: AbortSignal) => Promise<void>
 }
@@ -82,6 +107,18 @@ export interface CompanionMemoryWrite extends CompanionMemoryFact {
   readonly sourceId: string
 }
 
+export interface CompanionMemoryBatch {
+  readonly memories: readonly CompanionMemoryWrite[]
+  readonly retirements: readonly CompanionMemoryRetirement[]
+}
+
+export interface CompanionSummaryCommit {
+  readonly anchor: string
+  readonly batch: CompanionMemoryBatch
+  readonly previous: string | undefined
+  readonly text: string
+}
+
 export interface CompanionPendingMemory {
   readonly id: string
   readonly sourceId: string
@@ -94,6 +131,7 @@ export interface CompanionMemoryEmbedding extends CompanionPendingMemory {
 }
 
 export interface CompanionMemorySearch {
+  readonly hasDueWrites: boolean
   readonly hasVectors: boolean
   readonly matches: readonly CompanionMemoryFact[]
 }
@@ -115,17 +153,15 @@ export interface CompanionMemoryStore {
     signal: AbortSignal,
   ) => Promise<readonly CompanionMemoryFact[]>
   readonly pending: (signal: AbortSignal) => Promise<readonly CompanionPendingMemory[]>
+  readonly applyPending: (
+    userId: string | undefined,
+    signal: AbortSignal,
+  ) => Promise<readonly CompanionPendingMemory[]>
   readonly recent: (
     userId: string,
     signal: AbortSignal,
   ) => Promise<readonly CompanionMemoryReference[]>
   readonly reconcile: (signal: AbortSignal) => Promise<void>
-  readonly save: (
-    userId: string,
-    memories: readonly CompanionMemoryWrite[],
-    signal: AbortSignal,
-    retirements?: readonly CompanionMemoryRetirement[],
-  ) => Promise<readonly CompanionPendingMemory[]>
   readonly search: (
     userId: string,
     query: string,
@@ -133,12 +169,40 @@ export interface CompanionMemoryStore {
   ) => Promise<CompanionMemorySearch>
 }
 
+export interface CompanionVoiceSlot {
+  readonly model: FishVoiceModel
+  readonly release: () => Promise<void>
+}
+
+export interface CompanionVoiceQueue {
+  readonly acquire: (userId: string, signal: AbortSignal) => Promise<CompanionVoiceSlot | null>
+  readonly read: (signal: AbortSignal) => Promise<VoiceSettings>
+  readonly save: (settings: VoiceSettings, signal: AbortSignal) => Promise<void>
+}
+
+export interface CompanionVoiceCatalog {
+  readonly read: (signal: AbortSignal) => Promise<AdminVoiceCatalog>
+  readonly resolve: (
+    selectedVoice: string | undefined,
+    useLegacyDefault: boolean,
+    signal: AbortSignal,
+  ) => Promise<string | undefined>
+  readonly update: (update: VoiceCatalogUpdate, signal: AbortSignal) => Promise<boolean>
+}
+
 export interface CompanionOptions {
   readonly checkRateLimit?: CompanionRateLimitCheck
   readonly clientAddress: string
+  readonly codeDelivery?: CompanionCodeDelivery | undefined
+  readonly conversationStore?: CompanionConversationStore | undefined
+  readonly defer?: (work: Promise<void>) => void
   readonly env: CompanionEnvironment
+  readonly fetch?: typeof fetch | undefined
   readonly memoryStore?: CompanionMemoryStore | undefined
   readonly modelStore?: CompanionModelStore | undefined
   readonly quotaStore?: CompanionQuotaStore | undefined
   readonly rateLimit: CompanionRateLimit
+  readonly voiceArchive?: CompanionVoiceArchive | undefined
+  readonly voiceCatalog?: CompanionVoiceCatalog | undefined
+  readonly voiceQueue?: CompanionVoiceQueue | undefined
 }

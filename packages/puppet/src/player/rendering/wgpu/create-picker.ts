@@ -2,12 +2,14 @@ import type {PuppetDocument} from '../../document'
 import type {PartMaskRenderPlan, PartRenderFrame} from '../../internal/render-plan'
 import {meshPoint} from '../../internal/mesh-point'
 import {cullFlippedTriangles} from '../cull-flipped-triangles'
+export type PickerTexture = HTMLImageElement | ImageBitmap
+
 interface PickerOptions {
   readonly canvas: HTMLCanvasElement
   readonly document: () => PuppetDocument
   readonly frame: () => PartRenderFrame | undefined
   readonly vertices: (id: string) => Float32Array | undefined
-  readonly images: ReadonlyMap<string, HTMLImageElement>
+  readonly images: ReadonlyMap<string, PickerTexture>
 }
 /** Uses displayed geometry and source alpha for the same opaque-part selection contract. */
 export const createWgpuPicker = (options: PickerOptions) => {
@@ -52,14 +54,10 @@ export const createWgpuPicker = (options: PickerOptions) => {
           (sum, index, corner) => sum + part.mesh.uvs[index * 2 + axis]! * hit.weights[corner]!,
           0,
         )
-      const x = Math.max(
-        0,
-        Math.min(image.naturalWidth - 1, Math.floor(coordinate(0) * image.naturalWidth)),
-      )
-      const y = Math.max(
-        0,
-        Math.min(image.naturalHeight - 1, Math.floor(coordinate(1) * image.naturalHeight)),
-      )
+      const width = 'naturalWidth' in image ? image.naturalWidth : image.width
+      const height = 'naturalHeight' in image ? image.naturalHeight : image.height
+      const x = Math.max(0, Math.min(width - 1, Math.floor(coordinate(0) * width)))
+      const y = Math.max(0, Math.min(height - 1, Math.floor(coordinate(1) * height)))
       context.clearRect(0, 0, 1, 1)
       context.drawImage(image, x, y, 1, 1, 0, 0, 1, 1)
       return context.getImageData(0, 0, 1, 1).data[3]! / maximumAlpha

@@ -1,66 +1,49 @@
-import {afterEach, expect, test, vi} from 'vitest'
+import {expect, test, vi} from 'vitest'
 import {createJointDrag} from '../create-joint-drag'
 
-afterEach(() => vi.unstubAllGlobals())
-
-test('should prioritize the wrist, settle without pointer movement and cancel pending frames', () => {
-  let frame: FrameRequestCallback = () => undefined
-  vi.stubGlobal(
-    'requestAnimationFrame',
-    vi.fn((callback) => {
-      frame = callback
-      return 1
-    }),
-  )
-  const cancelled = vi.fn()
-  vi.stubGlobal('cancelAnimationFrame', cancelled)
-  let values: Readonly<Record<string, number>> = {elbow: 0, shoulder: 0, wrist: 0}
-  let offsets = values
-  let goal = 10
-  const write = vi.fn((next) => {
-    offsets = next
-    values = next
+const setup = () => {
+  const active: Array<PromiseWithResolvers<Readonly<Record<string, number>>>> = []
+  const solveAsync = vi.fn(() => {
+    const request = Promise.withResolvers<Readonly<Record<string, number>>>()
+    active.push(request)
+    return request.promise
   })
-  const drag = createJointDrag({
-    drag: {solve: () => ({elbow: goal, shoulder: goal, wrist: goal})},
-    offsets: () => offsets,
-    parameterIds: ['shoulder', 'elbow', 'wrist'],
-    response: [0.25, 0.6, 1],
-    values: () => values,
-    write,
-  })
-  drag.move({x: 20, y: 30})
-  expect(values.wrist).toBe(10)
-  expect(values.elbow).toBeGreaterThan(values.shoulder!)
-  expect(values.elbow).toBeLessThan(10)
-  frame(0)
-  frame(5000)
-  expect(values).toEqual({elbow: 10, shoulder: 10, wrist: 10})
-  goal = 20
-  drag.move({x: 40, y: 60})
-  drag.cancel()
-  expect(cancelled).toHaveBeenCalled()
-  const count = write.mock.calls.length
-  frame(6000)
-  expect(write).toHaveBeenCalledTimes(count)
-})
-
-test('should keep zero-response joints fixed and retain the underlying pose when writing offsets', () => {
-  vi.stubGlobal(
-    'requestAnimationFrame',
-    vi.fn(() => 1),
-  )
-  vi.stubGlobal('cancelAnimationFrame', vi.fn())
+  const dispose = vi.fn()
   const write = vi.fn()
   const drag = createJointDrag({
-    drag: {solve: () => ({elbow: 10, shoulder: 20, wrist: 15})},
-    offsets: () => ({elbow: 1}),
-    parameterIds: ['shoulder', 'elbow', 'wrist'],
-    response: [0, 1, 1],
-    values: () => ({elbow: 3, shoulder: 4, wrist: 5}),
+    drag: {dispose, solve: vi.fn(() => ({})), solveAsync},
+    offsets: () => ({}),
+    parameterIds: ['hair'],
+    response: [1],
+    values: () => ({hair: 0}),
     write,
   })
-  drag.move({x: 20, y: 30})
-  expect(write).toHaveBeenCalledWith({elbow: 8, shoulder: 0, wrist: 10})
+  return {active, dispose, drag, solveAsync, write}
+}
+
+test('should keep only the latest point while a joint pose is being solved', async () => {
+  const {active, drag, solveAsync, write} = setup()
+  drag.move({x: 1, y: 2})
+  drag.move({x: 2, y: 3})
+  drag.move({x: 3, y: 4})
+  expect(solveAsync.mock.calls).toEqual([[{x: 1, y: 2}]])
+  active[0]!.resolve({hair: 0.25})
+  await active[0]!.promise
+  expect(write).toHaveBeenLastCalledWith({hair: 0.25})
+  expect(solveAsync.mock.calls).toEqual([[{x: 1, y: 2}], [{x: 3, y: 4}]])
+  active[1]!.resolve({hair: 0.5})
+  await active[1]!.promise
+  expect(write).toHaveBeenLastCalledWith({hair: 0.5})
+})
+
+test('should discard pending points and late worker results on release', async () => {
+  const {active, dispose, drag, solveAsync, write} = setup()
+  drag.move({x: 1, y: 2})
+  drag.move({x: 2, y: 3})
   drag.cancel()
+  active[0]!.resolve({hair: 0.25})
+  await active[0]!.promise
+  expect(dispose).toHaveBeenCalledOnce()
+  expect(solveAsync).toHaveBeenCalledOnce()
+  expect(write).not.toHaveBeenCalled()
 })

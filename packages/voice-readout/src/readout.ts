@@ -1,13 +1,21 @@
 import {getSupertonicModel} from '@winter-love/supertonic/model'
+import {stripSpeechEmoji} from '@winter-love/supertonic/prepare-text'
 import {splitSpeechText} from '@winter-love/supertonic/text-chunking'
 import type {PoffoVoice} from '@winter-love/wallpaper/settings/voice'
 import type {VoiceAudio, VoiceOutput} from './synthesis'
 import {readChunks} from './read-chunks'
 import {
+  type ReplyAudioChunk,
   segmentText,
   type SpeechSegmentation,
   type VoiceMessage,
 } from '@winter-love/character-conversation'
+import {
+  createStreamReplay,
+  type OpenStoredAudio,
+  STREAM_REPLAY_LIMIT_BYTES,
+  type StreamClip,
+} from './stream-replay'
 import type {VoicePlayback} from './types'
 
 export type VoiceStatus = 'idle' | 'download' | 'generating' | 'playing' | 'buffering' | 'paused'
@@ -33,10 +41,13 @@ interface ReadoutOptions extends SpeechSegmentation {
   readonly port: VoiceReadoutPort
   readonly onStatus: (status: VoiceStatus) => void
   readonly onError: (cause: unknown) => void
+  readonly openStoredAudio?: OpenStoredAudio | undefined
   /** Reports the text actually playing and clears on stop; omitted disables position reporting. */
   readonly onPlayback?: (playback: VoicePlayback | null) => void
 }
 interface Reading extends VoiceMessage {
+  audio?: VoiceMessage['audio']
+  voiceClipId?: string | undefined
   text: string
   complete?: boolean
   expressions?: VoiceMessage['expressions']
@@ -47,6 +58,7 @@ interface SpeechChunk {
   readonly text: string
   readonly end: number
   readonly start: number
+  readonly streamed?: boolean
 }
 const nextChunk = (
   pending: Reading[],
@@ -68,6 +80,9 @@ const nextChunk = (
     const segment = segmentText({...reading, ...segmentation, shortSegmentMerge}).find(
       (item) => item.end > offset,
     )
+    if (segment?.complete === false) {
+      return null
+    }
     const rest = reading.text.slice(offset, segment?.end)
     const source = rest.trim()
     const normalized = maximum > 0 ? source.replace(/\s+/gu, ' ') : source
@@ -78,9 +93,13 @@ const nextChunk = (
       const start = offset + Math.max(0, rest.indexOf(original))
       const end = start + original.length
       reserved.set(reading, end)
-      return {end, reading, start, text}
+      const spoken = stripSpeechEmoji(text).trim()
+      if (spoken === text || /[\p{L}\p{N}]/u.test(spoken)) {
+        return {end, reading, start, text: spoken}
+      }
+    } else {
+      pending.shift()
     }
-    pending.shift()
   }
   return null
 }
@@ -135,22 +154,164 @@ const trackChunkPlayback = (
   clearBetweenSentences: boolean,
 ) => {
   let audibleChunk: SpeechChunk | null = null
-  return (chunk: SpeechChunk, voice: PoffoVoice) => ({
-    completed() {
-      chunk.reading.offset = Math.max(chunk.reading.offset, chunk.end)
-      if (clearBetweenSentences && audibleChunk === chunk) {
-        audibleChunk = null
-        onPlayback(null)
-      }
-    },
-    started() {
-      audibleChunk = chunk
+  return (chunk: SpeechChunk, voice: PoffoVoice) => {
+    let offset = chunk.start
+    let spokenOffset: number | null | undefined
+    const publish = () => {
       const {offset: _offset, ...message} = chunk.reading
-      onPlayback({message, offset: chunk.start})
+      onPlayback({message, offset, ...(spokenOffset === undefined ? {} : {spokenOffset})})
+    }
+    return {
+      completed() {
+        chunk.reading.offset = Math.max(chunk.reading.offset, chunk.end)
+        if (clearBetweenSentences && audibleChunk === chunk) {
+          audibleChunk = null
+          onPlayback(null)
+        }
+      },
+      positioned(position: number | null) {
+        if (audibleChunk === chunk && spokenOffset !== position) {
+          spokenOffset = position
+          publish()
+        }
+      },
+      started(start = chunk.start) {
+        audibleChunk = chunk
+        offset = start
+        spokenOffset = chunk.streamed ? null : undefined
+        publish()
+      },
+      text: chunk.text,
+      voice,
+    }
+  }
+}
+
+interface StreamOutcome {
+  complete: boolean
+  resume: number
+  readonly store?: ((clip: StreamClip) => void) | undefined
+}
+
+const sentences = new Intl.Segmenter(undefined, {granularity: 'sentence'})
+const resumeOffset = (reading: Reading, segment: number) =>
+  reading.expressions?.[segment]?.start ??
+  Array.from(sentences.segment(reading.text))[segment]?.index
+
+const finishStream = (
+  outcome: StreamOutcome,
+  reading: Reading,
+  {complete, resumeSegment}: {readonly complete: boolean; readonly resumeSegment?: number},
+) => {
+  outcome.complete = complete
+  if (resumeSegment !== undefined) {
+    outcome.resume = resumeOffset(reading, resumeSegment) ?? outcome.resume
+  }
+}
+
+const streamSpeech =
+  (
+    audio: NonNullable<VoiceMessage['audio']>,
+    reading: Reading,
+    reserved: Map<Reading, number>,
+    outcome: StreamOutcome,
+  ) =>
+  async (
+    signal: AbortSignal,
+    receive: (
+      fragment: VoiceAudio,
+      offset: number,
+      positionAt: (seconds: number) => number | null,
+    ) => void,
+  ) => {
+    const reader = audio.getReader()
+    const cancel = () => {
+      reader.cancel().catch(() => undefined)
+    }
+    signal.addEventListener('abort', cancel, {once: true})
+    let nextSegment = 0
+    let frames: ReplyAudioChunk[] | undefined = outcome.store === undefined ? undefined : []
+    let bytes = 0
+    try {
+      // oxlint-disable no-await-in-loop -- Play each PCM frame as it becomes available.
+      while (!signal.aborted) {
+        const result = await reader.read()
+        if (result.done || signal.aborted) {
+          break
+        }
+        if ('complete' in result.value) {
+          finishStream(outcome, reading, result.value)
+          break
+        }
+        if (frames !== undefined) {
+          bytes += result.value.samples.byteLength
+          if (bytes <= STREAM_REPLAY_LIMIT_BYTES) {
+            frames.push(result.value)
+          } else {
+            frames = undefined
+          }
+        }
+        const {positionAt, segment, sampleRate, samples} = result.value
+        const offset = reading.expressions?.[segment]?.start ?? 0
+        if (segment === nextSegment) {
+          outcome.resume = Math.max(outcome.resume, resumeOffset(reading, segment) ?? 0)
+        }
+        nextSegment = segment + 1
+        receive({sampleRate, samples}, offset, (seconds) => positionAt?.(seconds, reading) ?? null)
+      }
+    } finally {
+      signal.removeEventListener('abort', cancel)
+      reader.releaseLock()
+      if (!outcome.complete || nextSegment === 0) {
+        reserved.set(reading, outcome.resume)
+      }
+      if (!signal.aborted && outcome.complete && frames !== undefined && frames.length > 0) {
+        outcome.store?.({bytes, frames})
+      }
+    }
+  }
+
+const nextStreamedChunk = (
+  [reading]: Reading[],
+  reserved: Map<Reading, number>,
+  replay: ReturnType<typeof createStreamReplay>,
+  track: (chunk: SpeechChunk) => ReturnType<ReturnType<typeof trackChunkPlayback>>,
+) => {
+  if (reading === undefined) {
+    return null
+  }
+  const source = replay.open(reading, reading.offset === 0 && !reserved.has(reading))
+  if (source === undefined) {
+    return null
+  }
+  reserved.set(reading, Number.POSITIVE_INFINITY)
+  const outcome: StreamOutcome = {
+    complete: false,
+    resume: 0,
+    store: source.live ? (clip) => replay.store(reading, clip) : undefined,
+  }
+  const playback = track({end: 0, reading, start: 0, streamed: true, text: ''})
+  return {
+    ...playback,
+    completed() {
+      reading.offset = Math.max(
+        reading.offset,
+        outcome.complete ? reading.text.length : outcome.resume,
+      )
+      playback.completed()
     },
-    text: chunk.text,
-    voice,
-  })
+    stream: streamSpeech(source.audio, reading, reserved, outcome),
+  }
+}
+
+const playNextText = (
+  pending: Reading[],
+  reserved: Map<Reading, number>,
+  options: {readonly voice: PoffoVoice; readonly segmentation: SpeechSegmentation},
+  play: (chunk: SpeechChunk) => ReturnType<ReturnType<typeof trackChunkPlayback>>,
+) => {
+  const chunk = nextChunk(pending, reserved, options.voice, options.segmentation)
+  return chunk === null ? null : play(chunk)
 }
 
 /** Pipelines selected-chat prose independently of ordered playback. */
@@ -159,19 +320,14 @@ export const createReadout = (options: ReadoutOptions) => {
   let current: {message: VoiceMessage; voice: PoffoVoice} | null = null
   let pending: Reading[] = []
   let active: AbortController | null = null
+  const replay = createStreamReplay(options.openStoredAudio)
   const changes = new EventTarget()
-  const segmentation = {
-    sentenceBySentence: options.sentenceBySentence,
-    shortSegmentMerge: options.shortSegmentMerge,
-  }
+  const {maximumSegmentCharacters, sentenceBySentence, shortSegmentMerge} = options
+  const segmentation = {maximumSegmentCharacters, sentenceBySentence, shortSegmentMerge}
   let disposed = false
   const playback = createPlaybackControl({
     ...options,
-    onError: (cause) => {
-      if (!disposed) {
-        options.onError(cause)
-      }
-    },
+    onError: (cause) => (disposed ? undefined : options.onError(cause)),
   })
   const stop = () => {
     active?.abort()
@@ -202,8 +358,11 @@ export const createReadout = (options: ReadoutOptions) => {
           if (selection === null) {
             return null
           }
-          const chunk = nextChunk(pending, reserved, selection.voice, segmentation)
-          return chunk === null ? null : track(chunk, selection.voice)
+          const play = (chunk: SpeechChunk) => track(chunk, selection.voice)
+          return (
+            nextStreamedChunk(pending, reserved, replay, play) ??
+            playNextText(pending, reserved, {segmentation, voice: selection.voice}, play)
+          )
         },
         onError: options.onError,
         onStatus: (status) => {
@@ -235,11 +394,16 @@ export const createReadout = (options: ReadoutOptions) => {
     const entries = history.get(key) ?? []
     const previous = entries.at(-1)
     const reading =
-      entries.find((item) => item.text === message.text) ??
-      (previous && message.text.startsWith(previous.text) ? previous : {...message, offset: 0})
+      entries.find(
+        (item) =>
+          item.text === message.text ||
+          (message.audio !== undefined && item.audio === message.audio),
+      ) ?? (previous && message.text.startsWith(previous.text) ? previous : {...message, offset: 0})
     reading.text = message.text
     reading.complete = message.complete
     reading.expressions = message.expressions
+    reading.voiceClipId = message.voiceClipId
+    reading.audio = mode === 'replay' ? undefined : message.audio
     reading.offset = mode === 'replay' ? 0 : reading.offset
     if (!entries.includes(reading)) {
       entries.push(reading)
@@ -260,11 +424,13 @@ export const createReadout = (options: ReadoutOptions) => {
     drain().catch(options.onError)
   }
   return {
+    clearReplay: replay.clear,
     dispose: () => {
       disposed = true
       current = null
       pending = []
       stop()
+      replay.clear()
       options.port.dispose()
     },
     retry: () => {

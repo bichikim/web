@@ -1,13 +1,18 @@
 /** @vitest-environment node */
-import {afterEach, expect, test, vi} from 'vitest'
+import {expect, test, vi} from 'vitest'
 import type {UserLimit} from '../../../companion/usage-settings'
 import {handleCompanionRequest} from '../handle-companion-request'
+import type {SettleCompanionUsage} from '../types'
+import type {FishVoiceModel} from '../../../companion/voice-settings'
+import {createFishVoiceStream} from '../fish-voice-stream'
+
+vi.mock('../fish-voice-stream', () => ({createFishVoiceStream: vi.fn()}))
 
 const origin = 'https://poffo.example'
 const usagePath = '/api/v1/admin/usage'
 const customer = 'member@example.test'
 
-const setup = (role = 'admin') => {
+const setup = (role = 'admin', fishModel?: FishVoiceModel) => {
   let override: UserLimit | null = null
   let defaultLimit = 100
   const quotaStore = {
@@ -17,7 +22,7 @@ const setup = (role = 'admin') => {
       total: 22,
     })),
     read: vi.fn(async () => ({defaultLimit, override, used: 3})),
-    reserve: vi.fn(async () => false),
+    reserve: vi.fn(async (): Promise<SettleCompanionUsage | null> => null),
     saveDefault: vi.fn(async (value: number) => {
       defaultLimit = value
     }),
@@ -44,9 +49,27 @@ const setup = (role = 'admin') => {
       expect(searchParams.get('filterValue')).toBe(customer)
       return Response.json({users: [{email: customer, emailVerified: true, id: 'customer-id'}]})
     }
+    if (pathname === '/v1/responses') {
+      const answer = {
+        model: 'gpt-6-luna',
+        output: [{content: [{text: '안녕!', type: 'output_text'}], type: 'message'}],
+        status: 'completed',
+        usage: {
+          input_tokens: 2000,
+          input_tokens_details: {cache_write_tokens: 200, cached_tokens: 1000},
+          output_tokens: 200,
+        },
+      }
+      return new Response(
+        `data: ${JSON.stringify({response: answer, type: 'response.completed'})}\n\n`,
+        {headers: {'Content-Type': 'text/event-stream'}},
+      )
+    }
+    if (pathname === '/v1/tts') {
+      return new Response(Uint8Array.of(0, 1))
+    }
     throw new Error('Unexpected upstream request')
   })
-  vi.stubGlobal('fetch', upstream)
   const request = (path: string, body?: unknown) =>
     handleCompanionRequest(
       new Request(origin + path, {
@@ -56,33 +79,48 @@ const setup = (role = 'admin') => {
       }),
       {
         clientAddress: '127.0.0.1',
-        env: {COMPANION_OPENAI_KEY: 'test-key', NEON_AUTH_BASE_URL: 'https://auth.example.test'},
+        env: {
+          COMPANION_FISH_KEY: fishModel === undefined ? undefined : 'fish-key',
+          COMPANION_FISH_REFERENCE: fishModel === undefined ? undefined : 'YWJj',
+          COMPANION_OPENAI_KEY: 'test-key',
+          NEON_AUTH_BASE_URL: 'https://auth.example.test',
+        },
+        fetch: upstream,
         quotaStore,
         rateLimit: async () => true,
+        ...(fishModel === undefined
+          ? {}
+          : {
+              voiceQueue: {
+                acquire: async () => ({model: fishModel, release: async () => {}}),
+                read: vi.fn(),
+                save: vi.fn(),
+              },
+            }),
       },
     )
   return {quotaStore, request, upstream}
 }
 
-afterEach(() => vi.unstubAllGlobals())
-
 test('should save the default and resolve account overrides through verified Neon users', async () => {
   const {request, quotaStore} = setup()
-  const defaults = await request(usagePath, {action: 'default', limit: 25})
-  expect(await defaults.json()).toEqual({account: null, defaultLimit: 25})
+  const defaults = await request(usagePath, {action: 'default', limit: 5000})
+  expect(await defaults.json()).toEqual({account: null, defaultLimit: 5000})
 
   const updated = await request(usagePath, {
     action: 'user',
     email: ' MEMBER@example.test ',
-    limit: 0,
+    limit: 7500,
   })
-  expect(quotaStore.saveUser).toHaveBeenCalledWith('customer-id', 0, expect.any(AbortSignal))
+  expect(quotaStore.saveUser).toHaveBeenCalledWith('customer-id', 7500, expect.any(AbortSignal))
   expect(await updated.json()).toEqual({
-    account: {email: customer, override: 0, used: 3},
-    defaultLimit: 25,
+    account: {email: customer, override: 7500, used: 3},
+    defaultLimit: 5000,
   })
+  const disabled = await request(usagePath, {action: 'user', email: customer, limit: 0})
+  expect(await disabled.json()).toMatchObject({account: {override: 0}})
   const restored = await request(usagePath, {action: 'user', email: customer, limit: null})
-  expect(await restored.json()).toMatchObject({account: {override: null}, defaultLimit: 25})
+  expect(await restored.json()).toMatchObject({account: {override: null}, defaultLimit: 5000})
 })
 
 test('should reject usage access without the Neon admin role', async () => {
@@ -115,9 +153,120 @@ test('should check the signed-in account quota before invoking any model', async
   const {request, quotaStore, upstream} = setup('user')
   const response = await request('/api/v1/chat', {messages: [{content: '안녕', role: 'user'}]})
   expect(response.status).toBe(429)
+  expect(await response.json()).toEqual({error: 'reply_in_progress'})
   expect(quotaStore.reserve).toHaveBeenCalledExactlyOnceWith(
     'signed-in-account',
     expect.any(AbortSignal),
   )
   expect(upstream).toHaveBeenCalledTimes(1)
+})
+
+test('should distinguish a depleted PO balance from another reply being in progress', async () => {
+  const {request, quotaStore, upstream} = setup('user')
+  quotaStore.read.mockResolvedValueOnce({defaultLimit: 5000, override: null, used: 5000})
+  const response = await request('/api/v1/chat', {
+    messages: [{content: '안녕', role: 'user'}],
+    stream: true,
+  })
+  expect(response.status).toBe(429)
+  expect(await response.json()).toEqual({error: 'po_exhausted'})
+  expect(upstream).toHaveBeenCalledTimes(1)
+})
+
+test.each([
+  {override: null, remaining: 4999.53, used: 0.47},
+  {override: 7500, remaining: 7499.53, used: 0.47},
+  {override: 400, remaining: 0, used: 450},
+  {override: 'unlimited' as const, remaining: null, used: 0.47},
+])(
+  'should report the signed-in account’s remaining PO ($override)',
+  async ({override, remaining, used}) => {
+    const {request, quotaStore} = setup('user')
+    quotaStore.read.mockResolvedValueOnce({defaultLimit: 5000, override, used})
+
+    const profile = await request('/api/v1/account')
+    expect(await profile.json()).toMatchObject({authenticated: true, po: {remaining}})
+    expect(quotaStore.read).toHaveBeenCalledExactlyOnceWith(
+      'signed-in-account',
+      expect.any(AbortSignal),
+    )
+  },
+)
+
+test('should settle a streamed reply from the reported tokens exactly once', async () => {
+  const {request, quotaStore} = setup('user')
+  const settle = vi.fn(async (_spent: number) => {})
+  quotaStore.reserve.mockResolvedValueOnce(settle)
+
+  const reply = await request('/api/v1/chat', {
+    messages: [{content: '안녕', role: 'user'}],
+    stream: true,
+  })
+  expect(await reply.text()).toContain('안녕!')
+  expect(settle).toHaveBeenCalledExactlyOnceWith(2_150_000)
+})
+
+test('charges paid on-demand audio by UTF-8 bytes and leaves free audio uncharged', async () => {
+  const {request, quotaStore} = setup('user', 's3-pro')
+  const settle = vi.fn(async (_cost: number) => {})
+  quotaStore.reserve.mockResolvedValueOnce(settle)
+  const paid = await request('/api/v1/voice', {text: '안녕!'})
+  expect(await paid.arrayBuffer()).toHaveProperty('byteLength', 2)
+  expect(settle).toHaveBeenCalledExactlyOnceWith(1_050_000)
+
+  const free = setup('user', 's3-pro-free')
+  expect((await free.request('/api/v1/voice', {text: '안녕!'})).status).toBe(200)
+  expect(free.quotaStore.reserve).not.toHaveBeenCalled()
+})
+
+test('does not open paid synthesis when the current account has used its PO', async () => {
+  const {request, quotaStore, upstream} = setup('user', 's3-pro')
+  quotaStore.read.mockResolvedValueOnce({defaultLimit: 0, override: null, used: 0})
+  const response = await request('/api/v1/voice', {text: '안녕!'})
+  expect(response.status).toBe(429)
+  expect(await response.json()).toEqual({error: 'po_exhausted'})
+  expect(upstream).toHaveBeenCalledOnce()
+})
+
+test('combines paid chat narration and model usage in a single settlement', async () => {
+  const {request, quotaStore} = setup('user', 's3-pro')
+  const settle = vi.fn(async (_cost: number) => {})
+  quotaStore.reserve.mockResolvedValueOnce(settle)
+  vi.mocked(createFishVoiceStream).mockImplementationOnce(
+    (_config, _emotions, _signal, output) => ({
+      close: vi.fn(),
+      async finish() {
+        output.onTextSent?.('안녕! ')
+        return true
+      },
+      resumeSegment: () => undefined,
+      update: vi.fn(),
+    }),
+  )
+  const reply = await request('/api/v1/chat', {
+    messages: [{content: '안녕', role: 'user'}],
+    narrate: true,
+    stream: true,
+  })
+  expect(await reply.text()).toContain('안녕!')
+  expect(quotaStore.reserve).toHaveBeenCalledOnce()
+  expect(settle).toHaveBeenCalledExactlyOnceWith(3_350_000)
+})
+
+test('keeps the completed text when usage settlement returns a database error', async () => {
+  const {request, quotaStore} = setup('user')
+  const settle = vi.fn(async () => {
+    throw new Error('Database unavailable')
+  })
+  quotaStore.reserve.mockResolvedValueOnce(settle)
+  const response = await request('/api/v1/chat', {
+    messages: [{content: '안녕', role: 'user'}],
+    stream: true,
+  })
+  const frames = (await response.text())
+    .trim()
+    .split('\n')
+    .map((frame) => JSON.parse(frame))
+  expect(frames).toContainEqual({reply: expect.objectContaining({text: '안녕!'}), type: 'complete'})
+  expect(settle).toHaveBeenCalledOnce()
 })

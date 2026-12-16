@@ -29,7 +29,7 @@ export const SPoffoTouchOptions = (props: SPoffoTouchOptionsProps) => {
   return (
     <div class="grid gap-3">
       <div class="flex items-center justify-between gap-3">
-        <h3 class="m-0 font-medium text-stone-800">{'캐릭터 터치'}</h3>
+        <h3 class="m-0 font-medium text-ui-text">{'캐릭터 터치'}</h3>
         <SSwitch
           label={'캐릭터 터치 사용'}
           checked={value().enabled}
@@ -60,7 +60,7 @@ export const SPoffoTouchOptions = (props: SPoffoTouchOptionsProps) => {
         </div>
         <div class="grid grid-cols-3 gap-2 [&_.companion-ui-number]:w-full">
           <label class="grid min-w-0 gap-1.5">
-            <span class="flex justify-between gap-1 text-xs text-stone-600">
+            <span class="flex justify-between gap-1 text-xs text-ui-muted">
               {`${'클릭 강도'} `}
               <span>%</span>
             </span>
@@ -75,7 +75,7 @@ export const SPoffoTouchOptions = (props: SPoffoTouchOptionsProps) => {
             />
           </label>
           <label class="grid min-w-0 gap-1.5" title={'개별 파라미터의 드래그 감도'}>
-            <span class="flex justify-between gap-1 text-xs text-stone-600">
+            <span class="flex justify-between gap-1 text-xs text-ui-muted">
               {`${'드래그 감도'} `}
               <span>%</span>
             </span>
@@ -90,7 +90,7 @@ export const SPoffoTouchOptions = (props: SPoffoTouchOptionsProps) => {
             />
           </label>
           <label class="grid min-w-0 gap-1.5" title={'물리가 없는 파라미터의 복귀 시간'}>
-            <span class="flex justify-between gap-1 text-xs text-stone-600">
+            <span class="flex justify-between gap-1 text-xs text-ui-muted">
               {`${'복귀 시간'} `}
               <span>{'초'}</span>
             </span>

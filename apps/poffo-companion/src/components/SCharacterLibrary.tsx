@@ -24,7 +24,8 @@ export const SCharacterLibrary = (props: SCharacterLibraryProps) => {
               <button
                 type="button"
                 aria-pressed={character.id === library.selected().id}
-                class="companion-button min-w-0 flex-1 justify-start aria-pressed:bg-emerald-100"
+                class="companion-button min-w-0 flex-1 justify-start hover:bg-ui-hover
+                  aria-pressed:bg-ui-selected aria-pressed:text-ui-accent"
                 onClick={() => library.select(character.id)}
               >
                 <span class="truncate">{character.name}</span>
@@ -32,7 +33,7 @@ export const SCharacterLibrary = (props: SCharacterLibraryProps) => {
               <Show when={character.id !== 'ash'}>
                 <button
                   type="button"
-                  class="companion-button text-red-800"
+                  class="companion-button text-ui-danger"
                   aria-label={`${character.name} 삭제`}
                   onClick={() => library.remove(character.id)}
                 >
@@ -44,8 +45,8 @@ export const SCharacterLibrary = (props: SCharacterLibraryProps) => {
         </For>
       </div>
       <label
-        class="companion-button relative cursor-pointer border-dashed border-stone-400
-          focus-within:outline-2 focus-within:outline-emerald-500"
+        class="companion-button relative cursor-pointer border-dashed border-ui-border
+          hover:bg-ui-hover focus-within:outline-solid focus-within:outline-2 focus-within:outline-ui-focus"
       >
         <input
           type="file"
@@ -58,7 +59,7 @@ export const SCharacterLibrary = (props: SCharacterLibraryProps) => {
       </label>
       <Show when={library.error()}>
         {(error) => (
-          <p role="alert" class="m-0 text-sm text-red-800">
+          <p role="alert" class="m-0 text-sm text-ui-danger">
             {error()}
           </p>
         )}

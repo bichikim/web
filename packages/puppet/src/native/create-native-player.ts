@@ -10,7 +10,7 @@ export interface CreateNativePlayerOptions extends PlayerCreationOptions {
   readonly nativeBackend: NativePlayerBackend
 }
 
-/** Creates a desktop player on the supplied native surface, rejecting if it cannot be opened. */
+/** Creates a Puppet player on the supplied native surface, rejecting if it cannot be opened. */
 export const createNativePlayer = (options: CreateNativePlayerOptions): Promise<Player> =>
   createPlayerFromRenderer(options, () =>
     createRendererController(options, async (configuration) => {

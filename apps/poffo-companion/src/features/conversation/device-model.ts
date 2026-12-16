@@ -11,10 +11,9 @@ const HOST = 'https://huggingface.co/'
 const FILE = 'LFM2.5-1.2B-Instruct-QAD-Q4_0.gguf'
 const SIZE = 695_755_488
 const BASE_URL = `${HOST}${REPOSITORY}/resolve/${REVISION}/`
-const REASONING_TOKENS = 64
 const ANSWER_TOKENS = 384
 const NARRATED_ANSWER_TOKENS = 480
-const REASONING_CLOSING_TOKENS = 32
+const SUMMARY_TOKENS = 256
 const PERCENT_SCALE = 100
 const CHAT_TEMPLATE_OPTIONS = {
   add_generation_prompt: true,
@@ -54,11 +53,8 @@ export interface DeviceMessage {
 const generateAnswer = async (model: Wllama, messages: DeviceMessage[], narrated: boolean) => {
   let output = ''
   await model.createChatCompletion({
-    chat_template_kwargs: {enable_thinking: true},
-    max_tokens:
-      (narrated ? NARRATED_ANSWER_TOKENS : ANSWER_TOKENS) +
-      REASONING_TOKENS +
-      REASONING_CLOSING_TOKENS,
+    chat_template_kwargs: {enable_thinking: false},
+    max_tokens: narrated ? NARRATED_ANSWER_TOKENS : ANSWER_TOKENS,
     messages,
     onData: (chunk) => {
       output += chunk.choices[0]?.delta.content ?? ''
@@ -85,8 +81,9 @@ export const prepareModel = async (report: (percentage: number) => void) => {
       n_batch: 256,
       n_ctx: 2048,
       n_gpu_layers: 0,
-      reasoning: true,
-      reasoning_budget_tokens: REASONING_TOKENS,
+      n_parallel: 1,
+      reasoning: false,
+      warmup: false,
     })
   } catch (error) {
     await model.exit().catch(() => undefined)
@@ -100,23 +97,26 @@ export const prepareModel = async (report: (percentage: number) => void) => {
       }
       return tokenizer(prompt).input_ids.dims.at(-1) ?? 0
     },
-    async generate(messages: DeviceMessage[], narrated = false) {
-      const answer = await generateAnswer(model, messages, narrated)
-      return (
-        answer ||
-        generateAnswer(
-          model,
-          [
-            ...messages,
-            {
-              content:
-                'Complete your reasoning concisely and provide the final answer to the original request.',
-              role: 'user',
-            },
-          ],
-          narrated,
-        )
-      )
+    generate(messages: DeviceMessage[], narrated = false) {
+      return generateAnswer(model, messages, narrated)
+    },
+    async summarize(messages: DeviceMessage[], signal: AbortSignal) {
+      let output = ''
+      await model.createChatCompletion({
+        abortSignal: signal,
+        cache_prompt: false,
+        chat_template_kwargs: {enable_thinking: false},
+        max_tokens: SUMMARY_TOKENS,
+        messages,
+        onData: (chunk) => {
+          output += chunk.choices[0]?.delta.content ?? ''
+        },
+        response_format: {type: 'json_object'},
+        return_progress: true,
+        stream: true,
+        temperature: 0,
+      })
+      return output
     },
   }
 }

@@ -71,6 +71,16 @@ DB에 [요청 제한 마이그레이션](neon/migrations/001-companion-rate-limi
 
 [장기기억 상한 마이그레이션](neon/migrations/008-companion-memory-capacity.sql)을 배포 전에 적용한다. 계정별 활성 기억을 100개까지 저장한다. 한도에 도달하면 한 번의 대화 압축에서 중복과 종료를 각각 판단한 뒤, 중복은 병합하고 사용자가 더 이상 필요 없다고 확인한 항목은 보관 처리한다. 정리할 근거가 없으면 기존 기억을 유지하고 새 항목을 건너뛴다.
 
+이전 한도를 PO로 옮기려면 배포 전에 마이그레이션을 한 번 적용한다. 기존 한도 1회는 3 PO로 환산하고, 이후 채팅 요청은 확인된 API 사용량을 $1당 10,000 PO로 정산한다. [PO 마이그레이션](neon/migrations/011-companion-po.sql)
+
+별도 설정이 없는 계정의 기본 일일 한도는 5,000 PO다. 관리자 화면의 저장 범위를 넓히려면 배포 전에 다음 마이그레이션을 적용한다. [PO 한도 범위 마이그레이션](neon/migrations/012-companion-po-limit-range.sql)
+
+[PO 정산 마이그레이션](neon/migrations/013-companion-po-precision.sql)을 배포 전에 적용한다. 요청 한 건의 비용을 합산한 뒤 0.01 PO 미만의 나머지를 버려 한도에서 차감하고, 원래 비용은 별도로 합산한다.
+
+[인증 코드 발송 마이그레이션](neon/migrations/014-companion-code-deliveries.sql)을 배포 전에 적용한다. 발송 중인 요청과 성공한 발송을 구분해 이메일 재요청을 처리한다.
+
+[목소리 목록 마이그레이션](neon/migrations/016-companion-voice-catalog.sql) 이후 [한국어 목소리 등록 마이그레이션](neon/migrations/019-companion-starter-voices.sql)을 적용하면 **설정 → 음성 → 목소리**에 Fish Audio의 하윤·혜진·도현이 표시된다. 기존 `COMPANION_FISH_REFERENCE` 음성은 **루미**로 표시되며, 관리자가 기본 목소리를 지정하기 전까지 사용한다. 이 네 목소리의 미리듣기는 앱에 포함된 샘플을 재생한다. 관리자는 **관리자 → 음성 모델**에서 목소리를 추가하거나 선택 가능 여부를 바꿀 수 있다.
+
 | 환경 변수                                                | 용도                                                |
 | -------------------------------------------------------- | --------------------------------------------------- |
 | `NEON_AUTH_BASE_URL`                                     | Companion 전용 Neon Auth URL                        |

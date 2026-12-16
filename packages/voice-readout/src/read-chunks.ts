@@ -6,7 +6,16 @@ import type {VoiceReadoutPort, VoiceStatus} from './readout'
 interface SpeechChunk {
   readonly completed: () => void
   /** Invoked when this chunk's first audio starts, never when it is merely generated or queued. */
-  readonly started?: () => void
+  readonly started?: (offset?: number) => void
+  readonly positioned?: (offset: number | null) => void
+  readonly stream?: (
+    signal: AbortSignal,
+    receive: (
+      audio: VoiceAudio,
+      offset: number,
+      positionAt: (seconds: number) => number | null,
+    ) => void,
+  ) => Promise<void>
   readonly text: string
   readonly voice: PoffoVoice
 }
@@ -72,25 +81,49 @@ export const readChunks = async (options: ReadChunksOptions) => {
   }
   const prepare = async (chunk: SpeechChunk) => {
     const playback: Promise<PlaybackResult>[] = []
-    let started = false
-    const announce = () => {
-      if (!signal.aborted && !started) {
-        started = true
-        chunk.started?.()
-      }
-    }
-    const receive = (audio: VoiceAudio) => {
+    let lastOffset: number | undefined
+    let scheduled = false
+    const receive = (
+      audio: VoiceAudio,
+      offset?: number,
+      positionAt?: (seconds: number) => number | null,
+    ) => {
       signal.throwIfAborted()
-      playback.push(schedule(chunk.voice, audio, announce))
+      const announce = !scheduled || lastOffset !== offset
+      lastOffset = offset
+      scheduled = true
+      const clip =
+        positionAt === undefined
+          ? audio
+          : {
+              ...audio,
+              onPosition: (seconds: number | null) =>
+                chunk.positioned?.(seconds === null ? null : positionAt(seconds)),
+            }
+      playback.push(
+        schedule(chunk.voice, clip, () => {
+          if (announce && !signal.aborted) {
+            chunk.started?.(offset)
+          }
+        }),
+      )
     }
     setPreparation('generating')
-    const audio = await options.port.prepare(chunk.text, chunk.voice, signal, {
-      audio: receive,
-      status: setPreparation,
-    })
-    signal.throwIfAborted()
+    if (chunk.stream === undefined) {
+      const audio = await options.port.prepare(chunk.text, chunk.voice, signal, {
+        audio: receive,
+        status: setPreparation,
+      })
+      signal.throwIfAborted()
+      if (playback.length === 0) {
+        receive(audio)
+      }
+    } else {
+      await chunk.stream(signal, receive)
+    }
     if (playback.length === 0) {
-      receive(audio)
+      setPreparation('idle')
+      return
     }
     queue.push(
       Promise.all(playback).then((results) => {

@@ -88,17 +88,23 @@ it('should stop on a settings change without reporting a failure', async () => {
 })
 
 it('should preserve a replacement preview while the stopped request settles', async () => {
+  const delayed = Promise.withResolvers<VoiceAudio>()
+  generate.mockImplementationOnce((_, __, ___, observer) => {
+    observer.audio?.(audio)
+    return delayed.promise
+  })
   const hook = renderHook(() => useVoicePreview(() => DEFAULT_POFFO_VOICE))
   const first = hook.result.play()
   await Promise.resolve()
-  const stopping = hook.result.play()
+  await hook.result.play()
   const replacement = hook.result.play()
-  await stopping
+  const runtime = AudioRuntime.instances[0]
+  await vi.waitFor(() => expect(runtime.sources[1]?.start).toHaveBeenCalledOnce(), {interval: 1})
+  delayed.resolve(audio)
   await first
   expect(hook.result.status()).toBe('playing')
   expect(hook.result.error()).toBeNull()
   expect(report).not.toHaveBeenCalled()
-  const runtime = AudioRuntime.instances[0]
   expect(runtime.sources[1].stop).not.toHaveBeenCalled()
   runtime.sources[1].onended!()
   await replacement

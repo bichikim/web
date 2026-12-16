@@ -7,12 +7,14 @@ import {
   type CompanionModel,
 } from '../companion/model-settings'
 import type {CloudCompactionPolicy} from '../companion/compaction-policy'
+import type {VoiceSettings} from '../companion/voice-settings'
 
 const MODEL_PATH = '/api/v1/admin/model'
 const STATUS = {forbidden: 403, limited: 429, ok: 200, unauthorized: 401} as const
 const MILLISECONDS_PER_SECOND = 1000
 const SECONDS_PER_MINUTE = 60
-const recentCode = z.object({reason: z.literal('recent_code')})
+const codeDelivery = z.object({reason: z.enum(['recent_code', 'delivery_pending'])})
+const unmeteredModel = z.object({error: z.literal('unmetered_model')})
 
 interface ReadyScreen {
   readonly kind: 'ready'
@@ -113,11 +115,15 @@ export const useAdminModel = () => {
     run(async () => {
       const response = await post('/api/v1/auth/code', {email: email.trim()})
       if (response.status === STATUS.limited) {
-        const recent = recentCode.safeParse(await response.json().catch(() => undefined)).success
+        const reason = codeDelivery.safeParse(await response.json().catch(() => undefined)).data
+          ?.reason
         const wait = retryAfterLabel(response.headers.get('Retry-After'))
-        const message = recent
-          ? '받은 인증 코드를 입력해 주세요.'
-          : '발송 한도에 도달했습니다. 이미 받은 코드가 있으면 사용할 수 있습니다.'
+        const message =
+          reason === 'recent_code'
+            ? '받은 인증 코드를 입력해 주세요.'
+            : reason === 'delivery_pending'
+              ? '인증 코드를 보내는 중이에요. 이메일을 확인해 주세요.'
+              : '발송 한도에 도달했습니다. 이미 받은 코드가 있으면 사용할 수 있습니다.'
         const retry = wait === undefined ? '' : ` ${wait} 후에 다시 요청할 수 있습니다.`
         return {notice: message + retry}
       }
@@ -148,11 +154,26 @@ export const useAdminModel = () => {
     const saved = await run(async () => {
       const response = await post(MODEL_PATH, update)
       if (response.status !== STATUS.unauthorized && response.status !== STATUS.forbidden) {
+        if (
+          !response.ok &&
+          unmeteredModel.safeParse(
+            await response
+              .clone()
+              .json()
+              .catch(() => undefined),
+          ).success
+        ) {
+          throw new RequestError(
+            'PO를 계산할 수 없는 모델이 있어요. OpenAI 직접 연결은 gpt-6-luna를 선택해 주세요.',
+          )
+        }
         confirm(
           response,
-          'compaction' in update
-            ? '압축 기준을 적용하지 못했습니다.'
-            : '모델을 적용하지 못했습니다. 제공자와 모델 ID를 확인해 주세요.',
+          'voice' in update
+            ? '음성 설정을 적용하지 못했습니다.'
+            : 'compaction' in update
+              ? '압축 기준을 적용하지 못했습니다.'
+              : '모델을 적용하지 못했습니다. 제공자와 모델 ID를 확인해 주세요.',
         )
       }
       setScreen(await readScreen(response))
@@ -164,6 +185,18 @@ export const useAdminModel = () => {
   const save = (priority: ReadonlyArray<CompanionModel> | null) =>
     saveSettings({priority: priority === null ? null : [...priority]})
   const saveCompaction = (compaction: CloudCompactionPolicy | null) => saveSettings({compaction})
+  const saveVoice = (voice: VoiceSettings) => saveSettings({voice})
 
-  return {busy, feedback, refresh, requestCode, save, saveCompaction, screen, signIn, signOut}
+  return {
+    busy,
+    feedback,
+    refresh,
+    requestCode,
+    save,
+    saveCompaction,
+    saveVoice,
+    screen,
+    signIn,
+    signOut,
+  }
 }

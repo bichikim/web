@@ -1,6 +1,7 @@
 // oxlint-disable eslint-js/camelcase -- Transformers.js configuration uses upstream model field names.
 import {AutoConfig, AutoModel, AutoTokenizer, env} from '@huggingface/transformers'
 import type {SemanticReply, SemanticRequest} from './protocol'
+import {createCompactModelFetch} from './compact-model-fetch'
 
 const MODEL = 'embeddinggemma-2'
 const CACHE_LIMIT = 1024
@@ -12,13 +13,34 @@ const load = async (request: SemanticRequest) => {
   env.allowLocalModels = true
   const localPrefix = '/semantic-models/'
   const fetchAsset = globalThis.fetch
+  const compact = request.compactAssets
+  const compactRuntime =
+    compact === undefined
+      ? undefined
+      : {
+          mjs: new URL('/semantic-runtime/ort-wasm-simd-threaded.mjs', globalThis.location.href)
+            .href,
+          wasm: new URL('/semantic-runtime/ort-wasm-simd-threaded.wasm', globalThis.location.href)
+            .href,
+        }
+  const readCompact =
+    compact === undefined
+      ? undefined
+      : createCompactModelFetch(request.modelPath, compact, fetchAsset)
   env.localModelPath = localPrefix
   env.fetch = (input, init) => {
     const path = typeof input === 'string' ? input : input.href
+    if (path === compactRuntime?.mjs || path === compactRuntime?.wasm) {
+      return fetchAsset(path, init)
+    }
     if (!path.startsWith(localPrefix)) {
       throw new Error('Embedding assets must be bundled locally')
     }
-    return fetchAsset(`${request.modelPath}${path.slice(localPrefix.length)}`, {
+    const file = path.slice(localPrefix.length)
+    if (readCompact !== undefined) {
+      return readCompact(file, init)
+    }
+    return fetchAsset(`${request.modelPath}${file}`, {
       ...init,
       cache: 'no-store',
     })
@@ -28,9 +50,15 @@ const load = async (request: SemanticRequest) => {
   if (wasm === undefined) {
     throw new Error('Local ONNX runtime is unavailable')
   }
-  wasm.wasmPaths = request.runtimePath
+  if (compactRuntime !== undefined) {
+    // The plain CPU runtime contains the Q4 embedding lookup used by EmbeddingGemma.
+    wasm.wasmPaths = compactRuntime
+  } else if (request.runtimePath !== undefined) {
+    wasm.wasmPaths = request.runtimePath
+  }
   wasm.numThreads = 1
   const device =
+    compactRuntime === undefined &&
     typeof navigator !== 'undefined' &&
     'gpu' in navigator &&
     (await navigator.gpu.requestAdapter()) !== null
@@ -42,7 +70,7 @@ const load = async (request: SemanticRequest) => {
   const model = await AutoModel.from_pretrained(MODEL, {
     config,
     device,
-    dtype: device === 'webgpu' ? 'q4' : 'fp32',
+    dtype: device === 'webgpu' || compact !== undefined ? 'q4' : 'fp32',
     local_files_only: true,
   })
   return {model, tokenizer}

@@ -15,12 +15,12 @@ export const SSwitch = (props: SSwitchProps) => (
     onClick={() => props.onChange?.(!props.checked)}
     class="relative box-border h-6 w-11 shrink-0 cursor-pointer rounded-full border-0 p-0
     disabled:cursor-default disabled:opacity-40 focus-visible:outline-solid focus-visible:outline-2
-    focus-visible:outline-offset-2 focus-visible:outline-blue-700"
-    classList={{'bg-blue-700': props.checked, 'bg-stone-500': !props.checked}}
+    focus-visible:outline-offset-2 focus-visible:outline-ui-focus"
+    classList={{'bg-ui-border': !props.checked, 'bg-ui-primary': props.checked}}
   >
     <span
       aria-hidden="true"
-      class="absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow-sm"
+      class="absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-ui-field shadow-sm"
       classList={{'translate-x-5': props.checked}}
     />
   </button>

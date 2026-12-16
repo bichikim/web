@@ -2,7 +2,10 @@ import type {FacePosition} from './types'
 import {createCameraWorker} from './create-camera-worker'
 
 interface CreateCameraSessionOptions {
+  /** Keeps face coordinates across the camera frame, including the outer edges. */
+  readonly fullPositionRange?: boolean
   readonly pose?: boolean
+  readonly wideFaceDetection?: boolean
   readonly video: HTMLVideoElement
   readonly onPoint: (point: FacePosition) => void
   readonly onError: (cause: unknown) => void
@@ -132,7 +135,12 @@ export const createCameraSession = (options: CreateCameraSessionOptions): Camera
       callback = options.video.requestVideoFrameCallback?.(frame) ?? 0
     }
   }
-  worker.postMessage({pose: options.pose ?? false, type: 'start'})
+  worker.postMessage({
+    ...(options.fullPositionRange === true ? {fullPositionRange: true} : {}),
+    pose: options.pose ?? false,
+    type: 'start',
+    ...(options.wideFaceDetection === true && !options.pose ? {wideFaceDetection: true} : {}),
+  })
   start().catch(fail)
   return {stop, update}
 }

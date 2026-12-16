@@ -2,8 +2,10 @@ import {Container, MaskFilter, MeshSimple, type Renderer, RenderTexture, Sprite}
 import type {PuppetDocument} from '../document'
 import type {PartMaskRenderPlan, PartRenderPlan} from '../internal/render-plan'
 import type {RuntimePart, RuntimePartMask} from './types'
+import {resizeMaskTexture} from './mask-texture-pool'
 
 const MASK_TEXTURE_BLOCK_SIZE = 64
+const MASK_CAPACITY_SHRINK_RATIO = 2
 
 interface CreateRuntimePartMaskOptions {
   /** Matches the owning renderer. Omitted, preserve multisampling. */
@@ -29,6 +31,7 @@ export const createRuntimePartMask = (options: CreateRuntimePartMaskOptions): Ru
       uvs: new Float32Array(sourcePart.mesh.uvs),
       vertices: new Float32Array(sourceRuntimePart.vertices),
     })
+    mesh.onRender = null
     mesh.renderable = sourcePart.mesh.indices.length > 0
     const mask =
       sourcePlan.mask === undefined
@@ -138,6 +141,14 @@ interface RenderRuntimeMaskOptions {
 
 const transparentMasks = new WeakMap<Renderer, WeakSet<RuntimePartMask>>()
 
+const alignMaskSize = (pixels: number) =>
+  Math.ceil(Math.max(1, pixels) / MASK_TEXTURE_BLOCK_SIZE) * MASK_TEXTURE_BLOCK_SIZE
+
+const retainMaskSize = (current: number, required: number, sameResolution: boolean) =>
+  sameResolution || current < required * MASK_CAPACITY_SHRINK_RATIO
+    ? Math.max(current, required)
+    : required
+
 /** Whether its source geometry guarantees a transparent mask, independent of receiver inversion. */
 export const isRuntimeMaskEmpty = (mask: RuntimePartMask): boolean =>
   mask.meshes.every(
@@ -153,10 +164,11 @@ const renderEmptyMask = (mask: RuntimePartMask, renderer: Renderer) => {
     transparentMasks.set(renderer, initialized)
   }
   const changed =
-    mask.texture.width !== 1 || mask.texture.height !== 1 || mask.texture.source.resolution !== 1
+    mask.texture.source.pixelWidth !== 1 ||
+    mask.texture.source.pixelHeight !== 1 ||
+    mask.texture.source.resolution !== 1
   if (changed) {
-    mask.texture.resize(1, 1, 1)
-    mask.texture.update()
+    resizeMaskTexture(renderer, mask.texture, [1, 1], 1)
   }
   mask.sprite.position.set(0, 0)
   if (changed || !initialized.has(mask)) {
@@ -193,23 +205,20 @@ export const renderMaskTexture = (options: RenderRuntimeMaskOptions) => {
     bounds.bottom,
     viewport === undefined ? Infinity : viewport.y + viewport.height,
   )
-  const capacity = (size: number) =>
-    (Math.ceil(Math.max(1, size * resolution) / MASK_TEXTURE_BLOCK_SIZE) *
-      MASK_TEXTURE_BLOCK_SIZE) /
-    resolution
-  const sameResolution = mask.texture.source.resolution === resolution
-  // Moving bounds retain their active capacity; zoom changes and inactive groups release it.
-  const width = Math.max(sameResolution ? mask.texture.width : 0, capacity(right - left))
-  const height = Math.max(sameResolution ? mask.texture.height : 0, capacity(bottom - top))
-  if (
-    mask.texture.width !== width ||
-    mask.texture.height !== height ||
-    mask.texture.source.resolution !== resolution
-  ) {
-    mask.texture.resize(width, height, resolution)
-    // PixiJS emits no resize when only resolution changes and physical capacity stays equal.
-    // Refresh the logical frame and UVs as well, or the mask uses its previous zoom's extent.
-    mask.texture.update()
+  const {source} = mask.texture
+  const sameResolution = source.resolution === resolution
+  const width = retainMaskSize(
+    source.pixelWidth,
+    alignMaskSize((right - left) * resolution),
+    sameResolution,
+  )
+  const height = retainMaskSize(
+    source.pixelHeight,
+    alignMaskSize((bottom - top) * resolution),
+    sameResolution,
+  )
+  if (source.pixelWidth !== width || source.pixelHeight !== height || !sameResolution) {
+    resizeMaskTexture(renderer, mask.texture, [width, height], resolution)
   }
   mask.sprite.position.set(left, top)
   mask.container.position.set(-left, -top)

@@ -51,7 +51,7 @@ export const SPoffoJoint = (props: SPoffoJointProps) => {
       class="grid min-w-0 grid-cols-[1rem_minmax(0,1fr)_4.5rem_auto] items-center gap-1.5
       [&_.companion-ui-number]:w-full"
     >
-      <span class="text-center text-xs text-stone-600" title={positionTitle()}>
+      <span class="text-center text-xs text-ui-muted" title={positionTitle()}>
         {props.position + 1}
       </span>
       <SPoffoTouchParameterPicker

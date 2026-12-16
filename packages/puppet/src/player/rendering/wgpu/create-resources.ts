@@ -43,7 +43,7 @@ export const createGpuResources = async (
   const samples = 4
   const metadata = describeMeshes(document, sources)
   const client = createGpuClient(options.alphaCapture, direct ? 'direct' : 'bitmap')
-  const load = limitAsync(loadTextureImage, concurrency)
+  const load = limitAsync((source: string | Blob) => loadTextureImage(source), concurrency)
   const prepareTextures = async () => {
     const decoded = await Promise.all(
       sources.map((source) => load(preparedTexture(document, source) ?? source)),

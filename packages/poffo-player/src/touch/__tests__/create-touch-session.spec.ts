@@ -57,6 +57,7 @@ test('should solve different joint subsets when grabbing the root, middle or end
     expect(player.createParameterDrag).toHaveBeenLastCalledWith({
       mobility,
       parameterIds: ids,
+      partId: part,
       point: {x: 0, y: 0},
       preserveAngle: false,
     })

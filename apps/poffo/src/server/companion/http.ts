@@ -1,5 +1,6 @@
 export const HTTP = {
   BAD_REQUEST: 400,
+  CONFLICT: 409,
   FORBIDDEN: 403,
   NO_CONTENT: 204,
   NOT_FOUND: 404,

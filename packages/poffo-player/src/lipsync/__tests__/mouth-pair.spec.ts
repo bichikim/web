@@ -60,6 +60,31 @@ it('should preserve a partial round form while relaxing quiet speech toward neut
   expect(values.ParamMouthForm).toBeLessThan(0)
 })
 
+it('should soften a wide vowel without changing its opening or the other vowel poses', () => {
+  const pair = {form, opening}
+  const settings = {shapes: {i: {formScale: 0.5}}}
+  expect(mouthPairValues(pair, 'i', 1, settings)).toEqual({
+    ParamMouthForm: 0.45,
+    ParamMouthOpenY: 0.55,
+  })
+  expect(mouthPairValues(pair, 'o', 1, settings)).toEqual(mouthPairValues(pair, 'o', 1, {}))
+  expect(mouthPairValues(pair, 'i', 1, {})).toEqual({
+    ParamMouthForm: 0.9,
+    ParamMouthOpenY: 0.55,
+  })
+})
+
+it('should narrow the opening for an aligned vowel even when the acoustic opening uses another vowel', () => {
+  const pair = {form, opening}
+  const settings = {shapes: {i: {formScale: 0.65, openingScale: 0.5}}}
+  const wide = mouthPairValues(pair, 'i', 1, settings)
+  expect(wide.ParamMouthForm).toBeCloseTo(0.585)
+  expect(wide.ParamMouthOpenY).toBeCloseTo(0.275)
+  const aligned = mouthPairValues(pair, 'i', 1, {...settings, openingWeights: {e: 1}})
+  expect(aligned.ParamMouthOpenY).toBeCloseTo(0.325)
+  expect(mouthPairValues(pair, 'a', 1, settings)).toEqual(mouthPairValues(pair, 'a', 1, {}))
+})
+
 it('should relax a nearly closed wide mouth continuously instead of holding the maximum smile', () => {
   const quiet = mouthPairValues({form, opening}, 'i', 0.1, {})
   expect(quiet.ParamMouthOpenY).toBeCloseTo(0.055)

@@ -1,9 +1,11 @@
-import type {MotionPlayback, Player} from '@winter-love/puppet/player'
+import type {MotionPlayback, MotionPlaybackOptions, Player} from '@winter-love/puppet/player'
 import type {SemanticAction} from '@winter-love/wallpaper/settings/semantics'
 
 export interface CharacterAction {
   readonly action: SemanticAction
   readonly label: string
+  /** Authored playback settings for an action layered over a base motion. */
+  readonly motionOptions?: MotionPlaybackOptions
   /** Channels affected by this behavior, used for ownership and motion-history release; omitted when unknown. */
   readonly parameterIds?: readonly string[]
 }
@@ -17,8 +19,8 @@ export interface SemanticPlayer {
   readonly resetMotionHistory: Player['resetMotionHistory']
   readonly startMotion: (
     id: string,
-    options: {readonly loop: boolean},
-  ) => Pick<MotionPlayback, 'stop'> | undefined
+    options: MotionPlaybackOptions,
+  ) => (Pick<MotionPlayback, 'stop'> & Partial<Pick<MotionPlayback, 'fadeOut'>>) | undefined
 }
 
 export interface ContextAction {

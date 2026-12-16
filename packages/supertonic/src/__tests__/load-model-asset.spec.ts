@@ -56,9 +56,12 @@ it('should reject unknown assets without fetching remote URLs', async () => {
 })
 
 it('should fetch pinned weights remotely and keep voice presets on the app origin', async () => {
-  const fetchAsset = vi.fn().mockImplementation(async () => new Response('asset'))
-  vi.stubGlobal('fetch', fetchAsset)
   const model = SUPERTONIC_MODELS[0]
+  const fetchAsset = vi
+    .fn()
+    .mockResolvedValueOnce(new Response(new ArrayBuffer(model.files[0].size)))
+    .mockResolvedValueOnce(new Response('asset'))
+  vi.stubGlobal('fetch', fetchAsset)
   const pinned = getSupertonicModelFileUrl(model, model.files[0])
   await loadModelAsset(pinned, undefined, true)
   await loadModelAsset(getSupertonicAssetUrl('onnx/tts.json'), undefined, true)
@@ -68,6 +71,29 @@ it('should fetch pinned weights remotely and keep voice presets on the app origi
     new URL('/voice-assets/onnx/tts.json', globalThis.location.href).href,
     {cache: 'no-store'},
   )
+})
+it('should reuse complete remote weights from the device cache', async () => {
+  const model = SUPERTONIC_MODELS[0]
+  const pinned = getSupertonicModelFileUrl(model, model.files[0])
+  const expected = model.files[0].size
+  let cached = new Response('incomplete')
+  const deleteAsset = vi.fn().mockResolvedValue(true)
+  vi.stubGlobal('caches', {
+    open: vi.fn().mockResolvedValue({
+      delete: deleteAsset,
+      match: vi.fn(() => Promise.resolve(cached.clone())),
+      put: vi.fn((_: string, response: Response) => {
+        cached = response
+        return Promise.resolve()
+      }),
+    }),
+  })
+  const fetchAsset = vi.fn().mockResolvedValueOnce(new Response(new ArrayBuffer(expected)))
+  vi.stubGlobal('fetch', fetchAsset)
+  expect((await loadModelAsset(pinned, undefined, true)).byteLength).toBe(expected)
+  expect((await loadModelAsset(pinned, undefined, true)).byteLength).toBe(expected)
+  expect(deleteAsset).toHaveBeenCalledWith(pinned)
+  expect(fetchAsset).toHaveBeenCalledOnce()
 })
 it('should report missing bundled files and allow retrying the same local asset', async () => {
   const fetchAsset = vi

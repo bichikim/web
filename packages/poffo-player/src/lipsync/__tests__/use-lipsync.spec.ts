@@ -242,6 +242,52 @@ it('should connect Ash open and form parameters automatically with the landing v
   expect(player.clearParameterValues).toHaveBeenCalledWith(['ParamMouthOpenY', 'ParamMouthForm'])
 })
 
+it('should blend the additional vowel parameter while keeping the automatic mouth pose', async () => {
+  let receive: (frame: LipSyncFrame) => void = () => undefined
+  vi.mocked(subscribeLocalLipSync).mockImplementation(async (_, callback) => {
+    receive = callback
+    return vi.fn(() => undefined)
+  })
+  const player = {clearParameterValues: vi.fn(), patchParameterValues: vi.fn()}
+  const hook = renderHook(() =>
+    useLipSync({
+      options: () => ({
+        gain: 3,
+        shapes: {i: {additionalParameter: {amount: 1, parameterId: 'corner'}}},
+        source: 'voice',
+      }),
+      parameters: () => [
+        {defaultValue: 0, id: 'ParamMouthOpenY', maximum: 1, minimum: 0},
+        {defaultValue: 0, id: 'ParamMouthForm', maximum: 1, minimum: -1},
+        {defaultValue: 0, id: 'corner', maximum: 1, minimum: 0},
+      ],
+      player: () => player as unknown as Player,
+      widgetId: () => 'ash',
+    }),
+  )
+  await Promise.resolve()
+  const frame = {level: 1, source: 'voice', widgetId: 'ash'} as const
+  receive({...frame, weights: {a: 0.75, i: 0.25}})
+  draw()
+  expect(player.patchParameterValues.mock.lastCall?.[0]).toMatchObject({
+    corner: 0.25,
+    ParamMouthForm: 0.225,
+  })
+  expect(player.patchParameterValues.mock.lastCall?.[0].ParamMouthOpenY).toBeCloseTo(0.8125)
+
+  receive({...frame, shape: 'a'})
+  draw()
+  expect(player.patchParameterValues).toHaveBeenLastCalledWith({
+    corner: 0,
+    ParamMouthForm: 0,
+    ParamMouthOpenY: 0.9,
+  })
+  hook.cleanup()
+  expect(player.clearParameterValues).toHaveBeenCalledWith(
+    expect.arrayContaining(['ParamMouthOpenY', 'ParamMouthForm', 'corner']),
+  )
+})
+
 it('should blend acoustic poses while preserving manual connections and explicit disabled shapes', async () => {
   let receive: (frame: LipSyncFrame) => void = () => undefined
   vi.mocked(subscribeLocalLipSync).mockImplementation(async (_, callback) => {

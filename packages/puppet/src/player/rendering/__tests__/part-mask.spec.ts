@@ -8,6 +8,7 @@ import {
 } from '../part-mask'
 import {createEmptyDocument} from '../../create-empty-document'
 import type {RuntimePartMask} from '../types'
+import {destroyMaskTexturePool} from '../mask-texture-pool'
 
 describe('getVertexBounds', () => {
   test('should bound the interleaved coordinates of every vertex array', () => {
@@ -172,7 +173,7 @@ test('should retain a cleared one-pixel target for an empty mask across viewport
   source.destroy()
 })
 
-test('should retain active capacity at one resolution and resize when the resolution changes', () => {
+test('should reuse active texture storage across small zoom changes and release oversized targets', () => {
   const vertices = [0, 0, 100, 0, 0, 100]
   const part = {
     id: 'source',
@@ -201,13 +202,32 @@ test('should retain active capacity at one resolution and resize when the resolu
     plan: {sources: [{invertedMask: false, partId: 'source'}]},
   })
   const renderer = {render: vi.fn()} as unknown as Renderer
-  renderRuntimeMask({mask, renderer, resolution: 1, vertexSets: [[0, 0, 100, 100]]})
+  renderRuntimeMask({mask, renderer, resolution: 1, vertexSets: [[0, 0, 150, 150]]})
   const width = mask.texture.source.pixelWidth
   renderRuntimeMask({mask, renderer, resolution: 1, vertexSets: [[0, 0, 40, 40]]})
   expect(mask.texture.source.pixelWidth).toBe(width)
+  const resized = vi.fn()
+  mask.texture.source.on('resize', resized)
+  renderRuntimeMask({mask, renderer, resolution: 0.9, vertexSets: [[0, 0, 135, 135]]})
+  expect(resized).not.toHaveBeenCalled()
+  expect(mask.texture.source.pixelWidth).toBe(width)
+  expect(mask.texture.source.resolution).toBe(0.9)
+  expect(mask.texture.width).toBeCloseTo(width / 0.9)
+  const original = mask.texture.source
+  renderRuntimeMask({mask, renderer, resolution: 1, vertexSets: [[0, 0, 220, 220]]})
+  expect(mask.texture.width).toBe(256)
+  const larger = mask.texture.source
+  expect(larger).not.toBe(original)
   renderRuntimeMask({mask, renderer, resolution: 0.5, vertexSets: [[0, 0, 40, 40]]})
   expect(mask.texture.source.resolution).toBe(0.5)
   expect(mask.texture.source.pixelWidth).toBeLessThan(width)
+  renderRuntimeMask({mask, renderer, resolution: 1, vertexSets: [[0, 0, 150, 150]]})
+  expect(mask.texture.source).toBe(original)
+  expect(mask.texture.source.pixelWidth).toBe(width)
+  expect(mask.texture.width).toBe(width)
   destroyRuntimeMask(mask)
+  expect(larger.destroyed).toBe(false)
+  destroyMaskTexturePool(renderer)
+  expect(larger.destroyed).toBe(true)
   source.destroy()
 })

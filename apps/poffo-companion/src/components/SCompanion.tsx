@@ -1,198 +1,447 @@
-import {type Accessor, createEffect, createSignal, Show} from 'solid-js'
+import {
+  type Accessor,
+  batch,
+  createEffect,
+  createMemo,
+  createSignal,
+  onCleanup,
+  Show,
+} from 'solid-js'
 import {SPoffoCamera} from './camera/SPoffoCamera'
-import type {FacePosition} from '@winter-love/vision-tracking'
+import {useCompanionTracking} from './camera/use-companion-tracking'
+import {findBackground, useCompanionBackground, useCompanionTheme} from '../features/appearance'
 import {SCharacterSpeech} from './conversation/SCharacterSpeech'
-import {type PlayerInputs, usePoffoPlayer} from '@winter-love/poffo-player'
+import {usePoffoPlayer} from '@winter-love/poffo-player'
+import type {Player, PlayerViewCamera} from '@winter-love/puppet/player'
+import type {ContextAction} from '../../../wallpaper/src/features/semantics/types'
 import {useCharacterConversation} from '@winter-love/character-conversation'
+import {isTauri} from '@tauri-apps/api/core'
 import {useCompanionVoice} from '../features/voice/use-voice'
-import {useLibrary, useWidget} from '../features/library'
-import {createCloudProvider, createLocalProvider, useTranscription} from '../features/conversation'
 import {useCharacterActions} from '../features/character-view/use-character-actions'
-import type {EmotionOption} from '../../../poffo/src/companion/narrated-reply'
-import {SCompanionSettings} from './SCompanionSettings'
+import {useLibrary, useWidget} from '../features/library'
+import {ashGestureIds} from '../features/library/ash-gestures'
+import {companionLipSync} from '../features/library/lipsync'
+import {
+  createCloudProvider,
+  removeResetCommand,
+  useCloudAccount,
+  useTranscription,
+} from '../features/conversation'
+import {SCompanionControls} from './SCompanionControls'
+import {createCloudArchive} from '../features/conversation/cloud-archive'
+import {useConversationRooms} from '../features/conversation/use-conversation-rooms'
 import {COMPANION_DOCUMENT_LIMITS} from '../features/library/document-limits'
+import {SCharacterStage} from './SCharacterStage'
+import {DEFAULT_CHARACTER_SCALE} from '../features/character-view'
+import {useFrameRateSetting} from '../features/character-view/use-frame-rate-setting'
+import {openAndroidPlayer} from '../features/character-view/open-android-player'
+import {usesCamera} from '../features/character-view/camera-tracking'
+import type {EmotionOption} from '../../../poffo/src/companion/narrated-reply'
 
 const companionPresentation = {
+  antialiasing: globalThis.devicePixelRatio >= 2 ? 'ssaa' : 'auto',
+  binaryTextures: true,
   browserRenderer: 'pixi-webgl',
   documentLimits: COMPANION_DOCUMENT_LIMITS,
 } as const
+const CALIBRATION_VIEW: PlayerViewCamera = {relativeTo: 'fit', x: 0, y: 0, zoom: 1.2}
 
-const useConversationSession = (characterId: () => string, reset: () => void) => {
+const useConversationSession = (
+  characterId: () => string,
+  chat: Pick<
+    ReturnType<typeof useCharacterConversation>,
+    'archiveBusy' | 'busy' | 'deleteHistory' | 'draft' | 'edit' | 'reset' | 'send'
+  >,
+  clearVoice: () => void,
+  canSend: () => boolean,
+) => {
   const [key, setKey] = createSignal(1)
-  const resetSession = () => {
+  const [resetting, setResetting] = createSignal(false)
+  const reset = (keepDraft: boolean) => {
+    const draft = keepDraft ? chat.draft() : ''
     setKey((value) => value + 1)
-    reset()
+    chat.reset()
+    chat.edit(draft)
+    clearVoice()
   }
-  return {key: () => `${key()}:${characterId()}`, reset: resetSession}
+  const deleteHistory = async () => {
+    if (resetting() || chat.busy()) {
+      return false
+    }
+    setResetting(true)
+    try {
+      if (!(await chat.deleteHistory({keepDraft: true}))) {
+        return false
+      }
+      clearVoice()
+      return true
+    } finally {
+      setResetting(false)
+    }
+  }
+  const send = async () => {
+    if (resetting() || chat.busy()) {
+      return
+    }
+    const draft = chat.draft()
+    const message = removeResetCommand(draft)
+    if (message === draft) {
+      return !chat.archiveBusy() && canSend() ? chat.send() : undefined
+    }
+    if (!(await deleteHistory())) {
+      return
+    }
+    setKey((value) => value + 1)
+    const currentDraft = chat.draft()
+    const unchanged = currentDraft === draft
+    chat.edit(unchanged ? message : removeResetCommand(currentDraft))
+    if (unchanged && message.trim() !== '' && canSend()) {
+      await chat.send()
+    }
+  }
+  const resetHistory = async () => {
+    await deleteHistory()
+  }
+  return {key: () => `${key()}:${characterId()}`, reset, resetHistory, resetting, send}
 }
 
-const usesCamera = (tracking?: string) => tracking === 'camera' || tracking === 'camera-pose'
+const applyCamera = (player: Player, camera: PlayerViewCamera) => {
+  if (player.getRenderingInfo().nativeSurface === 'android') {
+    player.setViewCamera(camera)
+    return undefined
+  }
+  const frame = requestAnimationFrame(() => player.setViewCamera(camera))
+  return () => cancelAnimationFrame(frame)
+}
 
-const useCompanionChat = (
-  id: Accessor<string>,
-  widget: ReturnType<typeof useWidget>,
-  recording: Accessor<boolean>,
+const useStageCamera = (
+  player: Accessor<Player | null>,
+  camera: Accessor<PlayerViewCamera | undefined>,
 ) => {
+  createEffect(() => {
+    const active = player()
+    const current = camera()
+    if (active !== null && current !== undefined) {
+      const cancel = applyCamera(active, current)
+      if (cancel !== undefined) {
+        onCleanup(cancel)
+      }
+    }
+  })
+}
+
+const useStageResolution = (
+  positioning: Accessor<boolean>,
+  viewCamera: Accessor<PlayerViewCamera | undefined>,
+) =>
+  createMemo<number>(
+    (previous) => {
+      if (positioning()) {
+        return previous
+      }
+      const ratio = globalThis.devicePixelRatio
+      const zoom = viewCamera()?.zoom ?? DEFAULT_CHARACTER_SCALE
+      return zoom > DEFAULT_CHARACTER_SCALE ? ratio : Math.min(ratio, 2)
+    },
+    Math.min(globalThis.devicePixelRatio, 2),
+  )
+
+const useStageView = (calibrating: Accessor<boolean>) => {
+  const [view, setView] = createSignal<PlayerViewCamera>()
+  const [positioning, setPositioning] = createSignal(false)
+  const camera = createMemo(() => (calibrating() ? CALIBRATION_VIEW : view()))
+  return {camera, resolution: useStageResolution(positioning, view), setPositioning, setView}
+}
+
+const useCompanionAccount = () => {
+  const [open, setOpen] = createSignal(false)
+  const [recoveringLogin, setRecoveringLogin] = createSignal(false)
+  const account = useCloudAccount(isTauri)
+  const changeOpen = (visible: boolean) => {
+    const reopening = visible && !open()
+    setOpen(visible)
+    if (reopening) {
+      account.recheckPreviewAccess()
+    }
+  }
+  const requireAccess: Parameters<typeof createCloudProvider>[0] = (reason) => {
+    if (reason === 'preview-access') {
+      account.requirePreviewAccess()
+    } else {
+      account.requireLogin()
+    }
+    setRecoveringLogin(reason === 'login')
+    setOpen(true)
+  }
+  const finishRecovery = () => {
+    const recovered = recoveringLogin()
+    setRecoveringLogin(false)
+    return recovered
+  }
+  const canSend = () => {
+    if (!isTauri()) {
+      return true
+    }
+    const {status} = account.state()
+    if (status === 'unavailable') {
+      setOpen(true)
+      return false
+    }
+    return status !== 'checking'
+  }
+  return {
+    account,
+    canSend,
+    checking: () => isTauri() && account.state().status === 'checking',
+    finishRecovery,
+    needsLogin: () => isTauri() && account.state().status === 'signed-out',
+    open,
+    requireAccess,
+    setOpen: changeOpen,
+  }
+}
+
+const useCompanionArchive = (
+  character: Accessor<string>,
+  archiveScope: ReturnType<typeof useCloudAccount>['archiveScope'],
+) => {
+  const scope = createMemo(archiveScope)
+  return createMemo(() => {
+    const characterId = character()
+    const current = scope()
+    return isTauri() && current !== undefined ? createCloudArchive(characterId, current) : undefined
+  })
+}
+
+const useCompanionDialogue = (id: Accessor<string>, widget: ReturnType<typeof useWidget>) => {
   const [emotions, setEmotions] = createSignal<readonly EmotionOption[]>([])
-  const cloud = createCloudProvider(emotions)
-  const local = createLocalProvider(emotions)
+  const speech = () => widget.settings().speech
+  const voiceProfileId = () => widget.settings().voiceProfileId
+  const account = useCompanionAccount()
+  const rooms = useConversationRooms({accountScope: account.account.archiveScope, character: id})
+  const [recording, setRecording] = createSignal(false)
+  const cloud = createCloudProvider(
+    account.requireAccess,
+    emotions,
+    () => isTauri() && speech().enabled && speech().voice?.enabled !== false && !recording(),
+    {characterId: rooms.active, profileId: voiceProfileId},
+  )
+  const transcribe = useTranscription()
   const chat = useCharacterConversation({
-    provider: () => (widget.settings().mode === 'cloud' ? cloud : local),
+    archive: useCompanionArchive(rooms.active, account.account.archiveScope),
+    draftWhileBusy: true,
+    provider: () => cloud,
     recording,
+    retainTranscript: true,
+    streamNarration: isTauri,
     widgetId: id,
   })
-  const speech = () => widget.settings().speech
-  const voice = useCompanionVoice({message: chat.message, speech, widgetId: id})
-  const connect = ({document, player}: PlayerInputs) => {
-    const actions = useCharacterActions({
-      bindings: () => speech().semanticBindings,
-      document,
-      player,
-      voice,
-      widgetId: id,
+  const voice = useCompanionVoice({
+    emotions,
+    message: chat.message,
+    speech: () => {
+      const settings = speech()
+      return isTauri() ? settings : {...settings, enabled: false}
+    },
+    voiceProfileId,
+    widgetId: id,
+  })
+  const session = useConversationSession(rooms.active, chat, voice.clear, account.canSend)
+  const drafts = new Map<string, string>()
+  const roomBusy = () => chat.busy() || chat.archiveBusy() || session.resetting() || recording()
+  const switchRoom = (roomId: string) => {
+    const current = rooms.active()
+    const scope = account.account.archiveScope()
+    if (roomBusy() || scope === undefined || current === roomId) {
+      return
+    }
+    drafts.set(JSON.stringify([scope, current]), chat.draft())
+    batch(() => {
+      if (rooms.select(roomId)) {
+        voice.clear()
+        chat.edit(drafts.get(JSON.stringify([scope, roomId])) ?? '')
+      }
     })
-    createEffect(() => setEmotions(actions.emotions()))
   }
-  return {chat, connect, speech, voice}
+  const createRoom = async () => {
+    if (roomBusy()) {
+      return false
+    }
+    const created = await rooms.create()
+    if (created === undefined || roomBusy()) {
+      return false
+    }
+    switchRoom(created)
+    return rooms.active() === created
+  }
+  const resumeArchive = () => {
+    if (document.documentElement.dataset.androidForeground !== 'false') {
+      chat.scheduleSaveRetry()
+    }
+  }
+  globalThis.addEventListener('poffo-foreground', resumeArchive)
+  onCleanup(() => globalThis.removeEventListener('poffo-foreground', resumeArchive))
+  return {
+    ...account,
+    chat,
+    recording,
+    roomControls: {createRoom, roomBusy, rooms, switchRoom},
+    session,
+    setEmotions,
+    setRecording,
+    speech,
+    transcribe,
+    voice,
+  }
 }
 
 export const SCompanion = () => {
   const library = useLibrary()
   const id = () => library.selected().id
   const widget = useWidget(id)
+  const gaze = useCompanionTracking(widget)
+  const theme = useCompanionTheme()
+  const background = useCompanionBackground()
+  const frameRate = useFrameRateSetting()
   const [canvas, setCanvas] = createSignal<HTMLCanvasElement | null>(null)
-  const [face, setFace] = createSignal<FacePosition | null>(null)
-  const [cameraError, setCameraError] = createSignal<string | null>(null)
-  const [dialog, setDialog] = createSignal<HTMLDialogElement | null>(null)
-  const [settingsOpen, setSettingsOpen] = createSignal(false)
+  const stage = useStageView(gaze.calibrating)
   const [error, setError] = createSignal<string | null>(null)
   const [motions, setMotions] = createSignal<readonly string[]>([])
-  const transcribe = useTranscription()
-  const [recording, setRecording] = createSignal(false)
-  const {chat, connect, speech, voice} = useCompanionChat(id, widget, recording)
-  const session = useConversationSession(id, chat.reset)
+  const {
+    account,
+    chat,
+    checking,
+    finishRecovery,
+    needsLogin,
+    open,
+    recording,
+    requireAccess,
+    roomControls,
+    session,
+    setEmotions,
+    setOpen,
+    setRecording,
+    speech,
+    transcribe,
+    voice,
+  } = useCompanionDialogue(id, widget)
+  const [actions, setActions] = createSignal<readonly ContextAction[]>([])
   const character = usePoffoPlayer({
-    assetId: id,
+    assetId: library.assetId,
     ...companionPresentation,
+    bufferedFrameRateLimit: () => Number(frameRate.value()),
     canvas,
-    connectAdditionalInputs: connect,
-    lipsync: () => speech().lipsync,
+    connectAdditionalInputs({document, player}) {
+      const {emotions: availableEmotions, menu} = useCharacterActions({
+        bindings: () => speech().semanticBindings,
+        document,
+        player,
+        voice,
+        widgetId: id,
+      })
+      createEffect(() => setActions(menu()))
+      createEffect(() => setEmotions(availableEmotions()))
+      createEffect(() => player()?.resize(stage.resolution()))
+      useStageCamera(player, stage.camera)
+    },
+    initialViewCamera: stage.camera,
+    lipsync: () => companionLipSync(speech().lipsync),
     lipsyncId: id,
     load: library.load,
-    localFace: face,
+    localFace: gaze.direction,
     motionId: () => widget.settings().motionId,
     onError: (cause) => {
       console.error('Poffo Companion rendering failed', cause)
       setError('캐릭터를 그릴 수 없어요. 설정에서 다른 캐릭터를 선택해 주세요.')
     },
     onMotions: (ids) => {
-      setMotions(ids)
+      setMotions(id() === 'ash' ? ids.filter((motion) => !ashGestureIds.has(motion)) : ids)
       setError(null)
     },
+    openNativePlayer: openAndroidPlayer,
     touch: () => speech().touch,
-    tracking: () => widget.settings().tracking,
-    trackingBindings: () => widget.settings().trackingBindings,
+    tracking: gaze.mode,
+    trackingBindings: gaze.bindings,
+    trackingOptions: gaze.options,
   })
-  const handleCameraError = () => {
-    setCameraError('카메라를 열 수 없어요. Android 앱 권한을 확인해 주세요.')
-    widget.configure({tracking: 'off'})
-  }
-  const showSettings = () => {
-    dialog()?.showModal()
-    setSettingsOpen(true)
-  }
+  createEffect(() => {
+    const asset = library.assetId()
+    if (asset !== null && character.ready()) {
+      library.cacheSilhouette(asset)
+    }
+  })
   return (
     <main
-      class="box-border grid min-h-100dvh grid-rows-[auto_minmax(0,1fr)_auto] overflow-x-clip
-        bg-[#141715] text-emerald-50 [font-family:system-ui,sans-serif]
+      class="relative box-border grid h-100dvh overflow-hidden
+        text-stage-text accent-ui-accent [font-family:system-ui,sans-serif] [--companion-backdrop-blur:12px]
+        [--stage-bg:var(--companion-stage-background)] [--stage-glow:var(--companion-stage-glow)]
+        [--stage-glow-opacity:var(--companion-stage-glow-opacity)]
         [padding-top:env(safe-area-inset-top)] [padding-bottom:env(safe-area-inset-bottom)]"
+      classList={{'bg-[rgb(var(--stage-bg))]': character.nativeSurface?.() !== 'android'}}
+      data-native-stage={character.nativeSurface?.()}
+      data-stage-background={background.value()}
     >
-      <header class="flex items-center justify-between gap-2 px-4 py-3">
-        <h1 class="m-0 text-lg font-semibold">Poffo Companion</h1>
-        <button type="button" class="companion-button bg-white/10" onClick={showSettings}>
-          설정
-        </button>
-      </header>
       <SPoffoCamera
-        enabled={() => usesCamera(widget.settings().tracking)}
-        pose={() => widget.settings().tracking === 'camera-pose'}
-        onPoint={setFace}
-        onError={handleCameraError}
+        enabled={() => usesCamera(gaze.mode())}
+        pose={() => gaze.mode() === 'camera-pose'}
+        revision={gaze.cameraRevision}
+        onPoint={gaze.setFace}
+        onError={gaze.failCamera}
+        onStart={gaze.clearError}
+      />
+      <SCharacterStage
+        background={findBackground(background.value())}
+        camera={stage.camera()}
+        character={character}
+        characterId={library.selected().id}
+        error={error()}
+        name={library.selected().name}
+        onCanvas={setCanvas}
+        onPositioning={stage.setPositioning}
+        onViewCamera={stage.setView}
+        silhouette={library.silhouette()}
       />
       <section
-        aria-label={`${library.selected().name} 캐릭터`}
-        class="relative mx-auto grid min-h-[max(12rem,37dvh)] w-full max-w-xl place-items-center
-        bg-[radial-gradient(ellipse,rgba(111,160,131,.22),transparent_67%)]"
+        data-chat-backdrop-root
+        class="pointer-events-none relative mx-auto box-border w-full max-w-lg self-end px-3 pb-5"
+        hidden={gaze.calibrating()}
       >
-        <div class="absolute inset-0">
-          <Show when={character.canvasKey()} keyed>
-            {(_key) => (
-              <canvas
-                ref={setCanvas}
-                class="block h-full w-full touch-none"
-                aria-label={library.selected().name}
-                onPointerDown={character.start}
-                onPointerMove={character.move}
-                onPointerUp={character.finish}
-                onPointerCancel={character.cancel}
-                onLostPointerCapture={character.lostCapture}
-              />
-            )}
-          </Show>
-        </div>
-        <Show when={!character.ready()} fallback={null}>
-          <span
-            role="status"
-            class="pointer-events-none relative px-4 text-center text-sm text-emerald-100"
-          >
-            {error() ?? '캐릭터 불러오는 중'}
-          </span>
-        </Show>
-      </section>
-      <section class="box-border mx-auto w-full max-w-xl px-3 pb-3">
-        <Show keyed when={speech().enabled && speech().showCharacter !== false && session.key()}>
+        <Show keyed when={session.key()}>
           <SCharacterSpeech
+            actions={actions()}
+            actionsLoading={character.loading()}
             chat={chat}
+            checkingAccount={checking()}
             transcribe={transcribe}
             onRecording={setRecording}
-            wrap={speech().wrap ?? true}
-            voiceState={voice.status()}
-            voiceNotice={voice.error() ?? undefined}
-            onVoiceToggle={voice.available() ? voice.toggle : undefined}
+            onSend={session.send}
+            onReset={session.resetHistory}
+            onToggleAction={widget.toggleAction}
+            resetting={session.resetting()}
+            onLoginRequired={needsLogin() ? () => requireAccess('login') : undefined}
+            voice={voice}
           />
         </Show>
       </section>
-      <dialog
-        ref={setDialog}
-        class="m-auto w-[calc(100%-1.5rem)] max-w-md overflow-hidden rounded-2xl border-0 bg-stone-50 p-0
-          text-stone-900 backdrop:bg-black/65 [font-family:system-ui,sans-serif]"
-        onClose={() => setSettingsOpen(false)}
-        aria-labelledby="settings-title"
-      >
-        <div class="grid max-h-[min(48rem,90dvh)] grid-rows-[auto_minmax(0,1fr)]">
-          <div class="flex items-center justify-between border-0 border-b border-solid border-stone-200 px-4 py-2">
-            <h2 id="settings-title" class="m-0 text-lg font-semibold">
-              설정
-            </h2>
-            <button type="button" class="companion-button" onClick={() => dialog()?.close()}>
-              닫기
-            </button>
-          </div>
-          <div class="min-h-0 overflow-auto p-4">
-            <Show when={settingsOpen()}>
-              <SCompanionSettings
-                library={library}
-                widget={widget}
-                source={character}
-                motions={motions()}
-                cameraError={cameraError()}
-                onTracking={() => setCameraError(null)}
-                onSessionChange={session.reset}
-              />
-            </Show>
-          </div>
-        </div>
-      </dialog>
+      <SCompanionControls
+        account={account}
+        accountOpen={open()}
+        background={background}
+        gaze={gaze}
+        frameRate={frameRate}
+        library={library}
+        motions={motions()}
+        onAccountOpenChange={setOpen}
+        onSessionChange={() => session.reset(finishRecovery())}
+        onCreateRoom={roomControls.createRoom}
+        onSelectRoom={roomControls.switchRoom}
+        replyPending={chat.busy()}
+        roomChangeDisabled={roomControls.roomBusy()}
+        rooms={roomControls.rooms}
+        source={character}
+        theme={theme}
+        widget={widget}
+      />
     </main>
   )
 }

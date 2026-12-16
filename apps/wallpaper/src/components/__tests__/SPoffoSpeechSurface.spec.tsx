@@ -1,5 +1,5 @@
 /** @vitest-environment jsdom */
-import {cleanup, fireEvent, render, screen} from '@solidjs/testing-library'
+import {cleanup, fireEvent, render, screen, waitFor} from '@solidjs/testing-library'
 import {afterEach, beforeEach, expect, it, vi} from 'vitest'
 import {createSignal} from 'solid-js'
 import {
@@ -44,20 +44,26 @@ afterEach(() => {
   vi.clearAllMocks()
 })
 
+const voiceControls = (selected = (): VoiceMessage | null => null) => ({
+  available: () => true,
+  canPlay: () => true,
+  clear: vi.fn(),
+  error: () => null,
+  playback: () => null,
+  readoutId: () => undefined,
+  selected,
+  status: () => 'idle' as const,
+  toggle: vi.fn(),
+  toggleMessage: vi.fn(),
+})
+
 const renderVisibility = (speech: PoffoSpeech = DEFAULT_POFFO_SPEECH) => {
   const [value, setValue] = createSignal(speech)
   let message: () => VoiceMessage | null = () => null
   vi.mocked(useWidgetSpeech).mockReturnValue({error: () => null, speech: value})
   vi.mocked(useVoice).mockImplementation((props) => {
     message = props.message
-    return {
-      available: () => true,
-      error: () => null,
-      playback: () => null,
-      readoutId: () => undefined,
-      status: () => 'idle',
-      toggle: vi.fn(),
-    }
+    return voiceControls(props.message)
   })
   const activity: CodexActivity = {
     notificationId: 1,
@@ -115,8 +121,7 @@ it('should retain the character response across display toggles without generati
     target: {value: '안녕'},
   })
   fireEvent.submit(screen.getByRole('form', {name: '캐릭터 대화 전송'}))
-  await Promise.resolve()
-  await Promise.resolve()
+  await screen.findByText('보관한 응답')
   expect(message()?.text).toBe('보관한 응답')
   setValue((speech) => ({...speech, showCharacter: false}))
   expect(message()).toBeNull()
@@ -132,14 +137,7 @@ it('should show one independent character bubble and narrate it only when select
   let narration: () => VoiceMessage | null = () => null
   vi.mocked(useVoice).mockImplementation((props) => {
     narration = props.message
-    return {
-      available: () => true,
-      error: () => null,
-      playback: () => null,
-      readoutId: () => undefined,
-      status: () => 'idle',
-      toggle: vi.fn(),
-    }
+    return voiceControls(props.message)
   })
   vi.mocked(useWidgetSpeech).mockReturnValue({
     error: () => null,
@@ -187,8 +185,7 @@ it('should show one independent character bubble and narrate it only when select
   fireEvent.click(screen.getByRole('button', {name: '채팅 작업 선택'}))
   expect(selectAgentSession).toHaveBeenLastCalledWith('work')
   answer.resolve('캐릭터 첫 응답')
-  await answer.promise
-  await Promise.resolve()
+  await screen.findByText('캐릭터 첫 응답')
   expect(narration()?.text).toBe('Codex 응답')
   fireEvent.click(screen.getByRole('button', {name: '캐릭터 대화 선택'}))
   expect(narration()).toMatchObject({chat: CHARACTER_SPEECH_ID, text: '캐릭터 첫 응답'})
@@ -196,9 +193,10 @@ it('should show one independent character bubble and narrate it only when select
     target: {value: '다시 안녕'},
   })
   fireEvent.submit(screen.getByRole('form', {name: '캐릭터 대화 전송'}))
-  await Promise.resolve()
+  await waitFor(() =>
+    expect(screen.getByRole('region', {name: '캐릭터 응답'})).toHaveTextContent('두 번째 응답'),
+  )
   expect(screen.getAllByRole('status', {name: '캐릭터 대화'})).toHaveLength(1)
-  expect(screen.getByRole('region', {name: '캐릭터 응답'})).toHaveTextContent('두 번째 응답')
   expect(narration()?.text).toBe('두 번째 응답')
   setSnapshot((previous) => ({...previous, registered: false}))
   expect(screen.queryByRole('status', {name: 'Codex 작업 알림'})).toBeNull()
@@ -206,14 +204,7 @@ it('should show one independent character bubble and narrate it only when select
 })
 
 it('should retain one identifiable bubble per chat while other chats emit new events', () => {
-  vi.mocked(useVoice).mockReturnValue({
-    available: () => true,
-    error: () => null,
-    playback: () => null,
-    readoutId: () => undefined,
-    status: () => 'idle',
-    toggle: vi.fn(),
-  })
+  vi.mocked(useVoice).mockReturnValue(voiceControls())
   vi.mocked(useWidgetSpeech).mockReturnValue({
     error: () => null,
     speech: () => ({enabled: true, x: 0.9, y: 0.05}),
@@ -278,12 +269,8 @@ it('should release expressions after narration, resume on replay and retain text
   const [status, setStatus] = createSignal<VoiceStatus>('playing')
   const [enabled, setEnabled] = createSignal(true)
   vi.mocked(useVoice).mockReturnValue({
-    available: () => true,
-    error: () => null,
-    playback: () => null,
-    readoutId: () => undefined,
+    ...voiceControls(),
     status,
-    toggle: vi.fn(),
   })
   vi.mocked(useWidgetSpeech).mockReturnValue({
     error: () => null,

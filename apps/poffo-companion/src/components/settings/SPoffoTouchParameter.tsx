@@ -51,7 +51,7 @@ export const SPoffoTouchParameter = (props: SPoffoTouchParameterProps) => {
   const handleRemove = () => props.onRemove?.()
   return (
     <div
-      class="grid min-w-0 gap-2 border-0 border-b border-solid border-stone-200 pb-3
+      class="grid min-w-0 gap-2 border-0 border-b border-solid border-ui-line pb-3
       last:border-b-0 last:pb-0"
     >
       <div class="flex min-w-0 items-center justify-between gap-2">
@@ -61,9 +61,9 @@ export const SPoffoTouchParameter = (props: SPoffoTouchParameterProps) => {
           aria-label={formatText('{value0} 터치 삭제', {value0: String(label())})}
           disabled={props.disabled || props.onRemove === undefined}
           onClick={handleRemove}
-          class="h-8 w-8 shrink-0 cursor-pointer rounded-md border border-solid border-stone-300
-            bg-white text-stone-600 focus-visible:outline-solid focus-visible:outline-2
-            focus-visible:outline-blue-700 disabled:cursor-default disabled:opacity-40"
+          class="h-8 w-8 shrink-0 cursor-pointer rounded-md border border-solid border-ui-border
+            bg-ui-field text-ui-muted focus-visible:outline-solid focus-visible:outline-2
+            focus-visible:outline-ui-focus disabled:cursor-default disabled:opacity-40"
         >
           ×
         </button>
@@ -78,7 +78,7 @@ export const SPoffoTouchParameter = (props: SPoffoTouchParameterProps) => {
         />
         <label
           class="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-1 text-xs
-          text-stone-500 [&_.companion-ui-number]:w-full"
+          text-ui-muted [&_.companion-ui-number]:w-full"
         >
           <span>×</span>
           <SNumberInput
@@ -98,9 +98,10 @@ export const SPoffoTouchParameter = (props: SPoffoTouchParameterProps) => {
           aria-checked={props.value?.invert ?? false}
           disabled={disabled()}
           onClick={handleInvert}
-          class="h-8 cursor-pointer rounded-md border border-solid border-stone-300 bg-white px-2 text-xs text-stone-600
-            aria-checked:border-blue-700 aria-checked:bg-blue-700 aria-checked:text-white hover:brightness-95
-            focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-blue-700 disabled:opacity-40"
+          class="h-8 cursor-pointer rounded-md border border-solid border-ui-border bg-ui-field px-2
+            text-xs text-ui-muted hover:bg-ui-hover aria-checked:border-ui-accent
+            aria-checked:bg-ui-primary aria-checked:text-ui-on-primary
+            focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-ui-focus disabled:opacity-40"
         >
           {'반전'}
         </button>

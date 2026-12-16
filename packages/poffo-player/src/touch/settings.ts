@@ -18,6 +18,8 @@ export interface TouchParameterBinding {
   readonly axis?: TouchAxis
   readonly invert?: boolean
   readonly gain?: number
+  /** Holds the return in the touch layer instead of transferring it to the authored physics chain. */
+  readonly releaseMode?: 'ease-out' | 'spring'
 }
 /** Stored arm connections from the earlier editor. */
 export interface TouchArmChain {
@@ -144,6 +146,7 @@ export const poffoTouchSchema: z.ZodType<PoffoTouch> = z.object({
         gain: z.number().finite().min(0).max(TOUCH_LIMITS.gain.maximum).optional(),
         invert: z.boolean().optional(),
         parts: z.array(z.string().min(1)).optional(),
+        releaseMode: z.enum(['ease-out', 'spring']).optional(),
       }),
     )
     .optional(),

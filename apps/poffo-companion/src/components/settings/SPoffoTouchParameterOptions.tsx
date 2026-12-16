@@ -13,7 +13,7 @@ export const SPoffoTouchParameterOptions = (props: SPoffoTouchParameterOptionsPr
   <For
     each={props.parameters}
     fallback={
-      <p class="m-0 p-2 text-xs text-stone-500">{props.emptyMessage ?? '검색 결과가 없어요.'}</p>
+      <p class="m-0 p-2 text-xs text-ui-muted">{props.emptyMessage ?? '검색 결과가 없어요.'}</p>
     }
   >
     {(parameter) => {
@@ -25,12 +25,12 @@ export const SPoffoTouchParameterOptions = (props: SPoffoTouchParameterOptionsPr
           onClick={handleChoose}
           disabled={props.disabled || props.onSelect === undefined}
           class="grid min-h-9 w-full cursor-pointer gap-0.5 rounded border-0 bg-transparent px-2 py-1.5
-          text-left [font-family:inherit] hover:bg-stone-100 focus-visible:outline-solid focus-visible:outline-2
-          focus-visible:outline-blue-700 disabled:cursor-default disabled:opacity-50"
+          text-left [font-family:inherit] hover:bg-ui-hover focus-visible:outline-solid focus-visible:outline-2
+          focus-visible:outline-ui-focus disabled:cursor-default disabled:opacity-50"
         >
           <span class="min-w-0 truncate">{label()}</span>
           <Show when={label() !== parameter.id}>
-            <span class="min-w-0 truncate text-xs text-stone-500">{parameter.id}</span>
+            <span class="min-w-0 truncate text-xs text-ui-muted">{parameter.id}</span>
           </Show>
         </button>
       )

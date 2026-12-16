@@ -10,6 +10,9 @@ export interface MouthPair {
 interface MouthPairOptions extends Partial<PoffoLipSync> {
   readonly openingWeights?: LipSyncWeights
 }
+interface BlendedMouthPose extends MouthPose {
+  readonly openingScale: number
+}
 /** Only recognizes the complete canonical pair; a lone opening parameter is not a vowel pose. */
 export const resolveMouthPair = (
   parameters: readonly TrackingParameter[],
@@ -23,19 +26,22 @@ export const resolveMouthPair = (
 const DEFORMATION_CURVE = 3
 const FORM_OPENING = 0.2
 const NEUTRAL_OPENING = 0.45
-const blendedPose = (weights: LipSyncWeights, options: Partial<PoffoLipSync>): MouthPose => {
+const blendedPose = (weights: LipSyncWeights, options: Partial<PoffoLipSync>): BlendedMouthPose => {
   const entries = LIP_SYNC_SHAPES.map((shape) => [shape, weights[shape] ?? 0] as const)
   const sum = entries.reduce((total, [, weight]) => total + weight, 0)
   return entries.reduce(
     (blended, [shape, weight]) => {
       const pose = LIP_SYNC_MOUTH_POSES.get(shape)!
-      const inverted = options.shapes?.[shape]?.inverted ?? options.inverted
+      const binding = options.shapes?.[shape]
+      const inverted = binding?.inverted ?? options.inverted
+      const formScale = binding?.formScale ?? 1
       return {
-        form: blended.form + pose.form * weight * (inverted ? -1 : 1),
+        form: blended.form + pose.form * weight * formScale * (inverted ? -1 : 1),
         open: blended.open + pose.open * weight,
+        openingScale: blended.openingScale + ((binding?.openingScale ?? 1) - 1) * weight,
       }
     },
-    {form: 0, open: NEUTRAL_OPENING * Math.max(0, 1 - sum)},
+    {form: 0, open: NEUTRAL_OPENING * Math.max(0, 1 - sum), openingScale: 1},
   )
 }
 /** Blends coordinates and relaxes mouth deformation continuously as opening approaches zero. */
@@ -50,7 +56,7 @@ export const mouthPairValues = (
   const pose = blendedPose(weights, options)
   const opening =
     options.openingWeights === undefined ? pose : blendedPose(options.openingWeights, options)
-  const open = opening.open * amount
+  const open = opening.open * amount * pose.openingScale
   const fraction = Math.min(1, open / FORM_OPENING)
   const deformation = fraction * fraction * (DEFORMATION_CURVE - 2 * fraction)
   const form = amount === 0 ? 0 : pose.form * deformation

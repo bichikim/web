@@ -2,6 +2,7 @@ import type {JSX} from '@solidjs/web'
 import {createEffect, createSignal, createUniqueId, onSettled, Show} from 'solid-js'
 import {
   dailyLimit,
+  formatPo,
   MAXIMUM_DAILY_LIMIT,
   type UsageAccount,
   type UserLimit,
@@ -80,12 +81,12 @@ export const SUserLimit = (props: SUserLimitProps) => {
         </form>
       </header>
       <p class="mb-4 mt-4 text-sm text-ui-muted" role="status">
-        현재 사용 {props.account.used}회 · 한도 {formatUserLimit(applied())}
+        현재 사용 {formatPo(props.account.used)} · 한도 {formatUserLimit(applied())}
         {props.account.override === null ? ' (기본)' : ''}
       </p>
       <form onSubmit={handleSubmit} class="grid gap-3">
         <label class="grid gap-1 text-sm font-medium">
-          이 사용자의 일일 한도
+          이 사용자의 일일 한도 (PO)
           <input
             class="admin-input"
             type="number"

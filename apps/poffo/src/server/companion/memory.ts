@@ -8,7 +8,7 @@ import {
   readMemorySummary,
 } from '../../companion/memory.js'
 import type {Message} from './generate-reply.js'
-import {embedMemoryText, indexMemories} from './memory-embeddings.js'
+import {embedMemoryText} from './memory-embeddings.js'
 import type {
   CompanionMemoryFact,
   CompanionMemoryReference,
@@ -23,13 +23,13 @@ const MAXIMUM_QUERY_LENGTH = 600
 const SEARCH_USER_MESSAGES = 2
 const MAXIMUM_RECALLED_MEMORIES = 6
 const PRIORITY_TEXT_MATCHES = 2
-const STORE_TIMEOUT_MS = 4_000
 
 export interface MemorySourceMessage extends Message {
   readonly source?: MemorySource | undefined
 }
 
 export interface MemoryAccess {
+  readonly fetch?: typeof fetch | undefined
   readonly key: string | undefined
   readonly signal: AbortSignal
   readonly store: CompanionMemoryStore
@@ -125,9 +125,9 @@ const recallQuery = (messages: readonly Message[]) =>
     .slice(-MAXIMUM_QUERY_LENGTH)
 
 export const recallMemories = async (
-  {key, signal: parent, store, userId}: MemoryAccess,
+  {fetch: requestFetch, key, signal: parent, store, userId}: MemoryAccess,
   messages: readonly Message[],
-): Promise<readonly CompanionMemoryFact[]> => {
+) => {
   const query = recallQuery(messages)
   const signal = AbortSignal.any([parent, AbortSignal.timeout(RECALL_BUDGET_MS)])
   const textSignal = AbortSignal.any([signal, AbortSignal.timeout(TEXT_SEARCH_BUDGET_MS)])
@@ -140,35 +140,35 @@ export const recallMemories = async (
     return undefined
   })
   if (lexical === undefined) {
-    return []
+    return {hasDueWrites: false, memories: []}
   }
-  const {hasVectors, matches} = lexical
+  const {hasDueWrites, hasVectors, matches} = lexical
+  const textMatches = {hasDueWrites, memories: matches.slice(0, MAXIMUM_RECALLED_MEMORIES)}
   if (!key || !hasVectors || signal.aborted) {
-    return matches.slice(0, MAXIMUM_RECALLED_MEMORIES)
+    return textMatches
   }
   try {
-    const [embedding] = await embedMemoryText(key, [query], signal)
+    const [embedding] = await embedMemoryText(key, [query], signal, requestFetch)
     const semantic = embedding === undefined ? [] : await store.nearest(userId, embedding, signal)
     const ranked = [...matches.slice(0, PRIORITY_TEXT_MATCHES), ...semantic, ...matches]
     const unique = new Map<string, CompanionMemoryFact>()
     for (const fact of ranked) {
       unique.set(fact.key, fact)
     }
-    return [...unique.values()].slice(0, MAXIMUM_RECALLED_MEMORIES)
+    return {hasDueWrites, memories: [...unique.values()].slice(0, MAXIMUM_RECALLED_MEMORIES)}
   } catch {
-    return matches.slice(0, MAXIMUM_RECALLED_MEMORIES)
+    return textMatches
   }
 }
 
-export const saveSummarizedMemories = async (
-  {key, signal: parent, store, userId}: MemoryAccess,
+export const summarizedMemoryBatch = (
   messages: readonly MemorySourceMessage[],
   text: string,
   references: readonly CompanionMemoryReference[],
-): Promise<boolean> => {
+) => {
   const parsed = readMemorySummary(text)
   if (parsed === undefined) {
-    return false
+    return {memories: [], retirements: []}
   }
   const now = Date.now()
   const grounded = parsed.memories.flatMap(
@@ -183,21 +183,7 @@ export const saveSummarizedMemories = async (
     },
   )
   const retirements = reviewedRetirements(parsed.retirements, references, messages, grounded)
-  if (grounded.length === 0 && retirements.length === 0) {
-    return true
-  }
-  const signal = AbortSignal.any([parent, AbortSignal.timeout(STORE_TIMEOUT_MS)])
-  try {
-    const rows =
-      retirements.length === 0
-        ? await store.save(userId, grounded, signal)
-        : await store.save(userId, grounded, signal, retirements)
-    await indexMemories(store, rows, key, parent)
-    return true
-  } catch {
-    console.warn('companion_memory_save_failed')
-    return false
-  }
+  return {memories: grounded, retirements}
 }
 
 const groundedSource = (message: MemorySourceMessage | undefined, evidence: string) =>

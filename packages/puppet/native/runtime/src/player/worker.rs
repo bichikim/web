@@ -148,6 +148,46 @@ impl Player {
         Ok(snapshot)
     }
 
+    pub(crate) fn restore_worker_adjustments(
+        &mut self,
+        adjustments: &Value,
+    ) -> Result<(), WorkerError> {
+        for stage in ["before-physics", "after-physics", "interaction"] {
+            let entries = pairs(&adjustments["blends"][stage]);
+            let blends = self
+                .model
+                .document
+                .parameters
+                .iter()
+                .map(|p| {
+                    entries
+                        .iter()
+                        .find(|v| v[0] == p.id)
+                        .map(|v| {
+                            let mut blend = v[1].clone();
+                            blend["mode"] =
+                                json!(title(blend["mode"].as_str().unwrap_or("overwrite")));
+                            read(blend)
+                        })
+                        .transpose()
+                })
+                .collect::<Result<Vec<Option<ParameterBlend>>, WorkerError>>()?;
+            if stage == "before-physics" {
+                self.parameter_blends = blends;
+            } else if stage == "after-physics" {
+                self.after_physics_blends = blends;
+            } else {
+                self.interaction_blends = blends;
+            }
+        }
+        self.physics_options = if adjustments["physicsOptions"].is_null() {
+            PhysicsOptions::default()
+        } else {
+            read(adjustments["physicsOptions"].clone())?
+        };
+        Ok(())
+    }
+
     pub(crate) fn restore_worker(&mut self, state: Value) -> Result<(), WorkerError> {
         self.physics_release = state["physicsRelease"].as_object().map(|held| {
             self.model
@@ -227,39 +267,7 @@ impl Player {
                     .map(|v| v.as_f64().unwrap_or(p.default_value))
             })
             .collect();
-        for stage in ["before-physics", "after-physics", "interaction"] {
-            let entries = pairs(&state["adjustments"]["blends"][stage]);
-            let blends = self
-                .model
-                .document
-                .parameters
-                .iter()
-                .map(|p| {
-                    entries
-                        .iter()
-                        .find(|v| v[0] == p.id)
-                        .map(|v| {
-                            let mut blend = v[1].clone();
-                            blend["mode"] =
-                                json!(title(blend["mode"].as_str().unwrap_or("overwrite")));
-                            read(blend)
-                        })
-                        .transpose()
-                })
-                .collect::<Result<Vec<Option<ParameterBlend>>, WorkerError>>()?;
-            if stage == "before-physics" {
-                self.parameter_blends = blends;
-            } else if stage == "after-physics" {
-                self.after_physics_blends = blends;
-            } else {
-                self.interaction_blends = blends;
-            }
-        }
-        self.physics_options = if state["adjustments"]["physicsOptions"].is_null() {
-            PhysicsOptions::default()
-        } else {
-            read(state["adjustments"]["physicsOptions"].clone())?
-        };
+        self.restore_worker_adjustments(&state["adjustments"])?;
         let pendulums = pairs(&state["physicsState"]);
         self.physics = self
             .model

@@ -3,6 +3,7 @@ import {afterEach, expect, test, vi} from 'vitest'
 import {handleCompanionRequest} from '../handle-companion-request'
 import type {CompanionModel} from '../../../companion/model-settings'
 import type {CloudCompactionPolicy} from '../../../companion/compaction-policy'
+import {DEFAULT_VOICE_SETTINGS, type VoiceSettings} from '../../../companion/voice-settings'
 
 const origin = 'https://poffo.example'
 const adminEmail = 'admin@example.test'
@@ -16,9 +17,18 @@ const setup = (
   email = adminEmail,
   emailVerified = true,
   role = email === adminEmail ? 'admin' : 'user',
+  metered = false,
 ) => {
   let selection: ReadonlyArray<CompanionModel> | null = null
   let compaction: CloudCompactionPolicy | null = null
+  let voice = DEFAULT_VOICE_SETTINGS
+  const voiceQueue = {
+    acquire: vi.fn(),
+    read: vi.fn(async () => voice),
+    save: vi.fn(async (settings: VoiceSettings) => {
+      voice = settings
+    }),
+  }
   const modelStore = {
     read: vi.fn(async () => ({compaction, priority: selection})),
     save: vi.fn(async (value: ReadonlyArray<CompanionModel> | null) => {
@@ -44,7 +54,6 @@ const setup = (
     }
     return answer(JSON.parse(String(init?.body)).model, init?.signal)
   })
-  vi.stubGlobal('fetch', upstream)
   const send = (
     path: string,
     body?: unknown,
@@ -64,16 +73,45 @@ const setup = (
         COMPANION_OPENAI_KEY: 'private-test-key',
         NEON_AUTH_BASE_URL: 'https://auth.example.test',
       },
+      fetch: upstream,
       modelStore,
+      ...(metered
+        ? {
+            quotaStore: {
+              list: async () => ({accounts: [], defaultLimit: 5000, total: 0}),
+              read: async () => ({defaultLimit: 5000, override: null, used: 0}),
+              reserve: async () => async () => {},
+              saveDefault: async () => {},
+              saveUser: async () => {},
+            },
+          }
+        : {}),
       rateLimit: async () => true,
+      voiceQueue,
     })
   }
-  return {answer, modelStore, send, upstream}
+  return {answer, modelStore, send, upstream, voiceQueue}
 }
 
 afterEach(() => {
   vi.restoreAllMocks()
-  vi.unstubAllGlobals()
+})
+
+test('should reject an unmetered model and use Luna when an old configuration has no usable model', async () => {
+  const {answer, modelStore, send} = setup(adminEmail, true, 'admin', true)
+  const legacy = [{model: 'gpt-4.1-mini', provider: 'openai'}] as const
+  const rejected = await send(modelPath, {priority: legacy})
+  expect(rejected.status).toBe(400)
+  expect(await rejected.json()).toEqual({error: 'unmetered_model'})
+  expect(modelStore.save).not.toHaveBeenCalled()
+
+  await modelStore.save(legacy)
+  expect(await (await send(modelPath)).json()).toMatchObject({
+    priority: [primary],
+    source: 'environment',
+  })
+  expect((await send('/api/v1/chat', chat)).status).toBe(200)
+  expect(answer).toHaveBeenCalledExactlyOnceWith(primary.model, expect.any(AbortSignal))
 })
 
 test('should expose the active model and providers to a verified administrator', async () => {
@@ -87,7 +125,24 @@ test('should expose the active model and providers to a verified administrator',
     priority: [primary],
     providers: [{defaultModel: 'gpt-6-luna', id: 'openai'}],
     source: 'environment',
+    voice: DEFAULT_VOICE_SETTINGS,
   })
+})
+
+test('only an administrator can choose a paid Fish model and save its concurrency ceiling', async () => {
+  const {modelStore, send, voiceQueue} = setup()
+  const voice = {concurrency: 15, model: 's3-pro'} as const
+  const updated = await send(modelPath, {voice})
+  expect(updated.status).toBe(200)
+  expect(await updated.json()).toMatchObject({priority: [primary], voice})
+  expect(await (await send(modelPath)).json()).toMatchObject({voice})
+  expect(modelStore.save).not.toHaveBeenCalled()
+  expect((await send(modelPath, {voice: {...voice, concurrency: 51}})).status).toBe(400)
+  expect(voiceQueue.save).toHaveBeenCalledExactlyOnceWith(voice, expect.any(AbortSignal))
+
+  const member = setup('member@example.test')
+  expect((await member.send(modelPath, {voice})).status).toBe(403)
+  expect(member.voiceQueue.save).not.toHaveBeenCalled()
 })
 
 test('should return the saved compaction policy in the next reply and preserve model priority', async () => {

@@ -33,9 +33,16 @@ const loadBlobTexture = async (blob: Blob): Promise<HTMLImageElement> => {
 }
 
 /** 긴 data URL을 직접 로드하지 못하는 브라우저에서는 같은 이미지 바이트를 Blob URL로 읽는다. */
-export const loadTextureImage = async (source: string | Blob): Promise<HTMLImageElement> => {
+export const loadTextureImage = async (
+  source: string | Blob,
+  options: {readonly preferBlob?: boolean} = {},
+): Promise<HTMLImageElement> => {
   if (typeof source !== 'string') {
     return loadBlobTexture(source)
+  }
+  const preferred = options.preferBlob === true ? decodeDataUrl(source) : undefined
+  if (preferred !== undefined) {
+    return loadTextureBlob(preferred)
   }
   try {
     return await decodeTexture(source)
@@ -44,7 +51,11 @@ export const loadTextureImage = async (source: string | Blob): Promise<HTMLImage
     if (asset === undefined) {
       throw error
     }
-    const [type] = asset.prefix.slice('data:'.length).split(';')
-    return loadBlobTexture(new Blob([asset.bytes], {type}))
+    return loadTextureBlob(asset)
   }
+}
+
+const loadTextureBlob = async ({bytes, prefix}: NonNullable<ReturnType<typeof decodeDataUrl>>) => {
+  const [type] = prefix.slice('data:'.length).split(';')
+  return loadBlobTexture(new Blob([bytes], {type}))
 }

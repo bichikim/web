@@ -138,14 +138,14 @@ export const SSettingsEditor = (props: SSettingsEditorProps) => {
         >
           <div class="flex flex-wrap items-center justify-between gap-2">
             <Show when={navigation === undefined}>
-              <h3 class="m-0 text-[13px] font-medium text-stone-700">{label()}</h3>
+              <h3 class="m-0 text-[13px] font-medium text-ui-text">{label()}</h3>
             </Show>
             {props.actions?.(edit)}
           </div>
           <Show
             when={props.options.length > 0 || props.searchable === true}
             fallback={
-              <p class="m-0 text-xs text-stone-600">
+              <p class="m-0 text-xs text-ui-muted">
                 {props.emptyMessage ?? '추가한 항목이 없어요.'}
               </p>
             }
@@ -164,7 +164,7 @@ export const SSettingsEditor = (props: SSettingsEditorProps) => {
         <Show when={detail()}>
           <div ref={setPanel} class="grid min-w-0 gap-3">
             <Show when={navigation === undefined}>
-              <h3 class="m-0 text-[13px] font-medium text-stone-700">{label()}</h3>
+              <h3 class="m-0 text-[13px] font-medium text-ui-text">{label()}</h3>
               <div class="flex min-w-0 items-center gap-2">
                 <button
                   type="button"
@@ -172,8 +172,8 @@ export const SSettingsEditor = (props: SSettingsEditorProps) => {
                   title={formatText('{value0} 목록으로', {value0: String(label())})}
                   onClick={handleBack}
                   class="grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-md border-0 bg-transparent
-              text-stone-600 hover:bg-stone-100 focus-visible:outline-solid focus-visible:outline-2
-              focus-visible:outline-blue-700"
+              text-ui-muted hover:bg-ui-hover focus-visible:outline-solid focus-visible:outline-2
+              focus-visible:outline-ui-focus"
                 >
                   <svg
                     aria-hidden="true"
