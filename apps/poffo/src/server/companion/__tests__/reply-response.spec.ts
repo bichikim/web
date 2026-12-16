@@ -1,5 +1,6 @@
 /** @vitest-environment node */
 import {expect, test, vi} from 'vitest'
+import {VoiceArchiveFullError} from '../postgres-voice-archive.js'
 import {type OpenLiveVoice, streamReplyResponse} from '../reply-response.js'
 
 const line = (text: string) => ({text, type: 'text' as const})
@@ -59,4 +60,27 @@ test('cancels the voice ticket when a client disconnects while the slot is queue
   await opened.promise
   expect(update).not.toHaveBeenCalled()
   expect(close).toHaveBeenCalled()
+})
+
+test('should deliver the text reply even when the voice archive is full', async () => {
+  const reply = {text: '안녕하세요.'}
+  const response = streamReplyResponse(
+    new AbortController().signal,
+    async (_signal, publish) => {
+      publish(line(reply.text))
+      return Response.json(reply)
+    },
+    async () => {
+      throw new VoiceArchiveFullError('Full')
+    },
+  )
+  const frames = (await response.text())
+    .trim()
+    .split('\n')
+    .map((message) => JSON.parse(message))
+  expect(frames).toEqual([
+    line(reply.text),
+    {reply, type: 'complete'},
+    {ok: false, reason: 'voice_archive_full', type: 'voice-end'},
+  ])
 })

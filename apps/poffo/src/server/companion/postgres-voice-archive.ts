@@ -51,6 +51,8 @@ export interface VoiceArchiveLease {
   readonly token: string
 }
 
+export class VoiceArchiveFullError extends Error {}
+
 export const createPostgresVoiceArchive = (url: string) => {
   const sql = neon(url)
   return {
@@ -60,14 +62,21 @@ export const createPostgresVoiceArchive = (url: string) => {
     ): Promise<VoiceArchiveLease | undefined> {
       const {characterId, clipId, generation, speakerKey, userId} = key
       const token = crypto.randomUUID()
-      const [row] = await sql.query(
-        `SELECT companion_claim_conversation_voice_variant($1, $2, $3::uuid, $4::uuid, $5, $6::uuid) AS lease
+      const [row] = await sql
+        .query(
+          `SELECT companion_claim_conversation_voice_variant($1, $2, $3::uuid, $4::uuid, $5, $6::uuid) AS lease
          WHERE ($2 NOT LIKE '${CONVERSATION_ROOM_PREFIX}%' OR EXISTS (
            SELECT 1 FROM companion_conversation WHERE user_id = $1 AND character_id = $2
          ))`,
-        [userId, characterId, generation, clipId, speakerKey, token],
-        options(signal),
-      )
+          [userId, characterId, generation, clipId, speakerKey, token],
+          options(signal),
+        )
+        .catch((cause: unknown) => {
+          if (cause instanceof Error && 'code' in cause && cause.code === 'PF002') {
+            throw new VoiceArchiveFullError('Companion voice archive is full', {cause})
+          }
+          throw cause
+        })
       return row?.lease === token ? {key, token} : undefined
     },
     async read(userId: string, clipId: string, signal: AbortSignal, speakerKey?: string) {
@@ -111,7 +120,7 @@ export const createPostgresVoiceArchive = (url: string) => {
       )
     },
     async save(
-      {key: {characterId, clipId, speakerKey, userId}, token}: VoiceArchiveLease,
+      {key: {characterId, clipId, generation, speakerKey, userId}, token}: VoiceArchiveLease,
       frames: readonly NarrationFrame[],
     ) {
       const archive = await encodeArchive(frames)
@@ -119,11 +128,10 @@ export const createPostgresVoiceArchive = (url: string) => {
       const timeline = archive.timeline === null ? null : JSON.stringify(archive.timeline)
       await sql.transaction(
         [
-          sql`UPDATE companion_conversation_voice_variant
-              SET frames = decode(${encoded}, 'base64'), opus_timeline = ${timeline}::jsonb,
-              lease_id = NULL, lease_until = NULL
-              WHERE user_id = ${userId} AND clip_id = ${clipId}::uuid
-                AND speaker_key = ${speakerKey} AND lease_id = ${token}::uuid`,
+          sql`SELECT companion_save_conversation_voice_variant(
+            ${userId}, ${characterId}, ${generation}::uuid, ${clipId}::uuid, ${speakerKey},
+            ${token}::uuid, decode(${encoded}, 'base64'), ${timeline}::jsonb
+          )`,
           sql`DELETE FROM companion_conversation_voice_variant audio WHERE audio.user_id = ${userId}
               AND audio.character_id = ${characterId} AND audio.created_at < now() - interval '7 days'
               AND NOT EXISTS (SELECT 1 FROM companion_conversation_turn turn

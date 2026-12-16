@@ -6,6 +6,7 @@ import {
 } from '../../companion/reply-stream.js'
 import {HTTP} from './http.js'
 import {VoiceUsageBlocked} from './account-usage.js'
+import {VoiceArchiveFullError} from './postgres-voice-archive.js'
 
 interface LiveVoice {
   readonly close: () => void
@@ -51,7 +52,9 @@ const queueNarration = (
             ? 'pending'
             : cause instanceof VoiceUsageBlocked
               ? cause.reason
-              : undefined
+              : cause instanceof VoiceArchiveFullError
+                ? 'voice_archive_full'
+                : undefined
         if (!signal.aborted && reason === undefined) {
           console.warn(
             'companion_live_voice_open_failed',

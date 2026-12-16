@@ -37,7 +37,7 @@ export type ReplyFrame =
   | {
       readonly type: 'voice-end'
       readonly ok: boolean
-      readonly reason?: 'pending' | 'po_exhausted' | 'reply_in_progress'
+      readonly reason?: 'pending' | 'po_exhausted' | 'reply_in_progress' | 'voice_archive_full'
       readonly resumeSegment?: number
     }
   | {readonly type: 'error'; readonly error: 'limit' | 'unavailable'}

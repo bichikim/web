@@ -11,6 +11,7 @@ import {requireAccount} from './auth.js'
 import {briefVoiceByteLimit, isBriefVoiceLine} from './fish-voice-stream.js'
 import {HTTP, json, readJson} from './http.js'
 import {openFishNarration, voiceWorkDeadline} from './live-voice.js'
+import {VoiceArchiveFullError} from './postgres-voice-archive.js'
 import {streamReplyResponse} from './reply-response.js'
 import {resolveFishSpeaker} from './voice.js'
 import type {CompanionOptions} from './types.js'
@@ -93,10 +94,17 @@ export const replayVoice = async (request: Request, options: CompanionOptions) =
   if (speaker?.voice === undefined) {
     return json({error: 'not_found'}, HTTP.NOT_FOUND)
   }
-  const archiveLease = await voiceArchive.claim(
-    {...clip.key, speakerKey: speaker.key},
-    request.signal,
-  )
+  const archiveLease = await voiceArchive
+    .claim({...clip.key, speakerKey: speaker.key}, request.signal)
+    .catch((cause: unknown) => {
+      if (cause instanceof VoiceArchiveFullError) {
+        return null
+      }
+      throw cause
+    })
+  if (archiveLease === null) {
+    return json({error: 'voice_archive_full'}, HTTP.CONFLICT)
+  }
   if (archiveLease === undefined) {
     const updated = await voiceArchive.read(account.id, data.clipId, request.signal, speaker.key)
     if (updated === undefined) {

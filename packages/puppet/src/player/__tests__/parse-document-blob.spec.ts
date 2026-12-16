@@ -171,6 +171,7 @@ test('should apply imported complexity limits to both JSON and native documents'
       keyframes: 512,
       motions: 32,
       offscreenLayers: 32,
+      parameters: 1024,
       parts: 32,
       sceneDepth: 16,
       sceneNodes: 64,
@@ -210,6 +211,7 @@ test('should bound keyframes across motion tracks before preparing a document', 
     keyframes: count,
     motions: 32,
     offscreenLayers: 32,
+    parameters: 1024,
     parts: 32,
     sceneDepth: 16,
     sceneNodes: 64,
@@ -225,6 +227,50 @@ test('should bound keyframes across motion tracks before preparing a document', 
       source,
     }),
   ).resolves.toEqual({error: {code: 'invalid-document'}, ok: false})
+})
+
+test('should enforce the parameter definition budget for JSON and packed imports', async () => {
+  const {serializePoffoDocument} = await import('../serialize-poffo-document')
+  const document = {
+    ...createEmptyDocument(),
+    parameters: ['turn', 'tilt'].map((id) => ({
+      defaultValue: 0,
+      id,
+      maximum: 1,
+      minimum: -1,
+      name: id,
+    })),
+  }
+  const complexity = {
+    indices: 4096,
+    keyframes: 512,
+    motions: 32,
+    offscreenLayers: 32,
+    parameters: 2,
+    parts: 32,
+    sceneDepth: 16,
+    sceneNodes: 64,
+    tracks: 128,
+    trianglesPerPart: 512,
+    vertices: 1024,
+  }
+  const limits = {complexity, sectionBytes: 100_000, totalBytes: 200_000}
+  const json = new Blob([serializeDocument(document)], {type: 'application/json'})
+  const packed = await serializePoffoDocument(document)
+
+  await Promise.all(
+    [json, packed].map(async (source) => {
+      const [withinBudget, overBudget] = await Promise.all([
+        parseDocumentBlob({limits, source}),
+        parseDocumentBlob({
+          limits: {...limits, complexity: {...complexity, parameters: 1}},
+          source,
+        }),
+      ])
+      expect(withinBudget).toMatchObject({ok: true})
+      expect(overBudget).toEqual({error: {code: 'invalid-document'}, ok: false})
+    }),
+  )
 })
 
 vi.mock('brotli-wasm', () => ({

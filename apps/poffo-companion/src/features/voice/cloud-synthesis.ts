@@ -27,6 +27,8 @@ export const synthesisError = (cause: unknown) => {
       return '다른 답변을 처리 중이에요. 잠시 후 다시 눌러 주세요.'
     case 'voice-pending':
       return '이 답변의 음성을 만드는 중이에요. 잠시 후 다시 눌러 주세요.'
+    case 'voice-archive-full':
+      return '음성 보관함이 가득 찼어요. 대화방을 초기화하면 공간을 확보할 수 있어요.'
     case 'voice-clip-missing':
       return '대화 기록에서 이 답변을 찾지 못했어요.'
     case 'preview-access':

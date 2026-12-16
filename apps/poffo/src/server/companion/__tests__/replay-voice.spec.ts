@@ -2,7 +2,7 @@
 import {afterEach, expect, test, vi} from 'vitest'
 import {createFishVoiceStream} from '../fish-voice-stream'
 import {handleCompanionRequest} from '../handle-companion-request'
-import type {VoiceArchiveLease} from '../postgres-voice-archive'
+import {VoiceArchiveFullError, type VoiceArchiveLease} from '../postgres-voice-archive'
 import type {CompanionOptions, CompanionVoiceArchive} from '../types'
 
 vi.mock('../fish-voice-stream', async (original) => ({
@@ -162,6 +162,21 @@ test('simultaneous playback requests for an uncached answer start a single Fish 
   expect(second.status).toBe(409)
   expect(voiceArchive.save).toHaveBeenCalledOnce()
   expect(voiceQueue.acquire).toHaveBeenCalledOnce()
+})
+
+test('should report a full voice archive before requesting a new synthesis', async () => {
+  const voiceArchive = archive()
+  voiceArchive.claim.mockRejectedValueOnce(new VoiceArchiveFullError('Full'))
+  const response = await replay({
+    clientAddress: '127.0.0.1',
+    env: {...auth, COMPANION_FISH_KEY: 'test', COMPANION_FISH_REFERENCE: 'AQID'},
+    fetch: async () => login(key.userId),
+    rateLimit: async () => true,
+    voiceArchive,
+  })
+  expect(response.status).toBe(409)
+  expect(await response.json()).toEqual({error: 'voice_archive_full'})
+  expect(createFishVoiceStream).not.toHaveBeenCalled()
 })
 
 test('returns not found when the conversation is reset before synthesis claims the clip', async () => {

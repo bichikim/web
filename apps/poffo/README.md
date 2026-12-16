@@ -65,6 +65,8 @@ DB에 [요청 제한 마이그레이션](neon/migrations/001-companion-rate-limi
 
 배포 전에 [Neon 마이그레이션 디렉터리](neon/migrations)의 미적용 SQL을 번호 순서대로 적용한다. [세션 검증 용량 분리](neon/migrations/022-companion-session-admission.sql)와 [대화 보관함 상한](neon/migrations/023-companion-conversation-archive-limits.sql)도 포함한다. 대화 보관함은 계정당 대화 키 128개, 대화 10,000턴, 본문 32 MiB까지 저장한다. 기존 대화는 보존하며 대화방 초기화로 해당 방의 턴과 본문 용량을 반환한다.
 
+[음성 보관함 상한](neon/migrations/024-companion-voice-archive-limits.sql)은 계정당 기존 음성과 화자별 음성 합계 1,024개, 128 MiB를 적용한다. 생성 전에 저장 공간을 예약하고 저장할 때 실제 음성 크기로 바꾼다. 상한에 도달해도 저장된 음성은 계속 재생할 수 있다.
+
 장기 기억을 사용하려면 같은 DB에 [장기 기억 마이그레이션](neon/migrations/005-companion-memory.sql)을 적용한다. 포포는 [대화 압축](../poffo-companion/src/features/conversation/cloud.ts) 요청에서 계정별 기억을 추출하고, 같은 내용이 있으면 저장을 건너뛴다. [정기 정리](vercel.json)는 수정된 기억을 검토하고 아직 벡터가 없는 기억의 임베딩을 다시 시도한다.
 
 [대화 압축 설정 마이그레이션](neon/migrations/006-companion-compaction-settings.sql)을 적용하면 **관리자 → 대화 모델 → 대화 압축**에서 기준을 바꿀 수 있다. 기본은 입력 토큰이 모델 한도의 65%에 도달할 때다. 테스트할 때는 **완료된 대화 횟수**를 선택해 최소 3회로 설정할 수 있다. 변경한 기준은 앱에 다음 클라우드 답변부터 전달되며, 최근 두 번의 대화는 원문으로 유지된다.

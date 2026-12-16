@@ -23,6 +23,7 @@ export interface PoffoMaskLimits {
 
 export interface PoffoComplexityLimits {
   readonly parts: number
+  readonly parameters: number
   readonly vertices: number
   readonly indices: number
   readonly trianglesPerPart: number

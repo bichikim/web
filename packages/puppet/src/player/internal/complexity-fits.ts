@@ -88,6 +88,7 @@ export const complexityFits = (value: unknown, limits: PoffoComplexityLimits) =>
   const motions = entries(value.motions)
   return (
     parts.length <= limits.parts &&
+    entries(value.parameters).length <= limits.parameters &&
     motions.length <= limits.motions &&
     meshesFit(parts, limits) &&
     motionsFit(motions, limits) &&

@@ -6,6 +6,7 @@ export const COMPANION_DOCUMENT_LIMITS = {
     keyframes: 100_000,
     motions: 256,
     offscreenLayers: 64,
+    parameters: 2048,
     parts: 2048,
     sceneDepth: 48,
     sceneNodes: 6144,
