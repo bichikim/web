@@ -177,33 +177,38 @@ test('moves one chapter per wheel gesture even when the transition is immediate'
   expect(await chapter.getAttribute('data-story-chapter')).toBe('0')
 })
 
-test('accepts a new wheel gesture over the desktop preview while weak momentum continues', async ({
-  page,
-}) => {
-  const {chapter} = await prepareStoryInput(page)
-  await page.keyboard.press('PageDown')
-  await expect(chapter).toHaveAttribute('data-story-chapter', '0')
-  const preview = page.getByRole('region', {name: 'Poffo Wallpaper 데스크톱 미리보기'})
-  const bounds = (await preview.boundingBox())!
-  await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2)
+test.describe('desktop preview wheel input', () => {
+  // Chromium scales native wheel deltas with the device scale factor. This sequence needs exact CSS pixels.
+  test.use({deviceScaleFactor: 1})
 
-  const wheel = async (deltaY: number) => {
-    await page.mouse.wheel(0, deltaY)
-    await page.clock.runFor(40)
-  }
-  const wheelSequence = (distances: readonly number[]) =>
-    distances.reduce(
-      (previous, distance) => previous.then(() => wheel(distance)),
-      Promise.resolve(),
-    )
-  await wheel(120)
-  await expect(chapter).toHaveAttribute('data-story-chapter', '1')
-  await wheelSequence([70, 3, 45, 30, ...Array<number>(16).fill(2)])
-  expect(await chapter.getAttribute('data-story-chapter')).toBe('1')
-  await wheelSequence([8, 2, 2, 2, 11, 2, 2, 2, 15])
-  expect(await chapter.getAttribute('data-story-chapter')).toBe('1')
-  await wheelSequence([2, 2, 2, 2, 8, 2, 11, 2, 15])
-  expect(await chapter.getAttribute('data-story-chapter')).toBe('2')
-  await wheel(12)
-  expect(await chapter.getAttribute('data-story-chapter')).toBe('2')
+  test('accepts a new wheel gesture over the desktop preview while weak momentum continues', async ({
+    page,
+  }) => {
+    const {chapter} = await prepareStoryInput(page)
+    await page.keyboard.press('PageDown')
+    await expect(chapter).toHaveAttribute('data-story-chapter', '0')
+    const preview = page.getByRole('region', {name: 'Poffo Wallpaper 데스크톱 미리보기'})
+    const bounds = (await preview.boundingBox())!
+    await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2)
+
+    const wheel = async (deltaY: number) => {
+      await page.mouse.wheel(0, deltaY)
+      await page.clock.runFor(40)
+    }
+    const wheelSequence = (distances: readonly number[]) =>
+      distances.reduce(
+        (previous, distance) => previous.then(() => wheel(distance)),
+        Promise.resolve(),
+      )
+    await wheel(120)
+    await expect(chapter).toHaveAttribute('data-story-chapter', '1')
+    await wheelSequence([70, 3, 45, 30, ...Array<number>(16).fill(2)])
+    expect(await chapter.getAttribute('data-story-chapter')).toBe('1')
+    await wheelSequence([8, 2, 2, 2, 11, 2, 2, 2, 15])
+    expect(await chapter.getAttribute('data-story-chapter')).toBe('1')
+    await wheelSequence([2, 2, 2, 2, 8, 2, 11, 2, 15])
+    expect(await chapter.getAttribute('data-story-chapter')).toBe('2')
+    await wheel(12)
+    expect(await chapter.getAttribute('data-story-chapter')).toBe('2')
+  })
 })
