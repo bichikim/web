@@ -28,7 +28,8 @@ concurrency:
 
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    # Keep browser verification on an Ubuntu release supported by the pinned Playwright version.
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     services:
       postgres:
