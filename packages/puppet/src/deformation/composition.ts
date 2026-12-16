@@ -11,6 +11,7 @@ import {getRepeatRanges, resolveParameterValue} from '../player/parameter-value'
 import {
   isThreeDimensionalParameterBinding,
   isTwoDimensionalParameterBinding,
+  type ParameterDimensions,
   type PuppetParameterValues,
   sampleParameterVertices,
 } from './parameter'
@@ -44,68 +45,83 @@ export const getDefaultParameterValueMap = (document: PuppetDocument): PuppetPar
     (document.parameters ?? []).map((parameter) => [parameter.id, parameter.defaultValue]),
   )
 
-type BindingValueReader = (values: PuppetParameterValueMap | undefined) => PuppetParameterValues
-interface BindingReaders {
-  readonly axes: Map<string, BindingValueReader | undefined>
-  readonly bindings: WeakMap<PuppetParameterBinding, BindingValueReader>
+interface BindingSample {
+  readonly dimensions: ParameterDimensions
+  readonly first: PuppetParameter | undefined
+  readonly second: PuppetParameter | undefined
+  readonly third: PuppetParameter | undefined
+  values?: PuppetParameterValues
+  previousFirst?: number | undefined
+  previousSecond?: number | undefined
+  previousThird?: number | undefined
 }
-const readers = new WeakMap<PuppetDocument, BindingReaders>()
+interface BindingSamples {
+  readonly axes: Map<string, BindingSample | undefined>
+  readonly bindings: WeakMap<PuppetParameterBinding, BindingSample>
+}
+const samples = new WeakMap<PuppetDocument, BindingSamples>()
 
-const createBindingReader = (
+const createBindingSample = (
   document: PuppetDocument,
   binding: PuppetParameterBinding,
-): BindingValueReader => {
+): BindingSample => {
   const parameters = getParameterIndex(document.parameters ?? [])
-  const axes = isThreeDimensionalParameterBinding(binding)
+  const dimensions = isThreeDimensionalParameterBinding(binding)
     ? MAX_PARAMETER_DIMENSIONS
     : isTwoDimensionalParameterBinding(binding)
       ? 2
       : 1
-  const first = parameters.get(binding.parameterIds[0])
-  const second = axes >= 2 ? parameters.get(binding.parameterIds[1] ?? '') : undefined
-  const third =
-    axes === MAX_PARAMETER_DIMENSIONS ? parameters.get(binding.parameterIds[2] ?? '') : undefined
-  let previousFirst: number | undefined
-  let previousSecond: number | undefined
-  let previousThird: number | undefined
-  let sample: PuppetParameterValues | undefined
-  return (values) => {
-    const firstInput = first === undefined ? undefined : values?.[first.id]
-    const secondInput = second === undefined ? undefined : values?.[second.id]
-    const thirdInput = third === undefined ? undefined : values?.[third.id]
-    if (
-      sample !== undefined &&
-      Object.is(firstInput, previousFirst) &&
-      Object.is(secondInput, previousSecond) &&
-      Object.is(thirdInput, previousThird)
-    ) {
-      return sample
-    }
-    const firstValue = getParameterValue(first, firstInput)
-    switch (axes) {
-      case 1:
-        sample = [firstValue]
-        break
-      case 2:
-        sample = [firstValue, getParameterValue(second, secondInput)]
-        break
-      case MAX_PARAMETER_DIMENSIONS:
-        sample = [
-          firstValue,
-          getParameterValue(second, secondInput),
-          getParameterValue(third, thirdInput),
-        ]
-        break
-      default: {
-        const exhaustive: never = axes
-        throw new Error(`Unknown binding dimensions: ${exhaustive}`)
-      }
-    }
-    previousFirst = firstInput
-    previousSecond = secondInput
-    previousThird = thirdInput
-    return sample
+  return {
+    dimensions,
+    first: parameters.get(binding.parameterIds[0]),
+    second: dimensions >= 2 ? parameters.get(binding.parameterIds[1] ?? '') : undefined,
+    third:
+      dimensions === MAX_PARAMETER_DIMENSIONS
+        ? parameters.get(binding.parameterIds[2] ?? '')
+        : undefined,
   }
+}
+
+const readBindingValues = (
+  sample: BindingSample,
+  values: PuppetParameterValueMap | undefined,
+): PuppetParameterValues => {
+  const {dimensions, first, second, third} = sample
+  const firstInput = first === undefined ? undefined : values?.[first.id]
+  const secondInput = second === undefined ? undefined : values?.[second.id]
+  const thirdInput = third === undefined ? undefined : values?.[third.id]
+  if (
+    sample.values !== undefined &&
+    Object.is(firstInput, sample.previousFirst) &&
+    Object.is(secondInput, sample.previousSecond) &&
+    Object.is(thirdInput, sample.previousThird)
+  ) {
+    return sample.values
+  }
+  const firstValue = getParameterValue(first, firstInput)
+  switch (dimensions) {
+    case 1:
+      sample.values = [firstValue]
+      break
+    case 2:
+      sample.values = [firstValue, getParameterValue(second, secondInput)]
+      break
+    case MAX_PARAMETER_DIMENSIONS:
+      sample.values = [
+        firstValue,
+        getParameterValue(second, secondInput),
+        getParameterValue(third, thirdInput),
+      ]
+      break
+    default: {
+      const exhaustive: never = dimensions
+      throw new Error(`Unknown binding dimensions: ${exhaustive}`)
+    }
+  }
+  sample.previousFirst = firstInput
+  sample.previousSecond = secondInput
+  sample.previousThird = thirdInput
+  return sample.values
 }
 
 // Only the axes actually read define identity; caller serialization hooks do not.
@@ -121,11 +137,11 @@ const getBindingKey = (binding: PuppetParameterBinding): string => {
   )
 }
 
-const getBindingReader = (
+const getBindingSample = (
   document: PuppetDocument,
   binding: PuppetParameterBinding,
-): BindingValueReader => {
-  let owner = readers.get(document)
+): BindingSample => {
+  let owner = samples.get(document)
   if (owner === undefined) {
     // Only declared model axes are held strongly; ad hoc bindings stay in the weak index.
     owner = {
@@ -134,24 +150,24 @@ const getBindingReader = (
       ),
       bindings: new WeakMap(),
     }
-    readers.set(document, owner)
+    samples.set(document, owner)
   }
-  let reader = owner.bindings.get(binding)
-  if (reader === undefined) {
+  let sample = owner.bindings.get(binding)
+  if (sample === undefined) {
     const key = getBindingKey(binding)
-    reader = owner.axes.get(key) ?? createBindingReader(document, binding)
+    sample = owner.axes.get(key) ?? createBindingSample(document, binding)
     if (owner.axes.has(key)) {
-      owner.axes.set(key, reader)
+      owner.axes.set(key, sample)
     }
-    owner.bindings.set(binding, reader)
+    owner.bindings.set(binding, sample)
   }
-  return reader
+  return sample
 }
 
 export const getParameterBindingValues = (
   options: GetParameterBindingValuesOptions,
 ): PuppetParameterValues =>
-  getBindingReader(options.document, options.binding)(options.parameterValues)
+  readBindingValues(getBindingSample(options.document, options.binding), options.parameterValues)
 
 const bindingsByPart = new WeakMap<
   ReadonlyArray<PuppetParameterBinding>,
