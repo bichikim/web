@@ -14,6 +14,14 @@ disable-model-invocation: true
    Inventory changed trust and resource boundaries before picking individual defects. Group a
    large diff by boundary and record each applicable row with an entry point, enforcement
    point, and evidence. Mark gaps explicitly.
+   A list of files or a successful ordinary request is insufficient evidence for a boundary.
+   For each changed limit, record the current value or absence, the unit and aggregation
+   scope, and which work occurs before it is enforced. For each shared quota, identify
+   exactly who can spend it, which branch can skip it, and what else loses capacity.
+   Compare the effective contract at the producer and consumer using the values accepted
+   at both ends. When source establishes a mismatch, retain that concrete candidate even
+   if the impact still needs runtime verification. Reserve a gap for the specific unverified
+   claim rather than deferring the whole boundary.
 
    | Review area                 | Trace and verify                                                                                                                                                                   |
    | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
