@@ -159,8 +159,13 @@ test('should move and resize the character with two fingers', async ({page}) => 
   await expect(stage.getByRole('status')).toHaveCount(0, {timeout: 15_000})
   const bounds = async () => (await canvas.boundingBox())!
   const initial = await bounds()
-  await expect.poll(async () => (await renderedCharacter(stage)).width).toBeGreaterThan(80)
-  const artwork = await renderedCharacter(stage)
+  let artwork!: Awaited<ReturnType<typeof renderedCharacter>>
+  await expect
+    .poll(async () => {
+      artwork = await renderedCharacter(stage)
+      return artwork.width
+    })
+    .toBeGreaterThan(80)
   const center = {x: initial.x + initial.width / 2, y: initial.y + initial.height / 2}
   const session = await page.context().newCDPSession(page)
   const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', points: readonly number[]) =>
@@ -186,14 +191,13 @@ test('should move and resize the character with two fingers', async ({page}) => 
     await touch('touchEnd', [])
     await expect.poll(pixels).toBeGreaterThanOrEqual(Math.floor(initial.width * 2.625))
     const positioned = await renderedCharacter(stage)
-    await page.reload()
+    await page.reload({waitUntil: 'domcontentloaded'})
     await expect(stage.getByRole('status')).toHaveCount(0, {timeout: 15_000})
-    await expect
-      .poll(async () => (await renderedCharacter(stage)).width)
-      .toBeGreaterThan(artwork.width * 1.24)
-    await expect
-      .poll(async () => Math.abs((await renderedCharacter(stage)).center - positioned.center))
-      .toBeLessThan(12)
+    await expect(async () => {
+      const restored = await renderedCharacter(stage)
+      expect(restored.width).toBeGreaterThan(artwork.width * 1.24)
+      expect(Math.abs(restored.center - positioned.center)).toBeLessThan(12)
+    }).toPass({timeout: 5_000})
     await touch('touchStart', [-38, 88])
     await touch('touchMove', [-20, 70])
     await touch('touchEnd', [])
