@@ -62,7 +62,9 @@ jobs:
         with:
           node-version: '24.x'
           cache: pnpm
-      - run: pnpm --filter @winter-love/web --filter castline install --frozen-lockfile --ignore-scripts
+      - run: pnpm --filter @winter-love/web --filter castline --filter '@winter-love/unocss-config...' install --frozen-lockfile --ignore-scripts
+      - name: Build shared UnoCSS configuration
+        run: pnpm exec turbo run prepare-build --filter=@winter-love/unocss-config
       - run: pnpm --filter castline exec tsc --project preview/tsconfig.json
       - run: pnpm exec vitest run --config apps/castline/vitest.config.ts
       - name: Build Vercel output
