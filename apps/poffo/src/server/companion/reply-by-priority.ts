@@ -29,6 +29,7 @@ interface ReplyInput {
   readonly memories?: readonly CompanionMemoryFact[] | undefined
   readonly onCost?: ((spent: number) => void) | undefined
   readonly onUpdate?: ((update: ReplyUpdate) => void) | undefined
+  readonly recall?: ((signal: AbortSignal) => Promise<readonly CompanionMemoryFact[]>) | undefined
   readonly remember?: true | undefined
   readonly summarize?: true | undefined
   readonly summary?: string | undefined
@@ -109,6 +110,39 @@ const reserveInput = async (
     weight,
   )) && rateLimit('chat:input:global', DAILY_GLOBAL_INPUT_BUDGET, DAY_SECONDS, weight)
 
+// UTF-8 bytes plus framing are a conservative input estimate across configured tokenizers.
+const inputWeight = (input: readonly Message[]) =>
+  input.reduce(
+    (size, {content}) => size + Buffer.byteLength(content) + INPUT_FRAMING_ESTIMATE,
+    INPUT_FRAMING_ESTIMATE,
+  )
+
+const prepareReplyInput = (request: ReplyInput, rateLimit: CompanionOptions['rateLimit']) => {
+  const {accountId} = request
+  let {recall} = request
+  let input = inputForModel(request)
+  let weight = inputWeight(input)
+  return {
+    reserve: () => reserveInput(rateLimit, accountId, weight),
+    async withMemory(signal: AbortSignal) {
+      if (recall !== undefined && !signal.aborted) {
+        const memories = await recall(signal)
+        recall = undefined
+        if (memories.length > 0 && !signal.aborted) {
+          const enriched = inputForModel({...request, memories})
+          const enrichedWeight = inputWeight(enriched)
+          // The base prompt is already admitted. Keep it if the added memory exceeds the budget.
+          if (await reserveInput(rateLimit, accountId, enrichedWeight - weight)) {
+            input = enriched
+            weight = enrichedWeight
+          }
+        }
+      }
+      return input
+    },
+  }
+}
+
 const canAttemptProvider = (
   env: CompanionOptions['env'],
   limited: ReadonlySet<ModelProvider>,
@@ -131,19 +165,14 @@ export const replyByPriority = async (
   const metadata = summarize
     ? {}
     : {compaction, memoryAvailable: options.memoryStore === undefined ? undefined : true}
-  const input = inputForModel(request)
-  // UTF-8 bytes plus framing are a conservative input estimate across configured tokenizers.
-  const weight = input.reduce(
-    (size, {content}) => size + Buffer.byteLength(content) + INPUT_FRAMING_ESTIMATE,
-    INPUT_FRAMING_ESTIMATE,
-  )
+  const prepared = prepareReplyInput(request, rateLimit)
   // oxlint-disable no-await-in-loop -- A lower priority model only runs after the previous attempt fails.
   for (const model of priority) {
     if (signal.aborted) {
       break
     }
     if (canAttemptProvider(env, limited, model.provider)) {
-      if (!(await reserveInput(rateLimit, request.accountId, weight))) {
+      if (!(await prepared.reserve())) {
         return json({error: 'limit'}, HTTP.TOO_MANY_REQUESTS)
       }
       if (signal.aborted) {
@@ -154,7 +183,11 @@ export const replyByPriority = async (
         DAILY_PROVIDER_LIMIT,
         DAY_SECONDS,
       )
-      if (allowed && !signal.aborted) {
+      if (allowed) {
+        const input = await prepared.withMemory(signal)
+        if (signal.aborted) {
+          break
+        }
         const attempt = AbortSignal.any([signal, AbortSignal.timeout(attemptBudget)])
         const started = Date.now()
         const result = await generateReply(env, model, input, {
@@ -176,7 +209,7 @@ export const replyByPriority = async (
         if (progress.published()) {
           break
         }
-      } else if (!allowed) {
+      } else {
         limited.add(model.provider)
       }
     }

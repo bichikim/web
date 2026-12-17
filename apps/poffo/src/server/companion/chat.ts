@@ -9,7 +9,7 @@ import {activeModelPriority, readProviderKey} from './model-environment.js'
 import {dailyAccountKey, DAY_SECONDS} from './postgres-quota-store.js'
 import {replyByPriority} from './reply-by-priority.js'
 import {streamReplyResponse} from './reply-response.js'
-import type {CompanionMemoryFact, CompanionMemoryReference, CompanionOptions} from './types.js'
+import type {CompanionMemoryReference, CompanionOptions} from './types.js'
 import {
   conversationCharacter,
   MAXIMUM_CONTEXT_MESSAGES,
@@ -65,37 +65,21 @@ const isCompleteHistory = (messages: ReadonlyArray<{readonly role: 'assistant' |
   messages.length % 2 === 0 &&
   messages.every(({role}, index) => role === (index % 2 === 0 ? 'user' : 'assistant'))
 
-interface MemoryContext {
-  readonly hasDueWrites: boolean
-  readonly memories: readonly CompanionMemoryFact[]
-  readonly references: readonly CompanionMemoryReference[]
-}
-
 interface SummaryContext {
   readonly chat: z.infer<typeof chatSchema>
   readonly hasDueWrites: boolean
   readonly references: readonly CompanionMemoryReference[]
 }
 
-const memoryForRequest = async (
+const summaryMemories = async (
   access: MemoryAccess | undefined,
-  {messages, remember, summarize}: z.infer<typeof chatSchema>,
-): Promise<MemoryContext> => {
-  if (access === undefined) {
-    return {hasDueWrites: false, memories: [], references: []}
+  remember: true | undefined,
+): Promise<readonly CompanionMemoryReference[]> => {
+  if (!access || !remember) {
+    return []
   }
-  if (!summarize) {
-    return {...(await recallMemories(access, messages)), references: []}
-  }
-  if (remember) {
-    const limit = AbortSignal.any([
-      access.signal,
-      AbortSignal.timeout(SUMMARY_MEMORY_READ_BUDGET_MS),
-    ])
-    const references = await access.store.recent(access.userId, limit).catch(() => [])
-    return {hasDueWrites: false, memories: references, references}
-  }
-  return {hasDueWrites: false, memories: [], references: []}
+  const limit = AbortSignal.any([access.signal, AbortSignal.timeout(SUMMARY_MEMORY_READ_BUDGET_MS)])
+  return access.store.recent(access.userId, limit).catch(() => [])
 }
 
 const summaryResponse = async (
@@ -146,7 +130,7 @@ const finishReply = (
   if (access === undefined) {
     return response
   }
-  if (context.hasDueWrites) {
+  if (response.ok && context.hasDueWrites) {
     retryPending(options, access)
   }
   return response.ok && context.chat.remember
@@ -250,9 +234,9 @@ export const reply = async (request: Request, options: CompanionOptions): Promis
           store: memoryStore,
           userId: account.id,
         }
-  const [configuration, {hasDueWrites, memories, references}] = await Promise.all([
+  const [configuration, references] = await Promise.all([
     modelStore?.read(request.signal),
-    memoryForRequest(access, chat.data),
+    summaryMemories(access, remember),
   ]).catch(async (cause: unknown) => {
     await usage.finish()
     throw cause
@@ -261,23 +245,44 @@ export const reply = async (request: Request, options: CompanionOptions): Promis
   const input = {
     ...chat.data,
     compaction: configuration?.compaction ?? undefined,
-    memories,
+    memories: references,
     onCost: usage.record,
     remember: extract,
   }
   const saved = configuration?.priority ?? null
   const priority = saved === null ? fallback : activeModelPriority(env, saved, metered).priority
-  const generate = (signal: AbortSignal, onUpdate?: (update: ReplyUpdate) => void) =>
-    replyByPriority(priority, {...input, accountId: account.id, onUpdate}, options, signal)
+  const generate = async (signal: AbortSignal, onUpdate?: (update: ReplyUpdate) => void) => {
+    let hasDueWrites = false
+    const recall = async (recallSignal: AbortSignal) => {
+      if (access === undefined) {
+        return []
+      }
+      const {hasDueWrites: due, memories} = await recallMemories(
+        {...access, signal: recallSignal},
+        chat.data.messages,
+        options.rateLimit,
+        usage.record,
+      )
+      hasDueWrites = due
+      return memories
+    }
+    const response = await replyByPriority(
+      priority,
+      {
+        ...input,
+        accountId: account.id,
+        onUpdate,
+        recall: summarize || !access ? undefined : recall,
+      },
+      options,
+      signal,
+    )
+    return finishReply(response, options, access, {chat: chat.data, hasDueWrites, references})
+  }
   if (chat.data.stream && !summarize) {
     return streamReplyResponse(
       request.signal,
-      async (signal, onUpdate) =>
-        finishReply(await generate(signal, onUpdate), options, access, {
-          chat: chat.data,
-          hasDueWrites,
-          references,
-        }),
+      generate,
       openChatNarration(
         chat.data,
         {
@@ -292,8 +297,7 @@ export const reply = async (request: Request, options: CompanionOptions): Promis
     )
   }
   try {
-    const response = await generate(request.signal)
-    return finishReply(response, options, access, {chat: chat.data, hasDueWrites, references})
+    return await generate(request.signal)
   } finally {
     await usage.finish()
   }

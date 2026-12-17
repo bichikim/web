@@ -993,6 +993,55 @@ test('should stop before generation when the shared input budget is unavailable'
   expect(upstream).toHaveBeenCalledOnce()
 })
 
+test.each(['chat:input:account:member', 'chat:input:global', 'chat:provider:day:openai'])(
+  'should skip memory recall when %s rejects the reply',
+  async (blockedKey) => {
+    const store = memoryFixtures()
+    store.search.mockResolvedValue({hasDueWrites: true, hasVectors: true, matches: []})
+    const {rateLimit, send, upstream} = setup(undefined, store)
+    rateLimit.mockImplementation(async (key) => key !== blockedKey)
+    upstream.mockResolvedValueOnce(
+      Response.json({
+        session: {userId: 'member'},
+        user: {emailVerified: true, id: 'member'},
+      }),
+    )
+
+    expect((await send('/api/v1/chat', {messages}, true)).status).toBe(429)
+    expect(upstream).toHaveBeenCalledOnce()
+    expect(store.search).not.toHaveBeenCalled()
+    expect(store.applyPending).not.toHaveBeenCalled()
+  },
+)
+
+test('should keep lexical recall when the embedding allowance is exhausted', async () => {
+  const store = memoryFixtures()
+  const memory = {category: 'fact', key: 'pet', text: '고양이 이름은 모모다.'} as const
+  store.search.mockResolvedValue({hasDueWrites: false, hasVectors: true, matches: [memory]})
+  const {rateLimit, send, upstream} = setup(undefined, store)
+  rateLimit.mockImplementation(async (key) => key !== 'memory:recall:embedding:global')
+  upstream
+    .mockResolvedValueOnce(
+      Response.json({
+        session: {userId: 'member'},
+        user: {emailVerified: true, id: 'member'},
+      }),
+    )
+    .mockResolvedValueOnce(
+      Response.json({
+        output: [{content: [{text: '모모', type: 'output_text'}], type: 'message'}],
+        status: 'completed',
+      }),
+    )
+
+  expect((await send('/api/v1/chat', {messages}, true)).status).toBe(200)
+  expect(rateLimit).toHaveBeenCalledWith('memory:recall:embedding:account:member', 100, 86_400)
+  expect(upstream).toHaveBeenCalledTimes(2)
+  expect(upstream.mock.calls[1]?.[0]).toBe('https://api.openai.com/v1/responses')
+  expect(String(upstream.mock.calls[1]?.[1]?.body)).toContain(memory.text)
+  expect(store.nearest).not.toHaveBeenCalled()
+})
+
 test.describe.each([
   {body: undefined, path: '/api/v1/account'},
   {body: {messages}, path: '/api/v1/chat'},

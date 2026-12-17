@@ -9,12 +9,14 @@ import {
 } from '../../companion/memory.js'
 import type {Message} from './generate-reply.js'
 import {embedMemoryText} from './memory-embeddings.js'
+import {DAY_SECONDS} from './postgres-quota-store.js'
 import type {
   CompanionMemoryFact,
   CompanionMemoryReference,
   CompanionMemoryRetirement,
   CompanionMemoryStore,
   CompanionMemoryWrite,
+  CompanionRateLimit,
 } from './types.js'
 
 const TEXT_SEARCH_BUDGET_MS = 1_100
@@ -23,6 +25,8 @@ const MAXIMUM_QUERY_LENGTH = 600
 const SEARCH_USER_MESSAGES = 2
 const MAXIMUM_RECALLED_MEMORIES = 6
 const PRIORITY_TEXT_MATCHES = 2
+const DAILY_ACCOUNT_EMBEDDINGS = 100
+const DAILY_GLOBAL_EMBEDDINGS = 1000
 
 export interface MemorySourceMessage extends Message {
   readonly source?: MemorySource | undefined
@@ -127,6 +131,8 @@ const recallQuery = (messages: readonly Message[]) =>
 export const recallMemories = async (
   {fetch: requestFetch, key, signal: parent, store, userId}: MemoryAccess,
   messages: readonly Message[],
+  rateLimit: CompanionRateLimit,
+  recordCost?: (cost: number) => void,
 ) => {
   const query = recallQuery(messages)
   const signal = AbortSignal.any([parent, AbortSignal.timeout(RECALL_BUDGET_MS)])
@@ -148,7 +154,21 @@ export const recallMemories = async (
     return textMatches
   }
   try {
-    const [embedding] = await embedMemoryText(key, [query], signal, requestFetch)
+    const allowed =
+      (await rateLimit(
+        `memory:recall:embedding:account:${userId}`,
+        DAILY_ACCOUNT_EMBEDDINGS,
+        DAY_SECONDS,
+      )) &&
+      (await rateLimit('memory:recall:embedding:global', DAILY_GLOBAL_EMBEDDINGS, DAY_SECONDS))
+    if (!allowed || signal.aborted) {
+      return textMatches
+    }
+    const [embedding] = await embedMemoryText(key, [query], {
+      fetch: requestFetch,
+      recordCost,
+      signal,
+    })
     const semantic = embedding === undefined ? [] : await store.nearest(userId, embedding, signal)
     const ranked = [...matches.slice(0, PRIORITY_TEXT_MATCHES), ...semantic, ...matches]
     const unique = new Map<string, CompanionMemoryFact>()

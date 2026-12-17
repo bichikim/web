@@ -2,7 +2,8 @@
 import {expect, test, vi} from 'vitest'
 import type {UserLimit} from '../../../companion/usage-settings'
 import {handleCompanionRequest} from '../handle-companion-request'
-import type {SettleCompanionUsage} from '../types'
+import type {CompanionMemoryStore, SettleCompanionUsage} from '../types'
+import {MEMORY_VECTOR_DIMENSIONS} from '../../../companion/memory'
 import type {FishVoiceModel} from '../../../companion/voice-settings'
 import {createFishVoiceStream} from '../fish-voice-stream'
 
@@ -12,7 +13,7 @@ const origin = 'https://poffo.example'
 const usagePath = '/api/v1/admin/usage'
 const customer = 'member@example.test'
 
-const setup = (role = 'admin', fishModel?: FishVoiceModel) => {
+const setup = (role = 'admin', fishModel?: FishVoiceModel, memoryStore?: CompanionMemoryStore) => {
   let override: UserLimit | null = null
   let defaultLimit = 100
   const quotaStore = {
@@ -70,6 +71,12 @@ const setup = (role = 'admin', fishModel?: FishVoiceModel) => {
         {headers: {'Content-Type': 'text/event-stream'}},
       )
     }
+    if (pathname === '/v1/embeddings' && memoryStore !== undefined) {
+      return Response.json({
+        data: [{embedding: Array.from({length: MEMORY_VECTOR_DIMENSIONS}, () => 0.5), index: 0}],
+        usage: {prompt_tokens: 50},
+      })
+    }
     if (pathname === '/v1/tts') {
       return new Response(Uint8Array.of(0, 1))
     }
@@ -91,6 +98,7 @@ const setup = (role = 'admin', fishModel?: FishVoiceModel) => {
           NEON_AUTH_BASE_URL: 'https://auth.example.test',
         },
         fetch: upstream,
+        memoryStore,
         quotaStore,
         rateLimit: async () => true,
         ...(fishModel === undefined
@@ -255,6 +263,36 @@ test('should settle a streamed reply from the reported tokens exactly once', asy
   })
   expect(await reply.text()).toContain('안녕!')
   expect(settle).toHaveBeenCalledExactlyOnceWith(2_150_000)
+})
+
+test('should include reported recall embedding tokens in the streamed reply settlement', async () => {
+  const memoryStore = {
+    applyPending: vi.fn(),
+    delete: vi.fn(),
+    index: vi.fn(),
+    list: vi.fn(),
+    nearest: vi.fn().mockResolvedValue([]),
+    pending: vi.fn(),
+    recent: vi.fn(),
+    reconcile: vi.fn(),
+    search: vi.fn().mockResolvedValue({hasDueWrites: false, hasVectors: true, matches: []}),
+  } satisfies CompanionMemoryStore
+  const {request, quotaStore, upstream} = setup('user', undefined, memoryStore)
+  const settle = vi.fn(async (_spent: number) => {})
+  quotaStore.reserve.mockResolvedValueOnce(settle)
+
+  const reply = await request('/api/v1/chat', {
+    messages: [{content: '저장한 내용을 기억해 줘', role: 'user'}],
+    stream: true,
+  })
+  expect(await reply.text()).toContain('안녕!')
+  expect(upstream.mock.calls.map(([url]) => new URL(String(url)).pathname)).toEqual([
+    '/get-session',
+    '/v1/embeddings',
+    '/v1/responses',
+  ])
+  expect(memoryStore.nearest).toHaveBeenCalledOnce()
+  expect(settle).toHaveBeenCalledExactlyOnceWith(2_160_000)
 })
 
 test('charges paid on-demand audio by UTF-8 bytes and leaves free audio uncharged', async () => {
