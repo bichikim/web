@@ -1,6 +1,6 @@
 import {Texture} from 'pixi.js'
 import {loadTextureImage} from './load-texture-image'
-import {premultiplyPixels} from './premultiply-pixels'
+import {premultiplyPixelsInPlace} from './premultiply-pixels'
 
 /** The caller owns the texture and its source. */
 export const loadTexture = async (source: string | Blob): Promise<Texture> => {
@@ -22,7 +22,7 @@ export const loadTexture = async (source: string | Blob): Promise<Texture> => {
       autoGenerateMipmaps: true,
       format: 'rgba8unorm',
       height: canvas.height,
-      resource: premultiplyPixels(pixels.data),
+      resource: premultiplyPixelsInPlace(pixels.data),
       scaleMode: 'linear',
       width: canvas.width,
     })

@@ -1,15 +1,14 @@
-/** Convert straight RGBA pixels to the byte representation used by premultiplied textures. */
-export const premultiplyPixels = (pixels: Uint8ClampedArray): Uint8Array => {
+/** Premultiply owned RGBA pixels in place and expose their bytes for texture upload. */
+export const premultiplyPixelsInPlace = (pixels: Uint8ClampedArray): Uint8Array => {
   if (pixels.length % COMPONENTS_PER_PIXEL !== 0) {
     throw new RangeError('Expected complete RGBA pixels')
   }
-  const result = new Uint8Array(pixels.length)
+  const result = new Uint8Array(pixels.buffer, pixels.byteOffset, pixels.byteLength)
   for (let index = 0; index < pixels.length; index += COMPONENTS_PER_PIXEL) {
     const alpha = pixels[index + ALPHA_OFFSET]!
     result[index] = Math.round((pixels[index]! * alpha) / MAXIMUM_CHANNEL)
     result[index + 1] = Math.round((pixels[index + 1]! * alpha) / MAXIMUM_CHANNEL)
     result[index + 2] = Math.round((pixels[index + 2]! * alpha) / MAXIMUM_CHANNEL)
-    result[index + ALPHA_OFFSET] = alpha
   }
   return result
 }
