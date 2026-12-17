@@ -29,11 +29,6 @@ on:
           - dev
           - staging
           - production
-      staging_branch:
-        description: Source branch for staging only
-        required: false
-        default: dev
-        type: string
 
 concurrency:
   group: >-
@@ -49,51 +44,30 @@ permissions:
 env:
   NODE_VERSION: '24.x'
   PNPM_VERSION: 11.8.0
-  VERCEL_CLI_VERSION: 59.5.0
+  VERCEL_CLI_VERSION: 69.4.0
   VERCEL_ORG_ID: team_Ic8YKQ9jWkFLhVzeljhB4ZLV
   VERCEL_PROJECT_ID: prj_1GOayEsbALkhBglgOzza5COVs1tC
 
 jobs:
-  preview:
-    name: Deploy PR Preview
-    if: >-
-      github.event_name == 'pull_request' &&
-      github.event.pull_request.head.repo.full_name == github.repository
+  verify:
+    name: Verify PR without deployment credentials
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    concurrency:
-      group: pomo-audio-gateway-preview-${{ github.event.pull_request.number }}
-      cancel-in-progress: true
-    environment:
-      name: Preview – pomo-audio-gateway
-      url: ${{ steps.pomo.outputs.url }}
     steps:
-      - name: Validate deployment credentials
-        env:
-          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          NON_PRODUCTION_TOKEN_SECRET: ${{ secrets.POMO_AUDIO_GATEWAY_NON_PRODUCTION_TOKEN_SECRET }}
-          R2_ACCESS_KEY_ID: ${{ secrets.POMO_PAID_AUDIO_PREVIEW_R2_ACCESS_KEY_ID }}
-          R2_SECRET_ACCESS_KEY: ${{ secrets.POMO_PAID_AUDIO_PREVIEW_R2_SECRET_ACCESS_KEY }}
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      - name: Check deployment credentials are unavailable
+        shell: bash
         run: |
-          test -n "${CLOUDFLARE_ACCOUNT_ID}" || { echo "::error::CLOUDFLARE_ACCOUNT_ID is not configured"; exit 1; }
-          test -n "${CLOUDFLARE_API_TOKEN}" || { echo "::error::CLOUDFLARE_API_TOKEN is not configured"; exit 1; }
-          test -n "${NON_PRODUCTION_TOKEN_SECRET}" || { echo "::error::POMO_AUDIO_GATEWAY_NON_PRODUCTION_TOKEN_SECRET is not configured"; exit 1; }
-          test -n "${R2_ACCESS_KEY_ID}" || { echo "::error::POMO_PAID_AUDIO_PREVIEW_R2_ACCESS_KEY_ID is not configured"; exit 1; }
-          test -n "${R2_SECRET_ACCESS_KEY}" || { echo "::error::POMO_PAID_AUDIO_PREVIEW_R2_SECRET_ACCESS_KEY is not configured"; exit 1; }
-          test -n "${VERCEL_TOKEN}" || { echo "::error::VERCEL_TOKEN is not configured"; exit 1; }
+          test -z "${VERCEL_TOKEN:-}${CLOUDFLARE_API_TOKEN:-}${NEON_API_KEY:-}"
+          test -z "${ACTIONS_ID_TOKEN_REQUEST_TOKEN:-}${ACTIONS_ID_TOKEN_REQUEST_URL:-}"
 
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up pnpm
-        uses: pnpm/action-setup@v6
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
         with:
           version: ${{ env.PNPM_VERSION }}
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v6
+      - uses: actions/setup-node@v6
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: pnpm
@@ -102,166 +76,29 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Verify audio gateway
+      - name: Verify Pomo Audio Gateway
         run: |
           pnpm --dir apps/pomo-audio-gateway lint
           pnpm --dir apps/pomo-audio-gateway typecheck
-          pnpm exec vitest run \
-            apps/pomo-audio-gateway/src/__tests__/index.spec.ts \
+          NODE_OPTIONS=--no-experimental-webstorage pnpm exec vitest run \
+            apps/pomo-audio-gateway \
             apps/pomo/src/server/music/__tests__/track-upload.spec.ts \
             apps/pomo/src/server/music/__tests__/track-upload.validation.spec.ts \
             apps/pomo/src/server/music/track-upload/__tests__/preview.spec.ts \
             apps/pomo/src/server/music/track-upload/__tests__/storage.spec.ts \
             apps/pomo/scripts/build/storage/__tests__/delete-preview-audio.spec.ts \
-            --project=unit \
-            --reporter=dot
-          pnpm --dir apps/pomo-audio-gateway build
+            --project=unit --reporter=dot
+          pnpm exec turbo run build --filter=@apps/pomo-audio-gateway
 
-      - name: Prepare Preview R2 bucket
-        env:
-          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          WRANGLER_LOG_PATH: ${{ runner.temp }}/pomo-audio-gateway-preview-r2.log
-        run: |
-          if ! pnpm --dir apps/pomo-audio-gateway exec wrangler r2 bucket info \
-            pomofi-paid-audio-preview; then
-            pnpm --dir apps/pomo-audio-gateway exec wrangler r2 bucket create \
-              pomofi-paid-audio-preview || \
-              pnpm --dir apps/pomo-audio-gateway exec wrangler r2 bucket info \
-                pomofi-paid-audio-preview
-          fi
-          pnpm --dir apps/pomo-audio-gateway exec wrangler r2 bucket cors set \
-            pomofi-paid-audio-preview \
-            --file cors.preview.json \
-            --force
-          pnpm --dir apps/pomo-audio-gateway exec wrangler r2 bucket lifecycle set \
-            pomofi-paid-audio-preview \
-            --file lifecycle.preview.json \
-            --force
-
-      - name: Upload PR Gateway version
-        id: gateway
-        env:
-          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          PLAYBACK_TOKEN_SECRET: ${{ secrets.POMO_AUDIO_GATEWAY_NON_PRODUCTION_TOKEN_SECRET }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          WRANGLER_LOG_PATH: ${{ runner.temp }}/pomo-audio-gateway-preview.log
-        run: |
-          secret_file="${RUNNER_TEMP}/pomo-audio-gateway-preview-secrets.json"
-          jq -n --arg secret "${PLAYBACK_TOKEN_SECRET}" \
-            '{PLAYBACK_TOKEN_SECRET: $secret}' > "${secret_file}"
-          chmod 600 "${secret_file}"
-          if ! pnpm --dir apps/pomo-audio-gateway exec wrangler \
-            deployments status \
-            --env preview > /dev/null 2>&1; then
-            pnpm --dir apps/pomo-audio-gateway exec wrangler deploy \
-              --env preview \
-              --secrets-file "${secret_file}"
-          fi
-          object_prefix="previews/pr-${PR_NUMBER}"
-          upload_output="$(NO_COLOR=1 pnpm --dir apps/pomo-audio-gateway exec wrangler \
-            versions upload \
-            --env preview \
-            --preview-alias "pr-${PR_NUMBER}" \
-            --message "PR #${PR_NUMBER} ${GITHUB_SHA}" \
-            --var "ALLOWED_ORIGINS:" \
-            --var "ALLOWED_ORIGIN_SUFFIXES:.vercel.app" \
-            --var "R2_OBJECT_PREFIX:${object_prefix}" \
-            --secrets-file "${secret_file}")"
-          printf '%s\n' "${upload_output}"
-          gateway_url="$(printf '%s\n' "${upload_output}" | \
-            grep -Eo "https://pr-${PR_NUMBER}-[^[:space:]]+\\.workers\\.dev" | tail -1)"
-          test -n "${gateway_url}"
-          echo "prefix=${object_prefix}" >> "${GITHUB_OUTPUT}"
-          echo "url=${gateway_url}" >> "${GITHUB_OUTPUT}"
-
-      - name: Pull Vercel Preview settings
-        env:
-          GITHUB_COMMIT_REF: ${{ github.event.pull_request.head.ref }}
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-        run: >-
-          pnpm dlx vercel@${VERCEL_CLI_VERSION} pull
-          --yes
-          --environment=preview
-          --git-branch="${GITHUB_COMMIT_REF}"
-
-      - name: Deploy Pomo with PR audio storage
-        id: pomo
-        env:
-          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
-          GATEWAY_URL: ${{ steps.gateway.outputs.url }}
-          GITHUB_COMMIT_REF: ${{ github.event.pull_request.head.ref }}
-          GITHUB_COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
-          GITHUB_REPOSITORY_NAME: ${{ github.event.repository.name }}
-          GITHUB_REPOSITORY_OWNER: ${{ github.repository_owner }}
-          OBJECT_PREFIX: ${{ steps.gateway.outputs.prefix }}
-          POMO_PAID_AUDIO_R2_ACCESS_KEY_ID: ${{ secrets.POMO_PAID_AUDIO_PREVIEW_R2_ACCESS_KEY_ID }}
-          POMO_PAID_AUDIO_R2_SECRET_ACCESS_KEY: ${{ secrets.POMO_PAID_AUDIO_PREVIEW_R2_SECRET_ACCESS_KEY }}
-          POMO_PLAYBACK_TOKEN_SECRET: ${{ secrets.POMO_AUDIO_GATEWAY_NON_PRODUCTION_TOKEN_SECRET }}
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-        run: |
-          deployment_json="$(pnpm dlx vercel@${VERCEL_CLI_VERSION} deploy \
-            --target=preview \
-            --archive=tgz \
-            --yes \
-            --no-wait \
-            --json \
-            --meta "githubDeployment=1" \
-            --meta "githubCommitOrg=${GITHUB_REPOSITORY_OWNER}" \
-            --meta "githubCommitRepo=${GITHUB_REPOSITORY_NAME}" \
-            --meta "githubCommitRef=${GITHUB_COMMIT_REF}" \
-            --meta "githubCommitSha=${GITHUB_COMMIT_SHA}" \
-            --env "CLOUDFLARE_R2_ACCOUNT_ID=${CLOUDFLARE_ACCOUNT_ID}" \
-            --env "POMO_PAID_AUDIO_R2_BUCKET=pomofi-paid-audio-preview" \
-            --env "POMO_PAID_AUDIO_R2_PREFIX=${OBJECT_PREFIX}" \
-            --env "POMO_PAID_AUDIO_R2_ACCESS_KEY_ID=${POMO_PAID_AUDIO_R2_ACCESS_KEY_ID}" \
-            --env "POMO_PAID_AUDIO_R2_SECRET_ACCESS_KEY=${POMO_PAID_AUDIO_R2_SECRET_ACCESS_KEY}" \
-            --env "POMO_AUDIO_GATEWAY_ORIGIN=${GATEWAY_URL}" \
-            --env "POMO_PLAYBACK_TOKEN_SECRET=${POMO_PLAYBACK_TOKEN_SECRET}")"
-          original_deployment_id="$(jq -er '.id' <<< "${deployment_json}")"
-          deployment_url="$(jq -er '.url' <<< "${deployment_json}")"
-          for _ in $(seq 1 15); do
-            deployments_json="$(pnpm dlx vercel@${VERCEL_CLI_VERSION} api \
-              "/v6/deployments?projectId=${VERCEL_PROJECT_ID}&limit=20" \
-              --raw)"
-            replacement_url="$(jq -r --arg id "${original_deployment_id}" '
-              [.deployments[] |
-                select(.meta.originalDeploymentId == $id) |
-                .url][0] // empty
-            ' <<< "${deployments_json}")"
-            if [ -n "${replacement_url}" ]; then
-              deployment_url="${replacement_url}"
-              break
-            fi
-            sleep 2
-          done
-          case "${deployment_url}" in
-            http://*|https://*) ;;
-            *) deployment_url="https://${deployment_url}" ;;
-          esac
-          pnpm dlx vercel@${VERCEL_CLI_VERSION} inspect \
-            "${deployment_url}" \
-            --wait \
-            --timeout 15m
-          echo "url=${deployment_url}" >> "${GITHUB_OUTPUT}"
-
-      - name: Verify Preview CORS
-        env:
-          GATEWAY_URL: ${{ steps.gateway.outputs.url }}
-          POMO_URL: ${{ steps.pomo.outputs.url }}
-        run: |
-          status="$(curl --silent --show-error \
-            --output /dev/null \
-            --write-out '%{http_code}' \
-            --request OPTIONS \
-            --header "Origin: ${POMO_URL}" \
-            "${GATEWAY_URL}/")"
-          test "${status}" = "204"
+      - name: Build Pomo
+        run: pnpm exec turbo run build --filter=@apps/pomo
 
   dev:
     name: Deploy dev
-    if: github.event_name == 'workflow_dispatch' && inputs.environment == 'dev'
+    if: github.event_name == 'workflow_dispatch' && inputs.environment == 'dev' && github.ref == 'refs/heads/dev'
+    permissions:
+      contents: read
+      id-token: write
     runs-on: ubuntu-latest
     timeout-minutes: 30
     concurrency:
@@ -271,12 +108,11 @@ jobs:
       name: Development – pomo-audio-gateway
       url: ${{ steps.pomo.outputs.url }}
     steps:
-      - name: Validate dev branch
-        run: |
-          if [ "${GITHUB_REF}" != "refs/heads/dev" ]; then
-            echo "::error::Dev deployment must be dispatched from the dev branch."
-            exit 1
-          fi
+      - name: Authenticate Vercel CLI
+        uses: vercel/authenticate-cli-action@1d60c0e74a487523ecfe0345df7d8045e187d70a # v1.0.0
+        with:
+          team: ${{ env.VERCEL_ORG_ID }}
+          audience: pomo-dev-deploy
 
       - name: Validate deployment credentials
         env:
@@ -285,7 +121,6 @@ jobs:
           NON_PRODUCTION_TOKEN_SECRET: ${{ secrets.POMO_AUDIO_GATEWAY_NON_PRODUCTION_TOKEN_SECRET }}
           R2_ACCESS_KEY_ID: ${{ secrets.POMO_PAID_AUDIO_DEV_R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.POMO_PAID_AUDIO_DEV_R2_SECRET_ACCESS_KEY }}
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: |
           test -n "${CLOUDFLARE_ACCOUNT_ID}" || { echo "::error::CLOUDFLARE_ACCOUNT_ID is not configured"; exit 1; }
           test -n "${CLOUDFLARE_API_TOKEN}" || { echo "::error::CLOUDFLARE_API_TOKEN is not configured"; exit 1; }
@@ -364,7 +199,6 @@ jobs:
       - name: Pull Vercel Preview settings
         env:
           GITHUB_COMMIT_REF: ${{ github.ref_name }}
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: >-
           pnpm dlx vercel@${VERCEL_CLI_VERSION} pull
           --yes
@@ -383,10 +217,9 @@ jobs:
           POMO_PAID_AUDIO_R2_ACCESS_KEY_ID: ${{ secrets.POMO_PAID_AUDIO_DEV_R2_ACCESS_KEY_ID }}
           POMO_PAID_AUDIO_R2_SECRET_ACCESS_KEY: ${{ secrets.POMO_PAID_AUDIO_DEV_R2_SECRET_ACCESS_KEY }}
           POMO_PLAYBACK_TOKEN_SECRET: ${{ secrets.POMO_AUDIO_GATEWAY_NON_PRODUCTION_TOKEN_SECRET }}
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: |
           deployment_json="$(pnpm dlx vercel@${VERCEL_CLI_VERSION} deploy \
-            --target=preview \
+            --environment=preview \
             --yes \
             --no-wait \
             --json \
@@ -430,31 +263,36 @@ jobs:
           echo "url=${deployment_url}" >> "${GITHUB_OUTPUT}"
 
   staging:
-    name: Deploy selected branch to staging
-    if: github.event_name == 'workflow_dispatch' && inputs.environment == 'staging'
+    name: Deploy dev to staging
+    if: github.event_name == 'workflow_dispatch' && inputs.environment == 'staging' && github.ref == 'refs/heads/dev'
+    permissions:
+      contents: read
+      id-token: write
     concurrency:
       group: pomo-staging
       cancel-in-progress: false
     env:
-      SOURCE_BRANCH: ${{ inputs.staging_branch || 'dev' }}
+      SOURCE_BRANCH: ${{ github.ref_name }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment:
       name: Staging – pomo
       url: https://staging.pomofi.io
     steps:
-      - name: Validate branch name
-        run: git check-ref-format --branch "${SOURCE_BRANCH}"
-
-      - name: Checkout selected branch
+      - name: Checkout repository
         uses: actions/checkout@v5
         with:
-          ref: refs/heads/${{ env.SOURCE_BRANCH }}
           persist-credentials: false
 
       - name: Capture source commit
         id: source
         run: echo "sha=$(git rev-parse HEAD)" >> "${GITHUB_OUTPUT}"
+
+      - name: Authenticate Vercel CLI
+        uses: vercel/authenticate-cli-action@1d60c0e74a487523ecfe0345df7d8045e187d70a # v1.0.0
+        with:
+          team: ${{ env.VERCEL_ORG_ID }}
+          audience: pomo-staging-deploy
 
       - name: Validate deployment credentials
         env:
@@ -465,7 +303,6 @@ jobs:
           NON_PRODUCTION_TOKEN_SECRET: ${{ secrets.POMO_AUDIO_GATEWAY_NON_PRODUCTION_TOKEN_SECRET }}
           R2_ACCESS_KEY_ID: ${{ secrets.POMO_PAID_AUDIO_DEV_R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.POMO_PAID_AUDIO_DEV_R2_SECRET_ACCESS_KEY }}
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: |
           for name in CLOUDFLARE_ACCOUNT_ID CLOUDFLARE_API_TOKEN NEON_PROJECT_ID \
             NEON_API_KEY NON_PRODUCTION_TOKEN_SECRET R2_ACCESS_KEY_ID \
@@ -567,8 +404,6 @@ jobs:
           echo "url=${gateway_url}" >> "${GITHUB_OUTPUT}"
 
       - name: Pull Vercel staging settings
-        env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: pnpm dlx vercel@${VERCEL_CLI_VERSION} pull --yes --environment=staging
 
       - name: Deploy Pomo staging
@@ -583,10 +418,9 @@ jobs:
           POMO_PAID_AUDIO_R2_ACCESS_KEY_ID: ${{ secrets.POMO_PAID_AUDIO_DEV_R2_ACCESS_KEY_ID }}
           POMO_PAID_AUDIO_R2_SECRET_ACCESS_KEY: ${{ secrets.POMO_PAID_AUDIO_DEV_R2_SECRET_ACCESS_KEY }}
           POMO_PLAYBACK_TOKEN_SECRET: ${{ secrets.POMO_AUDIO_GATEWAY_NON_PRODUCTION_TOKEN_SECRET }}
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: |
           deployment_url="$(pnpm dlx vercel@${VERCEL_CLI_VERSION} deploy \
-            --target=staging --yes \
+            --environment=staging --yes \
             --meta 'githubDeployment=0' \
             --meta "githubCommitOrg=${GITHUB_REPOSITORY_OWNER}" \
             --meta "githubCommitRepo=${GITHUB_REPOSITORY#*/}" \
@@ -613,7 +447,6 @@ jobs:
         env:
           DEPLOYMENT_URL: ${{ steps.pomo.outputs.url }}
           GATEWAY_URL: ${{ steps.gateway.outputs.url }}
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: |
           for path in / /api/feeds/today-in-history/rss.xml; do
             pnpm dlx vercel@${VERCEL_CLI_VERSION} curl "${path}" \
@@ -629,7 +462,6 @@ jobs:
       - name: Assign staging domain
         env:
           DEPLOYMENT_URL: ${{ steps.pomo.outputs.url }}
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: pnpm dlx vercel@${VERCEL_CLI_VERSION} alias set "${DEPLOYMENT_URL}" staging.pomofi.io
 
       - name: Report staging deployment
@@ -756,6 +588,9 @@ jobs:
       github.event_name == 'workflow_dispatch' &&
       inputs.environment == 'production' &&
       github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      id-token: write
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment:
@@ -780,25 +615,25 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Authenticate Vercel CLI
+        uses: vercel/authenticate-cli-action@1d60c0e74a487523ecfe0345df7d8045e187d70a # v1.0.0
+        with:
+          team: ${{ env.VERCEL_ORG_ID }}
+          audience: pomo-production-deploy
+
       - name: Pull Vercel production settings
-        env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: >-
           pnpm dlx vercel@${VERCEL_CLI_VERSION} pull
           --yes
           --environment=production
 
       - name: Report pending production migration review items
-        env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: |
           pnpm dlx vercel@${VERCEL_CLI_VERSION} env run \
             --environment=production \
             -- sh -eu -c 'exec pnpm --dir apps/pomo db:check-production-migrations'
 
       - name: Migrate production database
-        env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: |
           pnpm dlx vercel@${VERCEL_CLI_VERSION} env run \
             --environment=production \
@@ -813,8 +648,6 @@ jobs:
 
       - name: Capture current default deployment
         id: previous
-        env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: |
           deployment_json="$(pnpm dlx vercel@${VERCEL_CLI_VERSION} \
             inspect "https://pomo-bichis-projects.vercel.app" \
@@ -825,8 +658,6 @@ jobs:
 
       - name: Stage production deployment
         id: stage
-        env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: |
           deployment_url="$(pnpm dlx vercel@${VERCEL_CLI_VERSION} deploy \
             --prod \
@@ -836,7 +667,6 @@ jobs:
       - name: Validate staged build outputs
         env:
           DEPLOYMENT_URL: ${{ steps.stage.outputs.url }}
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: |
           deployment_json="$(pnpm dlx vercel@${VERCEL_CLI_VERSION} \
             inspect "${DEPLOYMENT_URL}" \
@@ -849,7 +679,6 @@ jobs:
       - name: Smoke test staged deployment
         env:
           DEPLOYMENT_URL: ${{ steps.stage.outputs.url }}
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: |
           for path in / /api/feeds/today-in-history/rss.xml; do
             pnpm dlx vercel@${VERCEL_CLI_VERSION} curl "${path}" \
@@ -865,7 +694,6 @@ jobs:
       - name: Promote staged deployment
         env:
           DEPLOYMENT_URL: ${{ steps.stage.outputs.url }}
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: >-
           pnpm dlx vercel@${VERCEL_CLI_VERSION}
           promote "${DEPLOYMENT_URL}"
@@ -875,7 +703,6 @@ jobs:
         if: ${{ failure() && steps.stage.outcome == 'success' }}
         env:
           PREVIOUS_DEPLOYMENT_URL: ${{ steps.previous.outputs.url }}
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: >-
           pnpm dlx vercel@${VERCEL_CLI_VERSION}
           alias set "${PREVIOUS_DEPLOYMENT_URL}"

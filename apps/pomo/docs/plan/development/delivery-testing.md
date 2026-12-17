@@ -50,16 +50,14 @@ Cloudflare R2 `pomofi-audio` 버킷은 `storage.pomofi.io` 사용자 지정 도�
 4. 문제가 발생하면 SSR 서버와 앱인토스 빌드를 호환되는 리비전으로 되돌린다.
 
 브라우저 SSR은 [Deploy Pomo](../../../../../.github/workflows/pomo-audio-gateway-deploy.yml)에서
-배포한다. Pomo 또는 공유 패키지가 변경된 PR은 Preview를 자동으로 하나씩 배포한다. PR은
-`pr-{번호}` Gateway 별칭과 `previews/pr-{번호}` R2 경로를 사용하고, 닫히면 해당 R2 경로를 삭제한다.
+배포한다. Pomo, Gateway 또는 공유 패키지가 변경된 PR에서는 배포 자격 증명 없이 Gateway와 웹 빌드를 확인한다.
 
-수동 실행에서는 `environment`에서 환경을 고른다. Dev는 `dev` 브랜치에서 실행하고 별도 Gateway와
-R2 버킷을 사용한다. Staging은 `staging_branch`에 배포할 브랜치를 지정한다. 비워두면 `dev`를
-배포한다.
+Preview와 Staging 배포는 `dev` 브랜치에서 워크플로를 수동 실행하고 `environment`를 선택한다.
+Preview에는 운영과 분리된 Gateway와 R2 버킷을 사용한다. 각 배포 환경은 별도의 Vercel OIDC 정책을 사용한다.
 
 Vercel–Neon 연동은 Preview Deployment마다 Neon 기본 브랜치에서 분기한 DB와 연결 문자열을
 제공한다. Preview 빌드는 해당 연결 문자열로 Drizzle migration을 먼저 적용하고, 성공한 경우에만
-앱을 빌드한다. Actions의 Vercel CLI 배포에는 PR 또는 `dev`의 Git ref와 commit SHA를 전달해
+앱을 빌드한다. Actions의 Vercel Preview 배포에는 `dev`의 Git ref와 commit SHA를 전달해
 branch-specific Neon 환경을 선택한다. 각 Preview는 해당 리비전의 스키마를 독립적으로 검증한다.
 같은 저장소에서 `dev`를 대상으로 연 PR이 병합 여부와 관계없이 닫히면 GitHub Actions가
 해당 Preview DB 브랜치를 삭제한다. Git 브랜치가 삭제된 경우는 Neon 연동의 자동 정리가 처리한다.
@@ -71,8 +69,7 @@ GitHub Actions에는 가능하면 프로젝트 범위로 제한한 `NEON_API_KEY
 Production 환경의 Neon 직접 연결 URL인 `DATABASE_URL_UNPOOLED`로 Drizzle migration을 적용하고,
 새 웹 빌드를 운영 후보로 배포한다. 후보의 `/`와 DB를 읽는 RSS 경로가 스모크 테스트를 통과할 때만 운영 도메인으로
 승격한다. 빌드, migration 또는 스모크 테스트가 실패하면 운영 도메인을 변경하지 않는다. 중복
-배포를 막기 위해 모든 브랜치의 Vercel Git 자동 배포를 끄고 GitHub Actions만 배포한다. GitHub에는
-`VERCEL_TOKEN` secret을 설정한다. Gateway가 먼저 배포된 뒤 Pomo 배포가 실패하거나 취소되면
+배포를 막기 위해 모든 브랜치의 Vercel Git 자동 배포를 끄고 GitHub Actions만 배포한다. GitHub의 운영 환경이 Vercel에 OIDC로 인증한다. Gateway가 먼저 배포된 뒤 Pomo 배포가 실패하거나 취소되면
 workflow가 배포 직전에 기록한 Gateway version으로 되돌린다.
 
 자동 운영 배포에는 기존 앱과 호환되는 expand migration만 넣는다. `DROP`, `RENAME`,

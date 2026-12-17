@@ -40,10 +40,12 @@ GitHub Actions만 배포 경로로 사용한다. PR 검증은 자동 실행하�
 
 운영에 공개할 변경은 먼저 `main`에 반영한다. 각 배포는 표에 적힌 브랜치와 환경을 함께 선택해야 시작한다. 개발 배포는 Vercel이 반환하는 Preview URL을 사용하며, 개발 전용 커스텀 도메인은 이번 변경에서 추가하지 않는다.
 
-두 배포 모두 코드·타입·단위·통합 테스트와 빌드를 검사하고, 해당 Vercel 환경의 설정으로 만든 산출물에 브라우저 검사를 수행한다. 운영 배포만 `--prod --skip-domain`으로 배포한 뒤 원격 경로·자산 응답을 확인하고 승격한다. 실패하면 승격하지 않는다. 개발 배포는 `--target=preview`를 사용하며 운영 도메인을 승격하지 않는다. 배포 URL과 커밋 SHA는 Actions 요약에 기록한다.
+PR 검증 작업은 배포 자격 증명과 OIDC 발급 권한 없이 실행한다. 수동 배포는 GitHub 환경의 브랜치 제한과 소유자 승인을 거친 뒤, Vercel의 `poffo-preview-ci` 또는 `poffo-production-ci` 정책에서 Poffo 프로젝트에 한정된 단기 토큰을 발급받는다. 각 정책은 이벤트, 워크플로, 브랜치, GitHub 환경을 함께 확인한다. 프리뷰 정책의 환경 변수 읽기 권한은 비운영 범위이며, Vercel의 배포 쓰기 권한은 프로젝트 범위다. 개발 배포는 Vercel Preview에 구성한 Neon 데이터베이스와 Auth URL을 사용한다.
+
+두 배포 모두 코드·타입·단위·통합 테스트와 빌드를 검사하고, 해당 Vercel 환경의 설정으로 만든 산출물에 브라우저 검사를 수행한다. 운영 배포는 `--prod --skip-domain`으로 배포한 뒤 원격 경로·자산 응답을 확인하고 승격한다. 개발 배포는 `--environment=preview`를 사용한다. 배포 URL과 커밋 SHA는 Actions 요약에 기록한다.
 
 - Vercel 프로젝트: `poffo`. 프로젝트·팀 식별자는 워크플로에서 명시한다.
-- 저장소 secret: `VERCEL_TOKEN`. 값은 저장소에 기록하지 않는다.
+- 배포 인증: [Vercel CLI OIDC](https://vercel.com/docs/cli/oidc) 정책 두 개를 [배포 워크플로](../../.github/workflows/poffo-deploy.yml)의 수동 작업에 지정한다.
 - Root Directory: `apps/poffo`, 루트 밖 공용 소스 접근 허용, Node 24.x.
 - 빌드·출력·라우트·Git 자동 배포 비활성화: [vercel.json](vercel.json).
 - CLI는 [Vercel의 모노레포 지침](https://vercel.com/docs/monorepos)에 따라 저장소 루트에서 실행한다. [build](https://vercel.com/docs/cli/build) 후 [prebuilt 배포](https://vercel.com/docs/cli/deploy)를 사용한다.

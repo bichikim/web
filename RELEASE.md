@@ -43,7 +43,7 @@ Cloudflare production audio gateway 배포
 
 Pomo 배포가 실패하면 운영 도메인을 이전 Vercel deployment로 유지하거나 복구한다. 오디오 게이트웨이 배포 후 Pomo 배포가 실패하면 게이트웨이도 실행 전에 기록한 production version으로 되돌린다.
 
-필요한 GitHub 설정에는 `VERCEL_TOKEN`, `CLOUDFLARE_API_TOKEN` secret과 `CLOUDFLARE_ACCOUNT_ID` variable이 있다. DB migration에는 Vercel Production 환경의 `DATABASE_URL_UNPOOLED`가 필요하다.
+Vercel 인증은 `Production – pomo` 환경의 OIDC 정책을 사용한다. Gateway에는 `CLOUDFLARE_API_TOKEN` secret과 `CLOUDFLARE_ACCOUNT_ID` variable이 필요하다. DB migration에는 Vercel Production 환경의 `DATABASE_URL_UNPOOLED`가 필요하다.
 
 ## Coong 릴리스
 
@@ -55,7 +55,7 @@ Pomo 배포가 실패하면 운영 도메인을 이전 Vercel deployment로 유�
 4. Branch를 `main`으로 지정하고 `environment`에서 `production`을 선택한 뒤 실행한다.
 5. `Build Client`와 `Deploy Client`가 성공했는지 확인한다.
 
-Action은 unit test와 Coong production build를 통과한 같은 commit을 Vercel production으로 배포한다. GitHub 저장소에 `VERCEL_TOKEN` secret이 필요하다.
+Action은 unit test와 Coong production build를 통과한 같은 commit을 Vercel production으로 배포한다. Vercel 인증은 `Production – coong` 환경의 OIDC 정책을 사용한다.
 
 ## npm 패키지 릴리스
 

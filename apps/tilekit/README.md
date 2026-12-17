@@ -395,9 +395,9 @@ make serve
 
 ### Vercel 배포
 
-같은 Vercel 팀에 Tilekit 전용 프로젝트를 만들고 GitHub 저장소의 Actions 변수 `TILEKIT_VERCEL_PROJECT_ID`에 프로젝트 ID를 넣는다. 팀에 접근할 수 있는 `VERCEL_TOKEN`은 Actions 시크릿을 사용한다. GitHub Actions가 빌드하므로 Vercel 프로젝트의 Root Directory는 비워 둔다.
+같은 Vercel 팀에 Tilekit 전용 프로젝트를 만들고 GitHub 저장소의 Actions 변수 `TILEKIT_VERCEL_PROJECT_ID`에 프로젝트 ID를 넣는다. Preview와 Production은 각각 프로젝트 전용 OIDC 정책을 사용한다. GitHub Actions가 빌드하므로 Vercel 프로젝트의 Root Directory는 비워 둔다.
 
-`codex/tilekit-*` 브랜치에 Tilekit 변경을 푸시하면 미리보기를 배포한다. **Deploy Tilekit to Vercel**을 수동 실행할 수도 있다. `dev`는 미리보기를 배포하고, `main`은 도메인 자동 할당을 건너뛴 프로덕션 배포를 만든다. 실행 요약의 `vercel.app` 주소에서 버드나루를 열 수 있다. [배포 워크플로](../../.github/workflows/tilekit-deploy.yml)
+`codex/tilekit-*` 브랜치에 Tilekit 변경을 푸시하면 빌드 결과를 Actions 아티팩트로 저장한다. 배포는 **Deploy Tilekit to Vercel**을 수동 실행한다. `dev`는 미리보기를 배포하고, `main`은 도메인 자동 할당을 건너뛴 프로덕션 배포를 만든다. 실행 요약의 `vercel.app` 주소에서 버드나루를 열 수 있다. [배포 워크플로](../../.github/workflows/tilekit-deploy.yml)
 
 ## 의존성과 웹 연결
 
