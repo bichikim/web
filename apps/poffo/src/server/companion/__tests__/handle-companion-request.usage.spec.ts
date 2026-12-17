@@ -30,7 +30,7 @@ const setup = (role = 'admin', fishModel?: FishVoiceModel) => {
       override = value
     }),
   }
-  const upstream = vi.fn<typeof fetch>(async (input) => {
+  const upstream = vi.fn<typeof fetch>(async (input, init) => {
     const {pathname, searchParams} = new URL(String(input))
     if (pathname === '/get-session') {
       return Response.json({
@@ -50,15 +50,20 @@ const setup = (role = 'admin', fishModel?: FishVoiceModel) => {
       return Response.json({users: [{email: customer, emailVerified: true, id: 'customer-id'}]})
     }
     if (pathname === '/v1/responses') {
+      const summary = String(init?.body).includes('"name":"poffo_conversation_summary"')
+      const text = summary ? JSON.stringify({summary: '서로 인사했다.'}) : '안녕!'
       const answer = {
         model: 'gpt-6-luna',
-        output: [{content: [{text: '안녕!', type: 'output_text'}], type: 'message'}],
+        output: [{content: [{text, type: 'output_text'}], type: 'message'}],
         status: 'completed',
         usage: {
           input_tokens: 2000,
           input_tokens_details: {cache_write_tokens: 200, cached_tokens: 1000},
           output_tokens: 200,
         },
+      }
+      if (summary) {
+        return Response.json(answer)
       }
       return new Response(
         `data: ${JSON.stringify({response: answer, type: 'response.completed'})}\n\n`,
@@ -185,8 +190,38 @@ test('should reject summary generation for an account with a zero PO limit', asy
   })
   expect(response.status).toBe(429)
   expect(await response.json()).toEqual({error: 'po_exhausted'})
-  expect(quotaStore.reserve).not.toHaveBeenCalled()
+  expect(quotaStore.reserve).toHaveBeenCalledExactlyOnceWith(
+    'signed-in-account',
+    expect.any(AbortSignal),
+    'summary',
+  )
   expect(upstream).toHaveBeenCalledTimes(1)
+})
+
+test('should settle actual summary usage separately from a streamed reply and narration', async () => {
+  const {request, quotaStore} = setup('user', 's3-pro')
+  const settle = vi.fn(async (_cost: number) => {})
+  quotaStore.reserve.mockResolvedValueOnce(settle)
+
+  const response = await request('/api/v1/chat', {
+    messages: [
+      {content: '안녕', role: 'user'},
+      {content: '반가워요.', role: 'assistant'},
+    ],
+    narrate: true,
+    stream: true,
+    summarize: true,
+  })
+
+  expect(response.status).toBe(200)
+  expect(await response.json()).toMatchObject({text: JSON.stringify({summary: '서로 인사했다.'})})
+  expect(quotaStore.reserve).toHaveBeenCalledExactlyOnceWith(
+    'signed-in-account',
+    expect.any(AbortSignal),
+    'summary',
+  )
+  expect(settle).toHaveBeenCalledExactlyOnceWith(2_150_000)
+  expect(createFishVoiceStream).not.toHaveBeenCalled()
 })
 
 test.each([

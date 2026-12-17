@@ -28,6 +28,25 @@ const queryOptions = (signal: AbortSignal) => ({
   fetchOptions: {signal: AbortSignal.any([signal, AbortSignal.timeout(QUERY_TIMEOUT)])},
 })
 
+const SETTLE_FOREGROUND = `UPDATE companion_daily_po_usage
+SET spent = spent + $3::bigint, api_spent = api_spent + $4::bigint,
+  reservation = NULL, lease_until = NULL
+WHERE account_key = $1 AND reservation = $2::uuid`
+
+// Consume the summary reservation in the same statement that updates the account's usage totals.
+const SETTLE_SUMMARY = `WITH released AS (
+  DELETE FROM companion_daily_po_usage
+  WHERE account_key = $1 AND reservation = $2::uuid
+  RETURNING account_key
+)
+INSERT INTO companion_daily_po_usage AS usage (account_key, spent, api_spent, expires_at)
+SELECT $5, $3::bigint, $4::bigint, now() + make_interval(secs => $6::integer)
+FROM released WHERE $4::bigint > 0
+ON CONFLICT (account_key) DO UPDATE SET
+  spent = EXCLUDED.spent + CASE WHEN usage.expires_at > now() THEN usage.spent ELSE 0 END,
+  api_spent = EXCLUDED.api_spent + CASE WHEN usage.expires_at > now() THEN usage.api_spent ELSE 0 END,
+  expires_at = CASE WHEN usage.expires_at > now() THEN usage.expires_at ELSE EXCLUDED.expires_at END`
+
 export const createPostgresQuotaStore = (url: string): CompanionQuotaStore => {
   const sql = neon(url)
   const save = (scope: string, limit: number, signal: AbortSignal) =>
@@ -99,8 +118,9 @@ export const createPostgresQuotaStore = (url: string): CompanionQuotaStore => {
       const {defaultLimit, override, used} = usageRow.parse(row)
       return {defaultLimit, override: override === UNLIMITED_LIMIT ? 'unlimited' : override, used}
     },
-    async reserve(userId, signal) {
-      const key = rateLimitHash(dailyAccountKey(userId))
+    async reserve(userId, signal, mode) {
+      const accountKey = rateLimitHash(dailyAccountKey(userId))
+      const key = mode === 'summary' ? rateLimitHash(`chat:summary:usage:${userId}`) : accountKey
       const reservation = crypto.randomUUID()
       const rows = await sql.query(
         `WITH allowance AS (
@@ -114,6 +134,10 @@ export const createPostgresQuotaStore = (url: string): CompanionQuotaStore => {
         SELECT $3, now() + make_interval(secs => $4::integer),
           $5::uuid, now() + make_interval(secs => $6::integer)
         FROM allowance WHERE daily_limit <> 0
+          AND ($3 = $8 OR daily_limit < 0 OR NOT EXISTS (
+            SELECT 1 FROM companion_daily_po_usage
+            WHERE account_key = $8 AND expires_at > now() AND spent >= daily_limit * $7::bigint
+          ))
         ON CONFLICT (account_key) DO UPDATE
         SET reservation = EXCLUDED.reservation, lease_until = EXCLUDED.lease_until,
           spent = CASE WHEN companion_daily_po_usage.expires_at <= now()
@@ -135,6 +159,7 @@ export const createPostgresQuotaStore = (url: string): CompanionQuotaStore => {
           reservation,
           RESERVATION_SECONDS,
           SUBUNITS_PER_PO,
+          accountKey,
         ],
         queryOptions(signal),
       )
@@ -142,14 +167,11 @@ export const createPostgresQuotaStore = (url: string): CompanionQuotaStore => {
         return null
       }
       return async (apiSpent) => {
-        const charged = billablePoSubunits(apiSpent)
+        const params = [key, reservation, billablePoSubunits(apiSpent), apiSpent]
         const settle = () =>
           sql.query(
-            `UPDATE companion_daily_po_usage
-           SET spent = spent + $3::bigint, api_spent = api_spent + $4::bigint,
-             reservation = NULL, lease_until = NULL
-           WHERE account_key = $1 AND reservation = $2::uuid`,
-            [key, reservation, charged, apiSpent],
+            mode === 'summary' ? SETTLE_SUMMARY : SETTLE_FOREGROUND,
+            mode === 'summary' ? [...params, accountKey, DAY_SECONDS] : params,
             queryOptions(AbortSignal.timeout(QUERY_TIMEOUT)),
           )
         await settle().catch(settle)

@@ -82,7 +82,12 @@ export interface CompanionQuotaStore {
     signal: AbortSignal,
   ) => Promise<UsagePage>
   readonly read: (userId: string | null, signal: AbortSignal) => Promise<CompanionUsageRecord>
-  readonly reserve: (userId: string, signal: AbortSignal) => Promise<SettleCompanionUsage | null>
+  /** Reserve foreground usage by default, or background summary usage against the same balance. */
+  readonly reserve: (
+    userId: string,
+    signal: AbortSignal,
+    mode?: 'summary',
+  ) => Promise<SettleCompanionUsage | null>
   readonly saveDefault: (limit: number, signal: AbortSignal) => Promise<void>
   readonly saveUser: (userId: string, limit: UserLimit | null, signal: AbortSignal) => Promise<void>
 }

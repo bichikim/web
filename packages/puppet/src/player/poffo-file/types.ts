@@ -38,6 +38,12 @@ export interface PoffoComplexityLimits {
   readonly expressionParameters?: number
   /** Total UTF-16 code units in preset IDs, names and parameter references. Omit to skip this limit. */
   readonly expressionTextUnits?: number
+  /** Total hit areas. Omit to skip this limit. */
+  readonly hitAreas?: number
+  /** Total part references across hit areas. Omit to skip this limit. */
+  readonly hitAreaPartReferences?: number
+  /** Total UTF-16 code units in hit area IDs and part references. Omit to skip this limit. */
+  readonly hitAreaTextUnits?: number
   readonly vertices: number
   readonly indices: number
   readonly trianglesPerPart: number

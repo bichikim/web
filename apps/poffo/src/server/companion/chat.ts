@@ -202,21 +202,20 @@ const admitChat = async (
   if (!(await rateLimit(key, CHAT_RATE_LIMIT))) {
     return json({error: 'limit'}, HTTP.TOO_MANY_REQUESTS)
   }
-  if (!summarize && quotaStore !== undefined) {
-    const reserve = await reserveAccountUsage(id, quotaStore, signal)
-    return typeof reserve === 'string' ? blockedUsageResponse(reserve) : reserve
-  }
-  if (summarize && quotaStore !== undefined) {
-    const {defaultLimit, override, used} = await quotaStore.read(id, signal)
-    const limit = override ?? defaultLimit
-    if (limit !== 'unlimited' && used >= limit) {
-      return blockedUsageResponse('po_exhausted')
-    }
-  }
   const dailyKey = summarize ? `${key}:day` : dailyAccountKey(id)
-  return (await rateLimit(dailyKey, DAILY_REQUEST_LIMIT, DAY_SECONDS))
-    ? undefined
-    : json({error: 'limit'}, HTTP.TOO_MANY_REQUESTS)
+  if (
+    (summarize || quotaStore === undefined) &&
+    !(await rateLimit(dailyKey, DAILY_REQUEST_LIMIT, DAY_SECONDS))
+  ) {
+    return json({error: 'limit'}, HTTP.TOO_MANY_REQUESTS)
+  }
+  const reserve = await reserveAccountUsage(
+    id,
+    quotaStore,
+    signal,
+    summarize ? 'summary' : undefined,
+  )
+  return typeof reserve === 'string' ? blockedUsageResponse(reserve) : reserve
 }
 
 export const reply = async (request: Request, options: CompanionOptions): Promise<Response> => {

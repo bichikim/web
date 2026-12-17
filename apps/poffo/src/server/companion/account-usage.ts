@@ -7,11 +7,14 @@ export const reserveAccountUsage = async (
   userId: string,
   store: CompanionOptions['quotaStore'],
   signal: AbortSignal,
+  mode?: 'summary',
 ): Promise<SettleCompanionUsage | UsageBlock | undefined> => {
   if (store === undefined) {
     return undefined
   }
-  const settle = await store.reserve(userId, signal)
+  const settle = await (mode === 'summary'
+    ? store.reserve(userId, signal, mode)
+    : store.reserve(userId, signal))
   if (settle !== null) {
     return settle
   }

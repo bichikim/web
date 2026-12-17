@@ -274,6 +274,61 @@ test('should enforce the parameter definition budget for JSON and packed imports
 })
 
 test.each(['JSON', 'packed'])(
+  'should enforce aggregate hit area budgets for %s imports',
+  async (format) => {
+    const {serializePoffoDocument} = await import('../serialize-poffo-document')
+    const demo = createDemoDocument()
+    const partIds = demo.parts.slice(0, 2).map(({id}) => id)
+    const hitAreas = [
+      {id: 'left', partIds},
+      {id: 'right', partIds},
+    ]
+    const document = {...demo, hitAreas}
+    const textUnits = hitAreas
+      .flatMap(({id, partIds}) => [id, ...partIds])
+      .reduce((total, id) => total + id.length, 0)
+    const complexity = {
+      hitAreaPartReferences: 4,
+      hitAreas: 2,
+      hitAreaTextUnits: textUnits,
+      indices: 4096,
+      keyframes: 512,
+      motions: 32,
+      offscreenLayers: 32,
+      parameters: 1024,
+      parts: 32,
+      sceneDepth: 16,
+      sceneNodes: 64,
+      tracks: 128,
+      trianglesPerPart: 512,
+      vertices: 1024,
+    }
+    const limits = {complexity, sectionBytes: 100_000, totalBytes: 200_000}
+    const source =
+      format === 'JSON'
+        ? new Blob([serializeDocument(document)], {type: 'application/json'})
+        : await serializePoffoDocument(document)
+
+    await expect(parseDocumentBlob({limits, source})).resolves.toMatchObject({
+      document: {hitAreas},
+      ok: true,
+    })
+    await Promise.all(
+      [{hitAreas: 1}, {hitAreaPartReferences: 3}, {hitAreaTextUnits: textUnits - 1}].map(
+        async (budget) => {
+          await expect(
+            parseDocumentBlob({
+              limits: {...limits, complexity: {...complexity, ...budget}},
+              source,
+            }),
+          ).resolves.toEqual({error: {code: 'invalid-document'}, ok: false})
+        },
+      ),
+    )
+  },
+)
+
+test.each(['JSON', 'packed'])(
   'should enforce aggregate expression budgets for %s imports',
   async (format) => {
     const {serializePoffoDocument} = await import('../serialize-poffo-document')

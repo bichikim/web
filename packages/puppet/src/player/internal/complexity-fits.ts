@@ -35,6 +35,35 @@ const expressionsFit = (expressions: readonly unknown[], limits: PoffoComplexity
   return true
 }
 
+const hitAreasFit = (areas: readonly unknown[], limits: PoffoComplexityLimits) => {
+  if (areas.length > (limits.hitAreas ?? Infinity)) {
+    return false
+  }
+  if (limits.hitAreaPartReferences === undefined && limits.hitAreaTextUnits === undefined) {
+    return true
+  }
+  let referencesRemaining = limits.hitAreaPartReferences ?? Infinity
+  let textRemaining = limits.hitAreaTextUnits ?? Infinity
+  for (const area of areas) {
+    if (!isRecord(area)) {
+      return false
+    }
+    const partIds = entries(area.partIds)
+    referencesRemaining -= partIds.length
+    textRemaining -= textLength(area.id)
+    if (referencesRemaining < 0 || textRemaining < 0) {
+      return false
+    }
+    for (const id of partIds) {
+      textRemaining -= textLength(id)
+      if (textRemaining < 0) {
+        return false
+      }
+    }
+  }
+  return true
+}
+
 const parameterGroupsFit = (groups: readonly unknown[], limits: PoffoComplexityLimits) => {
   if (groups.length > (limits.parameterGroups ?? Infinity)) {
     return false
@@ -183,6 +212,7 @@ export const complexityFits = (value: unknown, limits: PoffoComplexityLimits) =>
     entries(value.parameters).length <= limits.parameters &&
     parameterGroupsFit(entries(value.parameterGroups), limits) &&
     expressionsFit(entries(value.expressions), limits) &&
+    hitAreasFit(entries(value.hitAreas), limits) &&
     motions.length <= limits.motions &&
     meshesFit(parts, limits) &&
     parameterBindingsFit(entries(value.parameterBindings), limits) &&
