@@ -35,60 +35,88 @@ permissions:
 env:
   VERCEL_ORG_ID: team_Ic8YKQ9jWkFLhVzeljhB4ZLV
   VERCEL_PROJECT_ID: prj_Z4eAdSeyU1sCn9rx0fGOjCWFj8EK
-  VERCEL_CLI_VERSION: 59.5.0
+  VERCEL_CLI_VERSION: 69.4.0
 
 jobs:
-  verify-and-deploy-dev:
-    if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.environment == 'dev' && github.ref == 'refs/heads/dev')
+  verify:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Check build credentials are absent
+        shell: bash
+        run: |
+          if [[ -n "${VERCEL_TOKEN:-}${ACTIONS_ID_TOKEN_REQUEST_TOKEN:-}${ACTIONS_ID_TOKEN_REQUEST_URL:-}" ]]; then
+            echo '::error::The Poffo PR job must not receive deployment credentials or OIDC access.'
+            exit 1
+          fi
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Verify source and document contracts
+        uses: ./.github/actions/poffo/verify
+      - name: Verify build UI and assets
+        uses: ./.github/actions/poffo/browser
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: poffo-pr-browser-diagnostics
+          path: apps/poffo/test-results
+          if-no-files-found: ignore
+
+  deploy-preview:
+    if: github.event_name == 'workflow_dispatch' && inputs.environment == 'dev' && github.ref == 'refs/heads/dev'
+    permissions:
+      contents: read
+      id-token: write
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     concurrency:
       group: poffo-${{ github.ref }}
       cancel-in-progress: false
+    environment:
+      name: Preview – poffo
+      url: ${{ steps.deploy.outputs.url }}
     steps:
       - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
       - name: Verify source and document contracts
         uses: ./.github/actions/poffo/verify
+      - name: Authenticate to Vercel Preview
+        uses: vercel/authenticate-cli-action@1d60c0e74a487523ecfe0345df7d8045e187d70a # v1.0.0
+        with:
+          team: ${{ env.VERCEL_ORG_ID }}
+          audience: poffo-preview-deploy
+          policy: pol_f5cfc674-3495-4546-b076-94bb128400c2
       - name: Pull Preview settings
-        if: github.event_name == 'workflow_dispatch'
-        env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: >-
           pnpm dlx vercel@${VERCEL_CLI_VERSION} pull --yes --environment=preview --git-branch="$GITHUB_REF_NAME"
-          --local-config=apps/poffo/vercel.json --token="$VERCEL_TOKEN"
+          --local-config=apps/poffo/vercel.json
       - name: Build Preview deployment artifact
-        if: github.event_name == 'workflow_dispatch'
-        env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: >-
-          pnpm dlx vercel@${VERCEL_CLI_VERSION} build --target=preview
-          --local-config=apps/poffo/vercel.json --token="$VERCEL_TOKEN"
+          pnpm dlx vercel@${VERCEL_CLI_VERSION} build --environment=preview
+          --local-config=apps/poffo/vercel.json
       - name: Verify build UI and assets
         uses: ./.github/actions/poffo/browser
         with:
-          vercel-output: ${{ github.event_name == 'workflow_dispatch' && 'true' || 'false' }}
+          vercel-output: 'true'
       - name: Deploy verified artifact to Preview
-        if: github.event_name == 'workflow_dispatch'
         id: deploy
-        env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: |
           deployment_url="$(pnpm dlx vercel@${VERCEL_CLI_VERSION} deploy \
-            --prebuilt --target=preview --yes --local-config=apps/poffo/vercel.json \
-            --token="$VERCEL_TOKEN" --meta githubCommitSha="$GITHUB_SHA" \
+            --prebuilt --environment=preview --yes --local-config=apps/poffo/vercel.json \
+            --meta githubCommitSha="$GITHUB_SHA" \
             --meta githubCommitRef="$GITHUB_REF_NAME")"
           echo "url=${deployment_url}" >> "$GITHUB_OUTPUT"
           echo "Source commit: ${GITHUB_SHA}" >> "$GITHUB_STEP_SUMMARY"
           echo "Deployment: ${deployment_url}" >> "$GITHUB_STEP_SUMMARY"
       - name: Check Preview deployment routes
-        if: github.event_name == 'workflow_dispatch'
         env:
           DEPLOYMENT_URL: ${{ steps.deploy.outputs.url }}
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: |
           for path in / /api/health /admin /editor /studio /viewer /converter /tracking/worker.js /tracking/vendor/vision_wasm_internal.wasm; do
-            pnpm dlx vercel@${VERCEL_CLI_VERSION} --token="$VERCEL_TOKEN" \
-              curl "$path" --deployment="$DEPLOYMENT_URL" \
+            pnpm dlx vercel@${VERCEL_CLI_VERSION} curl "$path" --deployment="$DEPLOYMENT_URL" \
               -- --fail --silent --show-error --max-time 30 --output /dev/null
           done
       - uses: actions/upload-artifact@v4
@@ -99,6 +127,9 @@ jobs:
           if-no-files-found: ignore
   deploy-production:
     if: github.event_name == 'workflow_dispatch' && inputs.environment == 'production' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      id-token: write
     runs-on: ubuntu-latest
     timeout-minutes: 30
     concurrency:
@@ -115,32 +146,34 @@ jobs:
             exit 1
           }
       - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
       - name: Verify source and document contracts
         uses: ./.github/actions/poffo/verify
+      - name: Authenticate to Vercel Production
+        uses: vercel/authenticate-cli-action@1d60c0e74a487523ecfe0345df7d8045e187d70a # v1.0.0
+        with:
+          team: ${{ env.VERCEL_ORG_ID }}
+          audience: poffo-production-deploy
+          policy: pol_0271f9f5-4eb1-4df0-aebe-a370235eb782
       - name: Pull production settings
-        env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: >-
           pnpm dlx vercel@${VERCEL_CLI_VERSION} pull --yes --environment=production
-          --local-config=apps/poffo/vercel.json --token="$VERCEL_TOKEN"
+          --local-config=apps/poffo/vercel.json
       - name: Build production deployment artifact
-        env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: >-
           pnpm dlx vercel@${VERCEL_CLI_VERSION} build --prod
-          --local-config=apps/poffo/vercel.json --token="$VERCEL_TOKEN"
+          --local-config=apps/poffo/vercel.json
       - name: Verify build UI and assets
         uses: ./.github/actions/poffo/browser
         with:
           vercel-output: 'true'
       - name: Deploy verified artifact without assigning production domains
         id: deploy
-        env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: |
           deployment_url="$(pnpm dlx vercel@${VERCEL_CLI_VERSION} deploy \
             --prebuilt --prod --skip-domain --yes --local-config=apps/poffo/vercel.json \
-            --token="$VERCEL_TOKEN" --meta githubCommitSha="$GITHUB_SHA" \
+            --meta githubCommitSha="$GITHUB_SHA" \
             --meta githubCommitRef="$GITHUB_REF_NAME")"
           echo "url=${deployment_url}" >> "$GITHUB_OUTPUT"
           echo "Source commit: ${GITHUB_SHA}" >> "$GITHUB_STEP_SUMMARY"
@@ -148,13 +181,12 @@ jobs:
       - name: Check deployment routes and promote
         env:
           DEPLOYMENT_URL: ${{ steps.deploy.outputs.url }}
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: |
           for path in / /api/health /editor /studio /viewer /converter /tracking/worker.js /tracking/vendor/vision_wasm_internal.wasm; do
             pnpm dlx vercel@${VERCEL_CLI_VERSION} curl "$path" --deployment="$DEPLOYMENT_URL" \
-              --token="$VERCEL_TOKEN" -- --fail --silent --show-error --max-time 30 --output /dev/null
+              -- --fail --silent --show-error --max-time 30 --output /dev/null
           done
-          pnpm dlx vercel@${VERCEL_CLI_VERSION} promote "$DEPLOYMENT_URL" --yes --token="$VERCEL_TOKEN"
+          pnpm dlx vercel@${VERCEL_CLI_VERSION} promote "$DEPLOYMENT_URL" --yes
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
