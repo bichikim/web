@@ -282,10 +282,11 @@ test('should enforce the aggregate parameter keyform budget for JSON and packed 
     (total, entry) => total + entry.keyforms.length,
     0,
   )
-  const deformationValues = document.parameterBindings
-    .flatMap((entry) => entry.keyforms)
-    .flatMap(({parts}) => parts)
-    .reduce((total, part) => total + 1 + part.vertices.length, 0)
+  const valuesPerBinding = binding.keyforms.reduce(
+    (total, {parts}) => parts.reduce((size, part) => size + 1 + part.vertices.length, total),
+    0,
+  )
+  const deformationValues = valuesPerBinding * document.parameterBindings.length
   const complexity = {
     indices: 4096,
     keyframes: 512,
