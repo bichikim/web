@@ -7,8 +7,9 @@ configuration, so this release does not run Pomo migrations or schedule its cron
 
 Run the workflow on `dev` and select `environment=dev` for a Vercel Preview,
 or `environment=production` for a production deployment. Matching pushes to
-`dev` also deploy to production. Pomo's `main` release is independent. The
-workflow reuses the repository's existing `VERCEL_TOKEN` secret.
+`dev` also queue a production deployment for environment approval. Pomo's
+`main` release is independent. GitHub's Preview and Production environments
+authenticate to Vercel with separate project-scoped OIDC policies.
 
 The generated production URL is <https://slowcove-bichis-projects.vercel.app>.
 `/` and `/relax` reuse the existing slowcove pages. Dedicated builds intentionally have no integrated-app return link. Legacy

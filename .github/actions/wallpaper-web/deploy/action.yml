@@ -4,9 +4,6 @@ inputs:
   target:
     description: preview for dev or production for main.
     required: true
-  token:
-    description: Vercel token used only by a manually dispatched deployment.
-    required: true
 outputs:
   url:
     description: Verified deployment URL.
@@ -18,7 +15,6 @@ runs:
       shell: bash
       env:
         TARGET: ${{ inputs.target }}
-        VERCEL_TOKEN: ${{ inputs.token }}
       run: |
         test "${GITHUB_EVENT_NAME}" = workflow_dispatch
         case "${TARGET}:${GITHUB_REF}" in
@@ -30,7 +26,7 @@ runs:
         }
         test -n "${VERCEL_ORG_ID}"
         test -n "${VERCEL_TOKEN}" || {
-          echo '::error::Set the VERCEL_TOKEN Actions secret.'; exit 1;
+          echo '::error::Vercel OIDC authentication is required.'; exit 1;
         }
     - uses: pnpm/action-setup@v6
       with:
@@ -42,13 +38,12 @@ runs:
       shell: bash
       env:
         TARGET: ${{ inputs.target }}
-        VERCEL_TOKEN: ${{ inputs.token }}
       run: |
         args=(--yes --environment="${TARGET}" --local-config=apps/wallpaper-web/vercel.json)
         if test "${TARGET}" = preview; then
           args+=(--git-branch="${GITHUB_REF_NAME}")
         fi
-        pnpm dlx vercel@${VERCEL_CLI_VERSION} pull "${args[@]}" --token="${VERCEL_TOKEN}"
+        pnpm dlx vercel@${VERCEL_CLI_VERSION} pull "${args[@]}"
     - uses: actions/download-artifact@v4
       with:
         name: wallpaper-static
@@ -58,16 +53,15 @@ runs:
       shell: bash
       env:
         TARGET: ${{ inputs.target }}
-        VERCEL_TOKEN: ${{ inputs.token }}
       run: |
         args=(--prebuilt --yes --local-config=apps/wallpaper-web/vercel.json)
         if test "${TARGET}" = production; then
           args+=(--prod --skip-domain)
         else
-          args+=(--target=preview)
+          args+=(--environment=preview)
         fi
         deployment_url="$(pnpm dlx vercel@${VERCEL_CLI_VERSION} deploy "${args[@]}" \
-          --token="${VERCEL_TOKEN}" --meta githubCommitSha="${GITHUB_SHA}" \
+          --meta githubCommitSha="${GITHUB_SHA}" \
           --meta githubCommitRef="${GITHUB_REF_NAME}")"
         echo "url=${deployment_url}" >> "${GITHUB_OUTPUT}"
         echo "Deployment: ${deployment_url}" >> "${GITHUB_STEP_SUMMARY}"
@@ -76,7 +70,6 @@ runs:
       shell: bash
       env:
         DEPLOYMENT_URL: ${{ steps.deploy.outputs.url }}
-        VERCEL_TOKEN: ${{ inputs.token }}
       run: |
         # Authenticate through VERCEL_TOKEN; curl forwards --token to native curl.
         for path in / /models/white-cat/model.poffo /models/white-cat/poster.webp \
@@ -90,5 +83,4 @@ runs:
       shell: bash
       env:
         DEPLOYMENT_URL: ${{ steps.deploy.outputs.url }}
-        VERCEL_TOKEN: ${{ inputs.token }}
-      run: pnpm dlx vercel@${VERCEL_CLI_VERSION} promote "${DEPLOYMENT_URL}" --yes --token="${VERCEL_TOKEN}"
+      run: pnpm dlx vercel@${VERCEL_CLI_VERSION} promote "${DEPLOYMENT_URL}" --yes

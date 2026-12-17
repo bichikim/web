@@ -46,8 +46,7 @@ PNG 텍스처는 무손실 WebP로 저장하고, 아틀라스 재배치 시 해�
 
 - Wallpaper 전용 Vercel 프로젝트를 만들고 `wallpaper.poffo.io`를 연결한다.
 - 저장소 Actions 변수 `WALLPAPER_VERCEL_PROJECT_ID`에 해당 프로젝트 ID를 설정한다.
-- Actions secret `VERCEL_TOKEN`에 해당 팀의 배포 토큰을 설정한다. 기존 토큰이 그 팀에
-  접근할 수 있으면 재사용한다.
+- `Preview – wallpaper`와 `Production – wallpaper` 환경에 각각 프로젝트 전용 OIDC 정책을 연결한다.
 - 팀은 워크플로의 `VERCEL_ORG_ID`를 사용한다. 다른 팀을 선택하면 [배포 워크플로](../../.github/workflows/wallpaper-web-deploy.yml)를 수정한다.
 
 로컬에서는 빌드 후 다음 명령으로 브라우저 검사를 실행할 수 있다.
