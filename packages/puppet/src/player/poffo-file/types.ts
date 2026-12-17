@@ -32,6 +32,12 @@ export interface PoffoComplexityLimits {
   readonly parameterKeyforms?: number
   /** Nested samples and variable-length deformation arrays across parameter bindings. */
   readonly parameterDeformationValues?: number
+  /** Total expression presets. Omit to skip this limit. */
+  readonly expressions?: number
+  /** Total parameter entries across all expression presets. Omit to skip this limit. */
+  readonly expressionParameters?: number
+  /** Total UTF-16 code units in preset IDs, names and parameter references. Omit to skip this limit. */
+  readonly expressionTextUnits?: number
   readonly vertices: number
   readonly indices: number
   readonly trianglesPerPart: number

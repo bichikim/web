@@ -6,6 +6,35 @@ const INDICES_PER_TRIANGLE = 3
 const entries = (value: unknown): readonly unknown[] => (Array.isArray(value) ? value : [])
 const textLength = (value: unknown) => (typeof value === 'string' ? value.length : 0)
 
+const expressionsFit = (expressions: readonly unknown[], limits: PoffoComplexityLimits) => {
+  if (expressions.length > (limits.expressions ?? Infinity)) {
+    return false
+  }
+  if (limits.expressionParameters === undefined && limits.expressionTextUnits === undefined) {
+    return true
+  }
+  let parametersRemaining = limits.expressionParameters ?? Infinity
+  let textRemaining = limits.expressionTextUnits ?? Infinity
+  for (const expression of expressions) {
+    if (!isRecord(expression)) {
+      return false
+    }
+    const parameters = entries(expression.parameters)
+    parametersRemaining -= parameters.length
+    textRemaining -= textLength(expression.id) + textLength(expression.name)
+    if (parametersRemaining < 0 || textRemaining < 0) {
+      return false
+    }
+    for (const parameter of parameters) {
+      textRemaining -= isRecord(parameter) ? textLength(parameter.parameterId) : 0
+      if (textRemaining < 0) {
+        return false
+      }
+    }
+  }
+  return true
+}
+
 const parameterGroupsFit = (groups: readonly unknown[], limits: PoffoComplexityLimits) => {
   if (groups.length > (limits.parameterGroups ?? Infinity)) {
     return false
@@ -153,6 +182,7 @@ export const complexityFits = (value: unknown, limits: PoffoComplexityLimits) =>
     parts.length <= limits.parts &&
     entries(value.parameters).length <= limits.parameters &&
     parameterGroupsFit(entries(value.parameterGroups), limits) &&
+    expressionsFit(entries(value.expressions), limits) &&
     motions.length <= limits.motions &&
     meshesFit(parts, limits) &&
     parameterBindingsFit(entries(value.parameterBindings), limits) &&

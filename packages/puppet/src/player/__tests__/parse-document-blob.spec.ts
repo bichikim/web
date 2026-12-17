@@ -274,6 +274,61 @@ test('should enforce the parameter definition budget for JSON and packed imports
 })
 
 test.each(['JSON', 'packed'])(
+  'should enforce aggregate expression budgets for %s imports',
+  async (format) => {
+    const {serializePoffoDocument} = await import('../serialize-poffo-document')
+    const parameter = {blend: 'add' as const, parameterId: 'turn', value: 0.5}
+    const document = {
+      ...createEmptyDocument(),
+      expressions: [
+        {id: 'a', name: '미소', parameters: [parameter]},
+        {id: 'b', parameters: [parameter]},
+        {id: 'c', parameters: []},
+      ],
+      parameters: [{defaultValue: 0, id: 'turn', maximum: 1, minimum: -1, name: 'Turn'}],
+    }
+    const complexity = {
+      expressionParameters: 2,
+      expressions: 3,
+      expressionTextUnits: 13,
+      indices: 4096,
+      keyframes: 512,
+      motions: 32,
+      offscreenLayers: 32,
+      parameters: 1024,
+      parts: 32,
+      sceneDepth: 16,
+      sceneNodes: 64,
+      tracks: 128,
+      trianglesPerPart: 512,
+      vertices: 1024,
+    }
+    const limits = {complexity, sectionBytes: 100_000, totalBytes: 200_000}
+    const source =
+      format === 'JSON'
+        ? new Blob([serializeDocument(document)], {type: 'application/json'})
+        : await serializePoffoDocument(document)
+
+    await expect(parseDocumentBlob({limits, source})).resolves.toMatchObject({
+      document: {expressions: document.expressions},
+      ok: true,
+    })
+    await Promise.all(
+      [{expressions: 2}, {expressionParameters: 1}, {expressionTextUnits: 12}].map(
+        async (budget) => {
+          await expect(
+            parseDocumentBlob({
+              limits: {...limits, complexity: {...complexity, ...budget}},
+              source,
+            }),
+          ).resolves.toEqual({error: {code: 'invalid-document'}, ok: false})
+        },
+      ),
+    )
+  },
+)
+
+test.each(['JSON', 'packed'])(
   'should enforce parameter group count and text budgets for %s imports',
   async (format) => {
     const {serializePoffoDocument} = await import('../serialize-poffo-document')

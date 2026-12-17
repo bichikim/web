@@ -2,6 +2,9 @@ import type {PoffoDecodeLimits} from '@winter-love/puppet/player'
 
 export const COMPANION_DOCUMENT_LIMITS = {
   complexity: {
+    expressionParameters: 16_384,
+    expressions: 256,
+    expressionTextUnits: 524_288,
     indices: 360_000,
     keyframes: 100_000,
     motions: 256,
