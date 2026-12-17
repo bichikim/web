@@ -183,9 +183,7 @@ test('should render the updated Ash with Worker buffering and independent clothi
   expect(player.getParameterValue(action.parameterId)).toBeCloseTo(action.value)
   setMouth({form: -1, open: 0.8})
   await expect.poll(() => player.getParameterValue('ParamMouthOpenY')).toBeCloseTo(0.8)
-  await page
-    .getByLabelText('흰 고양이 캐릭터 실시간 렌더링')
-    .screenshot({path: '__screenshots__/updated-ash-coat-off.png'})
+  await page.getByLabelText('흰 고양이 캐릭터 실시간 렌더링').screenshot()
   setCoatOff(false)
   await expect.poll(() => player.getParameterValue('Param49')).toBeCloseTo(0)
   expect(player.getParameterValue(action.parameterId)).toBeCloseTo(action.value)

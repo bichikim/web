@@ -1,5 +1,10 @@
 import type {Accessor} from 'solid-js'
 import type {Observer} from 'gsap/Observer'
+import {
+  advanceWheelGesture,
+  INITIAL_WHEEL_GESTURE,
+  STORY_GESTURE_DISTANCE,
+} from './advance-wheel-gesture'
 import {STORY_CUTS} from './frame'
 
 const ACTION_CONTROL_SELECTOR = 'button,a[href],[role="button"]'
@@ -59,15 +64,41 @@ const keyboardChapter = (event: KeyboardEvent, chapter: number) => {
 
 /** Connects Observer and keyboard input; the returned cleanup releases both, including pending setup. */
 export const connectStoryInput = (props: ConnectStoryInputProps) => {
-  let input: Observer | null = null
+  const inputs: Observer[] = []
   let disposed = false
   const requestChapter = (chapter: number) => {
-    if (!props.transitioning() && chapter >= -1 && chapter < STORY_CUTS.length) {
+    if (!disposed && !props.transitioning() && chapter >= -1 && chapter < STORY_CUTS.length) {
       props.request(chapter)
     }
   }
-  const handleForward = () => requestChapter(props.chapter() + 1)
-  const handleBackward = () => requestChapter(props.chapter() - 1)
+  let wheel = INITIAL_WHEEL_GESTURE
+  let swipeChapter: number | null = null
+  const handleWheel = ({deltaY, event}: Observer) => {
+    const {state, step} = advanceWheelGesture(wheel, {
+      deltaY,
+      timeStamp: event.timeStamp,
+      transitioning: props.transitioning(),
+    })
+    wheel = state
+    if (step !== null) {
+      requestChapter(props.chapter() + step)
+    }
+  }
+  const handleSwipe = ({axis, startY, y}: Observer) => {
+    const chapter = swipeChapter
+    if (chapter === null || axis !== 'y' || startY === undefined || y === undefined) {
+      return
+    }
+    if (props.transitioning() || props.chapter() !== chapter) {
+      swipeChapter = null
+      return
+    }
+    const distance = startY - y
+    if (Math.abs(distance) >= STORY_GESTURE_DISTANCE) {
+      swipeChapter = null
+      requestChapter(chapter + Math.sign(distance))
+    }
+  }
   const handleKey = (event: KeyboardEvent) => {
     if (
       event.defaultPrevented ||
@@ -99,20 +130,40 @@ export const connectStoryInput = (props: ConnectStoryInputProps) => {
       return
     }
     gsap.registerPlugin(InputObserver)
-    input = InputObserver.create({
-      allowClicks: true,
+    const options = {
       capture: true,
-      dragMinimum: 12,
       ignoreCheck: (event, pointer) => ignoreCheck(event, pointer, props.dragging?.() === true),
-      lockAxis: true,
-      onDown: handleBackward,
-      onUp: handleForward,
       preventDefault: true,
       target: props.target.ownerDocument,
-      tolerance: 28,
-      type: 'wheel,touch',
-      wheelSpeed: -1,
-    })
+    } satisfies Observer.ObserverVars
+    inputs.push(
+      InputObserver.create({
+        ...options,
+        // Read the transition state at the wheel event, before a frame can combine inputs.
+        debounce: false,
+        onChangeY: handleWheel,
+        onStop: () => {
+          wheel = INITIAL_WHEEL_GESTURE
+        },
+        type: 'wheel',
+      }),
+    )
+    inputs.push(
+      InputObserver.create({
+        ...options,
+        allowClicks: true,
+        dragMinimum: 12,
+        lockAxis: true,
+        onDrag: handleSwipe,
+        onPress: () => {
+          swipeChapter = props.transitioning() ? null : props.chapter()
+        },
+        onRelease: () => {
+          swipeChapter = null
+        },
+        type: 'touch',
+      }),
+    )
   }
   initialize().catch((cause: unknown) => {
     if (!disposed) {
@@ -121,7 +172,7 @@ export const connectStoryInput = (props: ConnectStoryInputProps) => {
   })
   return () => {
     disposed = true
-    input?.kill()
+    inputs.forEach((input) => input.kill())
     globalThis.removeEventListener('keydown', handleKey)
   }
 }

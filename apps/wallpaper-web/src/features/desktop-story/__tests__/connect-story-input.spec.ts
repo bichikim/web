@@ -29,13 +29,17 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-const wheel = (deltaY: number, target: HTMLElement = document.body) => {
-  target.dispatchEvent(new WheelEvent('wheel', {bubbles: true, cancelable: true, deltaY}))
+const flushFrames = () => {
   const pending = [...frames.values()]
   frames.clear()
   for (const callback of pending) {
     callback(0)
   }
+}
+
+const wheel = (deltaY: number, target: HTMLElement = document.body) => {
+  target.dispatchEvent(new WheelEvent('wheel', {bubbles: true, cancelable: true, deltaY}))
+  flushFrames()
 }
 
 const setup = async (initial = -1) => {
@@ -53,14 +57,16 @@ const setup = async (initial = -1) => {
     target: stage,
     transitioning: () => transitioning,
   })
-  await waitFor(() => expect(Observer.getAll()).toHaveLength(1))
+  await waitFor(() => expect(Observer.getAll()).toHaveLength(2), {interval: 1})
+  const wheelObserver = Observer.getAll().find((observer) => observer.vars.type === 'wheel')!
   const complete = () => {
     transitioning = false
   }
-  return {complete, request, stage}
+  const stopWheel = () => wheelObserver.vars.onStop!(wheelObserver)
+  return {complete, request, stage, stopWheel}
 }
 
-test('should traverse every chapter with continuous wheel input and no pointer movement', async () => {
+test('should traverse each chapter with a separate wheel gesture and consume momentum', async () => {
   const input = await setup()
   for (const chapter of [0, 1, 2, 3, 4, 5]) {
     wheel(120)
@@ -70,13 +76,19 @@ test('should traverse every chapter with continuous wheel input and no pointer m
     wheel(-120)
     expect(input.request).toHaveBeenCalledTimes(chapter + 1)
     input.complete()
+    wheel(-12)
+    wheel(35)
+    expect(input.request).toHaveBeenCalledTimes(chapter + 1)
+    input.stopWheel()
   }
   wheel(120)
   expect(input.request).toHaveBeenCalledTimes(6)
+  input.stopWheel()
   for (const chapter of [4, 3, 2, 1, 0, -1]) {
     wheel(-120)
     expect(input.request).toHaveBeenLastCalledWith(chapter)
     input.complete()
+    input.stopWheel()
   }
   expect(input.request).toHaveBeenCalledTimes(12)
 })
@@ -96,7 +108,31 @@ test('should retain nested control scrolling while accepting wheel input over th
   wheel(120, canvas)
   expect(input.request).toHaveBeenCalledExactlyOnceWith(0)
   input.complete()
+  input.stopWheel()
   wheel(120, canvas)
+  expect(input.request).toHaveBeenLastCalledWith(1)
+})
+
+test('should reset small wheel deltas after the gesture stops', async () => {
+  const input = await setup()
+  wheel(22)
+  input.stopWheel()
+  wheel(9)
+  expect(input.request).not.toHaveBeenCalled()
+  wheel(19)
+  expect(input.request).toHaveBeenCalledExactlyOnceWith(0)
+})
+
+test('should consume a wheel gesture that crosses the threshold during a transition', async () => {
+  const input = await setup()
+  wheel(120)
+  input.stopWheel()
+  wheel(80)
+  input.complete()
+  wheel(45)
+  expect(input.request).toHaveBeenCalledExactlyOnceWith(0)
+  input.stopWheel()
+  wheel(120)
   expect(input.request).toHaveBeenLastCalledWith(1)
 })
 
@@ -124,19 +160,28 @@ test.each([
   input.stage.innerHTML = markup
   const target = input.stage.firstElementChild!.firstElementChild!
   touch(target, 0, 100)
-  expect(Observer.getAll()[0]!.isPressed).toBe(false)
+  expect(Observer.getAll().find((observer) => observer.vars.type === 'touch')!.isPressed).toBe(
+    false,
+  )
   const move = touch(target, 1, 50)
   touch(target, 3, 50)
   expect(move.defaultPrevented).toBe(false)
   expect(input.request).not.toHaveBeenCalled()
 })
 
-test('should still accept a touch swipe on the stage background', async () => {
+test('should accept only one chapter per touch swipe on the stage background', async () => {
   const input = await setup()
   touch(input.stage, 0, 100)
-  expect(Observer.getAll()[0]!.isPressed).toBe(true)
   const move = touch(input.stage, 1, 50)
-  touch(input.stage, 3, 50)
+  flushFrames()
   expect(move.defaultPrevented).toBe(true)
   expect(input.request).toHaveBeenCalledExactlyOnceWith(0)
+  input.complete()
+  touch(input.stage, 1, 10)
+  touch(input.stage, 3, 10)
+  expect(input.request).toHaveBeenCalledExactlyOnceWith(0)
+  touch(input.stage, 0, 100)
+  touch(input.stage, 1, 50)
+  touch(input.stage, 3, 50)
+  expect(input.request).toHaveBeenLastCalledWith(1)
 })

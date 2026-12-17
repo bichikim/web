@@ -22,7 +22,7 @@ const prepareModel = async (signal: AbortSignal): Promise<PreparedPuppetDocument
     fetchModel(signal),
     import('@winter-love/puppet/prepare-document'),
   ])
-  const prepared = await preparePuppetDocument({signal, source})
+  const prepared = await preparePuppetDocument({binaryTextures: true, signal, source})
   if (!prepared.ok) {
     throw new Error('Character document is invalid')
   }

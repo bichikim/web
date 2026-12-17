@@ -32,6 +32,8 @@ export const SStoryWipe = (props: StoryPanelProps) => (
                 props.transition.phase === 'reveal' && index() === FRONT_LAYER,
               'animate-story-plane-reveal-mid':
                 props.transition.phase === 'reveal' && index() === 1,
+              'story-plane-edge [--wipe-edge:calc(-1*var(--wipe-direction))]': index() === 0,
+              'story-plane-edge [--wipe-edge:var(--wipe-direction)]': index() === FRONT_LAYER,
             },
           ]}
         >

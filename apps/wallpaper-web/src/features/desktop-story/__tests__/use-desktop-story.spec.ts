@@ -8,8 +8,9 @@ import {useDesktopStory} from '../use-desktop-story'
 vi.mock('gsap', () => ({gsap: {registerPlugin: vi.fn()}}))
 vi.mock('gsap/Observer', () => ({Observer: {create: vi.fn()}}))
 
-let settings: Observer.ObserverVars
-const gesture = {kill: vi.fn()}
+let wheelSettings: Observer.ObserverVars
+let touchSettings: Observer.ObserverVars
+const gesture = {deltaY: 0, event: new WheelEvent('wheel'), kill: vi.fn()}
 const self = gesture as unknown as Observer
 let mediaListener: (() => void) | null = null
 let resizeListener: ResizeObserverCallback
@@ -27,10 +28,7 @@ beforeEach(() => {
   preference.addEventListener.mockImplementation((_event: string, callback: () => void) => {
     mediaListener = callback
   })
-  vi.mocked(Observer.create).mockImplementation((vars) => {
-    settings = vars
-    return self
-  })
+  vi.mocked(Observer.create).mockReturnValue(self)
   vi.stubGlobal('matchMedia', () => preference)
   vi.stubGlobal('CSS', {supports: vi.fn(() => true)})
   vi.stubGlobal(
@@ -62,7 +60,10 @@ const setup = async (dragging?: () => boolean) => {
     clientWidth: {get: () => width},
   })
   const hook = renderHook(() => useDesktopStory({dragging, stage: () => stage}))
-  await waitFor(() => expect(Observer.create).toHaveBeenCalledOnce())
+  await waitFor(() => expect(Observer.create).toHaveBeenCalledTimes(2), {interval: 1})
+  const settings = vi.mocked(Observer.create).mock.calls.map(([options]) => options)
+  wheelSettings = settings.find((options) => options.type === 'wheel')!
+  touchSettings = settings.find((options) => options.type === 'touch')!
   return hook
 }
 
@@ -73,14 +74,14 @@ const finish = (story: ReturnType<typeof useDesktopStory>) => {
   story.finished(revision)
   flush()
 }
-const forward = () => {
-  settings.onUp?.(self)
+const wheel = (deltaY: number) => {
+  gesture.deltaY = deltaY
+  wheelSettings.onChangeY?.(self)
   flush()
 }
-const backward = () => {
-  settings.onDown?.(self)
-  flush()
-}
+const forward = () => wheel(120)
+const backward = () => wheel(-120)
+const stopWheel = () => wheelSettings.onStop?.(self)
 
 const press = (key: string, repeat = false) => {
   const event = new KeyboardEvent('keydown', {cancelable: true, key, repeat})
@@ -91,12 +92,12 @@ const press = (key: string, repeat = false) => {
 
 test('should receive gestures across the viewport rather than only inside the presentation stage', async () => {
   const hook = await setup()
-  expect(settings.target).toBe(document)
+  expect(wheelSettings.target).toBe(document)
   const outside = document.createElement('div')
   document.body.append(outside)
   const wheel = new WheelEvent('wheel', {bubbles: true, deltaY: 120})
   outside.dispatchEvent(wheel)
-  expect(settings.ignoreCheck?.(wheel, false)).toBe(false)
+  expect(wheelSettings.ignoreCheck?.(wheel, false)).toBe(false)
   outside.remove()
   hook.cleanup()
 })
@@ -118,6 +119,7 @@ test('should discard input during both phases and accept the next input after co
   flush()
   expect(hook.result.transition()).toBeNull()
   expect(hook.result.frame().chapter).toBe(0)
+  stopWheel()
   forward()
   expect(hook.result.transition()).toMatchObject({revision: 2, to: 1})
   hook.cleanup()
@@ -163,27 +165,27 @@ test('should ignore held keyboard repeats and preserve typing and open popovers'
   const typing = new KeyboardEvent('keydown', {bubbles: true, cancelable: true, key: ' '})
   input.dispatchEvent(typing)
   expect(typing.defaultPrevented).toBe(false)
-  expect(settings.ignoreCheck?.(new WheelEvent('wheel', {ctrlKey: true}), false)).toBe(true)
-  expect(settings.ignoreCheck?.(new WheelEvent('wheel', {deltaX: 100, deltaY: 10}), false)).toBe(
-    true,
-  )
+  expect(wheelSettings.ignoreCheck?.(new WheelEvent('wheel', {ctrlKey: true}), false)).toBe(true)
+  expect(
+    wheelSettings.ignoreCheck?.(new WheelEvent('wheel', {deltaX: 100, deltaY: 10}), false),
+  ).toBe(true)
   const wheel = new WheelEvent('wheel', {bubbles: true})
   input.dispatchEvent(wheel)
-  expect(settings.ignoreCheck?.(wheel, false)).toBe(true)
+  expect(wheelSettings.ignoreCheck?.(wheel, false)).toBe(true)
   input.remove()
   const popover = document.createElement('div')
   popover.setAttribute('popover', '')
   const scroll = new WheelEvent('wheel')
   popover.dispatchEvent(scroll)
-  expect(settings.ignoreCheck?.(scroll, false)).toBe(true)
+  expect(wheelSettings.ignoreCheck?.(scroll, false)).toBe(true)
   const widget = document.createElement('button')
   widget.setAttribute('data-character-drag', '')
   const drag = new Event('pointerdown')
   widget.dispatchEvent(drag)
-  expect(settings.ignoreCheck?.(drag, true)).toBe(true)
+  expect(touchSettings.ignoreCheck?.(drag, true)).toBe(true)
   const wheelOnWidget = new WheelEvent('wheel')
   widget.dispatchEvent(wheelOnWidget)
-  expect(settings.ignoreCheck?.(wheelOnWidget, false)).toBe(false)
+  expect(wheelSettings.ignoreCheck?.(wheelOnWidget, false)).toBe(false)
   hook.cleanup()
 })
 
@@ -196,16 +198,16 @@ test('should accept a swipe on transparent character pixels and ignore a capture
   widget.append(canvas)
   const touch = new Event('touchstart')
   canvas.dispatchEvent(touch)
-  expect(settings.ignoreCheck?.(touch, true)).toBe(false)
+  expect(touchSettings.ignoreCheck?.(touch, true)).toBe(false)
   setDragging(true)
   flush()
-  expect(settings.ignoreCheck?.(touch, true)).toBe(true)
+  expect(touchSettings.ignoreCheck?.(touch, true)).toBe(true)
   setDragging(false)
   flush()
   const control = document.createElement('button')
   const press = new Event('touchstart')
   control.dispatchEvent(press)
-  expect(settings.ignoreCheck?.(press, true)).toBe(true)
+  expect(touchSettings.ignoreCheck?.(press, true)).toBe(true)
   hook.cleanup()
 })
 
@@ -229,6 +231,7 @@ test('should retain reduced-motion navigation and resize without selecting a dif
   expect(hook.result.frame().character.x).toBeCloseTo(84)
   expect(hook.result.aspectRatio()).toBeCloseTo(width / height)
   expect(hook.result.viewportWidth()).toBe(width)
+  stopWheel()
   forward()
   expect(hook.result.frame().chapter).toBe(1)
   expect(hook.result.transition()).toBeNull()
@@ -242,6 +245,7 @@ test('should change chapters without locking input when the browser cannot anima
   expect(hook.result.frame().chapter).toBe(0)
   expect(hook.result.frame().character.playing).toBe(true)
   expect(hook.result.transition()).toBeNull()
+  stopWheel()
   forward()
   expect(hook.result.frame().chapter).toBe(1)
   expect(hook.result.transition()).toBeNull()
@@ -262,7 +266,7 @@ test('should clamp the first and last scene and clean up all input ownership', a
   finish(hook.result)
   expect(hook.result.frame().active).toBe(false)
   hook.cleanup()
-  expect(gesture.kill).toHaveBeenCalledOnce()
+  expect(gesture.kill).toHaveBeenCalledTimes(2)
   expect(disconnect).toHaveBeenCalledOnce()
   expect(press('PageDown').defaultPrevented).toBe(false)
 })
