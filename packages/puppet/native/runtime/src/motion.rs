@@ -164,20 +164,19 @@ pub(crate) fn passed_events(
     if motion.events.is_empty() {
         return Vec::new();
     }
-    let mut events: Vec<&MotionEvent> = motion.events.iter().collect();
-    events.sort_by(|a, b| a.time.total_cmp(&b.time));
+    let events = &motion.events;
     let within = |start: f64, end: f64| {
-        events
-            .iter()
-            .copied()
-            .filter(move |e| e.time > start && e.time <= end)
+        let first = events.partition_point(|event| event.time <= start);
+        let last = events.partition_point(|event| event.time <= end);
+        events.get(first..last).unwrap_or_default().iter()
     };
     if wraps == 0 {
         return within(from, to).collect();
     }
     let full_loops = (wraps - 1).min(MAX_EVENT_LOOPS);
+    let complete_loop = within(0.0, motion.duration);
     within(from, motion.duration)
-        .chain((0..full_loops).flat_map(|_| within(0.0, motion.duration)))
+        .chain((0..full_loops).flat_map(|_| complete_loop.clone()))
         .chain(within(0.0, to))
         .collect()
 }

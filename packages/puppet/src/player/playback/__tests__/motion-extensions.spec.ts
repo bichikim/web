@@ -94,6 +94,7 @@ describe('motion fades', () => {
       events: [
         {time: 0.9, value: 'late'},
         {time: 0.2, value: 'early'},
+        {time: 0.2, value: 'together'},
       ],
       fadeOutTime: 0.4,
       id: 'first',
@@ -109,7 +110,13 @@ describe('motion fades', () => {
     const playback = createSelectedPlayback({motions: [first, second], onEvent})
     playback.advance(0.95)?.()
     playback.advance(0.3)?.()
-    expect(onEvent.mock.calls.map(([event]) => event.value)).toEqual(['early', 'late', 'early'])
+    expect(onEvent.mock.calls.map(([event]) => event.value)).toEqual([
+      'early',
+      'together',
+      'late',
+      'early',
+      'together',
+    ])
 
     expect(playback.playMotion('second')).toBe(true)
     playback.advance(0.2)?.()

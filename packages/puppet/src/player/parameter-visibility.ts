@@ -1,4 +1,5 @@
 import type {PuppetDocument, PuppetSceneNodeBase} from './document'
+import {getParameterIndex} from './parameter-index'
 import {resolveParameterValue} from './parameter-value'
 
 /** Resolves static visibility and all mapped parameter intervals, including document defaults. */
@@ -9,7 +10,8 @@ export const isParameterVisible = (
 ): boolean =>
   node.visible &&
   (node.parameterVisibility ?? []).every((range) => {
-    const parameter = document.parameters?.find((candidate) => candidate.id === range.parameterId)
+    const parameter =
+      document.parameters && getParameterIndex(document.parameters).get(range.parameterId)
     if (parameter === undefined) {
       return false
     }

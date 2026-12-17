@@ -52,11 +52,22 @@ export interface PoffoComplexityLimits {
   readonly indices: number
   readonly trianglesPerPart: number
   readonly motions: number
+  /** Event count and UTF-16 code units in event values across all motions. */
+  readonly motionEvents?: {readonly count: number; readonly textUnits: number}
   readonly tracks: number
   readonly keyframes: number
   readonly sceneNodes: number
   readonly sceneDepth: number
   readonly offscreenLayers: number
+  /** Scene visibility ranges and UTF-16 code units in their parameter IDs. */
+  readonly visibility?: {readonly ranges: number; readonly textUnits: number}
+  readonly glue?: {
+    readonly connections: number
+    /** Total UTF-16 code units in connection and endpoint IDs. */
+    readonly textUnits: number
+    /** Bounds whole-part translations and rotations across all connections. */
+    readonly vertexVisits: number
+  }
   /** Control points in scene deformers and their binding shapes. */
   readonly deformerPoints?: {
     readonly perShape: number

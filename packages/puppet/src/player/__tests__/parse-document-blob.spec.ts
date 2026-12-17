@@ -2,6 +2,8 @@
 import {createRequire} from 'node:module'
 import {afterEach, expect, test, vi} from 'vitest'
 import {createDemoDocument, createEmptyDocument, parseDocumentBlob, serializeDocument} from '..'
+import type {PuppetDocument} from '../document'
+import type {PoffoComplexityLimits} from '../poffo-file/types'
 import {encodeWav} from '../audio/__tests__/support/encode-wav'
 
 const png =
@@ -341,6 +343,91 @@ const importComplexity = {
   trianglesPerPart: 512,
   vertices: 1024,
 }
+
+const parseBoundedImport = async (document: PuppetDocument, format: string) => {
+  const {serializePoffoDocument} = await import('../serialize-poffo-document')
+  const source =
+    format === 'JSON'
+      ? new Blob([serializeDocument(document)], {type: 'application/json'})
+      : await serializePoffoDocument(document)
+  return (budget: Partial<PoffoComplexityLimits>) =>
+    parseDocumentBlob({
+      limits: {
+        complexity: {...importComplexity, ...budget},
+        sectionBytes: 100_000,
+        totalBytes: 200_000,
+      },
+      source,
+    })
+}
+
+const invalidDocument = {error: {code: 'invalid-document'}, ok: false}
+
+test.each(['JSON', 'packed'])('should bound visibility ranges in %s imports', async (format) => {
+  const demo = createDemoDocument()
+  const range = {maximum: 1, minimum: -1, parameterId: 'angle-x'}
+  const [first, second] = demo.scene!.roots
+  const visibility = {ranges: 3, textUnits: range.parameterId.length * 3}
+  const document = (secondRange: typeof range): PuppetDocument => ({
+    ...demo,
+    scene: {
+      roots: [
+        {...first!, parameterVisibility: [range, secondRange]},
+        {...second!, parameterVisibility: [range]},
+      ],
+    },
+  })
+  const parse = await parseBoundedImport(document({...range, maximum: 0}), format)
+  const parseDuplicate = await parseBoundedImport(document(range), format)
+  await expect(parse({visibility})).resolves.toMatchObject({ok: true})
+  await expect(parse({visibility: {...visibility, ranges: 2}})).resolves.toEqual(invalidDocument)
+  await expect(
+    parse({visibility: {...visibility, textUnits: visibility.textUnits - 1}}),
+  ).resolves.toEqual(invalidDocument)
+  await expect(parseDuplicate({visibility})).resolves.toEqual(invalidDocument)
+})
+
+test.each(['JSON', 'packed'])('should bound glue work in %s imports', async (format) => {
+  const demo = createDemoDocument()
+  const [first, second] = demo.parts
+  const connections = ['join-1', 'join-2'].map((id) => ({
+    composition: 'sequential' as const,
+    first: {partId: first!.id, vertexIndex: 0},
+    id,
+    mode: 'translate' as const,
+    second: {partId: second!.id, vertexIndex: 0},
+    strength: 1,
+    weight: 0.5,
+  }))
+  const glue = {
+    connections: 2,
+    textUnits: 2 * ('join-1'.length + first!.id.length + second!.id.length),
+    vertexVisits: first!.mesh.vertices.length + second!.mesh.vertices.length,
+  }
+  const parse = await parseBoundedImport({...demo, glue: connections}, format)
+  await expect(parse({glue})).resolves.toMatchObject({ok: true})
+  await Promise.all(
+    [{connections: 1}, {textUnits: glue.textUnits - 1}, {vertexVisits: glue.vertexVisits - 1}].map(
+      (budget) => expect(parse({glue: {...glue, ...budget}})).resolves.toEqual(invalidDocument),
+    ),
+  )
+})
+
+test.each(['JSON', 'packed'])('should bound motion events in %s imports', async (format) => {
+  const motions = ['idle', 'wave'].map((id) => ({
+    duration: 1,
+    events: [{time: 0.5, value: '🌟'}],
+    id,
+    tracks: [],
+  }))
+  const motionEvents = {count: 2, textUnits: 4}
+  const parse = await parseBoundedImport({...createEmptyDocument(), motions}, format)
+  await expect(parse({motionEvents})).resolves.toMatchObject({document: {motions}, ok: true})
+  await expect(parse({motionEvents: {...motionEvents, count: 1}})).resolves.toEqual(invalidDocument)
+  await expect(parse({motionEvents: {...motionEvents, textUnits: 3}})).resolves.toEqual(
+    invalidDocument,
+  )
+})
 
 test.each(['JSON', 'packed'])(
   'should enforce per-shape and aggregate deformer limits for %s imports',

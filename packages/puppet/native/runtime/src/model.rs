@@ -180,7 +180,7 @@ pub struct Model {
 impl Model {
     /// Compiles a validated document (see [`poffo_format::PoffoFile::document`]).
     pub fn new(document: ValidDocument) -> Self {
-        let document = document.into_inner();
+        let mut document = document.into_inner();
         let part_index: HashMap<String, usize> = document
             .parts
             .iter()
@@ -194,7 +194,8 @@ impl Model {
             .map(|(i, p)| (p.id.clone(), i))
             .collect();
         let mut motion_index = HashMap::new();
-        for (index, motion) in document.motions.iter().enumerate() {
+        for (index, motion) in document.motions.iter_mut().enumerate() {
+            motion.events.sort_by(|a, b| a.time.total_cmp(&b.time));
             motion_index.entry(motion.id.clone()).or_insert(index);
         }
         let mut deformers = Vec::new();

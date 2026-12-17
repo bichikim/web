@@ -258,6 +258,39 @@ mod tests {
     }
 
     #[test]
+    fn player_orders_events_once_and_keeps_equal_times_in_document_order() {
+        use crate::{Model, Player};
+        use poffo_format::PoffoFile;
+        use poffo_format::document::{DOCUMENT_FORMAT, DOCUMENT_VERSION};
+        use std::sync::Arc;
+
+        let document = PoffoFile::from_value(serde_json::json!({
+            "format": DOCUMENT_FORMAT,
+            "version": DOCUMENT_VERSION,
+            "viewport": {"width": 10, "height": 10},
+            "parts": [],
+            "motions": [{"duration": 1, "id": "loop", "events": [
+                {"time": 0.75, "value": "late"},
+                {"time": 0.25, "value": "early"},
+                {"time": 0.25, "value": "together"}
+            ], "tracks": []}]
+        }))
+        .document()
+        .expect("document");
+        let mut player = Player::new(Arc::new(Model::new(document)));
+        let first = player.update(0.25).events;
+        assert_eq!(
+            first.iter().map(|e| e.value.as_str()).collect::<Vec<_>>(),
+            ["early", "together"]
+        );
+        let next = player.update(0.5).events;
+        assert_eq!(
+            next.iter().map(|e| e.value.as_str()).collect::<Vec<_>>(),
+            ["late"]
+        );
+    }
+
+    #[test]
     fn one_update_reports_at_most_the_loop_cap() {
         let motions = [looping_marked_motion()];
         let mut playbacks = Playbacks::default();

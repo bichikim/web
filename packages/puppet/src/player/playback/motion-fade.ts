@@ -27,6 +27,35 @@ export const getMotionFadeOutTime = (motion: PuppetMotion) => motion.fadeOutTime
  */
 export const MAX_EVENT_LOOPS = 1024
 
+const sortedEvents = new WeakMap<
+  ReadonlyArray<PuppetMotionEvent>,
+  ReadonlyArray<PuppetMotionEvent>
+>()
+
+const orderedEvents = (events: ReadonlyArray<PuppetMotionEvent>) => {
+  const cached = sortedEvents.get(events)
+  if (cached !== undefined) {
+    return cached
+  }
+  const ordered = events.toSorted((first, second) => first.time - second.time)
+  sortedEvents.set(events, ordered)
+  return ordered
+}
+
+const firstEventAfter = (events: ReadonlyArray<PuppetMotionEvent>, time: number) => {
+  let low = 0
+  let high = events.length
+  while (low < high) {
+    const middle = Math.floor((low + high) / 2)
+    if (events[middle]!.time <= time) {
+      low = middle + 1
+    } else {
+      high = middle
+    }
+  }
+  return low
+}
+
 /**
  * `from < time <= to`를 지난 이벤트를 시간순으로 반환한다. `wraps`는 그 사이에 지난 반복
  * 경계 수이며, 완전히 지난 반복의 이벤트는 `MAX_EVENT_LOOPS`번까지 반환한다.
@@ -37,19 +66,22 @@ export const getPassedEvents = (
   to: number,
   wraps: number,
 ): ReadonlyArray<PuppetMotionEvent> => {
-  const events = (motion.events ?? []).toSorted((first, second) => first.time - second.time)
-  if (events.length === 0) {
+  if (!motion.events?.length) {
     return []
   }
+  const events = orderedEvents(motion.events)
   const within = (start: number, end: number) =>
-    events.filter((event) => event.time > start && event.time <= end)
-  return wraps > 0
-    ? [
-        ...within(from, motion.duration),
-        ...Array.from({length: Math.min(wraps - 1, MAX_EVENT_LOOPS)}, () =>
-          within(0, motion.duration),
-        ).flat(),
-        ...within(0, to),
-      ]
-    : within(from, to)
+    end > start ? events.slice(firstEventAfter(events, start), firstEventAfter(events, end)) : []
+  if (wraps <= 0) {
+    return within(from, to)
+  }
+  const completeLoop = wraps > 1 ? within(0, motion.duration) : []
+  return [
+    ...within(from, motion.duration),
+    ...Array.from(
+      {length: completeLoop.length === 0 ? 0 : Math.min(wraps - 1, MAX_EVENT_LOOPS)},
+      () => completeLoop,
+    ).flat(),
+    ...within(0, to),
+  ]
 }

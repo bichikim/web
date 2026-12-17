@@ -1,4 +1,5 @@
 import type {PoffoComplexityLimits} from '../poffo-file/types'
+import {isParameterVisibility} from './parse-parameter-visibility'
 import {isRecord} from './parse-primitives'
 
 const COORDINATES_PER_POINT = 2
@@ -175,11 +176,26 @@ const parameterBindingsFit = (bindings: readonly unknown[], limits: PoffoComplex
 }
 
 const motionsFit = (motions: readonly unknown[], limits: PoffoComplexityLimits) => {
+  let eventsRemaining = limits.motionEvents?.count ?? Infinity
+  let textRemaining = limits.motionEvents?.textUnits ?? Infinity
   let tracks = 0
   let keyframes = 0
   for (const motion of motions) {
     if (!isRecord(motion)) {
       return false
+    }
+    if (limits.motionEvents !== undefined) {
+      const events = entries(motion.events)
+      eventsRemaining -= events.length
+      if (eventsRemaining < 0) {
+        return false
+      }
+      for (const event of events) {
+        textRemaining -= isRecord(event) ? textLength(event.value) : 0
+        if (textRemaining < 0) {
+          return false
+        }
+      }
     }
     const current = entries(motion.tracks)
     tracks += current.length
@@ -226,6 +242,33 @@ const deformerPointBudget = ({
   }
 }
 
+const visibilityBudget = ({
+  ranges,
+  textUnits,
+}: NonNullable<PoffoComplexityLimits['visibility']>) => {
+  let remaining = ranges
+  let textRemaining = textUnits
+  return (value: unknown) => {
+    remaining -= entries(value).length
+    if (remaining < 0 || !isParameterVisibility(value)) {
+      return false
+    }
+    const seen = new Set<string>()
+    for (const {maximum, minimum, parameterId, precision} of value ?? []) {
+      textRemaining -= parameterId.length
+      if (textRemaining < 0) {
+        return false
+      }
+      const key = JSON.stringify([parameterId, minimum, maximum, precision === 'float32'])
+      if (seen.has(key)) {
+        return false
+      }
+      seen.add(key)
+    }
+    return true
+  }
+}
+
 const sceneFits = (scene: unknown, limits: PoffoComplexityLimits) => {
   const roots = isRecord(scene) ? entries(scene.roots) : []
   if (roots.length > limits.sceneNodes) {
@@ -233,9 +276,17 @@ const sceneFits = (scene: unknown, limits: PoffoComplexityLimits) => {
   }
   const nodes = roots.map((node) => ({depth: 1, node}))
   const fitsDeformerShape = limits.deformerPoints && deformerPointBudget(limits.deformerPoints)
+  const fitsVisibility = limits.visibility && visibilityBudget(limits.visibility)
   let offscreenLayers = 0
   for (const {node, depth} of nodes) {
     if (!isRecord(node) || depth > limits.sceneDepth) {
+      return false
+    }
+    if (
+      fitsVisibility &&
+      node.parameterVisibility !== undefined &&
+      !fitsVisibility(node.parameterVisibility)
+    ) {
       return false
     }
     if (
@@ -257,6 +308,47 @@ const sceneFits = (scene: unknown, limits: PoffoComplexityLimits) => {
     }
     for (const child of children) {
       nodes.push({depth: depth + 1, node: child})
+    }
+  }
+  return true
+}
+
+const glueFits = (
+  connections: readonly unknown[],
+  parts: readonly unknown[],
+  limits: PoffoComplexityLimits['glue'],
+) => {
+  if (!limits || connections.length === 0) {
+    return true
+  }
+  if (connections.length > limits.connections) {
+    return false
+  }
+  const vertices = new Map<unknown, number>()
+  for (const part of parts) {
+    if (isRecord(part) && isRecord(part.mesh)) {
+      vertices.set(part.id, entries(part.mesh.vertices).length / COORDINATES_PER_POINT)
+    }
+  }
+  let textRemaining = limits.textUnits
+  let visitsRemaining = limits.vertexVisits
+  for (const connection of connections) {
+    if (!isRecord(connection) || !isRecord(connection.first) || !isRecord(connection.second)) {
+      return false
+    }
+    const {first, mode, second} = connection
+    textRemaining -=
+      textLength(connection.id) + textLength(first.partId) + textLength(second.partId)
+    if (mode === 'translate' || mode === 'rigid') {
+      const moved =
+        (vertices.get(first.partId) ?? 0) +
+        ('edge' in second ? 0 : (vertices.get(second.partId) ?? 0))
+      visitsRemaining -= mode === 'rigid' ? moved * 2 : moved
+    } else {
+      visitsRemaining -= 2
+    }
+    if (textRemaining < 0 || visitsRemaining < 0) {
+      return false
     }
   }
   return true
@@ -346,6 +438,7 @@ export const complexityFits = (value: unknown, limits: PoffoComplexityLimits) =>
     hitAreasFit(entries(value.hitAreas), limits) &&
     motions.length <= limits.motions &&
     meshesFit(parts, limits) &&
+    glueFits(entries(value.glue), parts, limits.glue) &&
     parameterBindingsFit(entries(value.parameterBindings), limits) &&
     motionsFit(motions, limits) &&
     sceneFits(value.scene, limits)
