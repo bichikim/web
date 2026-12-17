@@ -32,13 +32,17 @@ export const createConversationHistory = () => {
         }
         const {messageCount, text} = result
         const summary = text.trim()
+        const prefix = snapshot.compactionPrefix
         if (
           messageCount >= 2 &&
           messageCount % 2 === 0 &&
-          messageCount <= snapshot.messages.length &&
+          messageCount <= (prefix ?? snapshot.messages).length &&
           summary !== ''
         ) {
-          history = {messages: history.messages.slice(messageCount), summary}
+          history =
+            prefix === undefined
+              ? {messages: history.messages.slice(messageCount), summary}
+              : {...history, compactionPrefix: prefix.slice(messageCount), summary}
         }
       } catch (cause) {
         if (!request.signal.aborted) {

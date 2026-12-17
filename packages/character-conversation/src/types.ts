@@ -4,6 +4,7 @@ export interface ConversationMessage {
 }
 
 export interface ConversationHistory {
+  readonly compactionPrefix?: readonly ConversationMessage[] | undefined
   readonly messages: readonly ConversationMessage[]
   readonly summary?: string | undefined
 }
@@ -57,6 +58,7 @@ export interface ConversationPage {
 }
 
 export interface SavedConversation extends ConversationPage {
+  readonly compactionPrefix?: readonly ArchivedTurn[] | undefined
   readonly generation: string
   readonly context: readonly ArchivedTurn[]
   readonly through: string | null

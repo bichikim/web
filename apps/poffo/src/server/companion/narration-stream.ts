@@ -1,4 +1,9 @@
-import {type EmotionOption, readNarratedReply} from '../../companion/narrated-reply.js'
+import {COMPANION_CHAT_MAXIMUM_ANSWER_LENGTH} from '../../companion/chat-limits.js'
+import {
+  type EmotionOption,
+  MAXIMUM_NARRATION_SEGMENTS,
+  readNarratedReply,
+} from '../../companion/narrated-reply.js'
 import type {ReplyUpdate} from '../../companion/reply-stream.js'
 
 const envelope = /^(?:```(?:json)?\s+)?\s*\{\s*"segments"\s*:\s*\[/u
@@ -10,9 +15,21 @@ export const createNarrationStream = (
 ) => {
   let remaining = ''
   let format: 'plain' | 'segments' | undefined = emotions.length === 0 ? 'plain' : undefined
+  let available = COMPANION_CHAT_MAXIMUM_ANSWER_LENGTH
+  let segments = 0
+  const publishPlain = (delta: string) => {
+    const text = delta.slice(0, available)
+    available -= text.length
+    if (text !== '') {
+      publish({text, type: 'text'})
+    }
+  }
   return (delta: string) => {
+    if (available === 0 || segments === MAXIMUM_NARRATION_SEGMENTS) {
+      return
+    }
     if (format === 'plain') {
-      publish({text: delta, type: 'text'})
+      publishPlain(delta)
       return
     }
     remaining += delta
@@ -25,7 +42,7 @@ export const createNarrationStream = (
       if (start === null) {
         if (!prefix.startsWith('{') && !prefix.startsWith('`')) {
           format = 'plain'
-          publish({text: remaining, type: 'text'})
+          publishPlain(remaining)
           remaining = ''
         }
         return
@@ -38,6 +55,14 @@ export const createNarrationStream = (
       const parsed = readNarratedReply(`{"segments":[${match.groups?.segment}]}`, emotions)
       const segment = parsed?.segments?.[0]
       if (segment !== undefined) {
+        const length = segment.text.length + Number(segments > 0)
+        if (length > available || segments === MAXIMUM_NARRATION_SEGMENTS) {
+          available = 0
+          remaining = ''
+          return
+        }
+        available -= length
+        segments += 1
         publish({segment, type: 'segment'})
       }
       remaining = remaining.slice(match[0].length)

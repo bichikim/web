@@ -6,6 +6,9 @@ export const COMPANION_DOCUMENT_LIMITS = {
     keyframes: 100_000,
     motions: 256,
     offscreenLayers: 64,
+    parameterBindings: 4096,
+    parameterDeformationValues: 1_500_000,
+    parameterKeyforms: 50_000,
     parameters: 2048,
     parts: 2048,
     sceneDepth: 48,
@@ -23,5 +26,10 @@ export const COMPANION_DOCUMENT_LIMITS = {
 
 export const BUNDLED_CHARACTER_LIMITS = {
   ...COMPANION_DOCUMENT_LIMITS,
+  complexity: {
+    ...COMPANION_DOCUMENT_LIMITS.complexity,
+    parameterBindings: 6144,
+    parameterDeformationValues: 20_000_000,
+  },
   texture: {edge: 4096, pixels: 58_720_256},
 }

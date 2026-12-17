@@ -1,5 +1,6 @@
 /** @vitest-environment node */
 import {afterEach, expect, test, vi} from 'vitest'
+import type {EmotionOption} from '../../../companion/narrated-reply'
 import {createFishVoiceStream} from '../fish-voice-stream'
 import {handleCompanionRequest} from '../handle-companion-request'
 import {VoiceArchiveFullError, type VoiceArchiveLease} from '../postgres-voice-archive'
@@ -31,10 +32,14 @@ const answer = {text: '안녕하세요.'}
 const frame = {pcm: 'AEA=', segment: 0, sequence: 0, type: 'voice' as const}
 const login = (userId: string) =>
   Response.json({session: {userId}, user: {emailVerified: true, id: userId}})
-const replay = (options: CompanionOptions, voiceProfileId?: string) =>
+const replay = (
+  options: CompanionOptions,
+  voiceProfileId?: string,
+  emotions?: readonly EmotionOption[],
+) =>
   handleCompanionRequest(
     new Request(`${origin}/api/v1/voice/replay`, {
-      body: JSON.stringify({clipId, voiceProfileId}),
+      body: JSON.stringify({clipId, emotions, voiceProfileId}),
       headers: {Cookie: '__Secure-neon-auth.session_token=companion-test-session', Origin: origin},
       method: 'POST',
     }),
@@ -91,6 +96,30 @@ test('allows a saved clip when the account has exhausted its synthesis requests'
   expect(response.status).toBe(200)
   expect(await response.text()).toContain(frame.pcm)
   expect(rateLimit.mock.calls.every(([bucket]) => !bucket.startsWith('voice:account:'))).toBe(true)
+})
+
+test('should replay a saved clip with the full supported multilingual emotion catalog', async () => {
+  const emotions = Array.from({length: 24}, (_, index) => ({
+    avoid: '이 표정은 혼자 이야기할 때만 사용해요. '.repeat(12).slice(0, 200),
+    description: '기쁜 감정이 자연스럽게 드러나는 표정이에요. '.repeat(10).slice(0, 160),
+    examples: '정말 잘됐네요. 같이 축하해요. '.repeat(15).slice(0, 200),
+    id: `emotion-${index}`,
+  }))
+  const response = await replay(
+    {
+      clientAddress: '127.0.0.1',
+      env: auth,
+      fetch: async () => login(key.userId),
+      rateLimit: async () => true,
+      voiceArchive: archive(`${JSON.stringify(frame)}\n`),
+    },
+    undefined,
+    emotions,
+  )
+
+  expect(response.status).toBe(200)
+  expect(await response.text()).toContain(frame.pcm)
+  expect(createFishVoiceStream).not.toHaveBeenCalled()
 })
 
 test('corrects the tail of an already saved short greeting without regenerating it', async () => {

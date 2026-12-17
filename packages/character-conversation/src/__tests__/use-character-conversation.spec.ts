@@ -1,11 +1,12 @@
 import {createRoot} from 'solid-js'
 import {expect, test, vi} from 'vitest'
-import type {
-  ArchivedTurn,
-  ConversationArchive,
-  ConversationOutboxState,
-  ConversationReply,
-  ConversationSummary,
+import {
+  type ArchivedTurn,
+  type ConversationArchive,
+  ConversationArchiveConflictError,
+  type ConversationOutboxState,
+  type ConversationReply,
+  type ConversationSummary,
 } from '../types'
 import {
   type CharacterConversationProvider,
@@ -117,6 +118,97 @@ const durableArchive = () => {
   return {archive, generation, outbox, snapshot, stored: () => stored}
 }
 
+test('should send the original draft when conversation history must be reopened first', async () => {
+  const fixture = durableArchive()
+  fixture.archive.append.mockRejectedValueOnce(new ConversationArchiveConflictError())
+  const {chat, dispose, reply, send} = setup(true, fixture.archive)
+  try {
+    await waitForArchive(chat)
+    await send('첫 질문')
+    const reopened = Promise.withResolvers<typeof fixture.snapshot>()
+    fixture.archive.open.mockReturnValueOnce(reopened.promise)
+    fixture.archive.append.mockResolvedValue('1')
+
+    const request = send('보낼 질문')
+    chat.edit('다음 질문')
+    reopened.resolve({...fixture.snapshot, generation: crypto.randomUUID()})
+    await request
+
+    expect(reply.mock.lastCall?.[0].at(-1)?.content).toBe('보낼 질문')
+    expect(chat.draft()).toBe('다음 질문')
+  } finally {
+    dispose()
+  }
+})
+
+test('should keep a finished reply when the save is already in flight', async () => {
+  const fixture = durableArchive()
+  const writing = Promise.withResolvers<void>()
+  const saved = Promise.withResolvers<string>()
+  fixture.archive.append.mockImplementationOnce(() => {
+    writing.resolve()
+    return saved.promise
+  })
+  const {chat, dispose, send} = setup(true, fixture.archive)
+  try {
+    await waitForArchive(chat)
+    const request = send('보관할 질문')
+    await writing.promise
+    chat.cancel()
+    saved.resolve('1')
+    await request
+
+    expect(chat.messages().map(({content}) => content)).toEqual([
+      '보관할 질문',
+      '답변: 보관할 질문',
+    ])
+    expect(chat.draft()).toBe('')
+    expect(fixture.stored()).toBeNull()
+  } finally {
+    dispose()
+  }
+})
+
+test('should compact earlier restored turns without sending them as recent context', async () => {
+  const fixture = durableArchive()
+  const early = recordedTurn('1', '이전')
+  const recent = recordedTurn('2', '최근')
+  fixture.archive.open.mockResolvedValue({
+    ...fixture.snapshot,
+    compactionPrefix: [early],
+    context: [recent],
+    turns: [early, recent],
+  })
+  fixture.archive.append.mockResolvedValue('3')
+  const {chat, dispose, reply, send, summarize} = setup(true, fixture.archive)
+  summarize.mockResolvedValueOnce({messageCount: 2, text: '이전 요약'})
+  try {
+    await waitForArchive(chat)
+    await send('지금 질문')
+
+    expect(reply.mock.lastCall?.[0].map(({content}) => content)).toEqual([
+      recent.input,
+      recent.answer.text,
+      '지금 질문',
+    ])
+    expect(summarize.mock.lastCall?.[0].compactionPrefix?.map(({content}) => content)).toEqual([
+      early.input,
+      early.answer.text,
+    ])
+    expect(fixture.archive.compact).toHaveBeenCalledWith(
+      fixture.generation,
+      {
+        from: null,
+        summary: '이전 요약',
+        through: early.id,
+      },
+      expect.any(AbortSignal),
+    )
+  } finally {
+    dispose()
+  }
+})
+
 test('should restore an unsaved reply offline and upload the same turn when the connection returns', async () => {
   const fixture = durableArchive()
   const first = setup(true, fixture.archive)
@@ -147,6 +239,28 @@ test('should restore an unsaved reply offline and upload the same turn when the 
     expect(second.reply).not.toHaveBeenCalled()
   } finally {
     second.dispose()
+  }
+})
+
+test('should checkpoint a restored outbox as a batch while saving turns in order', async () => {
+  const fixture = durableArchive()
+  const pending = ['처음', '다음', '마지막'].map((text) => {
+    const {answer, input, source} = recordedTurn('1', text)
+    return {answer, input, source}
+  })
+  await fixture.outbox.write({generation: fixture.generation, pending, resetPending: false})
+  fixture.outbox.write.mockClear()
+  fixture.archive.append.mockImplementation(async (_generation, after) => String(Number(after) + 1))
+  const {chat, dispose} = setup(true, fixture.archive)
+  try {
+    await waitForArchive(chat)
+    expect(
+      fixture.archive.append.mock.calls.map(([, after, turn]) => [after, turn.source.id]),
+    ).toEqual(pending.map((turn, index) => [index === 0 ? null : String(index), turn.source.id]))
+    expect(fixture.outbox.write).toHaveBeenCalledTimes(2)
+    expect(fixture.stored()).toBeNull()
+  } finally {
+    dispose()
   }
 })
 

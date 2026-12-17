@@ -9,6 +9,7 @@ import type {CompanionModel} from '../../companion/model-settings.js'
 import {conversationMemoryFormat, readMemorySummary} from '../../companion/memory.js'
 import {
   type EmotionOption,
+  fitNarratedReply,
   type NarratedReply,
   narrationFormat,
   readNarratedReply,
@@ -242,17 +243,10 @@ const normalizeReply = (
   if (reply === undefined) {
     return {ok: false, reason: 'invalid-response'}
   }
-  if (!providerResult.truncated || summarize || reply.text.endsWith('…')) {
-    return {ok: true, reply}
+  return {
+    ok: true,
+    reply: summarize ? reply : fitNarratedReply(reply, providerResult.truncated === true),
   }
-  const narration = reply.segments
-  if (narration === undefined) {
-    return {ok: true, reply: {text: `${reply.text}\n\n…`}}
-  }
-  const segments = narration.map((segment, index) =>
-    index === narration.length - 1 ? {...segment, text: `${segment.text}…`} : segment,
-  )
-  return {ok: true, reply: {segments, text: segments.map(({text}) => text).join(' ')}}
 }
 
 const resolveReply = async (

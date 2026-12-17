@@ -48,15 +48,50 @@ const boundedContext = (rows: readonly z.infer<typeof conversationTurn>[]) => {
   const encoder = new TextEncoder()
   const context: (typeof rows)[number][] = []
   let bytes = 0
-  for (const row of rows) {
+  for (const row of rows.slice(0, MAXIMUM_CONTEXT_TURNS)) {
     bytes += encoder.encode(JSON.stringify(row)).byteLength
     if (bytes > MAXIMUM_RESTORE_CONTEXT_BYTES) {
       break
     }
     context.push(row)
   }
-  return context.reverse()
+  return context
 }
+
+const earlierCompactionPrefix = async (
+  sql: NeonQueryFunction<false, false>,
+  cursor: {
+    userId: string
+    characterId: string
+    generation: string
+    through: string | null
+    before: string
+  },
+  signal: AbortSignal,
+) =>
+  boundedContext(
+    z.array(conversationTurn).parse(
+      await sql.query(
+        `SELECT ${turnFields} FROM companion_conversation_turn AS turn
+         WHERE turn.user_id = $1 AND turn.character_id = $2
+           AND turn.id > coalesce($4::bigint, 0) AND turn.id < $5::bigint
+           AND EXISTS (
+             SELECT 1 FROM companion_conversation AS scope
+             WHERE scope.user_id = $1 AND scope.character_id = $2 AND scope.generation = $3::uuid
+               AND scope.compacted_through IS NOT DISTINCT FROM $4::bigint
+           ) ORDER BY turn.id LIMIT $6`,
+        [
+          cursor.userId,
+          cursor.characterId,
+          cursor.generation,
+          cursor.through,
+          cursor.before,
+          MAXIMUM_CONTEXT_TURNS,
+        ],
+        queryOptions(signal),
+      ),
+    ),
+  )
 
 const commitSummary = async (
   sql: NeonQueryFunction<false, false>,
@@ -168,16 +203,27 @@ export const createPostgresConversationStore = (url: string) => {
                 userId,
                 characterId,
                 CONVERSATION_PAGE_SIZE + 1,
-                MAXIMUM_CONTEXT_TURNS,
+                MAXIMUM_CONTEXT_TURNS + 1,
                 EMPTY_CONVERSATION_GENERATION,
               ],
               queryOptions(signal),
             )
           )[0],
         )
+      const context = boundedContext(snapshot.context).reverse()
+      const oldest = context[0]?.id
+      const compactionPrefix =
+        oldest !== undefined && context.length < snapshot.context.length
+          ? await earlierCompactionPrefix(
+              sql,
+              {...snapshot, before: oldest, characterId, userId},
+              signal,
+            )
+          : undefined
       return savedConversation.parse({
         ...pageFromRows(snapshot.page),
-        context: boundedContext(snapshot.context),
+        compactionPrefix,
+        context,
         generation: snapshot.generation,
         summary: snapshot.summary,
         through: snapshot.through,

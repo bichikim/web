@@ -273,6 +273,67 @@ test('should enforce the parameter definition budget for JSON and packed imports
   )
 })
 
+test('should enforce the aggregate parameter keyform budget for JSON and packed imports', async () => {
+  const {serializePoffoDocument} = await import('../serialize-poffo-document')
+  const demo = createDemoDocument()
+  const binding = demo.parameterBindings![0]!
+  const document = {...demo, parameterBindings: [binding, {...binding, id: 'other-binding'}]}
+  const count = document.parameterBindings.reduce(
+    (total, entry) => total + entry.keyforms.length,
+    0,
+  )
+  const deformationValues = document.parameterBindings
+    .flatMap((entry) => entry.keyforms)
+    .flatMap(({parts}) => parts)
+    .reduce((total, part) => total + 1 + part.vertices.length, 0)
+  const complexity = {
+    indices: 4096,
+    keyframes: 512,
+    motions: 32,
+    offscreenLayers: 32,
+    parameterBindings: 2,
+    parameterDeformationValues: deformationValues,
+    parameterKeyforms: count,
+    parameters: 1024,
+    parts: 32,
+    sceneDepth: 16,
+    sceneNodes: 64,
+    tracks: 128,
+    trianglesPerPart: 512,
+    vertices: 1024,
+  }
+  const limits = {complexity, sectionBytes: 100_000, totalBytes: 200_000}
+  const json = new Blob([serializeDocument(document)], {type: 'application/json'})
+  const packed = await serializePoffoDocument(document)
+
+  await Promise.all(
+    [json, packed].map(async (source) => {
+      const [withinBudget, tooManyBindings, tooManyKeyforms, tooManyValues] = await Promise.all([
+        parseDocumentBlob({limits, source}),
+        parseDocumentBlob({
+          limits: {...limits, complexity: {...complexity, parameterBindings: 1}},
+          source,
+        }),
+        parseDocumentBlob({
+          limits: {...limits, complexity: {...complexity, parameterKeyforms: count - 1}},
+          source,
+        }),
+        parseDocumentBlob({
+          limits: {
+            ...limits,
+            complexity: {...complexity, parameterDeformationValues: deformationValues - 1},
+          },
+          source,
+        }),
+      ])
+      expect(withinBudget).toMatchObject({ok: true})
+      expect(tooManyBindings).toEqual({error: {code: 'invalid-document'}, ok: false})
+      expect(tooManyKeyforms).toEqual({error: {code: 'invalid-document'}, ok: false})
+      expect(tooManyValues).toEqual({error: {code: 'invalid-document'}, ok: false})
+    }),
+  )
+})
+
 vi.mock('brotli-wasm', () => ({
   default: Promise.resolve(createRequire(import.meta.url)('brotli-wasm')),
 }))

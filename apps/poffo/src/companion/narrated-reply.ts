@@ -1,11 +1,14 @@
 import {z} from 'zod'
-import {COMPANION_CHAT_MAXIMUM_MESSAGE_LENGTH} from './chat-limits.js'
+import {
+  COMPANION_CHAT_MAXIMUM_ANSWER_LENGTH,
+  COMPANION_CHAT_MAXIMUM_MESSAGE_LENGTH,
+} from './chat-limits.js'
 
 export const MAXIMUM_EMOTIONS = 24
 const MAXIMUM_EMOTION_ID = 128
 export const MAXIMUM_EMOTION_DESCRIPTION = 160
 export const MAXIMUM_EMOTION_EXAMPLES = 200
-const MAXIMUM_NARRATION_SEGMENTS = 64
+export const MAXIMUM_NARRATION_SEGMENTS = 64
 
 export const emotionOptionsSchema = z
   .array(
@@ -31,6 +34,42 @@ const outputSchema = z.object({
 export interface NarratedReply {
   readonly text: string
   readonly segments?: readonly {readonly text: string; readonly emotion: string | null}[]
+}
+
+const prefix = (text: string, length: number) =>
+  text
+    .slice(0, length)
+    .replace(/[\uD800-\uDBFF]$/u, '')
+    .trimEnd()
+
+export const fitNarratedReply = (reply: NarratedReply, truncated: boolean): NarratedReply => {
+  const maximum = COMPANION_CHAT_MAXIMUM_ANSWER_LENGTH
+  if (reply.text.length <= maximum && (!truncated || reply.text.endsWith('…'))) {
+    return reply
+  }
+  if (reply.segments === undefined) {
+    const suffix = '\n\n…'
+    return {text: `${prefix(reply.text, maximum - suffix.length)}${suffix}`}
+  }
+  const segments: NonNullable<NarratedReply['segments']>[number][] = []
+  let remaining = maximum - 1
+  for (const segment of reply.segments) {
+    const text = prefix(segment.text, remaining)
+    if (text === '') {
+      break
+    }
+    segments.push({...segment, text})
+    remaining -= text.length + 1
+    if (remaining <= 0 || text.length < segment.text.length) {
+      break
+    }
+  }
+  const last = segments.pop()
+  if (last === undefined) {
+    return {text: '…'}
+  }
+  segments.push({...last, text: `${prefix(last.text, COMPANION_CHAT_MAXIMUM_MESSAGE_LENGTH - 1)}…`})
+  return {segments, text: segments.map(({text}) => text).join(' ')}
 }
 
 export const narrationFormat = (emotions: readonly EmotionOption[]) => ({

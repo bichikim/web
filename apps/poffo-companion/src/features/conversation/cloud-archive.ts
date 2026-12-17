@@ -63,6 +63,7 @@ export const createCloudArchive = (
     const saved = savedConversation.parse(await request({action: 'open', characterId}, signal))
     return {
       ...saved,
+      compactionPrefix: saved.compactionPrefix?.map(restoreAudioKey),
       context: saved.context.map(restoreAudioKey),
       turns: saved.turns.map(restoreAudioKey),
     }

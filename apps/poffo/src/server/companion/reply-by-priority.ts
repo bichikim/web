@@ -50,6 +50,8 @@ const inputForModel = ({
       : conversationSummaryPrompt(dialogue, summary)
   }
   const instructions = [
+    'Write natural conversational prose for reading aloud. Explain technical ideas in words.',
+    'Do not use code, Markdown formatting, or raw URLs.',
     ...(emotions.length > 0 ? [narrationInstruction(emotions)] : []),
     ...(emotions.length > 0 && onUpdate !== undefined
       ? [
@@ -63,9 +65,12 @@ const inputForModel = ({
         ]
       : []),
   ]
-  const system =
-    instructions.length > 0 ? [{content: instructions.join('\n'), role: 'system'} as const] : []
-  return [...system, ...memoryForReply(memories), ...previousConversation(summary), ...dialogue]
+  return [
+    {content: instructions.join('\n'), role: 'system'},
+    ...memoryForReply(memories),
+    ...previousConversation(summary),
+    ...dialogue,
+  ]
 }
 
 const trackProgress = (publish?: (update: ReplyUpdate) => void) => {
@@ -138,18 +143,18 @@ export const replyByPriority = async (
       break
     }
     if (canAttemptProvider(env, limited, model.provider)) {
+      if (!(await reserveInput(rateLimit, request.accountId, weight))) {
+        return json({error: 'limit'}, HTTP.TOO_MANY_REQUESTS)
+      }
+      if (signal.aborted) {
+        break
+      }
       const allowed = await rateLimit(
         `chat:provider:day:${model.provider}`,
         DAILY_PROVIDER_LIMIT,
         DAY_SECONDS,
       )
       if (allowed && !signal.aborted) {
-        if (!(await reserveInput(rateLimit, request.accountId, weight))) {
-          return json({error: 'limit'}, HTTP.TOO_MANY_REQUESTS)
-        }
-        if (signal.aborted) {
-          break
-        }
         const attempt = AbortSignal.any([signal, AbortSignal.timeout(attemptBudget)])
         const started = Date.now()
         const result = await generateReply(env, model, input, {

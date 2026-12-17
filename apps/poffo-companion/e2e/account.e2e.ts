@@ -1014,6 +1014,9 @@ test('should sync a failed save when reconnection happens before that failure is
   await page.getByRole('textbox', {name: '캐릭터에게 보낼 메시지'}).fill(text)
   await page.getByRole('button', {exact: true, name: '보내기'}).click()
   await expect(page.locator('html')).toHaveAttribute('data-archive-operation', 'write')
+  await expect(page.getByRole('status').filter({hasText: '대화를 저장하는 중…'})).toBeVisible()
+  await expect(page.getByRole('button', {name: '답변 취소'})).toHaveCount(0)
+  await expect(page.getByRole('button', {exact: true, name: '보내기'})).toBeDisabled()
   await page.evaluate(() => {
     globalThis.dispatchEvent(new Event('online'))
     globalThis.dispatchEvent(new Event('fixture-outbox-fail-write'))

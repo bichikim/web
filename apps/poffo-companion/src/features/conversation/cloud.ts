@@ -96,10 +96,10 @@ const selectCloudMessages = ({messages, ...fields}: CloudRequest) => {
   return messages.slice(start)
 }
 
-const selectCloudPrefix = ({messages, ...fields}: CloudRequest) => {
+const selectCloudPrefix = ({messages, ...fields}: CloudRequest, recent: number) => {
   let size = jsonBytes({...fields, messages: []}) - 1
   let count = 0
-  const oldest = Math.min(messages.length - RECENT_CONVERSATION_MESSAGES, MAXIMUM_CONTEXT_MESSAGES)
+  const oldest = Math.min(messages.length - recent, MAXIMUM_CONTEXT_MESSAGES)
   while (count + MESSAGES_PER_TURN <= oldest) {
     const user = messages[count]
     const assistant = messages[count + 1]
@@ -115,11 +115,16 @@ const selectCloudPrefix = ({messages, ...fields}: CloudRequest) => {
   return messages.slice(0, count)
 }
 
+interface ReplyStreamOptions {
+  readonly onPartial?: ((reply: ConversationReply) => void) | undefined
+  readonly narrate?: boolean
+  readonly beginSettlement?: () => () => void
+}
+
 const requestReply = async (
   input: CloudRequest,
   signal: AbortSignal,
-  onPartial?: (reply: ConversationReply) => void,
-  narrate = false,
+  {beginSettlement, narrate = false, onPartial}: ReplyStreamOptions = {},
 ) => {
   const {characterId} = input
   signal.throwIfAborted()
@@ -191,6 +196,7 @@ const requestReply = async (
     }
   }
   signal.addEventListener('abort', cancel, {once: true})
+  const settled = narrate ? beginSettlement?.() : undefined
   const response = invoke<string | CloudReply>('companion_reply', {
     ...input,
     ...(narrate ? {narrate: true} : {}),
@@ -202,7 +208,10 @@ const requestReply = async (
       audio?.close()
       throw cause
     })
-    .finally(() => signal.removeEventListener('abort', cancel))
+    .finally(() => {
+      signal.removeEventListener('abort', cancel)
+      settled?.()
+    })
   const result = await (narrate ? Promise.race([early.promise, response]) : response)
   signal.throwIfAborted()
   return typeof result === 'string'
@@ -239,10 +248,11 @@ const summarizeCloud = async (
   memory: CloudMemory,
   signal: AbortSignal,
 ): Promise<ConversationSummary | undefined> => {
-  const {messages, summary} = history
-  if (!needsCompaction(history, measured)) {
+  const {compactionPrefix, summary} = history
+  if (compactionPrefix === undefined && !needsCompaction(history, measured)) {
     return undefined
   }
+  const messages = compactionPrefix ?? history.messages
   const sourceMessages = memory.available
     ? messages.map((message): CloudMessage => {
         const source = memory.sources.get(message)
@@ -255,7 +265,10 @@ const summarizeCloud = async (
     summarize: true,
     summary,
   } as const
-  const prefix = selectCloudPrefix({...fields, messages: sourceMessages})
+  const prefix = selectCloudPrefix(
+    {...fields, messages: sourceMessages},
+    compactionPrefix === undefined ? RECENT_CONVERSATION_MESSAGES : 0,
+  )
   if (prefix.length === 0) {
     return undefined
   }
@@ -326,11 +339,25 @@ export const createCloudProvider = (
   shouldNarrate: () => boolean = () => false,
   voice?: {
     readonly characterId?: () => string | undefined
+    readonly onSettling?: (pending: boolean) => void
     readonly profileId?: () => string | undefined
   },
 ): CharacterConversationProvider => {
   let measured: MeasuredContext | undefined
   let voiceRequest: AbortController | undefined
+  let settling = 0
+  const beginSettlement = () => {
+    settling += 1
+    if (settling === 1) {
+      voice?.onSettling?.(true)
+    }
+    return () => {
+      settling -= 1
+      if (settling === 0) {
+        voice?.onSettling?.(false)
+      }
+    }
+  }
   const memory: CloudMemory = {available: false, sources: new WeakMap()}
   return {
     dispose() {
@@ -365,8 +392,7 @@ export const createCloudProvider = (
             ...(voiceRequest === undefined ? {} : {voiceProfileId: voice?.profileId?.()}),
           },
           voiceRequest === undefined ? signal : AbortSignal.any([signal, voiceRequest.signal]),
-          onProgress,
-          voiceRequest !== undefined,
+          {beginSettlement, narrate: voiceRequest !== undefined, onPartial: onProgress},
         )
         const metadata = typeof answer === 'string' ? undefined : answer
         memory.available = metadata?.memoryAvailable === true

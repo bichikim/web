@@ -26,6 +26,48 @@ const meshesFit = (parts: readonly unknown[], limits: PoffoComplexityLimits) => 
   return true
 }
 
+const nestedSize = (values: unknown, fields: readonly string[]) =>
+  entries(values).reduce<number>(
+    (total, value) =>
+      total +
+      1 +
+      (isRecord(value) ? fields.reduce((sum, field) => sum + entries(value[field]).length, 0) : 0),
+    0,
+  )
+
+const parameterBindingsFit = (bindings: readonly unknown[], limits: PoffoComplexityLimits) => {
+  if (bindings.length > (limits.parameterBindings ?? Infinity)) {
+    return false
+  }
+  let keyformsRemaining = limits.parameterKeyforms ?? Infinity
+  let valuesRemaining = limits.parameterDeformationValues ?? Infinity
+  for (const binding of bindings) {
+    if (!isRecord(binding)) {
+      return false
+    }
+    const keyforms = entries(binding.keyforms)
+    keyformsRemaining -= keyforms.length
+    valuesRemaining -= nestedSize(binding.influences, ['points'])
+    if (keyformsRemaining < 0 || valuesRemaining < 0) {
+      return false
+    }
+    for (const keyform of keyforms) {
+      if (!isRecord(keyform)) {
+        return false
+      }
+      valuesRemaining -=
+        entries(keyform.glue).length +
+        entries(keyform.groups).length +
+        nestedSize(keyform.parts, ['vertices', 'glue']) +
+        nestedSize(keyform.deformers, ['controlPoints', 'curveHandles'])
+      if (valuesRemaining < 0) {
+        return false
+      }
+    }
+  }
+  return true
+}
+
 const motionsFit = (motions: readonly unknown[], limits: PoffoComplexityLimits) => {
   let tracks = 0
   let keyframes = 0
@@ -91,6 +133,7 @@ export const complexityFits = (value: unknown, limits: PoffoComplexityLimits) =>
     entries(value.parameters).length <= limits.parameters &&
     motions.length <= limits.motions &&
     meshesFit(parts, limits) &&
+    parameterBindingsFit(entries(value.parameterBindings), limits) &&
     motionsFit(motions, limits) &&
     sceneFits(value.scene, limits)
   )

@@ -171,6 +171,15 @@ test('should reset compaction to 65 percent independently of the saved model', a
   expect(await (await send('/api/v1/chat', chat)).json()).not.toHaveProperty('compaction')
 })
 
+test('should report the effective turn cap for an older compaction setting', async () => {
+  const {send} = setup()
+  const saved = await send(modelPath, {compaction: {method: 'turns', turns: 1000}})
+  const compaction = {method: 'turns', turns: 120}
+  expect(saved.status).toBe(200)
+  expect(await saved.json()).toMatchObject({compaction})
+  expect(await (await send('/api/v1/chat', chat)).json()).toMatchObject({compaction})
+})
+
 test.each([
   ['member@example.test', true, cookie, origin, 403],
   [adminEmail, false, cookie, origin, 401],

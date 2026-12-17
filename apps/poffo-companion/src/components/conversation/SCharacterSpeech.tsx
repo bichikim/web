@@ -109,7 +109,7 @@ export const SCharacterSpeech = (props: SCharacterSpeechProps) => {
           pendingNotice={props.chat.busy() ? props.chat.notice() || THINKING_NOTICE : undefined}
           pendingReading={pendingReading()}
           pendingText={props.chat.partial()?.text}
-          onCancel={() => props.chat.cancel()}
+          onCancel={props.chat.saving() ? undefined : props.chat.cancel}
           replyAction={replyAction}
           replyReading={replyReading}
         />

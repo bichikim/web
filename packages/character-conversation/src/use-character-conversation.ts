@@ -152,16 +152,19 @@ const useArchivedTranscript = (options: TranscriptOptions) => {
   }
   const restore = (saved: SavedConversation, pending: readonly PendingTurn[]) => {
     const restored = new Map(saved.context.map((turn) => [turn.id, restoreTurn(turn)]))
+    const prefix = saved.compactionPrefix?.map((turn) => [turn.id, restoreTurn(turn)] as const)
+    const byId = new Map([...restored, ...(prefix ?? [])])
     const queued = pending.flatMap(({message, turn}) => {
       options.restoreSource(message, turn.source)
       return [message, options.record(turn.answer)]
     })
     options.history.restore({
+      compactionPrefix: prefix?.flatMap(([, turn]) => turn),
       messages: [...[...restored.values()].flat(), ...queued],
       summary: saved.summary ?? undefined,
     })
     options.setTranscript([
-      ...saved.turns.flatMap((turn) => restored.get(turn.id) ?? restoreTurn(turn)),
+      ...saved.turns.flatMap((turn) => byId.get(turn.id) ?? restoreTurn(turn)),
       ...queued,
     ])
     options.setResponse(pending.at(-1)?.turn.answer.text ?? saved.turns.at(-1)?.answer.text ?? '')
@@ -261,6 +264,7 @@ const useReplySubmission = (options: ReplyOptions) => {
   let activeReply: ReplyRequest | null = null
   let activeProvider: CharacterConversationProvider | null = null
   const [busy, setBusy] = createSignal(false)
+  const [saving, setSaving] = createSignal(false)
   const {clearDraft, draft, edit, prepareDraft} = useConversationDraft(
     busy,
     () => options.draftWhileBusy === true,
@@ -273,9 +277,12 @@ const useReplySubmission = (options: ReplyOptions) => {
     const request = activeReply
     activeReply = null
     request?.controller.abort()
-    request?.restoreDraft()
+    if (!saving()) {
+      request?.restoreDraft()
+    }
     setPending(null)
     setPartial(null)
+    setSaving(false)
     setBusy(false)
     setNotice('')
   }
@@ -285,16 +292,9 @@ const useReplySubmission = (options: ReplyOptions) => {
     activeProvider = null
   }
   const send = async () => {
-    if (busy() || options.blocked() || draft().trim() === '' || options.widgetId() === undefined) {
-      return
-    }
-    const ready = options.ensureArchive()
-    if (ready !== true && (!(await ready) || busy())) {
-      return
-    }
     const submitted = draft()
     const text = submitted.trim()
-    if (text === '') {
+    if (busy() || options.blocked() || text === '' || options.widgetId() === undefined) {
       return
     }
     const controller = new AbortController()
@@ -304,16 +304,28 @@ const useReplySubmission = (options: ReplyOptions) => {
     activeProvider = selected
     activeReply = request
     const outgoing = {content: text, role: 'user'} satisfies ConversationMessage
-    const context = options.context()
     batch(() => {
       submittedDraft.sent()
-      options.onBegin()
-      setPending(outgoing)
       setBusy(true)
       setError(null)
-      setNotice(selected.notice)
     })
     try {
+      const ready = options.ensureArchive()
+      if (ready !== true) {
+        setNotice('대화 기록을 불러오는 중…')
+        const opened = await ready
+        controller.signal.throwIfAborted()
+        if (!opened) {
+          request.restoreDraft()
+          return
+        }
+      }
+      const context = options.context()
+      batch(() => {
+        options.onBegin()
+        setPending(outgoing)
+        setNotice(selected.notice)
+      })
       const result = await selected.reply(
         [...context.messages, outgoing],
         controller.signal,
@@ -329,6 +341,10 @@ const useReplySubmission = (options: ReplyOptions) => {
         context.summary,
       )
       controller.signal.throwIfAborted()
+      batch(() => {
+        setSaving(true)
+        setNotice('대화를 저장하는 중…')
+      })
       const commit = await options.prepareReply({
         outgoing,
         provider: selected,
@@ -353,6 +369,7 @@ const useReplySubmission = (options: ReplyOptions) => {
         batch(() => {
           setPending(null)
           setPartial(null)
+          setSaving(false)
           setBusy(false)
           setNotice('')
         })
@@ -371,6 +388,7 @@ const useReplySubmission = (options: ReplyOptions) => {
     notice,
     partial,
     pending,
+    saving,
     send,
   }
 }
@@ -409,6 +427,19 @@ const createStreamingNarration = (
     },
   }
 }
+
+const summarizeArchivedHistory = (
+  archive: Pick<ReturnType<typeof useArchivedTranscript>, 'compact' | 'hasPending'>,
+  summarize: CharacterConversationProvider['summarize'],
+) =>
+  summarize === undefined
+    ? undefined
+    : async (snapshot: ConversationHistory, signal: AbortSignal) => {
+        const summary = archive.hasPending() ? undefined : await summarize(snapshot, signal)
+        return summary === undefined
+          ? undefined
+          : archive.compact(snapshot.compactionPrefix ?? snapshot.messages, summary, signal)
+      }
 
 export const useCharacterConversation = (props: UseCharacterConversationProps) => {
   const identity = createMemo(() => props.provider().id)
@@ -451,26 +482,14 @@ export const useCharacterConversation = (props: UseCharacterConversationProps) =
         const audio = typeof result === 'string' ? undefined : result.audio
         const reply = record(answer, narration.takeRevision())
         const voice = replies.get(reply) ?? null
-        const {summarize} = provider
-        history.addTurn(
-          outgoing,
-          reply,
-          summarize === undefined
-            ? undefined
-            : async (snapshot, compression) => {
-                const summary = archive.hasPending()
-                  ? undefined
-                  : await summarize(snapshot, compression)
-                return summary === undefined
-                  ? undefined
-                  : archive.compact(snapshot.messages, summary, compression)
-              },
-        )
+        history.addTurn(outgoing, reply, summarizeArchivedHistory(archive, provider.summarize))
         setTranscript((previous) =>
           props.retainTranscript ? [...previous, outgoing, reply] : history.read().messages,
         )
         setResponse(reply.content)
-        setMessage(voice === null || audio === undefined ? voice : {...voice, audio})
+        if (props.recording?.() !== true) {
+          setMessage(voice === null || audio === undefined ? voice : {...voice, audio})
+        }
       }
     },
     provider: props.provider,
@@ -540,14 +559,22 @@ export const useCharacterConversation = (props: UseCharacterConversationProps) =
     ...retryWhenConnected(archive, submission.busy),
     archiveBusy: archive.busy,
     busy: submission.busy,
-    cancel: submission.cancel,
+    cancel: () => {
+      if (!submission.saving()) {
+        submission.cancel()
+      }
+    },
     canResetWhileOpening: archive.canResetWhileOpening,
     deleteHistory: archive.deleteHistory,
     draft: submission.draft,
     edit: submission.edit,
     error: () => submission.error() ?? archive.error(),
     hasOlder: archive.hasOlder,
-    interrupt,
+    interrupt: () => {
+      if (!submission.saving()) {
+        interrupt()
+      }
+    },
     message,
     messages,
     notice: submission.notice,
@@ -556,6 +583,7 @@ export const useCharacterConversation = (props: UseCharacterConversationProps) =
     reset,
     response,
     saveError: archive.saveError,
+    saving: submission.saving,
     send: submission.send,
     voiceFor: (reply: ConversationMessage) => replies.get(reply),
   }

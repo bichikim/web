@@ -39,14 +39,19 @@ export const replayStoredVoice = (
         break
     }
   })
-  invoke('companion_replay_voice', {clipId, emotions, requestId, updates, voiceProfileId}).catch(
-    (cause: unknown) => {
-      if (cause === 'not-configured') {
-        audio.close()
-      } else {
-        audio.fail(new Error(synthesisError(cause), {cause}))
-      }
-    },
-  )
+  const styles = emotions.map(({description, id}) => ({description, id}))
+  invoke('companion_replay_voice', {
+    clipId,
+    emotions: styles,
+    requestId,
+    updates,
+    voiceProfileId,
+  }).catch((cause: unknown) => {
+    if (cause === 'not-configured') {
+      audio.close()
+    } else {
+      audio.fail(new Error(synthesisError(cause), {cause}))
+    }
+  })
   return audio.stream
 }

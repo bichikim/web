@@ -12,11 +12,48 @@ interface SConversationHistoryProps {
   readonly pendingNotice?: string
   readonly pendingReading?: ReadoutText | undefined
   readonly pendingText?: string | undefined
-  readonly onCancel?: () => void
+  readonly onCancel?: (() => void) | undefined
   readonly onLoadOlder?: (() => Promise<boolean>) | undefined
   readonly replyAction?: (reply: ConversationMessage) => JSX.Element
   readonly replyReading?: (reply: ConversationMessage) => ReadoutText | undefined
 }
+
+const SPendingReplyAction = (props: {
+  cancel: (() => void) | undefined
+  status: string | undefined
+}) => (
+  <Show
+    when={props.cancel}
+    fallback={
+      <span class="companion-ui-speech-action shrink-0 text-ui-muted">
+        <SSpeechLoadingRing />
+        <Show when={props.status}>
+          {(status) => (
+            <span class="sr-only" role="status">
+              {status()}
+            </span>
+          )}
+        </Show>
+      </span>
+    }
+  >
+    {(cancel) => (
+      <button
+        aria-label="답변 취소"
+        aria-busy="true"
+        class="companion-ui-speech-action shrink-0 text-ui-muted"
+        onClick={cancel()}
+        title="답변 취소"
+        type="button"
+      >
+        <SSpeechLoadingRing />
+        <svg aria-hidden="true" viewBox="0 0 24 24" class="companion-ui-speech-icon">
+          <path d="m6 6 12 12M18 6 6 18" />
+        </svg>
+      </button>
+    )}
+  </Show>
+)
 
 export const SConversationHistory = (props: SConversationHistoryProps) => {
   const [viewport, setViewport] = createSignal<HTMLDivElement | null>(null)
@@ -138,23 +175,10 @@ export const SConversationHistory = (props: SConversationHistoryProps) => {
                     </div>
                   )}
                 </Show>
-                <Show when={props.onCancel}>
-                  {(cancel) => (
-                    <button
-                      aria-label="답변 취소"
-                      aria-busy="true"
-                      class="companion-ui-speech-action shrink-0 text-ui-muted"
-                      onClick={cancel()}
-                      title="답변 취소"
-                      type="button"
-                    >
-                      <SSpeechLoadingRing />
-                      <svg aria-hidden="true" viewBox="0 0 24 24" class="companion-ui-speech-icon">
-                        <path d="m6 6 12 12M18 6 6 18" />
-                      </svg>
-                    </button>
-                  )}
-                </Show>
+                <SPendingReplyAction
+                  cancel={props.onCancel}
+                  status={props.pendingText?.trim() ? notice() : undefined}
+                />
               </li>
             )}
           </Show>

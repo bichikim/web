@@ -19,6 +19,10 @@ const origin = 'https://companion.example'
 const authUrl = 'https://companion.neonauth.example/neondb/auth'
 const cookie = '__Secure-neon-auth.session_token=companion-test-session'
 const messages = [{content: '안녕', role: 'user'}]
+const plainSpeech = {
+  content: expect.stringContaining('Do not use code, Markdown formatting, or raw URLs.'),
+  role: 'system',
+}
 
 const setup = (
   checkRateLimit?: CompanionRateLimitCheck,
@@ -979,7 +983,13 @@ test('should stop before generation when the shared input budget is unavailable'
   )
 
   expect((await send('/api/v1/chat', {messages}, true)).status).toBe(429)
-  expect(rateLimit).toHaveBeenCalledWith('chat:input:global', 32_000_000, 86_400, 22)
+  expect(rateLimit).toHaveBeenCalledWith(
+    'chat:input:global',
+    32_000_000,
+    86_400,
+    expect.any(Number),
+  )
+  expect(rateLimit.mock.calls.some(([key]) => key.startsWith('chat:provider:day:'))).toBe(false)
   expect(upstream).toHaveBeenCalledOnce()
 })
 
@@ -1063,7 +1073,10 @@ test('should accept a long archived answer while retaining the user input length
 
   const accepted = await send('/api/v1/chat', {messages: history}, true)
   expect(accepted.status).toBe(200)
-  expect(JSON.parse(String(upstream.mock.calls[1]?.[1]?.body)).messages).toEqual(history)
+  expect(JSON.parse(String(upstream.mock.calls[1]?.[1]?.body)).messages).toEqual([
+    plainSpeech,
+    ...history,
+  ])
   const invalid = await send('/api/v1/chat', {messages: [{content: long, role: 'user'}]}, true)
   expect(invalid.status).toBe(400)
   expect(upstream).toHaveBeenCalledTimes(3)
@@ -1098,7 +1111,10 @@ test('should forward longer cloud history and report the actual OpenAI prompt us
     contextUsage: {contextWindow: 1_050_000, inputTokens: 17_000},
     text: '기록을 읽었어요.',
   })
-  expect(JSON.parse(String(upstream.mock.calls[1]?.[1]?.body)).input).toEqual(history)
+  expect(JSON.parse(String(upstream.mock.calls[1]?.[1]?.body)).input).toEqual([
+    plainSpeech,
+    ...history,
+  ])
 })
 
 test('should use the OpenRouter context window of the model that actually answered', async () => {
@@ -1237,16 +1253,16 @@ test.each([
     expect(upstream).toHaveBeenLastCalledWith(
       'https://api.openai.com/v1/responses',
       expect.objectContaining({
-        body: JSON.stringify({
-          input: messages,
-          max_output_tokens: 384,
-          model: expectedModel,
-          reasoning,
-          store: false,
-        }),
         headers: expect.objectContaining({Authorization: 'Bearer test-openai-key'}),
       }),
     )
+    expect(JSON.parse(String(upstream.mock.lastCall?.[1]?.body))).toEqual({
+      input: [plainSpeech, ...messages],
+      max_output_tokens: 384,
+      model: expectedModel,
+      ...(reasoning === undefined ? {} : {reasoning}),
+      store: false,
+    })
   },
 )
 
@@ -1290,6 +1306,7 @@ test('should give the model emotion descriptions and return neutral and validate
   })
   const requestBody = JSON.parse(String(upstream.mock.calls[1]?.[1]?.body))
   const prompt = requestBody.input
+  expect(prompt[0]).toMatchObject(plainSpeech)
   expect(prompt[0]).toMatchObject({
     content: expect.stringContaining(emotions[0]?.description),
     role: 'system',
@@ -1313,6 +1330,42 @@ test('should give the model emotion descriptions and return neutral and validate
   })
   expect(upstream).toHaveBeenCalledTimes(2)
 })
+
+test.each([false, true])(
+  'should bound the reply to what the archive accepts (narrated: %s)',
+  async (narrated) => {
+    const {send, upstream} = setup()
+    const text = '긴 답변 '.repeat(2000)
+    const emotions = narrated ? [{description: '좋은 소식', id: 'joy'}] : []
+    const output = narrated
+      ? JSON.stringify({
+          segments: [0, 1, 2].map(() => ({emotion: 'joy', text: text.slice(0, 3000)})),
+        })
+      : text
+    upstream.mockResolvedValueOnce(
+      Response.json({
+        session: {userId: 'member'},
+        user: {emailVerified: true, id: 'member'},
+      }),
+    )
+    upstream.mockResolvedValueOnce(
+      Response.json({
+        output: [{content: [{text: output, type: 'output_text'}], type: 'message'}],
+        status: 'completed',
+      }),
+    )
+    const response = await send('/api/v1/chat', {emotions, messages}, true)
+    expect(response.status).toBe(200)
+    const reply = await response.json()
+    expect(reply.text.length).toBeLessThanOrEqual(8000)
+    expect(reply.text.endsWith('…')).toBe(true)
+    if (narrated) {
+      expect(reply.segments.map((segment: {text: string}) => segment.text).join(' ')).toBe(
+        reply.text,
+      )
+    }
+  },
+)
 
 test('should stream a complete text and emotion pair before the model finishes', async () => {
   const {env, send, upstream} = setup()
@@ -1452,6 +1505,7 @@ test('should give the reply model the summary followed by the latest exchanges',
   expect(response.status).toBe(200)
   const body = JSON.parse(String(upstream.mock.calls[1]?.[1]?.body))
   expect(body.input).toEqual([
+    plainSpeech,
     {content: expect.stringContaining('사용자는 서울에 산다.'), role: 'assistant'},
     ...messages,
   ])

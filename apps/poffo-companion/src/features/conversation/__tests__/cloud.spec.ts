@@ -29,16 +29,45 @@ test('should send a long archived answer with the next cloud question', async ()
   )
 })
 
+test('should summarize the gap from the restored archive before compacting recent turns', async () => {
+  vi.mocked(isTauri).mockReturnValue(true)
+  vi.mocked(invoke).mockResolvedValueOnce({text: '{"summary":"앞서 빠졌던 대화"}'})
+  const cloud = createCloudProvider(vi.fn(), () => [])
+  const earlier = [
+    {content: '이전 질문', role: 'user'},
+    {content: '이전 답변', role: 'assistant'},
+  ] satisfies ConversationMessage[]
+  const recent = [
+    {content: '최근 질문', role: 'user'},
+    {content: '최근 답변', role: 'assistant'},
+  ] satisfies ConversationMessage[]
+
+  await expect(
+    cloud.summarize?.({compactionPrefix: earlier, messages: recent}, new AbortController().signal),
+  ).resolves.toEqual({
+    messageCount: 2,
+    text: '앞서 빠졌던 대화',
+  })
+  expect(invoke).toHaveBeenCalledExactlyOnceWith(
+    'companion_reply',
+    expect.objectContaining({
+      messages: earlier,
+      summarize: true,
+    }),
+  )
+})
+
 test('should cancel streamed audio on the server without discarding the completed text', async () => {
   vi.mocked(isTauri).mockReturnValue(true)
   const native = Promise.withResolvers<{text: string}>()
   vi.mocked(invoke).mockReturnValueOnce(native.promise).mockResolvedValue(undefined)
   const profileId = '24e3a3f9-59b2-4b49-93f1-3f08f4b0f172'
+  const onSettling = vi.fn()
   const cloud = createCloudProvider(
     vi.fn(),
     () => [],
     () => true,
-    {profileId: () => profileId},
+    {onSettling, profileId: () => profileId},
   )
   const request = cloud.reply(
     [{content: '질문', role: 'user'}],
@@ -58,11 +87,16 @@ test('should cancel streamed audio on the server without discarding the complete
   args.updates.onmessage({reply: {text: '답변'}, type: 'complete'})
   const answer = await request
   expect(answer).toMatchObject({text: '답변'})
+  expect(onSettling.mock.calls).toEqual([[true]])
   if (typeof answer !== 'string') {
     await answer.audio?.getReader().cancel()
   }
   expect(invoke).toHaveBeenNthCalledWith(2, 'companion_cancel', {requestId: args.requestId})
   native.reject('cancelled')
+  await vi.waitFor(() => expect(onSettling.mock.calls).toEqual([[true], [false]]), {
+    interval: 1,
+    timeout: 100,
+  })
 })
 
 test('should compact and extract memory after three completed exchanges when configured', async () => {

@@ -13,6 +13,7 @@ import {
 
 interface LoadedArchive {
   readonly archive: ConversationArchive
+  readonly compactionPrefixEnd: string | undefined
   readonly pending: PendingTurn[]
   readonly visible: Map<string, ArchivedTurn>
   readonly windowStart: string | undefined
@@ -92,7 +93,11 @@ const openArchive = async (
       await persistOutbox(archive, null, signal)
       return {local: null, offline: false, snapshot: emptySnapshot(generation)}
     }
-    const synced = new Set([...snapshot.context, ...snapshot.turns].map(({source}) => source.id))
+    const synced = new Set(
+      [...(snapshot.compactionPrefix ?? []), ...snapshot.context, ...snapshot.turns].map(
+        ({source}) => source.id,
+      ),
+    )
     const pending = local.pending.filter(({source}) => !synced.has(source.id))
     const queued = pending.length > 0 ? {...local, pending} : null
     if (pending.length !== local.pending.length) {
@@ -120,9 +125,10 @@ const toLoaded = (
   }
   return {
     archive,
+    compactionPrefixEnd: snapshot.compactionPrefix?.at(-1)?.id,
     generation: snapshot.generation,
     last: snapshot.turns.at(-1)?.id ?? null,
-    needsReload: false,
+    needsReload: snapshot.compactionPrefix?.length === 0,
     next:
       previous !== null && previous.windowStart === windowStart
         ? previous.next
@@ -184,10 +190,11 @@ const archiveWrites = (current: () => LoadedArchive | null) => {
     onAppend?: (turn: ArchivedTurn) => void,
   ) => {
     const persisted = await persistOutbox(state.archive, outboxState(state), signal)
+    let acknowledged = 0
     try {
       // oxlint-disable no-await-in-loop -- Each saved turn supplies the cursor for the next turn.
-      while (state.pending.length > 0) {
-        const {message, turn} = state.pending[0]!
+      while (acknowledged < state.pending.length) {
+        const {message, turn} = state.pending[acknowledged]!
         const id = await state.archive.append(state.generation, state.last, turn, signal)
         signal.throwIfAborted()
         if (
@@ -203,8 +210,7 @@ const archiveWrites = (current: () => LoadedArchive | null) => {
           }
         }
         ids.set(message, id)
-        state.pending.shift()
-        await persistOutbox(state.archive, outboxState(state), signal)
+        acknowledged += 1
       }
       // oxlint-enable no-await-in-loop
       setSaveError(null)
@@ -220,6 +226,12 @@ const archiveWrites = (current: () => LoadedArchive | null) => {
           : '답변은 받았지만 대화 기록을 저장하지 못했어요.',
       )
       return false
+    } finally {
+      // The stored batch can be replayed with the same turn IDs if the request is interrupted.
+      if (acknowledged > 0 && !signal.aborted) {
+        state.pending.splice(0, acknowledged)
+        await persistOutbox(state.archive, outboxState(state), signal)
+      }
     }
   }
   return {
@@ -245,6 +257,9 @@ const archiveWrites = (current: () => LoadedArchive | null) => {
       )
       signal.throwIfAborted()
       state.through = through
+      if (through === state.compactionPrefixEnd) {
+        state.needsReload = true
+      }
       return result
     },
     hasPending: () => {

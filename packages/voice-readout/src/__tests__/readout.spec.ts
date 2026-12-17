@@ -392,6 +392,22 @@ it('should cancel the completed audio tail when the selected bubble is cleared',
   expect(test.port.stop).toHaveBeenCalledOnce()
   test.reader.dispose()
 })
+
+it('should drop retained reading offsets when the audio session changes', async () => {
+  const test = fixture()
+  test.reader.update(message, voice)
+  await flush()
+  test.pending[0].done()
+  await flush()
+  test.reader.update(null, voice)
+  test.reader.clearReplay()
+  test.port.prepare.mockClear()
+
+  test.reader.update(message, voice)
+  await flush()
+  expect(test.port.prepare).toHaveBeenCalledOnce()
+  test.reader.dispose()
+})
 it('should keep new audio paused and resume the same playback without generating it again', async () => {
   const test = fixture()
   test.reader.update(message, voice)

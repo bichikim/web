@@ -314,6 +314,34 @@ const playNextText = (
   return chunk === null ? null : play(chunk)
 }
 
+const rememberReading = (
+  history: Map<string, Reading[]>,
+  message: VoiceMessage,
+  replay: boolean,
+) => {
+  const key = `${message.chat}:${message.id}`
+  const entries = history.get(key) ?? []
+  const previous = entries.at(-1)
+  const reading =
+    entries.find(
+      (item) =>
+        item.text === message.text || (message.audio !== undefined && item.audio === message.audio),
+    ) ?? (previous && message.text.startsWith(previous.text) ? previous : {...message, offset: 0})
+  reading.text = message.text
+  reading.complete = message.complete
+  reading.expressions = message.expressions
+  reading.voiceClipId = message.voiceClipId
+  reading.audio = replay ? undefined : message.audio
+  if (replay) {
+    reading.offset = 0
+  }
+  if (!entries.includes(reading)) {
+    entries.push(reading)
+  }
+  history.set(key, entries)
+  return reading
+}
+
 /** Pipelines selected-chat prose independently of ordered playback. */
 export const createReadout = (options: ReadoutOptions) => {
   const history = new Map<string, Reading[]>()
@@ -336,6 +364,16 @@ export const createReadout = (options: ReadoutOptions) => {
     changes.dispatchEvent(new Event('change'))
     playback.reset()
     options.onPlayback?.(null)
+  }
+  const discardCompletedHistory = () => {
+    const selected = current?.message
+    const currentKey = selected === undefined ? undefined : `${selected.chat}:${selected.id}`
+    const waiting = new Set(pending)
+    for (const [key, readings] of history) {
+      if (key !== currentKey && !readings.some((reading) => waiting.has(reading))) {
+        history.delete(key)
+      }
+    }
   }
   const drain = async () => {
     if (active !== null || current === null || disposed) {
@@ -375,6 +413,7 @@ export const createReadout = (options: ReadoutOptions) => {
     } finally {
       if (active === controller) {
         active = null
+        discardCompletedHistory()
         playback.reset()
         options.onPlayback?.(null)
       }
@@ -390,25 +429,7 @@ export const createReadout = (options: ReadoutOptions) => {
       stop()
       return
     }
-    const key = `${message.chat}:${message.id}`
-    const entries = history.get(key) ?? []
-    const previous = entries.at(-1)
-    const reading =
-      entries.find(
-        (item) =>
-          item.text === message.text ||
-          (message.audio !== undefined && item.audio === message.audio),
-      ) ?? (previous && message.text.startsWith(previous.text) ? previous : {...message, offset: 0})
-    reading.text = message.text
-    reading.complete = message.complete
-    reading.expressions = message.expressions
-    reading.voiceClipId = message.voiceClipId
-    reading.audio = mode === 'replay' ? undefined : message.audio
-    reading.offset = mode === 'replay' ? 0 : reading.offset
-    if (!entries.includes(reading)) {
-      entries.push(reading)
-    }
-    history.set(key, entries)
+    const reading = rememberReading(history, message, mode === 'replay')
     const changed =
       mode === 'replay' ||
       current?.message.chat !== message.chat ||
@@ -420,16 +441,21 @@ export const createReadout = (options: ReadoutOptions) => {
     } else if (!pending.includes(reading) && reading.offset < reading.text.length) {
       pending.push(reading)
     }
+    discardCompletedHistory()
     changes.dispatchEvent(new Event('change'))
     drain().catch(options.onError)
   }
   return {
-    clearReplay: replay.clear,
+    clearReplay: () => {
+      discardCompletedHistory()
+      replay.clear()
+    },
     dispose: () => {
       disposed = true
       current = null
       pending = []
       stop()
+      history.clear()
       replay.clear()
       options.port.dispose()
     },

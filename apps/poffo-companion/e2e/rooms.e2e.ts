@@ -88,6 +88,8 @@ test('creates one extra room, keeps histories and drafts apart, and restores the
     'aria-current',
     'true',
   )
+  await expect(menu.getByRole('button', {exact: true, name: '대화방 2'})).toHaveCount(0)
+  await expect(page.locator('html')).not.toHaveAttribute('data-room-creations')
   const create = menu.getByRole('button', {name: '새 대화방'})
   await create.click()
   await expect(menu.getByRole('status')).toHaveText('대화방 만드는 중…')

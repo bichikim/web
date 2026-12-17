@@ -24,6 +24,10 @@ export interface PoffoMaskLimits {
 export interface PoffoComplexityLimits {
   readonly parts: number
   readonly parameters: number
+  readonly parameterBindings?: number
+  readonly parameterKeyforms?: number
+  /** Nested samples and variable-length deformation arrays across parameter bindings. */
+  readonly parameterDeformationValues?: number
   readonly vertices: number
   readonly indices: number
   readonly trianglesPerPart: number

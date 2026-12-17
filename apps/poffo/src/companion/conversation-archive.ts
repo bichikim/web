@@ -49,6 +49,7 @@ export const conversationPage = z.object({
   turns: z.array(conversationTurn).max(CONVERSATION_PAGE_SIZE),
 })
 export const savedConversation = conversationPage.extend({
+  compactionPrefix: z.array(conversationTurn).max(MAXIMUM_CONTEXT_TURNS).optional(),
   context: z.array(conversationTurn).max(MAXIMUM_CONTEXT_TURNS),
   generation: conversationGeneration,
   summary: summarized.nullable(),

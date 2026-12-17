@@ -220,11 +220,12 @@ const useCompanionDialogue = (id: Accessor<string>, widget: ReturnType<typeof us
   const account = useCompanionAccount()
   const rooms = useConversationRooms({accountScope: account.account.archiveScope, character: id})
   const [recording, setRecording] = createSignal(false)
+  const [voiceSettling, setVoiceSettling] = createSignal(false)
   const cloud = createCloudProvider(
     account.requireAccess,
     emotions,
     () => isTauri() && speech().enabled && speech().voice?.enabled !== false && !recording(),
-    {characterId: rooms.active, profileId: voiceProfileId},
+    {characterId: rooms.active, onSettling: setVoiceSettling, profileId: voiceProfileId},
   )
   const transcribe = useTranscription()
   const chat = useCharacterConversation({
@@ -286,7 +287,7 @@ const useCompanionDialogue = (id: Accessor<string>, widget: ReturnType<typeof us
     chat,
     recording,
     roomControls: {createRoom, roomBusy, rooms, switchRoom},
-    session,
+    session: {...session, replyPending: () => chat.busy() || voiceSettling()},
     setEmotions,
     setRecording,
     speech,
@@ -435,7 +436,7 @@ export const SCompanion = () => {
         onSessionChange={() => session.reset(finishRecovery())}
         onCreateRoom={roomControls.createRoom}
         onSelectRoom={roomControls.switchRoom}
-        replyPending={chat.busy()}
+        replyPending={session.replyPending()}
         roomChangeDisabled={roomControls.roomBusy()}
         rooms={roomControls.rooms}
         source={character}

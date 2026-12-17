@@ -16,7 +16,8 @@ import {streamReplyResponse} from './reply-response.js'
 import {resolveFishSpeaker} from './voice.js'
 import type {CompanionOptions} from './types.js'
 
-const MAXIMUM_INPUT_BYTES = 32_768
+// Fits a full valid emotion catalog from older clients, including JSON escaping.
+const MAXIMUM_INPUT_BYTES = 128_000
 const MAXIMUM_REQUESTS = 45
 const ARCHIVED_SAMPLE_RATE = 24_000
 const inputSchema = z.object({
