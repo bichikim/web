@@ -50,6 +50,8 @@ PR 검증 작업은 배포 자격 증명과 OIDC 발급 권한 없이 실행한�
 - 빌드·출력·라우트·Git 자동 배포 비활성화: [vercel.json](vercel.json).
 - CLI는 [Vercel의 모노레포 지침](https://vercel.com/docs/monorepos)에 따라 저장소 루트에서 실행한다. [build](https://vercel.com/docs/cli/build) 후 [prebuilt 배포](https://vercel.com/docs/cli/deploy)를 사용한다.
 
+현재 소스 검증은 원격 Actions 성공이나 `poffo.io`의 HTTPS 동작을 증명하지 않는다. 2026-10-26 조회에서 도메인은 프로젝트에 등록되어 있으나 Porkbun DNS가 다른 IP를 가리켜 Vercel이 `misconfigured: true`를 반환했다. 최초 Actions 배포 확인 후 당시 Vercel이 제시하는 DNS 값으로 연결하고 직접 검증한다.
+
 ## 외부 호스트
 
 Solid 직접 사용은 필수 `ModelBinding`을 전달한다. DOM 호스트는 [Custom Element 연결·호환성](docs/editor-element.md)을 따른다. 헤더가 필요한 호스트는 상태·명령으로 직접 구성한다.
