@@ -24,6 +24,10 @@ export interface PoffoMaskLimits {
 export interface PoffoComplexityLimits {
   readonly parts: number
   readonly parameters: number
+  /** Total discrete options across all parameters. */
+  readonly parameterOptions?: number
+  /** Total UTF-16 code units in discrete option labels. */
+  readonly parameterOptionTextUnits?: number
   /** Total parameter groups, including nested groups. Omit to skip this limit. */
   readonly parameterGroups?: number
   /** Total UTF-16 code units in group IDs, labels and parent IDs. Omit to skip this limit. */

@@ -87,3 +87,47 @@ test('should use the start of the cycle for a resolved repeat endpoint', () => {
   expect(resolveParameterValue(repeat, -2)).toBe(0)
   expect(resolveParameterValue(repeat, 1)).toBe(0)
 })
+
+describe('resolveParameterValue with discrete options', () => {
+  const parameter: PuppetParameter = {
+    ...angle,
+    defaultValue: 3,
+    maximum: 10,
+    minimum: -3,
+    options: [
+      {label: 'A', value: -2},
+      {label: 'B', value: 3},
+      {label: 'C', value: 9},
+    ],
+    repeat: false,
+  }
+
+  test.each([
+    {expected: -2, value: -5},
+    {expected: -2, value: 0.5},
+    {expected: 3, value: 0.51},
+    {expected: 3, value: 3},
+    {expected: 3, value: 6},
+    {expected: 9, value: 6.01},
+    {expected: 9, value: 12},
+    {expected: 3, value: undefined},
+    {expected: 3, value: Number.NaN},
+  ])('should select $expected for $value', ({expected, value}) => {
+    expect(resolveParameterValue(parameter, value)).toBe(expected)
+  })
+
+  test('should preserve first-choice ties for direct callers with unordered options', () => {
+    const options = [parameter.options![2]!, parameter.options![0]!, parameter.options![1]!]
+    expect(resolveParameterValue({...parameter, options}, 6)).toBe(9)
+    expect(options.map(({value}) => value)).toEqual([9, -2, 3])
+  })
+
+  test('should retain the earliest choice when floating-point rounding ties several distances', () => {
+    const boundary = 4e16
+    expect(resolveParameterValue({...parameter, maximum: boundary}, boundary)).toBe(9)
+    const options = [0, 1, 2].map((value) => ({label: String(value), value}))
+    expect(
+      resolveParameterValue({...parameter, defaultValue: 0, maximum: boundary, options}, boundary),
+    ).toBe(0)
+  })
+})

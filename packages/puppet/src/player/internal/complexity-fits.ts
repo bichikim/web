@@ -85,6 +85,31 @@ const parameterGroupsFit = (groups: readonly unknown[], limits: PoffoComplexityL
   return true
 }
 
+const parameterOptionsFit = (parameters: readonly unknown[], limits: PoffoComplexityLimits) => {
+  if (limits.parameterOptions === undefined && limits.parameterOptionTextUnits === undefined) {
+    return true
+  }
+  let optionsRemaining = limits.parameterOptions ?? Infinity
+  let textRemaining = limits.parameterOptionTextUnits ?? Infinity
+  for (const parameter of parameters) {
+    if (!isRecord(parameter)) {
+      return false
+    }
+    const options = entries(parameter.options)
+    optionsRemaining -= options.length
+    if (optionsRemaining < 0) {
+      return false
+    }
+    for (const option of options) {
+      textRemaining -= isRecord(option) ? textLength(option.label) : 0
+      if (textRemaining < 0) {
+        return false
+      }
+    }
+  }
+  return true
+}
+
 const meshesFit = (parts: readonly unknown[], limits: PoffoComplexityLimits) => {
   let coordinates = 0
   let indices = 0
@@ -268,12 +293,18 @@ export const complexityFits = (value: unknown, limits: PoffoComplexityLimits) =>
   }
   const parts = entries(value.parts)
   const motions = entries(value.motions)
-  const parameters = entries(value.parameters).length
+  const parameters = entries(value.parameters)
   return (
     parts.length <= limits.parts &&
-    parameters <= limits.parameters &&
+    parameters.length <= limits.parameters &&
+    parameterOptionsFit(parameters, limits) &&
     physicsFits(value.physics, limits.physics) &&
-    layerOrderFits(entries(value.layerOrderRules), parts.length, parameters, limits.layerOrder) &&
+    layerOrderFits(
+      entries(value.layerOrderRules),
+      parts.length,
+      parameters.length,
+      limits.layerOrder,
+    ) &&
     parameterGroupsFit(entries(value.parameterGroups), limits) &&
     expressionsFit(entries(value.expressions), limits) &&
     hitAreasFit(entries(value.hitAreas), limits) &&

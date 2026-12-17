@@ -18,6 +18,8 @@ export const COMPANION_DOCUMENT_LIMITS = {
     parameterGroups: 1024,
     parameterGroupTextUnits: 262_144,
     parameterKeyforms: 50_000,
+    parameterOptions: 8192,
+    parameterOptionTextUnits: 262_144,
     parameters: 2048,
     parts: 2048,
     physics: {chains: 256, inputs: 4096, outputs: 4096, pendulums: 4096},

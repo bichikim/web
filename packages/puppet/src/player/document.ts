@@ -396,6 +396,7 @@ export interface PuppetParameter {
   readonly maximum: number
   readonly minimum: number
   readonly name: string
+  /** Discrete choices in strictly increasing value order for .poffo documents. */
   readonly options?: ReadonlyArray<PuppetParameterOption>
   /**
    * Wraps values into `minimum..maximum` instead of limiting them (Cubism's repeat): the

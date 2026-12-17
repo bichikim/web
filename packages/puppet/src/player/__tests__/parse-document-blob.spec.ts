@@ -342,6 +342,50 @@ const importComplexity = {
   vertices: 1024,
 }
 
+test.each(['JSON', 'packed'])(
+  'should enforce aggregate discrete option budgets for %s imports',
+  async (format) => {
+    const {serializePoffoDocument} = await import('../serialize-poffo-document')
+    const options = [
+      {label: '기본', value: 0},
+      {label: '🌟', value: 1},
+    ]
+    const parameters = ['eyes', 'mouth'].map((id) => ({
+      defaultValue: 0,
+      id,
+      maximum: 1,
+      minimum: 0,
+      name: id,
+      options,
+    }))
+    const document = {...createEmptyDocument(), parameters}
+    const source =
+      format === 'JSON'
+        ? new Blob([serializeDocument(document)], {type: 'application/json'})
+        : await serializePoffoDocument(document)
+    const budget = {parameterOptions: 4, parameterOptionTextUnits: 8}
+    const parse = (optionBudget: typeof budget) =>
+      parseDocumentBlob({
+        limits: {
+          complexity: {...importComplexity, ...optionBudget},
+          sectionBytes: 100_000,
+          totalBytes: 200_000,
+        },
+        source,
+      })
+
+    await expect(parse(budget)).resolves.toMatchObject({document: {parameters}, ok: true})
+    await Promise.all(
+      [{parameterOptions: 3}, {parameterOptionTextUnits: 7}].map((smaller) =>
+        expect(parse({...budget, ...smaller})).resolves.toEqual({
+          error: {code: 'invalid-document'},
+          ok: false,
+        }),
+      ),
+    )
+  },
+)
+
 test.each(['JSON', 'packed'])('should enforce physics budgets for %s imports', async (format) => {
   const {serializePoffoDocument} = await import('../serialize-poffo-document')
   const demo = createDemoDocument()
