@@ -53,6 +53,21 @@ export interface PoffoComplexityLimits {
   readonly sceneNodes: number
   readonly sceneDepth: number
   readonly offscreenLayers: number
+  readonly physics?: {
+    readonly chains: number
+    readonly inputs: number
+    readonly outputs: number
+    /** Total standalone and chain pendulums. */
+    readonly pendulums: number
+  }
+  readonly layerOrder?: {
+    readonly rules: number
+    /** Includes each rule's anchor part. */
+    readonly partReferences: number
+    readonly parameterReferences: number
+    /** Worst-case part and parameter visits per render plan. */
+    readonly visits: number
+  }
 }
 
 export interface PoffoSoundLimits {

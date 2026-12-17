@@ -328,6 +328,120 @@ test.each(['JSON', 'packed'])(
   },
 )
 
+const importComplexity = {
+  indices: 4096,
+  keyframes: 512,
+  motions: 32,
+  offscreenLayers: 32,
+  parameters: 1024,
+  parts: 32,
+  sceneDepth: 16,
+  sceneNodes: 64,
+  tracks: 128,
+  trianglesPerPart: 512,
+  vertices: 1024,
+}
+
+test.each(['JSON', 'packed'])('should enforce physics budgets for %s imports', async (format) => {
+  const {serializePoffoDocument} = await import('../serialize-poffo-document')
+  const demo = createDemoDocument()
+  const parameterId = 'angle-x'
+  const range = {center: 0, maximum: 1, minimum: -1}
+  const chain = {
+    id: 'ribbon',
+    inputs: [{axis: 'x', parameterId, weight: 1}],
+    normalization: {angle: range, position: range},
+    outputs: [{axis: 'angle', parameterId: 'angle-y', pendulumIndex: 0, scale: 1, weight: 1}],
+    pendulums: [{acceleration: 1, length: 1, mobility: 0.9, reaction: 1}],
+  } as const
+  const physics = {
+    chains: [chain, {...chain, id: 'ribbon-back'}],
+    pendulums: [
+      {
+        damping: 1,
+        gravity: 9.8,
+        id: 'swing',
+        inputParameterId: parameterId,
+        inputScale: 1,
+        length: 1,
+        outputParameterId: 'angle-y',
+        outputScale: 1,
+      },
+    ],
+  }
+  const document = {...demo, physics}
+  const budget = {chains: 2, inputs: 2, outputs: 2, pendulums: 3}
+  const source =
+    format === 'JSON'
+      ? new Blob([serializeDocument(document)], {type: 'application/json'})
+      : await serializePoffoDocument(document)
+  const parse = (physics: typeof budget) =>
+    parseDocumentBlob({
+      limits: {
+        complexity: {...importComplexity, physics},
+        sectionBytes: 100_000,
+        totalBytes: 200_000,
+      },
+      source,
+    })
+
+  await expect(parse(budget)).resolves.toMatchObject({document: {physics}, ok: true})
+  await Promise.all(
+    [{chains: 1}, {inputs: 1}, {outputs: 1}, {pendulums: 2}].map((smaller) =>
+      expect(parse({...budget, ...smaller})).resolves.toEqual({
+        error: {code: 'invalid-document'},
+        ok: false,
+      }),
+    ),
+  )
+})
+
+test.each(['JSON', 'packed'])(
+  'should enforce layer order budgets for %s imports',
+  async (format) => {
+    const {serializePoffoDocument} = await import('../serialize-poffo-document')
+    const demo = createDemoDocument()
+    const rule = {
+      partIds: [demo.parts[0]!.id],
+      placement: 'after',
+      referencePartId: demo.parts[1]!.id,
+      when: {
+        comparison: 'greater-than',
+        parameterIds: [demo.parameters![0]!.id],
+        threshold: 0,
+      },
+    } as const
+    const layerOrderRules = [rule, {...rule, placement: 'before' as const}]
+    const document = {...demo, layerOrderRules}
+    const visits = 2 * demo.parts.length * 3 + 4 + 2 * demo.parameters!.length
+    const budget = {parameterReferences: 2, partReferences: 4, rules: 2, visits}
+    const source =
+      format === 'JSON'
+        ? new Blob([serializeDocument(document)], {type: 'application/json'})
+        : await serializePoffoDocument(document)
+    const parse = (layerOrder: typeof budget) =>
+      parseDocumentBlob({
+        limits: {
+          complexity: {...importComplexity, layerOrder},
+          sectionBytes: 100_000,
+          totalBytes: 200_000,
+        },
+        source,
+      })
+
+    await expect(parse(budget)).resolves.toMatchObject({document: {layerOrderRules}, ok: true})
+    await Promise.all(
+      [{rules: 1}, {partReferences: 3}, {parameterReferences: 1}, {visits: visits - 1}].map(
+        (smaller) =>
+          expect(parse({...budget, ...smaller})).resolves.toEqual({
+            error: {code: 'invalid-document'},
+            ok: false,
+          }),
+      ),
+    )
+  },
+)
+
 test.each(['JSON', 'packed'])(
   'should enforce aggregate expression budgets for %s imports',
   async (format) => {

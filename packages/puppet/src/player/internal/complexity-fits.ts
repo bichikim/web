@@ -2,6 +2,7 @@ import type {PoffoComplexityLimits} from '../poffo-file/types'
 import {isRecord} from './parse-primitives'
 
 const INDICES_PER_TRIANGLE = 3
+const LAYER_RULE_PART_PASSES = 3
 
 const entries = (value: unknown): readonly unknown[] => (Array.isArray(value) ? value : [])
 const textLength = (value: unknown) => (typeof value === 'string' ? value.length : 0)
@@ -200,6 +201,66 @@ const sceneFits = (scene: unknown, limits: PoffoComplexityLimits) => {
   return true
 }
 
+const physicsFits = (physics: unknown, limits: PoffoComplexityLimits['physics']) => {
+  if (!limits || !isRecord(physics)) {
+    return true
+  }
+  const chains = entries(physics.chains)
+  let pendulums = entries(physics.pendulums).length
+  if (chains.length > limits.chains || pendulums > limits.pendulums) {
+    return false
+  }
+  let inputs = 0
+  let outputs = 0
+  for (const chain of chains) {
+    if (!isRecord(chain)) {
+      return false
+    }
+    pendulums += entries(chain.pendulums).length
+    inputs += entries(chain.inputs).length
+    outputs += entries(chain.outputs).length
+    if (pendulums > limits.pendulums || inputs > limits.inputs || outputs > limits.outputs) {
+      return false
+    }
+  }
+  return true
+}
+
+const layerOrderFits = (
+  rules: readonly unknown[],
+  parts: number,
+  parameters: number,
+  limits: PoffoComplexityLimits['layerOrder'],
+) => {
+  if (!limits) {
+    return true
+  }
+  if (rules.length > limits.rules) {
+    return false
+  }
+  let partReferences = 0
+  let parameterReferences = 0
+  for (const rule of rules) {
+    if (!isRecord(rule) || !isRecord(rule.when)) {
+      return false
+    }
+    partReferences += entries(rule.partIds).length + 1
+    parameterReferences += entries(rule.when.parameterIds).length
+    if (
+      partReferences > limits.partReferences ||
+      parameterReferences > limits.parameterReferences
+    ) {
+      return false
+    }
+  }
+  // A matching rule visits the ordered parts three times. Each condition can scan all parameters.
+  const visits =
+    rules.length * parts * LAYER_RULE_PART_PASSES +
+    partReferences +
+    parameterReferences * parameters
+  return visits <= limits.visits
+}
+
 /** Checks work budgets before normalizing and validating document contents. */
 export const complexityFits = (value: unknown, limits: PoffoComplexityLimits) => {
   if (!isRecord(value)) {
@@ -207,9 +268,12 @@ export const complexityFits = (value: unknown, limits: PoffoComplexityLimits) =>
   }
   const parts = entries(value.parts)
   const motions = entries(value.motions)
+  const parameters = entries(value.parameters).length
   return (
     parts.length <= limits.parts &&
-    entries(value.parameters).length <= limits.parameters &&
+    parameters <= limits.parameters &&
+    physicsFits(value.physics, limits.physics) &&
+    layerOrderFits(entries(value.layerOrderRules), parts.length, parameters, limits.layerOrder) &&
     parameterGroupsFit(entries(value.parameterGroups), limits) &&
     expressionsFit(entries(value.expressions), limits) &&
     hitAreasFit(entries(value.hitAreas), limits) &&
