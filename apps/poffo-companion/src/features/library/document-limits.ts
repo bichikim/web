@@ -8,6 +8,8 @@ export const COMPANION_DOCUMENT_LIMITS = {
     offscreenLayers: 64,
     parameterBindings: 4096,
     parameterDeformationValues: 1_500_000,
+    parameterGroups: 1024,
+    parameterGroupTextUnits: 262_144,
     parameterKeyforms: 50_000,
     parameters: 2048,
     parts: 2048,

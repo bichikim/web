@@ -24,6 +24,10 @@ export interface PoffoMaskLimits {
 export interface PoffoComplexityLimits {
   readonly parts: number
   readonly parameters: number
+  /** Total parameter groups, including nested groups. Omit to skip this limit. */
+  readonly parameterGroups?: number
+  /** Total UTF-16 code units in group IDs, labels and parent IDs. Omit to skip this limit. */
+  readonly parameterGroupTextUnits?: number
   readonly parameterBindings?: number
   readonly parameterKeyforms?: number
   /** Nested samples and variable-length deformation arrays across parameter bindings. */

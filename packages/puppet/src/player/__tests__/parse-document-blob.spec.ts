@@ -273,6 +273,57 @@ test('should enforce the parameter definition budget for JSON and packed imports
   )
 })
 
+test.each(['JSON', 'packed'])(
+  'should enforce parameter group count and text budgets for %s imports',
+  async (format) => {
+    const {serializePoffoDocument} = await import('../serialize-poffo-document')
+    const document = {
+      ...createEmptyDocument(),
+      parameterGroups: [
+        {id: 'head', name: 'Head'},
+        {groupId: 'head', id: 'eyes', name: '눈'},
+      ],
+    }
+    const complexity = {
+      indices: 4096,
+      keyframes: 512,
+      motions: 32,
+      offscreenLayers: 32,
+      parameterGroups: 2,
+      parameterGroupTextUnits: 17,
+      parameters: 1024,
+      parts: 32,
+      sceneDepth: 16,
+      sceneNodes: 64,
+      tracks: 128,
+      trianglesPerPart: 512,
+      vertices: 1024,
+    }
+    const limits = {complexity, sectionBytes: 100_000, totalBytes: 200_000}
+    const source =
+      format === 'JSON'
+        ? new Blob([serializeDocument(document)], {type: 'application/json'})
+        : await serializePoffoDocument(document)
+    const [withinBudget, tooManyGroups, tooMuchText] = await Promise.all([
+      parseDocumentBlob({limits, source}),
+      parseDocumentBlob({
+        limits: {...limits, complexity: {...complexity, parameterGroups: 1}},
+        source,
+      }),
+      parseDocumentBlob({
+        limits: {...limits, complexity: {...complexity, parameterGroupTextUnits: 16}},
+        source,
+      }),
+    ])
+    expect(withinBudget).toMatchObject({
+      document: {parameterGroups: document.parameterGroups},
+      ok: true,
+    })
+    expect(tooManyGroups).toEqual({error: {code: 'invalid-document'}, ok: false})
+    expect(tooMuchText).toEqual({error: {code: 'invalid-document'}, ok: false})
+  },
+)
+
 test('should enforce the aggregate parameter keyform budget for JSON and packed imports', async () => {
   const {serializePoffoDocument} = await import('../serialize-poffo-document')
   const demo = createDemoDocument()

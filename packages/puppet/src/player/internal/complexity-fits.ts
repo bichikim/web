@@ -4,6 +4,27 @@ import {isRecord} from './parse-primitives'
 const INDICES_PER_TRIANGLE = 3
 
 const entries = (value: unknown): readonly unknown[] => (Array.isArray(value) ? value : [])
+const textLength = (value: unknown) => (typeof value === 'string' ? value.length : 0)
+
+const parameterGroupsFit = (groups: readonly unknown[], limits: PoffoComplexityLimits) => {
+  if (groups.length > (limits.parameterGroups ?? Infinity)) {
+    return false
+  }
+  if (limits.parameterGroupTextUnits === undefined) {
+    return true
+  }
+  let remaining = limits.parameterGroupTextUnits
+  for (const group of groups) {
+    if (!isRecord(group)) {
+      return false
+    }
+    remaining -= textLength(group.id) + textLength(group.name) + textLength(group.groupId)
+    if (remaining < 0) {
+      return false
+    }
+  }
+  return true
+}
 
 const meshesFit = (parts: readonly unknown[], limits: PoffoComplexityLimits) => {
   let coordinates = 0
@@ -131,6 +152,7 @@ export const complexityFits = (value: unknown, limits: PoffoComplexityLimits) =>
   return (
     parts.length <= limits.parts &&
     entries(value.parameters).length <= limits.parameters &&
+    parameterGroupsFit(entries(value.parameterGroups), limits) &&
     motions.length <= limits.motions &&
     meshesFit(parts, limits) &&
     parameterBindingsFit(entries(value.parameterBindings), limits) &&
