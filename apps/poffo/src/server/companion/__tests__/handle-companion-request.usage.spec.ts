@@ -82,12 +82,14 @@ const setup = (role = 'admin', fishModel?: FishVoiceModel, memoryStore?: Compani
     }
     throw new Error('Unexpected upstream request')
   })
-  const request = (path: string, body?: unknown) =>
+  const rateLimit = vi.fn(async (_key: string) => true)
+  const request = (path: string, body?: unknown, signal?: AbortSignal) =>
     handleCompanionRequest(
       new Request(origin + path, {
         body: JSON.stringify(body),
         headers: {Cookie: '__Secure-neon-auth.session_token=test-session', Origin: origin},
         method: body === undefined ? 'GET' : 'POST',
+        signal: signal ?? null,
       }),
       {
         clientAddress: '127.0.0.1',
@@ -100,7 +102,7 @@ const setup = (role = 'admin', fishModel?: FishVoiceModel, memoryStore?: Compani
         fetch: upstream,
         memoryStore,
         quotaStore,
-        rateLimit: async () => true,
+        rateLimit,
         ...(fishModel === undefined
           ? {}
           : {
@@ -112,7 +114,7 @@ const setup = (role = 'admin', fishModel?: FishVoiceModel, memoryStore?: Compani
             }),
       },
     )
-  return {quotaStore, request, upstream}
+  return {quotaStore, rateLimit, request, upstream}
 }
 
 test('should save the default and resolve account overrides through verified Neon users', async () => {
@@ -263,6 +265,85 @@ test('should settle a streamed reply from the reported tokens exactly once', asy
   })
   expect(await reply.text()).toContain('안녕!')
   expect(settle).toHaveBeenCalledExactlyOnceWith(2_150_000)
+})
+
+test('should reject metered chat after the account reaches its daily attempt limit', async () => {
+  const {rateLimit, request, quotaStore, upstream} = setup('user')
+  rateLimit.mockImplementation(async (key) => key !== 'chat:account:day:signed-in-account')
+
+  const reply = await request('/api/v1/chat', {
+    messages: [{content: '안녕', role: 'user'}],
+    stream: true,
+  })
+
+  expect(reply.status).toBe(429)
+  expect(rateLimit).toHaveBeenCalledWith('chat:account:day:signed-in-account', 100, 86_400)
+  expect(quotaStore.reserve).not.toHaveBeenCalled()
+  expect(upstream.mock.calls.map(([url]) => new URL(String(url)).pathname)).toEqual([
+    '/get-session',
+  ])
+})
+
+test('should settle a cancelled model stream once when usage was not reported', async () => {
+  const {request, quotaStore, upstream} = setup('user')
+  const settlement = Promise.withResolvers<void>()
+  const settle = vi.fn(async (_spent: number, _unmeteredCancellation?: true) =>
+    settlement.resolve(),
+  )
+  quotaStore.reserve.mockResolvedValueOnce(settle)
+  const route = upstream.getMockImplementation()!
+  const cancel = vi.fn()
+  upstream.mockImplementation(async (url, init) =>
+    new URL(String(url)).pathname === '/v1/responses'
+      ? new Response(
+          new ReadableStream({
+            cancel,
+            start(controller) {
+              const frame = {delta: '안녕!', type: 'response.output_text.delta'}
+              controller.enqueue(new TextEncoder().encode(`data: ${JSON.stringify(frame)}\n\n`))
+            },
+          }),
+          {headers: {'Content-Type': 'text/event-stream'}},
+        )
+      : route(url, init),
+  )
+
+  const reply = await request('/api/v1/chat', {
+    messages: [{content: '안녕', role: 'user'}],
+    stream: true,
+  })
+  const reader = reply.body!.getReader()
+  const first = await reader.read()
+  expect(new TextDecoder().decode(first.value)).toContain('안녕!')
+  await reader.cancel()
+  await settlement.promise
+
+  expect(cancel).toHaveBeenCalledOnce()
+  expect(settle).toHaveBeenCalledExactlyOnceWith(0, true)
+})
+
+test('should release the PO reservation without a charge if cancelled before model dispatch', async () => {
+  const {quotaStore, rateLimit, request, upstream} = setup('user')
+  const settle = vi.fn(async (_spent: number) => {})
+  quotaStore.reserve.mockResolvedValueOnce(settle)
+  const stop = new AbortController()
+  rateLimit.mockImplementation(async (key) => {
+    if (key === 'chat:input:global') {
+      stop.abort()
+    }
+    return true
+  })
+
+  const reply = await request(
+    '/api/v1/chat',
+    {messages: [{content: '안녕', role: 'user'}], stream: true},
+    stop.signal,
+  )
+  expect(await reply.text()).toBe('')
+  expect(upstream.mock.calls.map(([url]) => new URL(String(url)).pathname)).toEqual([
+    '/get-session',
+  ])
+  expect(settle).toHaveBeenCalledExactlyOnceWith(0)
 })
 
 test('should include reported recall embedding tokens in the streamed reply settlement', async () => {

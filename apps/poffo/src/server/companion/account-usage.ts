@@ -39,21 +39,27 @@ export const trackUsage = (
     return {finish: () => undefined}
   }
   let spent = 0
-  const total = Promise.withResolvers<number>()
-  const settlement = total.promise.then(settle).catch((cause: unknown) => {
-    console.warn('companion_usage_settlement_failed', {
-      spent,
-      type: cause instanceof Error ? cause.name : 'unknown',
+  let cancelled: true | undefined
+  const total = Promise.withResolvers<{spent: number; cancelled: true | undefined}>()
+  const settlement = total.promise
+    .then(({cancelled, spent}) => (cancelled ? settle(spent, cancelled) : settle(spent)))
+    .catch((cause: unknown) => {
+      console.warn('companion_usage_settlement_failed', {
+        spent,
+        type: cause instanceof Error ? cause.name : 'unknown',
+      })
     })
-  })
   defer?.(settlement)
   return {
     finish() {
-      total.resolve(spent)
+      total.resolve({cancelled, spent})
       return settlement
     },
     record(cost: number) {
       spent += cost
+    },
+    recordCancellation() {
+      cancelled = true
     },
   }
 }

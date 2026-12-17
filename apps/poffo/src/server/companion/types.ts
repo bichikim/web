@@ -74,7 +74,7 @@ export interface CompanionUsageRecord {
   readonly used: number
 }
 
-export type SettleCompanionUsage = (apiSpent: number) => Promise<void>
+export type SettleCompanionUsage = (apiSpent: number, unmeteredCancellation?: true) => Promise<void>
 
 export interface CompanionQuotaStore {
   readonly list: (

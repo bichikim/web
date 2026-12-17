@@ -2,6 +2,7 @@ import type {PoffoDecodeLimits} from '@winter-love/puppet/player'
 
 export const COMPANION_DOCUMENT_LIMITS = {
   complexity: {
+    deformerPoints: {perShape: 16_384, total: 65_536},
     expressionParameters: 16_384,
     expressions: 256,
     expressionTextUnits: 524_288,
@@ -40,6 +41,7 @@ export const BUNDLED_CHARACTER_LIMITS = {
   ...COMPANION_DOCUMENT_LIMITS,
   complexity: {
     ...COMPANION_DOCUMENT_LIMITS.complexity,
+    deformerPoints: {...COMPANION_DOCUMENT_LIMITS.complexity.deformerPoints, total: 1_048_576},
     parameterBindings: 6144,
     parameterDeformationValues: 20_000_000,
   },

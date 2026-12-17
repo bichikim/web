@@ -4,6 +4,7 @@ import {
   billablePoSubunits,
   dailyLimit,
   DEFAULT_DAILY_LIMIT,
+  SUBUNITS_PER_HUNDREDTH_PO,
   SUBUNITS_PER_PO,
   USAGE_PAGE_SIZE,
   usagePage,
@@ -41,7 +42,7 @@ const SETTLE_SUMMARY = `WITH released AS (
 )
 INSERT INTO companion_daily_po_usage AS usage (account_key, spent, api_spent, expires_at)
 SELECT $5, $3::bigint, $4::bigint, now() + make_interval(secs => $6::integer)
-FROM released WHERE $4::bigint > 0
+FROM released WHERE $3::bigint > 0 OR $4::bigint > 0
 ON CONFLICT (account_key) DO UPDATE SET
   spent = EXCLUDED.spent + CASE WHEN usage.expires_at > now() THEN usage.spent ELSE 0 END,
   api_spent = EXCLUDED.api_spent + CASE WHEN usage.expires_at > now() THEN usage.api_spent ELSE 0 END,
@@ -166,8 +167,10 @@ export const createPostgresQuotaStore = (url: string): CompanionQuotaStore => {
       if (rows.length === 0) {
         return null
       }
-      return async (apiSpent) => {
-        const params = [key, reservation, billablePoSubunits(apiSpent), apiSpent]
+      return async (apiSpent, unmeteredCancellation) => {
+        const cancellationCharge = unmeteredCancellation ? SUBUNITS_PER_HUNDREDTH_PO : 0
+        const billable = billablePoSubunits(apiSpent) + cancellationCharge
+        const params = [key, reservation, billable, apiSpent]
         const settle = () =>
           sql.query(
             mode === 'summary' ? SETTLE_SUMMARY : SETTLE_FOREGROUND,

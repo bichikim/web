@@ -28,6 +28,7 @@ interface ReplyInput {
   readonly emotions?: readonly EmotionOption[] | undefined
   readonly memories?: readonly CompanionMemoryFact[] | undefined
   readonly onCost?: ((spent: number) => void) | undefined
+  readonly onUnmeteredCancellation?: (() => void) | undefined
   readonly onUpdate?: ((update: ReplyUpdate) => void) | undefined
   readonly recall?: ((signal: AbortSignal) => Promise<readonly CompanionMemoryFact[]>) | undefined
   readonly remember?: true | undefined
@@ -149,6 +150,33 @@ const canAttemptProvider = (
   provider: ModelProvider,
 ) => !limited.has(provider) && Boolean(readProviderKey(env, provider))
 
+const trackModelAttempt = (
+  {onCost, onUnmeteredCancellation}: ReplyInput,
+  requestFetch: typeof fetch,
+  clientSignal: AbortSignal,
+) => {
+  let dispatched = false
+  let metered = false
+  return {
+    fetch: ((input, init) => {
+      dispatched = true
+      return requestFetch(input, init)
+    }) satisfies typeof fetch,
+    finish() {
+      if (clientSignal.aborted && dispatched && !metered) {
+        onUnmeteredCancellation?.()
+      }
+    },
+    onCost:
+      onCost === undefined
+        ? undefined
+        : (cost: number) => {
+            metered = true
+            onCost(cost)
+          },
+  }
+}
+
 export const replyByPriority = async (
   priority: ReadonlyArray<CompanionModel>,
   request: ReplyInput,
@@ -190,15 +218,16 @@ export const replyByPriority = async (
         }
         const attempt = AbortSignal.any([signal, AbortSignal.timeout(attemptBudget)])
         const started = Date.now()
+        const usage = trackModelAttempt(request, options.fetch ?? fetch, requestSignal)
         const result = await generateReply(env, model, input, {
           emotions,
-          fetch: options.fetch ?? fetch,
-          onCost: request.onCost,
+          fetch: usage.fetch,
+          onCost: usage.onCost,
           onUpdate: progress.update,
           remember,
           signal: attempt,
           summarize,
-        })
+        }).finally(usage.finish)
         if (result.ok && !signal.aborted) {
           return json({...result.reply, ...metadata})
         }

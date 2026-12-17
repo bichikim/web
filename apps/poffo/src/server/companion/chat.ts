@@ -187,10 +187,7 @@ const admitChat = async (
     return json({error: 'limit'}, HTTP.TOO_MANY_REQUESTS)
   }
   const dailyKey = summarize ? `${key}:day` : dailyAccountKey(id)
-  if (
-    (summarize || quotaStore === undefined) &&
-    !(await rateLimit(dailyKey, DAILY_REQUEST_LIMIT, DAY_SECONDS))
-  ) {
+  if (!(await rateLimit(dailyKey, DAILY_REQUEST_LIMIT, DAY_SECONDS))) {
     return json({error: 'limit'}, HTTP.TOO_MANY_REQUESTS)
   }
   const reserve = await reserveAccountUsage(
@@ -247,6 +244,7 @@ export const reply = async (request: Request, options: CompanionOptions): Promis
     compaction: configuration?.compaction ?? undefined,
     memories: references,
     onCost: usage.record,
+    onUnmeteredCancellation: usage.recordCancellation,
     remember: extract,
   }
   const saved = configuration?.priority ?? null

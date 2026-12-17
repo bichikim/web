@@ -1,6 +1,7 @@
 import type {PoffoComplexityLimits} from '../poffo-file/types'
 import {isRecord} from './parse-primitives'
 
+const COORDINATES_PER_POINT = 2
 const INDICES_PER_TRIANGLE = 3
 const LAYER_RULE_PART_PASSES = 3
 
@@ -198,15 +199,50 @@ const motionsFit = (motions: readonly unknown[], limits: PoffoComplexityLimits) 
   return true
 }
 
+const deformerShapesFit = (node: Record<string, unknown>, fits: (shape: unknown) => boolean) => {
+  const {binding} = node
+  return (
+    fits(node) &&
+    (binding === undefined ||
+      (isRecord(binding) &&
+        fits(binding.rest) &&
+        entries(binding.steps).every(
+          (step) =>
+            isRecord(step) && fits(step.shape) && (step.rest === undefined || fits(step.rest)),
+        )))
+  )
+}
+
+const deformerPointBudget = ({
+  perShape,
+  total,
+}: NonNullable<PoffoComplexityLimits['deformerPoints']>) => {
+  let remaining = total
+  return (shape: unknown) => {
+    // This array supplies the runtime coordinates. The shape validator checks its dimensions.
+    const points = isRecord(shape) ? entries(shape.controlPoints).length / COORDINATES_PER_POINT : 0
+    remaining -= points
+    return points > 0 && points <= perShape && remaining >= 0
+  }
+}
+
 const sceneFits = (scene: unknown, limits: PoffoComplexityLimits) => {
   const roots = isRecord(scene) ? entries(scene.roots) : []
   if (roots.length > limits.sceneNodes) {
     return false
   }
   const nodes = roots.map((node) => ({depth: 1, node}))
+  const fitsDeformerShape = limits.deformerPoints && deformerPointBudget(limits.deformerPoints)
   let offscreenLayers = 0
   for (const {node, depth} of nodes) {
     if (!isRecord(node) || depth > limits.sceneDepth) {
+      return false
+    }
+    if (
+      node.kind === 'deformer' &&
+      fitsDeformerShape &&
+      !deformerShapesFit(node, fitsDeformerShape)
+    ) {
       return false
     }
     if (node.kind === 'group' && isRecord(node.properties) && node.properties.offscreen === true) {

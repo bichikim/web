@@ -57,6 +57,11 @@ export interface PoffoComplexityLimits {
   readonly sceneNodes: number
   readonly sceneDepth: number
   readonly offscreenLayers: number
+  /** Control points in scene deformers and their binding shapes. */
+  readonly deformerPoints?: {
+    readonly perShape: number
+    readonly total: number
+  }
   readonly physics?: {
     readonly chains: number
     readonly inputs: number

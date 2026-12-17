@@ -343,6 +343,64 @@ const importComplexity = {
 }
 
 test.each(['JSON', 'packed'])(
+  'should enforce per-shape and aggregate deformer limits for %s imports',
+  async (format) => {
+    const {serializePoffoDocument} = await import('../serialize-poffo-document')
+    const shape = {
+      bounds: {height: 100, width: 100, x: 0, y: 0},
+      columns: 1,
+      controlPoints: [0, 0, 100, 0, 0, 100, 100, 100],
+      rows: 1,
+    }
+    const wider = {
+      ...shape,
+      columns: 2,
+      controlPoints: [0, 0, 50, 0, 100, 0, 0, 100, 50, 100, 100, 100],
+    }
+    const document = {
+      ...createEmptyDocument(),
+      scene: {
+        roots: [
+          {
+            ...shape,
+            binding: {rest: shape, steps: [{rest: shape, shape: wider}]},
+            children: [],
+            id: 'grid',
+            kind: 'deformer' as const,
+            locked: false,
+            name: 'Grid',
+            visible: true,
+          },
+        ],
+      },
+    }
+    const source =
+      format === 'JSON'
+        ? new Blob([serializeDocument(document)], {type: 'application/json'})
+        : await serializePoffoDocument(document)
+    const parse = (deformerPoints: {perShape: number; total: number}) =>
+      parseDocumentBlob({
+        limits: {
+          complexity: {...importComplexity, deformerPoints},
+          sectionBytes: 100_000,
+          totalBytes: 200_000,
+        },
+        source,
+      })
+
+    await expect(parse({perShape: 6, total: 18})).resolves.toMatchObject({ok: true})
+    await Promise.all(
+      [
+        {perShape: 5, total: 18},
+        {perShape: 6, total: 17},
+      ].map((budget) =>
+        expect(parse(budget)).resolves.toEqual({error: {code: 'invalid-document'}, ok: false}),
+      ),
+    )
+  },
+)
+
+test.each(['JSON', 'packed'])(
   'should enforce aggregate discrete option budgets for %s imports',
   async (format) => {
     const {serializePoffoDocument} = await import('../serialize-poffo-document')
