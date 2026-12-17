@@ -6,11 +6,11 @@ on:
       - dev
     paths:
       - apps/pomo/**
+      - '!apps/pomo/docs/**'
       - packages/**
       - pnpm-lock.yaml
       - pnpm-workspace.yaml
       - package.json
-      - .github/workflows/slowcove-deploy.yml
       - .github/workflows/config/slowcove-vercel.json
   workflow_dispatch:
     inputs:
@@ -35,9 +35,9 @@ permissions:
 env:
   NODE_VERSION: '24.x'
   PNPM_VERSION: 11.8.0
-  VERCEL_CLI_VERSION: 59.5.0
+  VERCEL_CLI_VERSION: 69.4.0
   VERCEL_DEPLOY_ENVIRONMENT: ${{ github.event_name == 'workflow_dispatch' && inputs.environment == 'dev' && 'preview' || 'production' }}
-  VERCEL_DEPLOY_TARGET_ARG: ${{ github.event_name == 'workflow_dispatch' && inputs.environment == 'dev' && '--target=preview' || '--prod' }}
+  VERCEL_DEPLOY_TARGET_ARG: ${{ github.event_name == 'workflow_dispatch' && inputs.environment == 'dev' && '--environment=preview' || '--prod' }}
   VERCEL_ORG_ID: team_Ic8YKQ9jWkFLhVzeljhB4ZLV
   VERCEL_PROJECT_ID: prj_pr4m1w0MSBhDDrSY3qgLrZuOZZGa
   VERCEL_CONFIG: .github/workflows/config/slowcove-vercel.json
@@ -51,6 +51,12 @@ jobs:
         (github.event_name == 'workflow_dispatch' && (inputs.environment == 'dev' || inputs.environment == 'production')))
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write
+    environment:
+      name: ${{ github.event_name == 'workflow_dispatch' && inputs.environment == 'dev' && 'Preview – slowcove' || 'Production – slowcove' }}
+      url: ${{ steps.deploy.outputs.url }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5
@@ -83,9 +89,13 @@ jobs:
             apps/pomo/scripts/vite/__tests__/create-nitro-config.spec.ts \
             --project=unit --reporter=dot
 
+      - name: Authenticate Vercel CLI
+        uses: vercel/authenticate-cli-action@1d60c0e74a487523ecfe0345df7d8045e187d70a # v1.0.0
+        with:
+          team: ${{ env.VERCEL_ORG_ID }}
+          audience: ${{ env.VERCEL_DEPLOY_ENVIRONMENT == 'preview' && 'slowcove-preview-deploy' || 'slowcove-production-deploy' }}
+
       - name: Pull Slowcove deployment settings
-        env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: |
           pull_args=("--environment=${VERCEL_DEPLOY_ENVIRONMENT}")
           if [[ "$VERCEL_DEPLOY_ENVIRONMENT" == preview ]]; then
@@ -94,8 +104,6 @@ jobs:
           pnpm dlx vercel@${VERCEL_CLI_VERSION} pull --yes "${pull_args[@]}" --local-config="${VERCEL_CONFIG}"
 
       - name: Build Slowcove output
-        env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: |
           pnpm dlx vercel@${VERCEL_CLI_VERSION} build \
             "$VERCEL_DEPLOY_TARGET_ARG" --local-config="${VERCEL_CONFIG}"
@@ -125,8 +133,6 @@ jobs:
 
       - name: Deploy verified output
         id: deploy
-        env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: |
           deployment_url="$(pnpm dlx vercel@${VERCEL_CLI_VERSION} deploy \
             --prebuilt "$VERCEL_DEPLOY_TARGET_ARG" --yes --local-config="${VERCEL_CONFIG}" \
@@ -139,7 +145,6 @@ jobs:
       - name: Smoke test deployment routes
         env:
           DEPLOYMENT_URL: ${{ steps.deploy.outputs.url }}
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: |
           for path in / '/?layout=all-in-one' /relax; do
             pnpm dlx vercel@${VERCEL_CLI_VERSION} curl "${path}" \

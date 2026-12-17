@@ -23,9 +23,9 @@ permissions:
 
 env:
   NODE_VERSION: '24.x'
-  VERCEL_CLI_VERSION: 59.5.0
+  VERCEL_CLI_VERSION: 69.4.0
   VERCEL_DEPLOY_ENVIRONMENT: ${{ inputs.environment == 'dev' && 'preview' || 'production' }}
-  VERCEL_DEPLOY_TARGET_ARG: ${{ inputs.environment == 'dev' && '--target=preview' || '--prod' }}
+  VERCEL_DEPLOY_TARGET_ARG: ${{ inputs.environment == 'dev' && '--environment=preview' || '--prod' }}
   VERCEL_ORG_ID: team_Ic8YKQ9jWkFLhVzeljhB4ZLV
   VERCEL_PROJECT_ID: prj_WM157z2KV8cYjK0Tt2nYCqZzIFzQ
 jobs:
@@ -95,6 +95,10 @@ jobs:
     name: Deploy Client
     runs-on: ubuntu-latest
     needs: build-client
+    permissions:
+      contents: read
+      id-token: write
+    environment: ${{ inputs.environment == 'dev' && 'Preview – coong' || 'Production – coong' }}
     steps:
       - name: Checkout Repo
         uses: actions/checkout@v4
@@ -112,22 +116,22 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Authenticate Vercel CLI
+        uses: vercel/authenticate-cli-action@1d60c0e74a487523ecfe0345df7d8045e187d70a # v1.0.0
+        with:
+          team: ${{ env.VERCEL_ORG_ID }}
+          audience: ${{ inputs.environment == 'dev' && 'coong-preview-deploy' || 'coong-production-deploy' }}
+
       - name: Pull Vercel project settings
-        env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: |
           pull_args=("--environment=${VERCEL_DEPLOY_ENVIRONMENT}")
           if [[ "$VERCEL_DEPLOY_ENVIRONMENT" == preview ]]; then
             pull_args+=("--git-branch=${GITHUB_REF_NAME}")
           fi
-          pnpm dlx vercel@${VERCEL_CLI_VERSION} pull --yes "${pull_args[@]}" --token="$VERCEL_TOKEN"
+          pnpm dlx vercel@${VERCEL_CLI_VERSION} pull --yes "${pull_args[@]}"
 
       - name: Build Vercel output
-        env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-        run: pnpm dlx vercel@${{ env.VERCEL_CLI_VERSION }} build "$VERCEL_DEPLOY_TARGET_ARG" --token="$VERCEL_TOKEN"
+        run: pnpm dlx vercel@${{ env.VERCEL_CLI_VERSION }} build "$VERCEL_DEPLOY_TARGET_ARG"
 
       - name: Deploy Vercel output
-        env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-        run: pnpm dlx vercel@${{ env.VERCEL_CLI_VERSION }} deploy --prebuilt "$VERCEL_DEPLOY_TARGET_ARG" --token="$VERCEL_TOKEN"
+        run: pnpm dlx vercel@${{ env.VERCEL_CLI_VERSION }} deploy --prebuilt "$VERCEL_DEPLOY_TARGET_ARG"

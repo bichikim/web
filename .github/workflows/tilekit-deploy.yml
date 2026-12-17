@@ -20,7 +20,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  VERCEL_CLI_VERSION: 59.5.0
+  VERCEL_CLI_VERSION: 69.4.0
   VERCEL_ORG_ID: team_Ic8YKQ9jWkFLhVzeljhB4ZLV
   VERCEL_PROJECT_ID: ${{ vars.TILEKIT_VERCEL_PROJECT_ID }}
 
@@ -110,6 +110,10 @@ jobs:
 
   deploy:
     needs: build
+    if: github.event_name == 'workflow_dispatch' && (github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/main')
+    permissions:
+      contents: read
+      id-token: write
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment:
@@ -126,23 +130,27 @@ jobs:
           name: tilekit-static
           path: .vercel/output
 
+      - name: Authenticate Vercel CLI
+        uses: vercel/authenticate-cli-action@1d60c0e74a487523ecfe0345df7d8045e187d70a # v1.0.0
+        with:
+          team: ${{ env.VERCEL_ORG_ID }}
+          audience: ${{ github.ref_name == 'main' && 'tilekit-production-deploy' || 'tilekit-preview-deploy' }}
+
       - name: Deploy prebuilt Tilekit
         id: deploy
         shell: bash
-        env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: |
           test -n "$VERCEL_TOKEN" || {
-            echo '::error::Set the VERCEL_TOKEN Actions secret.'
+            echo '::error::Vercel OIDC authentication is required.'
             exit 1
           }
           case "$GITHUB_REF" in
-            refs/heads/dev|refs/heads/codex/tilekit-*) target=(--target=preview) ;;
+            refs/heads/dev) target=(--environment=preview) ;;
             refs/heads/main) target=(--prod --skip-domain) ;;
             *) exit 1 ;;
           esac
           deployment_url="$(vercel deploy --prebuilt --yes "${target[@]}" \
-            --token="$VERCEL_TOKEN" --meta githubCommitSha="$GITHUB_SHA" \
+            --meta githubCommitSha="$GITHUB_SHA" \
             --meta githubCommitRef="$GITHUB_REF_NAME")"
           if [[ ! "$deployment_url" =~ ^https://[a-z0-9.-]+\.vercel\.app$ ]]; then
             echo '::error::Vercel did not return a deployment URL.'
@@ -155,7 +163,6 @@ jobs:
         shell: bash
         env:
           DEPLOYMENT_URL: ${{ steps.deploy.outputs.url }}
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: |
           for path in / '/?example=lifecycle' /assets/town.luau /engine/tilekit.js \
             /engine/tilekit_bg.wasm /assets/models/voxel/town/player.glb; do

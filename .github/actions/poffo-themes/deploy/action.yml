@@ -4,9 +4,6 @@ inputs:
   target:
     description: preview for dev or production for main.
     required: true
-  token:
-    description: Vercel token for the deployment.
-    required: true
 outputs:
   url:
     description: URL of the verified deployment.
@@ -18,7 +15,6 @@ runs:
       shell: bash
       env:
         TARGET: ${{ inputs.target }}
-        VERCEL_TOKEN: ${{ inputs.token }}
       run: |
         test "$GITHUB_EVENT_NAME" = workflow_dispatch
         case "${TARGET}:${GITHUB_REF}" in
@@ -30,7 +26,7 @@ runs:
           exit 1
         }
         test -n "$VERCEL_TOKEN" || {
-          echo '::error::Set the VERCEL_TOKEN Actions secret.'
+          echo '::error::Vercel OIDC authentication is required.'
           exit 1
         }
     - uses: pnpm/action-setup@v6
@@ -43,13 +39,12 @@ runs:
       shell: bash
       env:
         TARGET: ${{ inputs.target }}
-        VERCEL_TOKEN: ${{ inputs.token }}
       run: |
         args=(--yes --environment="$TARGET" --local-config=apps/poffo-themes/vercel.json)
         if test "$TARGET" = preview; then
           args+=(--git-branch="$GITHUB_REF_NAME")
         fi
-        pnpm dlx "vercel@${VERCEL_CLI_VERSION}" pull "${args[@]}" --token="$VERCEL_TOKEN"
+        pnpm dlx "vercel@${VERCEL_CLI_VERSION}" pull "${args[@]}"
     - uses: actions/download-artifact@v4
       with:
         name: poffo-themes-static
@@ -59,17 +54,17 @@ runs:
       shell: bash
       env:
         TARGET: ${{ inputs.target }}
-        VERCEL_TOKEN: ${{ inputs.token }}
       run: |
-        args=(--prebuilt --yes --format=json --local-config=apps/poffo-themes/vercel.json)
+        args=(--prebuilt --yes --local-config=apps/poffo-themes/vercel.json)
         if test "$TARGET" = production; then
           args+=(--prod --skip-domain)
         else
-          args+=(--target=preview)
+          args+=(--environment=preview)
         fi
-        deployment="$(pnpm dlx "vercel@${VERCEL_CLI_VERSION}" deploy "${args[@]}" \
-          --token="$VERCEL_TOKEN" --meta githubCommitSha="$GITHUB_SHA" \
+        deployment_url="$(pnpm dlx "vercel@${VERCEL_CLI_VERSION}" deploy "${args[@]}" \
+          --meta githubCommitSha="$GITHUB_SHA" \
           --meta githubCommitRef="$GITHUB_REF_NAME")"
+        deployment="$(pnpm dlx "vercel@${VERCEL_CLI_VERSION}" inspect "$deployment_url" --json)"
         url="$(node --input-type=module -e '
           import {readFileSync} from "node:fs"
           const response = JSON.parse(readFileSync(0, "utf8"))
@@ -78,12 +73,12 @@ runs:
           if (target !== process.env.TARGET || deployment?.readyState !== "READY") {
             throw new Error("Vercel did not return a ready deployment for the requested target")
           }
-          const url = new URL(deployment.url)
+          const url = new URL(process.argv[1])
           if (url.protocol !== "https:" || !url.hostname.endsWith(".vercel.app")) {
             throw new Error("Unexpected Vercel deployment URL")
           }
           console.log(url.origin)
-        ' <<< "$deployment")"
+        ' "$deployment_url" <<< "$deployment")"
         echo "url=$url" >> "$GITHUB_OUTPUT"
         echo "Deployment: $url" >> "$GITHUB_STEP_SUMMARY"
         echo "Source commit: $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
@@ -91,7 +86,6 @@ runs:
       shell: bash
       env:
         DEPLOYMENT_URL: ${{ steps.deploy.outputs.url }}
-        VERCEL_TOKEN: ${{ inputs.token }}
       run: |
         response="$(mktemp)"
         trap 'rm -f "$response"' EXIT
@@ -110,5 +104,4 @@ runs:
       shell: bash
       env:
         DEPLOYMENT_URL: ${{ steps.deploy.outputs.url }}
-        VERCEL_TOKEN: ${{ inputs.token }}
-      run: pnpm dlx "vercel@${VERCEL_CLI_VERSION}" promote "$DEPLOYMENT_URL" --yes --token="$VERCEL_TOKEN"
+      run: pnpm dlx "vercel@${VERCEL_CLI_VERSION}" promote "$DEPLOYMENT_URL" --yes
