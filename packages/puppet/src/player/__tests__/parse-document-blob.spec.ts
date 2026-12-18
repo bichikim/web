@@ -366,6 +366,43 @@ const parseBoundedImport = async (document: PuppetDocument, format: string) => {
 const invalidDocument = {error: {code: 'invalid-document'}, ok: false}
 
 test.each(['JSON', 'packed'])(
+  'should bound PSD paths across parts in %s imports',
+  async (format) => {
+    const demo = createDemoDocument()
+    const paths = [
+      ['몸', '왼팔'],
+      ['눈', '🌟'],
+    ]
+    const parts = demo.parts.map((part, index) =>
+      index < paths.length
+        ? {
+            ...part,
+            psdSource: {
+              documentId: 'art',
+              fileName: 'art.psd',
+              height: 1,
+              path: paths[index]!,
+              width: 1,
+              x: 0,
+              y: 0,
+            },
+          }
+        : part,
+    )
+    const psdSource = {pathEntries: 4, textUnits: '몸왼팔눈🌟'.length + 2 * 'artart.psd'.length}
+    const parse = await parseBoundedImport({...demo, parts}, format)
+
+    await expect(parse({psdSource})).resolves.toMatchObject({ok: true})
+    await expect(parse({psdSource: {...psdSource, pathEntries: 3}})).resolves.toMatchObject(
+      invalidDocument,
+    )
+    await expect(
+      parse({psdSource: {...psdSource, textUnits: psdSource.textUnits - 1}}),
+    ).resolves.toMatchObject(invalidDocument)
+  },
+)
+
+test.each(['JSON', 'packed'])(
   'should bound skinning across parts in %s imports',
   async (format) => {
     const document = createSkinDocument()

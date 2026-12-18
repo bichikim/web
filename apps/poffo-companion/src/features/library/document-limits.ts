@@ -26,6 +26,7 @@ export const COMPANION_DOCUMENT_LIMITS = {
     parameters: 2048,
     parts: 2048,
     physics: {chains: 256, inputs: 4096, outputs: 4096, pendulums: 4096},
+    psdSource: {pathEntries: 32_768, textUnits: 1_048_576},
     sceneDepth: 48,
     sceneNodes: 6144,
     skinning: {influences: 1024, weights: 65_536},

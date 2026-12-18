@@ -23,6 +23,8 @@ export interface PoffoMaskLimits {
 
 export interface PoffoComplexityLimits {
   readonly parts: number
+  /** Aggregate PSD path segments and UTF-16 code units in source paths, IDs and file names. */
+  readonly psdSource?: {readonly pathEntries: number; readonly textUnits: number}
   readonly parameters: number
   /** Total discrete options across all parameters. */
   readonly parameterOptions?: number

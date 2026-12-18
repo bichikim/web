@@ -114,6 +114,38 @@ const parameterOptionsFit = (parameters: readonly unknown[], limits: PoffoComple
   return true
 }
 
+const psdSourcesFit = (parts: readonly unknown[], limits: PoffoComplexityLimits['psdSource']) => {
+  if (!limits) {
+    return true
+  }
+  let entriesRemaining = limits.pathEntries
+  let textRemaining = limits.textUnits
+  return parts.every((part) => {
+    if (!isRecord(part)) {
+      return false
+    }
+    const {psdSource} = part
+    if (psdSource === undefined) {
+      return true
+    }
+    if (!isRecord(psdSource) || !Array.isArray(psdSource.path)) {
+      return false
+    }
+    entriesRemaining -= psdSource.path.length
+    textRemaining -= textLength(psdSource.documentId) + textLength(psdSource.fileName)
+    if (entriesRemaining < 0 || textRemaining < 0) {
+      return false
+    }
+    for (const segment of psdSource.path) {
+      textRemaining -= textLength(segment)
+      if (textRemaining < 0) {
+        return false
+      }
+    }
+    return true
+  })
+}
+
 const meshesFit = (parts: readonly unknown[], limits: PoffoComplexityLimits) => {
   let coordinates = 0
   let indices = 0
@@ -519,6 +551,7 @@ export const complexityFits = (value: unknown, limits: PoffoComplexityLimits) =>
     expressionsFit(entries(value.expressions), limits) &&
     hitAreasFit(entries(value.hitAreas), limits) &&
     motions.length <= limits.motions &&
+    psdSourcesFit(parts, limits.psdSource) &&
     meshesFit(parts, limits) &&
     glueFits(entries(value.glue), parts, limits.glue) &&
     parameterBindingsFit(entries(value.parameterBindings), limits) &&
