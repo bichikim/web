@@ -6,20 +6,39 @@ use serde_json::{json, Value};
 use tauri::{AppHandle, State};
 
 const SESSION_COOKIE: &str = "__Secure-neon-auth.session_token=";
+const OTP_ADMISSION_COOKIE: &str = "__Host-poffo-code-admission=";
 
-fn session_cookie(value: &str) -> Option<&str> {
+fn cookie_with_prefix<'a>(value: &'a str, prefix: &str) -> Option<&'a str> {
     let cookie = value.split(';').next()?;
     cookie
-        .strip_prefix(SESSION_COOKIE)
+        .strip_prefix(prefix)
         .filter(|token| !token.is_empty())?;
     Some(value)
+}
+
+fn session_cookie(value: &str) -> Option<&str> {
+    cookie_with_prefix(value, SESSION_COOKIE)
 }
 
 fn cookie_for_origin<'a>(session: &'a StoredSession, origin: &Url) -> Option<&'a str> {
     if origin.as_str() != session.origin {
         return None;
     }
-    session_cookie(&session.cookie)
+    session.cookie.as_deref().and_then(session_cookie)
+}
+
+fn otp_admission_for_origin<'a>(session: &'a StoredSession, origin: &Url) -> Option<&'a str> {
+    if origin.as_str() != session.origin {
+        return None;
+    }
+    cookie_with_prefix(session.otp_admission.as_deref()?, OTP_ADMISSION_COOKIE)
+}
+
+fn retain_otp_admission(mut session: StoredSession, origin: Option<&Url>) -> Option<StoredSession> {
+    otp_admission_for_origin(&session, origin?)?;
+    session.cookie = None;
+    session.email = None;
+    Some(session)
 }
 
 #[derive(Deserialize, Serialize)]
@@ -51,6 +70,9 @@ impl Companion {
             session_storage::read(app).await?,
         ) {
             if let Some(cookie) = cookie_for_origin(&session, origin) {
+                self.cookies.add_cookie_str(cookie, &endpoint);
+            }
+            if let Some(cookie) = otp_admission_for_origin(&session, origin) {
                 self.cookies.add_cookie_str(cookie, &endpoint);
             }
         }
@@ -146,7 +168,9 @@ pub async fn companion_account(
                     .is_some_and(|origin| cookie_for_origin(session, origin).is_some())
             });
             if expired {
-                session_storage::write(&app, None).await?;
+                let admission =
+                    saved.and_then(|session| retain_otp_admission(session, state.origin.as_ref()));
+                session_storage::write(&app, admission).await?;
                 return Err("session-expired");
             }
             Ok(None)
@@ -157,9 +181,13 @@ pub async fn companion_account(
 
 #[tauri::command]
 pub async fn companion_request_code(
+    app: AppHandle,
     state: State<'_, Companion>,
     email: String,
 ) -> Result<Value, &'static str> {
+    let _account = state.account_operation.lock().await;
+    // A device without saved credentials can still use the ordinary delivery allowance.
+    let _ = state.restore_session(&app).await;
     let response = state
         .post_response("v1/auth/code", json!({ "email": email.trim() }))
         .await?;
@@ -205,13 +233,29 @@ pub async fn companion_sign_in(
         .find_map(session_cookie)
         .ok_or("service")?;
     let origin = state.origin.as_ref().ok_or("not-configured")?;
+    let otp_admission = response
+        .headers()
+        .get_all(SET_COOKIE)
+        .iter()
+        .filter_map(|header| header.to_str().ok())
+        .find_map(|value| cookie_with_prefix(value, OTP_ADMISSION_COOKIE))
+        .map(str::to_owned);
+    let otp_admission = match otp_admission {
+        Some(cookie) => Some(cookie),
+        None => session_storage::read(&app)
+            .await
+            .ok()
+            .flatten()
+            .and_then(|saved| otp_admission_for_origin(&saved, origin).map(str::to_owned)),
+    };
     *restored = true;
     session_storage::write(
         &app,
         Some(StoredSession {
             origin: origin.to_string(),
-            cookie: cookie.to_owned(),
+            cookie: Some(cookie.to_owned()),
             email: Some(email.clone()),
+            otp_admission,
         }),
     )
     .await?;
@@ -231,7 +275,12 @@ pub async fn companion_sign_out(
     let mut restored = state.restored.lock().await;
     state.restore(&app, &mut restored).await?;
     state.post("v1/auth/sign-out", json!({})).await?;
-    session_storage::write(&app, None).await
+    let admission = session_storage::read(&app)
+        .await
+        .ok()
+        .flatten()
+        .and_then(|session| retain_otp_admission(session, state.origin.as_ref()));
+    session_storage::write(&app, admission).await
 }
 
 #[cfg(test)]
@@ -247,8 +296,9 @@ mod tests {
             format!("{SESSION_COOKIE}test; Path=/api/v1; Secure; HttpOnly; SameSite=Strict");
         let session = StoredSession {
             origin: origin.to_string(),
-            cookie: value,
+            cookie: Some(value),
             email: None,
+            otp_admission: None,
         };
         let restored: StoredSession =
             serde_json::from_str(&serde_json::to_string(&session).unwrap()).unwrap();
@@ -273,5 +323,43 @@ mod tests {
         assert!(jar.cookies(&origin.join("../about").unwrap()).is_none());
         assert!(session_cookie("setting=standard").is_none());
         assert!(session_cookie("__Secure-neon-auth.session_token=; Max-Age=0").is_none());
+    }
+
+    #[test]
+    fn signed_out_device_restores_only_its_otp_admission_cookie() {
+        let origin = parse_origin("https://poffo.io/api").unwrap();
+        let other = parse_origin("https://preview.example/api").unwrap();
+        let session: StoredSession = serde_json::from_value(json!({
+            "origin": origin.as_str(),
+            "cookie": format!("{SESSION_COOKIE}test"),
+            "email": "member@example.test"
+        }))
+        .unwrap();
+        assert!(session.otp_admission.is_none());
+        let value =
+            format!("{OTP_ADMISSION_COOKIE}fixture; Path=/; Secure; HttpOnly; SameSite=Strict");
+        let signed_out = retain_otp_admission(
+            StoredSession {
+                otp_admission: Some(value),
+                ..session
+            },
+            Some(&origin),
+        )
+        .unwrap();
+        assert!(signed_out.email.is_none());
+        assert!(cookie_for_origin(&signed_out, &origin).is_none());
+        assert!(otp_admission_for_origin(&signed_out, &other).is_none());
+
+        let jar = Jar::default();
+        let code = origin.join("v1/auth/code").unwrap();
+        jar.add_cookie_str(
+            otp_admission_for_origin(&signed_out, &origin).unwrap(),
+            &code,
+        );
+        assert_eq!(
+            jar.cookies(&code).unwrap().to_str().unwrap(),
+            format!("{OTP_ADMISSION_COOKIE}fixture")
+        );
+        assert!(jar.cookies(&other.join("v1/auth/code").unwrap()).is_none());
     }
 }

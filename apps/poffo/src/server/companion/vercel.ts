@@ -4,6 +4,7 @@ import {createPostgresCodeDelivery} from './postgres-code-delivery.js'
 import {createPostgresConversationStore} from './postgres-conversation-store.js'
 import {createPostgresMemoryStore} from './postgres-memory-store.js'
 import {createPostgresModelStore} from './postgres-model-store.js'
+import {createPostgresOtpAdmission} from './postgres-otp-admission.js'
 import {createPostgresQuotaStore} from './postgres-quota-store.js'
 import {createPostgresRateLimit} from './postgres-rate-limit.js'
 import {createPostgresSessionAdmission} from './postgres-session-admission.js'
@@ -15,6 +16,7 @@ import type {
   CompanionConversationStore,
   CompanionMemoryStore,
   CompanionModelStore,
+  CompanionOtpAdmission,
   CompanionQuotaStore,
   CompanionRateLimit,
   CompanionRateLimitCheck,
@@ -28,6 +30,7 @@ let modelStore: CompanionModelStore | undefined
 let memoryStore: CompanionMemoryStore | undefined
 let quotaStore: CompanionQuotaStore | undefined
 let codeDelivery: CompanionCodeDelivery | undefined
+let otpAdmission: CompanionOtpAdmission | undefined
 let voiceQueue: CompanionVoiceQueue | undefined
 let voiceCatalog: CompanionVoiceCatalog | undefined
 let voiceArchive: ReturnType<typeof createPostgresVoiceArchive> | undefined
@@ -47,6 +50,7 @@ export default {
       conversationStore ??= createPostgresConversationStore(env.DATABASE_URL)
       memoryStore ??= createPostgresMemoryStore(env.DATABASE_URL)
       modelStore ??= createPostgresModelStore(env.DATABASE_URL)
+      otpAdmission ??= createPostgresOtpAdmission(env.DATABASE_URL)
       quotaStore ??= createPostgresQuotaStore(env.DATABASE_URL)
       sessionAdmission ??= createPostgresSessionAdmission(env.DATABASE_URL)
       voiceQueue ??= createPostgresVoiceQueue(env.DATABASE_URL)
@@ -72,6 +76,7 @@ export default {
       },
       memoryStore,
       modelStore,
+      otpAdmission,
       quotaStore,
       rateLimit: limitRequest,
       sessionAdmission,

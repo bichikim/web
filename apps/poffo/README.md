@@ -82,6 +82,7 @@ DB에 [요청 제한 마이그레이션](neon/migrations/001-companion-rate-limi
 [PO 정산 마이그레이션](neon/migrations/013-companion-po-precision.sql)을 배포 전에 적용한다. 요청 한 건의 비용을 합산한 뒤 0.01 PO 미만의 나머지를 버려 한도에서 차감하고, 원래 비용은 별도로 합산한다.
 
 [인증 코드 발송 마이그레이션](neon/migrations/014-companion-code-deliveries.sql)을 배포 전에 적용한다. 발송 중인 요청과 성공한 발송을 구분해 이메일 재요청을 처리한다.
+[인증 코드 발송 자격 마이그레이션](neon/migrations/025-companion-otp-admission.sql)을 적용하면 인증을 마친 브라우저와 Android 앱에 같은 이메일의 발송 자격을 30일간 부여한다. 시간당 전체 발송은 150건이며, 처음 120건을 모두 사용한 뒤에는 발송 자격을 가진 기기만 남은 용량을 쓸 수 있다. 로그아웃 시 세션은 제거되며 해당 기기의 발송 자격은 만료일까지 유지된다. 로그인에는 새 이메일 인증 코드가 필요하다.
 
 [목소리 목록 마이그레이션](neon/migrations/016-companion-voice-catalog.sql) 이후 [한국어 목소리 등록 마이그레이션](neon/migrations/019-companion-starter-voices.sql)을 적용하면 **설정 → 음성 → 목소리**에 Fish Audio의 하윤·혜진·도현이 표시된다. 기존 `COMPANION_FISH_REFERENCE` 음성은 **루미**로 표시되며, 관리자가 기본 목소리를 지정하기 전까지 사용한다. 이 네 목소리의 미리듣기는 앱에 포함된 샘플을 재생한다. 관리자는 **관리자 → 음성 모델**에서 목소리를 추가하거나 선택 가능 여부를 바꿀 수 있다.
 

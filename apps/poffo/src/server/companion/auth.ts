@@ -9,6 +9,8 @@ const OTP_HOUR_SECONDS = 3600
 const OTP_RECIPIENT_HOURLY_LIMIT = 5
 const OTP_CLIENT_HOURLY_LIMIT = 15
 const OTP_GLOBAL_HOURLY_LIMIT = 150
+const OTP_RESERVED_HOURLY_CAPACITY = 30
+const OTP_GLOBAL_LIMIT_KEY = 'auth:send:global:hour'
 const AUTH_TIMEOUT = 12_000
 const AUTH_INPUT_BYTES = 4096
 const SESSION_BYTES = 16_384
@@ -17,6 +19,8 @@ const SESSION_GLOBAL_RATE_LIMIT = 600
 const SESSION_UNKNOWN_RATE_LIMIT = 120
 const MAXIMUM_EMAIL_LENGTH = 254
 const COOKIE_NAME = '__Secure-neon-auth.session_token'
+const OTP_ADMISSION_COOKIE = '__Host-poffo-code-admission'
+const otpAdmissionToken = /^[A-Za-z0-9_-]{43}$/u
 const emailSchema = z
   .email()
   .max(MAXIMUM_EMAIL_LENGTH)
@@ -42,11 +46,13 @@ interface VerifiedAccount {
   readonly id: string
 }
 
-const findSessionCookie = (value: string): string | undefined =>
+const findCookie = (value: string, name: string): string | undefined =>
   value
     .split(';')
     .map((part) => part.trim())
-    .find((part) => part.startsWith(`${COOKIE_NAME}=`) && part.length > COOKIE_NAME.length + 1)
+    .find((part) => part.startsWith(`${name}=`) && part.length > name.length + 1)
+
+const findSessionCookie = (value: string) => findCookie(value, COOKIE_NAME)
 
 const sessionCookie = (request: Request): string | undefined =>
   findSessionCookie(request.headers.get('Cookie') ?? '')
@@ -233,6 +239,45 @@ const reserveCodeDelivery = async (options: CompanionOptions, mailbox: string, e
       )
 }
 
+const hasOtpAdmission = async (request: Request, email: string, options: CompanionOptions) => {
+  const cookie = findCookie(request.headers.get('Cookie') ?? '', OTP_ADMISSION_COOKIE)
+  const token = cookie?.slice(OTP_ADMISSION_COOKIE.length + 1)
+  return token !== undefined && otpAdmissionToken.test(token)
+    ? options.otpAdmission?.has(token, email).catch(() => false)
+    : false
+}
+
+const reserveGlobalOtp = async (
+  request: Request,
+  email: string,
+  options: CompanionOptions,
+  blocked: ReturnType<typeof codeDeliveryLimit>,
+) => {
+  if (options.otpAdmission !== undefined) {
+    const publicLimit = await blocked(
+      OTP_GLOBAL_LIMIT_KEY,
+      OTP_GLOBAL_HOURLY_LIMIT - OTP_RESERVED_HOURLY_CAPACITY,
+      OTP_HOUR_SECONDS,
+    )
+    if (publicLimit === undefined || !(await hasOtpAdmission(request, email, options))) {
+      return publicLimit
+    }
+  }
+  // Both thresholds use the same atomic counter and expiry.
+  return blocked(OTP_GLOBAL_LIMIT_KEY, OTP_GLOBAL_HOURLY_LIMIT, OTP_HOUR_SECONDS)
+}
+
+const issueOtpAdmission = async (email: string, options: CompanionOptions) => {
+  const admission = await options.otpAdmission?.issue(email).catch(() => {
+    console.warn('companion_otp_admission_issue_failed')
+    return undefined
+  })
+  if (admission !== undefined) {
+    const expires = admission.expires.toUTCString()
+    return `${OTP_ADMISSION_COOKIE}=${admission.token}; Path=/; Expires=${expires}; Secure; HttpOnly; SameSite=Strict`
+  }
+}
+
 const allowCodeVerification = async (
   options: CompanionOptions,
   email: string,
@@ -296,7 +341,7 @@ export const requestCode = async (
   try {
     const limit =
       (await blocked(`auth:send:hour:${mailbox}`, OTP_RECIPIENT_HOURLY_LIMIT, OTP_HOUR_SECONDS)) ??
-      (await blocked('auth:send:global:hour', OTP_GLOBAL_HOURLY_LIMIT, OTP_HOUR_SECONDS))
+      (await reserveGlobalOtp(request, email, options, blocked))
     const response = limit ?? (await deliverCode(request, options, email))
     delivered = response.status === HTTP.NO_CONTENT
     return response
@@ -330,6 +375,10 @@ export const signIn = async (request: Request, options: CompanionOptions): Promi
   await rememberSession(session, options)
   const result = json(null, HTTP.NO_CONTENT)
   result.headers.set('Set-Cookie', `${session}; Path=/api/v1; Secure; HttpOnly; SameSite=Strict`)
+  const admission = await issueOtpAdmission(input.data.email, options)
+  if (admission !== undefined) {
+    result.headers.append('Set-Cookie', admission)
+  }
   return result
 }
 

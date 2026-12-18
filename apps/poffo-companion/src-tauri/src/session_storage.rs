@@ -6,9 +6,12 @@ use tauri::Manager;
 #[derive(Deserialize, Serialize)]
 pub struct StoredSession {
     pub origin: String,
-    pub cookie: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cookie: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub email: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub otp_admission: Option<String>,
 }
 
 #[cfg(target_os = "android")]

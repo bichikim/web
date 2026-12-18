@@ -51,6 +51,11 @@ export type CompanionCodeDelivery = (
     }
 >
 
+export interface CompanionOtpAdmission {
+  readonly has: (token: string, email: string) => Promise<boolean>
+  readonly issue: (email: string) => Promise<{readonly expires: Date; readonly token: string}>
+}
+
 export interface CompanionModelConfiguration {
   readonly compaction: CloudCompactionPolicy | null
   readonly priority: ReadonlyArray<CompanionModel> | null
@@ -208,6 +213,7 @@ export interface CompanionOptions {
   readonly fetch?: typeof fetch | undefined
   readonly memoryStore?: CompanionMemoryStore | undefined
   readonly modelStore?: CompanionModelStore | undefined
+  readonly otpAdmission?: CompanionOtpAdmission | undefined
   readonly quotaStore?: CompanionQuotaStore | undefined
   readonly rateLimit: CompanionRateLimit
   readonly sessionAdmission?: ReturnType<typeof createPostgresSessionAdmission> | undefined
