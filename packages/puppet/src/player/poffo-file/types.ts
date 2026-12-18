@@ -22,6 +22,12 @@ export interface PoffoMaskLimits {
 }
 
 export interface PoffoComplexityLimits {
+  /** Total objects and arrays, nested container depth, and total properties and array slots. */
+  readonly structure?: {
+    readonly containers: number
+    readonly depth: number
+    readonly entries: number
+  }
   readonly parts: number
   /** Aggregate PSD path segments and UTF-16 code units in source paths, IDs and file names. */
   readonly psdSource?: {readonly pathEntries: number; readonly textUnits: number}

@@ -1,5 +1,6 @@
 import {PUPPET_SPATIAL_OBJECT_MAX_DEPTH} from '../document'
 import type {PoffoComplexityLimits} from '../poffo-file/types'
+import {documentStructureFits} from './document-structure-fits'
 import {isParameterVisibility} from './parse-parameter-visibility'
 import {isRecord} from './parse-primitives'
 
@@ -530,7 +531,10 @@ const layerOrderFits = (
 
 /** Checks work budgets before normalizing and validating document contents. */
 export const complexityFits = (value: unknown, limits: PoffoComplexityLimits) => {
-  if (!isRecord(value)) {
+  if (
+    !isRecord(value) ||
+    (limits.structure !== undefined && !documentStructureFits(value, limits.structure))
+  ) {
     return false
   }
   const parts = entries(value.parts)

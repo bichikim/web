@@ -363,6 +363,31 @@ const parseBoundedImport = async (document: PuppetDocument, format: string) => {
     })
 }
 
+test.each(['JSON', 'packed'])(
+  'should bound document structure including optional metadata in %s imports',
+  async (format) => {
+    const empty = createEmptyDocument()
+    const metadata = {labels: ['draft', 'note'], source: {kind: 'editor'}}
+    const viewport = {...empty.viewport, editor: {snap: {grid: true}}}
+    const document = {...empty, metadata, viewport}
+    const parse = await parseBoundedImport(document, format)
+    const structure = {containers: 13, depth: 4, entries: 20}
+
+    await expect(parse({structure})).resolves.toMatchObject({
+      document: {metadata, viewport},
+      ok: true,
+    })
+    await Promise.all(
+      [{containers: 12}, {depth: 3}, {entries: 19}].map((exceeded) =>
+        expect(parse({structure: {...structure, ...exceeded}})).resolves.toEqual({
+          error: {code: 'invalid-document'},
+          ok: false,
+        }),
+      ),
+    )
+  },
+)
+
 const invalidDocument = {error: {code: 'invalid-document'}, ok: false}
 
 test.each(['JSON', 'packed'])(
