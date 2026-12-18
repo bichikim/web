@@ -20,7 +20,7 @@
     "solid-js": "catalog:",
     "unocss": "catalog:",
     "vinxi": "catalog:",
-    "vite": "^7.3.7"
+    "vite": "^7.3.8"
   },
   "devDependencies": {
     "@types/node": "catalog:",
