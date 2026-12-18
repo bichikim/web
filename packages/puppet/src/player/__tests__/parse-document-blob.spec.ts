@@ -363,6 +363,95 @@ const parseBoundedImport = async (document: PuppetDocument, format: string) => {
 
 const invalidDocument = {error: {code: 'invalid-document'}, ok: false}
 
+test.each(['JSON', 'packed'])('should bound spatial mesh data in %s imports', async (format) => {
+  const geometry = {indices: [0, 1, 2], vertices: [0, 0, 0, 1, 0, 0, 0, 1, 0]}
+  const shape = {
+    bounds: {height: 1, width: 1, x: 0, y: 0},
+    columns: 1,
+    controlPoints: [0, 0, 1, 0, 0, 1, 1, 1],
+    deformerType: 'spatial',
+    rows: 1,
+    spatialOrigin: [0, 0, 0],
+  } as const
+  const primitive = {
+    center: [0, 0, 0],
+    id: 'box',
+    mode: 'add',
+    shape: 'box',
+    size: [1, 1, 1],
+  } as const
+  const meshObject = {
+    ...geometry,
+    center: primitive.center,
+    id: 'mesh',
+    kind: 'mesh',
+    mode: 'add',
+    name: '메시',
+    rotation: primitive.center,
+    size: primitive.size,
+    visible: true,
+  } as const
+  const group = {
+    children: [
+      meshObject,
+      {...primitive, kind: 'primitive', name: '상자', rotation: primitive.center, visible: true},
+    ],
+    id: 'root',
+    kind: 'group',
+    mode: 'add',
+    name: '그룹',
+    visible: true,
+  } as const
+  const authored = {
+    ...shape,
+    spatialMesh: {...geometry, source: {kind: 'authored', objects: [group], resolution: 4}},
+  } as const
+  const imported = {
+    ...shape,
+    spatialMesh: {...geometry, source: {kind: 'imported', name: 'scene.glb'}},
+  } as const
+  const document: PuppetDocument = {
+    ...createEmptyDocument(),
+    scene: {
+      roots: [
+        {
+          ...shape,
+          binding: {rest: authored, steps: [{shape: imported}]},
+          children: [],
+          id: 'spatial',
+          kind: 'deformer',
+          locked: false,
+          name: 'Spatial',
+          spatialMesh: {
+            ...geometry,
+            source: {
+              kind: 'generated',
+              operations: [primitive, {...primitive, id: 'next'}],
+              resolution: 4,
+            },
+          },
+          visible: true,
+        },
+      ],
+    },
+  }
+  const spatialMesh = {
+    indices: 12,
+    sourceNodes: 5,
+    textUnits: 'boxnextroot그룹mesh메시box상자scene.glb'.length,
+    vertices: 12,
+  }
+  const parse = await parseBoundedImport(document, format)
+  await expect(parse({spatialMesh})).resolves.toMatchObject({ok: true})
+  await Promise.all(
+    (Object.keys(spatialMesh) as Array<keyof typeof spatialMesh>).map((field) =>
+      expect(
+        parse({spatialMesh: {...spatialMesh, [field]: spatialMesh[field] - 1}}),
+      ).resolves.toEqual(invalidDocument),
+    ),
+  )
+})
+
 test.each(['JSON', 'packed'])('should bound visibility ranges in %s imports', async (format) => {
   const demo = createDemoDocument()
   const range = {maximum: 1, minimum: -1, parameterId: 'angle-x'}

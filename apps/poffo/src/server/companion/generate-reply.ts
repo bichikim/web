@@ -217,6 +217,7 @@ interface GenerateReplyOptions {
   readonly emotions: readonly EmotionOption[]
   readonly fetch: typeof fetch
   readonly onCost?: ((spent: number) => void) | undefined
+  readonly onDispatch?: (() => void) | undefined
   readonly onUpdate?: ((update: ReplyUpdate) => void) | undefined
   readonly remember?: true | undefined
   readonly summarize?: true | undefined
@@ -306,31 +307,22 @@ const recordReplyCost = (
   }
 }
 
-export const generateReply = async (
-  env: CompanionEnvironment,
-  selection: CompanionModel,
-  messages: ReadonlyArray<Message>,
+const dispatchReply = (
+  provider: ReturnType<typeof selectProvider>,
+  key: string,
   {
-    emotions: requestedEmotions,
     fetch: requestFetch,
-    onCost,
+    onDispatch,
     onUpdate,
-    remember,
     signal,
-    summarize,
-  }: GenerateReplyOptions,
-): Promise<ReplyResult> => {
-  const key = readProviderKey(env, selection.provider)
-  if (signal.aborted) {
-    return interruption(signal.reason)
-  }
-  if (!key) {
-    return {ok: false, reason: 'missing-provider-key'}
-  }
-  const emotions = summarize ? [] : requestedEmotions
-  const provider = selectProvider(selection, messages, {emotions, onCost, remember, summarize})
-  const response = await requestFetch(provider.url, {
-    body: JSON.stringify(onUpdate === undefined ? provider.body : {...provider.body, stream: true}),
+  }: Pick<GenerateReplyOptions, 'fetch' | 'onDispatch' | 'onUpdate' | 'signal'>,
+) => {
+  const body = JSON.stringify(
+    onUpdate === undefined ? provider.body : {...provider.body, stream: true},
+  )
+  onDispatch?.()
+  return requestFetch(provider.url, {
+    body,
     headers: {Authorization: `Bearer ${key}`, 'Content-Type': 'application/json'},
     method: 'POST',
     redirect: 'manual',
@@ -341,6 +333,33 @@ export const generateReply = async (
         ? interruption(signal.aborted ? signal.reason : cause)
         : {ok: false, reason: 'transport-error'},
   )
+}
+
+export const generateReply = async (
+  env: CompanionEnvironment,
+  selection: CompanionModel,
+  messages: ReadonlyArray<Message>,
+  options: GenerateReplyOptions,
+): Promise<ReplyResult> => {
+  const {
+    emotions: requestedEmotions,
+    fetch: requestFetch,
+    onCost,
+    onUpdate,
+    remember,
+    signal,
+    summarize,
+  } = options
+  const key = readProviderKey(env, selection.provider)
+  if (signal.aborted) {
+    return interruption(signal.reason)
+  }
+  if (!key) {
+    return {ok: false, reason: 'missing-provider-key'}
+  }
+  const emotions = summarize ? [] : requestedEmotions
+  const provider = selectProvider(selection, messages, {emotions, onCost, remember, summarize})
+  const response = await dispatchReply(provider, key, options)
   if (signal.aborted) {
     return interruption(signal.reason)
   }

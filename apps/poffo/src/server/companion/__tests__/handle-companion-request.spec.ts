@@ -1166,44 +1166,46 @@ test('should forward longer cloud history and report the actual OpenAI prompt us
   ])
 })
 
-test('should use the OpenRouter context window of the model that actually answered', async () => {
+test('should reuse the OpenRouter catalog and report the context window of the responding model', async () => {
   const {env, send, upstream} = setup()
   env.COMPANION_MODEL_PROVIDER = 'openrouter'
   env.COMPANION_OPENROUTER_MODEL = 'openrouter/auto'
-  upstream.mockResolvedValueOnce(
-    Response.json({
-      session: {userId: 'companion-user'},
-      user: {emailVerified: true, id: 'companion-user'},
-    }),
-  )
-  upstream.mockResolvedValueOnce(
-    Response.json({
-      choices: [{message: {content: '안녕하세요!'}}],
-      model: 'test/selected-model',
-      usage: {completion_tokens: 36, prompt_tokens: 230},
-    }),
-  )
-  upstream.mockResolvedValueOnce(
-    Response.json({
+  const catalogUrl = 'https://openrouter.ai/api/v1/models'
+  const completionUrl = 'https://openrouter.ai/api/v1/chat/completions'
+  upstream.mockImplementation(async (input) => {
+    if (new URL(String(input)).pathname.endsWith('/get-session')) {
+      return Response.json({
+        session: {userId: 'companion-user'},
+        user: {emailVerified: true, id: 'companion-user'},
+      })
+    }
+    if (input === completionUrl) {
+      return Response.json({
+        choices: [{message: {content: '안녕하세요!'}}],
+        model: 'test/selected-model',
+        usage: {completion_tokens: 36, prompt_tokens: 230},
+      })
+    }
+    expect(input).toBe(catalogUrl)
+    return Response.json({
       data: [
         {context_length: 100_000, id: 'openrouter/auto'},
         {context_length: 32_000, id: 'test/selected-model'},
       ],
-    }),
-  )
-
-  const response = await send('/api/v1/chat', {messages}, true)
-
-  expect(response.status).toBe(200)
-  expect(await response.json()).toEqual({
-    contextUsage: {contextWindow: 32_000, inputTokens: 230},
-    text: '안녕하세요!',
+    })
   })
-  expect(upstream).toHaveBeenNthCalledWith(
-    3,
-    'https://openrouter.ai/api/v1/models',
-    expect.anything(),
-  )
+
+  const first = await send('/api/v1/chat', {messages}, true)
+  const second = await send('/api/v1/chat', {messages}, true)
+  expect(first.status).toBe(200)
+  expect(second.status).toBe(200)
+  const reply = {contextUsage: {contextWindow: 32_000, inputTokens: 230}, text: '안녕하세요!'}
+  expect(await Promise.all([first.json(), second.json()])).toEqual([reply, reply])
+  expect(
+    upstream.mock.calls
+      .map(([url]) => url)
+      .filter((url) => url === completionUrl || url === catalogUrl),
+  ).toEqual([completionUrl, catalogUrl, completionUrl])
 })
 
 test('should enforce an account rate limit before invoking the model', async () => {

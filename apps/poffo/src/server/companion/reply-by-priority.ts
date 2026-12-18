@@ -152,16 +152,14 @@ const canAttemptProvider = (
 
 const trackModelAttempt = (
   {onCost, onUnmeteredCancellation}: ReplyInput,
-  requestFetch: typeof fetch,
   clientSignal: AbortSignal,
 ) => {
   let dispatched = false
   let metered = false
   return {
-    fetch: ((input, init) => {
+    dispatch() {
       dispatched = true
-      return requestFetch(input, init)
-    }) satisfies typeof fetch,
+    },
     finish() {
       if (clientSignal.aborted && dispatched && !metered) {
         onUnmeteredCancellation?.()
@@ -218,11 +216,12 @@ export const replyByPriority = async (
         }
         const attempt = AbortSignal.any([signal, AbortSignal.timeout(attemptBudget)])
         const started = Date.now()
-        const usage = trackModelAttempt(request, options.fetch ?? fetch, requestSignal)
+        const usage = trackModelAttempt(request, requestSignal)
         const result = await generateReply(env, model, input, {
           emotions,
-          fetch: usage.fetch,
+          fetch: options.fetch ?? fetch,
           onCost: usage.onCost,
+          onDispatch: usage.dispatch,
           onUpdate: progress.update,
           remember,
           signal: attempt,

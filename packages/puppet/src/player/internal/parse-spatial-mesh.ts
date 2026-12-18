@@ -9,7 +9,7 @@ const isFiniteNumbers = (value: unknown): value is number[] =>
   Array.isArray(value) && value.every((item) => typeof item === 'number' && Number.isFinite(item))
 
 const isTriple = (value: unknown): value is [number, number, number] =>
-  isFiniteNumbers(value) && value.length === COORDINATES
+  Array.isArray(value) && value.length === COORDINATES && isFiniteNumbers(value)
 
 const isPrimitive = (value: unknown) =>
   isRecord(value) &&

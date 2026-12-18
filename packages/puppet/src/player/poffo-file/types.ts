@@ -73,6 +73,15 @@ export interface PoffoComplexityLimits {
     readonly perShape: number
     readonly total: number
   }
+  readonly spatialMesh?: {
+    /** Aggregate geometry in the rendered mesh and authored mesh objects. */
+    readonly vertices: number
+    readonly indices: number
+    /** Total generated operations and authored objects, including group descendants. */
+    readonly sourceNodes: number
+    /** Total UTF-16 code units in source names and identifiers. */
+    readonly textUnits: number
+  }
   readonly physics?: {
     readonly chains: number
     readonly inputs: number

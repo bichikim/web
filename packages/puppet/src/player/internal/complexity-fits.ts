@@ -1,3 +1,4 @@
+import {PUPPET_SPATIAL_OBJECT_MAX_DEPTH} from '../document'
 import type {PoffoComplexityLimits} from '../poffo-file/types'
 import {isParameterVisibility} from './parse-parameter-visibility'
 import {isRecord} from './parse-primitives'
@@ -5,6 +6,7 @@ import {isRecord} from './parse-primitives'
 const COORDINATES_PER_POINT = 2
 const INDICES_PER_TRIANGLE = 3
 const LAYER_RULE_PART_PASSES = 3
+const COORDINATES_PER_SPATIAL_VERTEX = 3
 
 const entries = (value: unknown): readonly unknown[] => (Array.isArray(value) ? value : [])
 const textLength = (value: unknown) => (typeof value === 'string' ? value.length : 0)
@@ -234,12 +236,71 @@ const deformerPointBudget = ({
   total,
 }: NonNullable<PoffoComplexityLimits['deformerPoints']>) => {
   let remaining = total
-  return (shape: unknown) => {
+  return (shape: Record<string, unknown>) => {
     // This array supplies the runtime coordinates. The shape validator checks its dimensions.
-    const points = isRecord(shape) ? entries(shape.controlPoints).length / COORDINATES_PER_POINT : 0
+    const points = entries(shape.controlPoints).length / COORDINATES_PER_POINT
     remaining -= points
     return points > 0 && points <= perShape && remaining >= 0
   }
+}
+
+const spatialMeshBudget = ({
+  indices,
+  sourceNodes,
+  textUnits,
+  vertices,
+}: NonNullable<PoffoComplexityLimits['spatialMesh']>) => {
+  let coordinatesRemaining = vertices * COORDINATES_PER_SPATIAL_VERTEX
+  let indicesRemaining = indices
+  let nodesRemaining = sourceNodes
+  let textRemaining = textUnits
+  const fitsGeometry = (value: Record<string, unknown>) => {
+    coordinatesRemaining -= entries(value.vertices).length
+    indicesRemaining -= entries(value.indices).length
+    return coordinatesRemaining >= 0 && indicesRemaining >= 0
+  }
+  const fitsText = (units: number) => {
+    textRemaining -= units
+    return textRemaining >= 0
+  }
+  const fitsSourceNodes = (nodes: readonly unknown[], depth = 0): boolean => {
+    nodesRemaining -= nodes.length
+    return (
+      nodesRemaining >= 0 &&
+      depth <= PUPPET_SPATIAL_OBJECT_MAX_DEPTH &&
+      nodes.every(
+        (node) =>
+          isRecord(node) &&
+          fitsText(textLength(node.id) + textLength(node.name)) &&
+          (node.kind !== 'mesh' || fitsGeometry(node)) &&
+          (node.kind !== 'group' || fitsSourceNodes(entries(node.children), depth + 1)),
+      )
+    )
+  }
+  return (value: unknown) => {
+    if (!isRecord(value) || !fitsGeometry(value) || !isRecord(value.source)) {
+      return false
+    }
+    const {source} = value
+    if (source.kind === 'imported') {
+      return fitsText(textLength(source.name))
+    }
+    return fitsSourceNodes(
+      entries(source.kind === 'generated' ? source.operations : source.objects),
+    )
+  }
+}
+
+const deformerShapeBudget = ({deformerPoints, spatialMesh}: PoffoComplexityLimits) => {
+  const fitsPoints = deformerPoints && deformerPointBudget(deformerPoints)
+  const fitsSpatialMesh = spatialMesh && spatialMeshBudget(spatialMesh)
+  if (!fitsPoints && !fitsSpatialMesh) {
+    return undefined
+  }
+  return (shape: unknown) =>
+    isRecord(shape) &&
+    (!fitsPoints || fitsPoints(shape)) &&
+    (!fitsSpatialMesh || shape.spatialMesh === undefined || fitsSpatialMesh(shape.spatialMesh))
 }
 
 const visibilityBudget = ({
@@ -275,7 +336,7 @@ const sceneFits = (scene: unknown, limits: PoffoComplexityLimits) => {
     return false
   }
   const nodes = roots.map((node) => ({depth: 1, node}))
-  const fitsDeformerShape = limits.deformerPoints && deformerPointBudget(limits.deformerPoints)
+  const fitsDeformerShape = deformerShapeBudget(limits)
   const fitsVisibility = limits.visibility && visibilityBudget(limits.visibility)
   let offscreenLayers = 0
   for (const {node, depth} of nodes) {
