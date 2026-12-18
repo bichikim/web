@@ -2,8 +2,10 @@
 import {createRequire} from 'node:module'
 import {afterEach, expect, test, vi} from 'vitest'
 import {createDemoDocument, createEmptyDocument, parseDocumentBlob, serializeDocument} from '..'
-import type {PuppetDocument} from '../document'
+import type {PuppetDocument, PuppetSceneNode} from '../document'
 import type {PoffoComplexityLimits} from '../poffo-file/types'
+import {createSkinDocument} from '../../deformation/__tests__/fixtures/skin'
+import {createSkinBinding} from '../../deformation/skinning'
 import {encodeWav} from '../audio/__tests__/support/encode-wav'
 
 const png =
@@ -362,6 +364,40 @@ const parseBoundedImport = async (document: PuppetDocument, format: string) => {
 }
 
 const invalidDocument = {error: {code: 'invalid-document'}, ok: false}
+
+test.each(['JSON', 'packed'])(
+  'should bound skinning across parts in %s imports',
+  async (format) => {
+    const document = createSkinDocument()
+    const bind = (node: PuppetSceneNode): PuppetSceneNode => {
+      if (node.kind !== 'part') {
+        return {...node, children: node.children.map(bind)}
+      }
+      const part = document.parts.find(({id}) => id === node.id)!
+      const skinning = createSkinBinding(
+        document.scene.roots,
+        part.id,
+        ['Shoulder', 'Elbow'],
+        part.mesh.vertices,
+      )!
+      return {...node, skinning}
+    }
+    const roots = document.scene.roots.map(bind)
+    const skinning = {
+      influences: 2 * document.parts.length,
+      weights: document.parts.reduce((sum, part) => sum + part.mesh.vertices.length, 0),
+    }
+    const parse = await parseBoundedImport({...document, scene: {roots}}, format)
+
+    await expect(parse({skinning})).resolves.toMatchObject({ok: true})
+    await expect(
+      parse({skinning: {...skinning, influences: skinning.influences - 1}}),
+    ).resolves.toEqual(invalidDocument)
+    await expect(parse({skinning: {...skinning, weights: skinning.weights - 1}})).resolves.toEqual(
+      invalidDocument,
+    )
+  },
+)
 
 test.each(['JSON', 'packed'])('should bound spatial mesh data in %s imports', async (format) => {
   const geometry = {indices: [0, 1, 2], vertices: [0, 0, 0, 1, 0, 0, 0, 1, 0]}

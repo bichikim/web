@@ -330,31 +330,52 @@ const visibilityBudget = ({
   }
 }
 
+const skinningBudget = ({influences, weights}: NonNullable<PoffoComplexityLimits['skinning']>) => {
+  let influencesRemaining = influences
+  let weightsRemaining = weights
+  return (value: unknown) => {
+    if (!isRecord(value) || !Array.isArray(value.influences)) {
+      return false
+    }
+    influencesRemaining -= value.influences.length
+    return (
+      influencesRemaining >= 0 &&
+      value.influences.every((influence: unknown) => {
+        if (!isRecord(influence) || !Array.isArray(influence.weights)) {
+          return false
+        }
+        weightsRemaining -= influence.weights.length
+        return weightsRemaining >= 0
+      })
+    )
+  }
+}
+
+const sceneNodeBudget = (limits: PoffoComplexityLimits) => {
+  const fitsDeformerShape = deformerShapeBudget(limits)
+  const fitsSkinning = limits.skinning && skinningBudget(limits.skinning)
+  const fitsVisibility = limits.visibility && visibilityBudget(limits.visibility)
+  return (node: Record<string, unknown>) =>
+    (!fitsVisibility ||
+      node.parameterVisibility === undefined ||
+      fitsVisibility(node.parameterVisibility)) &&
+    (node.kind !== 'part' ||
+      !fitsSkinning ||
+      node.skinning === undefined ||
+      fitsSkinning(node.skinning)) &&
+    (node.kind !== 'deformer' || !fitsDeformerShape || deformerShapesFit(node, fitsDeformerShape))
+}
+
 const sceneFits = (scene: unknown, limits: PoffoComplexityLimits) => {
   const roots = isRecord(scene) ? entries(scene.roots) : []
   if (roots.length > limits.sceneNodes) {
     return false
   }
   const nodes = roots.map((node) => ({depth: 1, node}))
-  const fitsDeformerShape = deformerShapeBudget(limits)
-  const fitsVisibility = limits.visibility && visibilityBudget(limits.visibility)
+  const fitsNode = sceneNodeBudget(limits)
   let offscreenLayers = 0
   for (const {node, depth} of nodes) {
-    if (!isRecord(node) || depth > limits.sceneDepth) {
-      return false
-    }
-    if (
-      fitsVisibility &&
-      node.parameterVisibility !== undefined &&
-      !fitsVisibility(node.parameterVisibility)
-    ) {
-      return false
-    }
-    if (
-      node.kind === 'deformer' &&
-      fitsDeformerShape &&
-      !deformerShapesFit(node, fitsDeformerShape)
-    ) {
+    if (!isRecord(node) || depth > limits.sceneDepth || !fitsNode(node)) {
       return false
     }
     if (node.kind === 'group' && isRecord(node.properties) && node.properties.offscreen === true) {

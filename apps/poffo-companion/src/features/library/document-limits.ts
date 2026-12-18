@@ -28,6 +28,7 @@ export const COMPANION_DOCUMENT_LIMITS = {
     physics: {chains: 256, inputs: 4096, outputs: 4096, pendulums: 4096},
     sceneDepth: 48,
     sceneNodes: 6144,
+    skinning: {influences: 1024, weights: 65_536},
     spatialMesh: {indices: 360_000, sourceNodes: 1024, textUnits: 262_144, vertices: 120_000},
     tracks: 4096,
     trianglesPerPart: 4096,

@@ -73,6 +73,8 @@ export interface PoffoComplexityLimits {
     readonly perShape: number
     readonly total: number
   }
+  /** Total influence records and per-vertex weight entries across skinned scene parts. */
+  readonly skinning?: {readonly influences: number; readonly weights: number}
   readonly spatialMesh?: {
     /** Aggregate geometry in the rendered mesh and authored mesh objects. */
     readonly vertices: number
