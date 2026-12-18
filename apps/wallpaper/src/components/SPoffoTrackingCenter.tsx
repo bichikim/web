@@ -1,7 +1,7 @@
 import {localizeMessage, text as uiText} from '../features/localization'
 
 import {Show} from 'solid-js'
-import type {PoffoTrackingOptions} from '@winter-love/wallpaper/settings/tracking'
+import type {PoffoTrackingOptions} from '@winter-love/poffo-player/tracking/settings'
 import {useFacePosition} from '../features/tracking/use-face-position'
 
 interface SPoffoTrackingCenterProps {

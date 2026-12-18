@@ -4,7 +4,7 @@ import {afterEach, expect, it, vi} from 'vitest'
 import * as playerModule from '@winter-love/puppet/player'
 import {SPoffoMotionSettings} from '../../src/components/SPoffoMotionSettings'
 import {SPuppetBackground} from '../../src/components/SPuppetBackground'
-import {SAMPLE_PUPPET_ID} from '../../src/features/background/constants'
+import {SAMPLE_PUPPET_ID} from '@winter-love/poffo-player/constants'
 import 'virtual:uno.css'
 
 vi.mock('@winter-love/puppet/player', async (original) => {

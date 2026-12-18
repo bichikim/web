@@ -4,7 +4,7 @@ import {
   DEFAULT_TRACKING_OPTIONS,
   type PoffoTrackingOptions,
   TRACKING_LIMITS,
-} from '@winter-love/wallpaper/settings/tracking'
+} from '@winter-love/poffo-player/tracking/settings'
 import {usePointDrag} from '../features/tracking/use-point-drag'
 interface SPoffoCameraPositionProps {
   readonly enabled?: boolean

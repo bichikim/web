@@ -1,9 +1,9 @@
-import {builtinConnectionProfile} from '../../src/features/connection-profiles/builtin-profile'
+import {builtinConnectionProfile} from '@winter-love/wallpaper/settings/builtin/profile'
 import {cleanup, fireEvent, render, screen} from '@solidjs/testing-library'
 import {createSignal} from 'solid-js'
 import {afterEach, expect, test, vi} from 'vitest'
 import * as playerModule from '@winter-love/puppet/player'
-import {createLibraryRepository} from '@winter-love/wallpaper/settings/library-repository'
+import {createLibraryRepository} from '../../src/features/library/repository'
 import {useWidget} from '../../src/features/poffo/use-widget'
 import {usePuppet} from '../../src/features/background/use-puppet'
 import {SPoffoMotionAdjustment} from '../../src/components/SPoffoMotionAdjustment'
@@ -69,6 +69,7 @@ test('should follow cursor distance and retain gaze across speech saves and idle
     const [canvas, setCanvas] = createSignal<HTMLCanvasElement | null>(null)
     usePuppet({
       assetId: selected.assetId,
+      browserRenderer: 'pixi-webgl',
       canvas,
       load: async () => blob,
       onAfterRender: () => ready.resolve(),
@@ -207,9 +208,10 @@ test('should follow cursor distance and retain gaze across speech saves and idle
     collecting = true
     await repository.configureSpeech(widget.id, {
       enabled: true,
-      lipsync: {source: 'off'},
       x: 0.9,
       y: 0.05,
+      ...stored?.speech,
+      lipsync: {source: 'off'},
     })
     await expect.poll(() => screen.getByRole('status', {name: '음성 입력'}).textContent).toBe('off')
     await completed.promise

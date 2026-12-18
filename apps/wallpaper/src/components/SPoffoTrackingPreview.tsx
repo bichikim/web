@@ -1,11 +1,11 @@
-import type {CameraSurface} from '../features/tracking/types'
+import type {CameraSurface} from '@winter-love/poffo-player/tracking/types'
 import {type Accessor, createEffect, createMemo, createSignal, type JSX, on} from 'solid-js'
 import {DEFAULT_POFFO_PLACEMENT, type PoffoPlacement} from '@winter-love/wallpaper/settings/model'
 import type {
   PoffoTracking,
   PoffoTrackingBindings,
   PoffoTrackingOptions,
-} from '@winter-love/wallpaper/settings/tracking'
+} from '@winter-love/poffo-player/tracking/settings'
 import {SPoffoCameraPosition} from './SPoffoCameraPosition'
 import {SPuppetPreview} from './SPuppetPreview'
 import type {

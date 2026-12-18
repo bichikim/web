@@ -4,11 +4,11 @@ import {afterEach, beforeEach, expect, it, vi} from 'vitest'
 import {createSignal} from 'solid-js'
 import flushPromises from 'flush-promises'
 import {SCodexPrompt} from '../SCodexPrompt'
-import {startSpeechTurn} from '../../features/dictation/start-speech-turn'
+import {startSpeechTurn} from '@winter-love/speech-input/start-speech-turn'
 import {transcribeAudio} from '../../features/dictation/transcribe-audio'
 import {createDictationPreferences} from '../../features/dictation/preferences'
 
-vi.mock('../../features/dictation/start-speech-turn', () => ({startSpeechTurn: vi.fn()}))
+vi.mock('@winter-love/speech-input/start-speech-turn', () => ({startSpeechTurn: vi.fn()}))
 vi.mock('../../features/dictation/transcribe-audio', () => ({transcribeAudio: vi.fn()}))
 vi.mock('../../features/dictation/preferences', () => ({createDictationPreferences: vi.fn()}))
 beforeEach(() => {

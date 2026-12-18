@@ -17,6 +17,7 @@ import {
   type PlayerBufferingConfiguration,
   type PlayerBufferingInfo,
   type PlayerBufferingStatus,
+  type PlayerFrameRateLimit,
   type PlayerInputChange,
   type PlayerWorkerRuntime,
   type RuntimeInputs,
@@ -28,6 +29,8 @@ interface CreateBufferingControllerOptions {
   /** Owns validated controls and the most recently presented checkpoint. */
   readonly runtime: PlayerRuntime
   readonly workerRuntime?: PlayerWorkerRuntime
+  /** Upper rate for predicted playback, in frames per second. Omitted, follows the display. */
+  readonly frameRateLimit?: PlayerFrameRateLimit | undefined
   /** Limits Rust geometry to rendered parts and dependencies. Omitted, evaluates all parts. */
   readonly renderGeometryOnly?: boolean
   /** GPU resources retained exclusively by the host. */
@@ -296,6 +299,7 @@ export const createBufferingController = (options: CreateBufferingControllerOpti
                 presentDuringPlayback: true,
               }),
           document: source,
+          ...(options.frameRateLimit === undefined ? {} : {frameRateLimit: options.frameRateLimit}),
           input: (base) => {
             const revision = base?.revision ?? appliedRevision
             if (!mailbox.pending(revision)) {
@@ -303,12 +307,23 @@ export const createBufferingController = (options: CreateBufferingControllerOpti
             }
             const input = mailbox.snapshot(revision)
             const checkpoint = base?.state ?? presentedState
+            const {adjustments, parameterValues} = input.patch
+            const nativeControls =
+              options.renderer.getRenderingInfo().nativeSurface === 'android' &&
+              (adjustments !== undefined || parameterValues !== undefined) &&
+              Object.keys(input.patch).every(
+                (field) => field === 'adjustments' || field === 'parameterValues',
+              ) &&
+              !input.settle
+                ? {adjustments, parameterValues}
+                : undefined
             const adjustmentBase =
               input.patch.adjustments !== undefined && Object.keys(input.patch).length === 1
                 ? checkpoint
                 : undefined
             return {
               adjustmentBase,
+              ...(nativeControls === undefined ? {} : {nativeControls}),
               revision: input.revision,
               settle: input.settle,
               state: applyRuntimeInputs(checkpoint, input.patch),

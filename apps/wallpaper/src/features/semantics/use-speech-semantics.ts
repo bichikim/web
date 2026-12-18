@@ -1,9 +1,9 @@
 import {type Accessor, createMemo} from 'solid-js'
 import type {SemanticNarration} from '@winter-love/wallpaper/settings/semantics'
 import type {VoiceMessage} from '../voice/text'
-import type {VoicePlayback} from '../voice/types'
-import type {VoiceStatus} from '../voice/readout'
-import {segmentText} from './segment-text'
+import type {VoicePlayback} from '@winter-love/voice-readout/types'
+import type {VoiceStatus} from '@winter-love/voice-readout/readout'
+import {segmentText} from '@winter-love/character-conversation'
 import {useSemanticInput} from './use-semantic-input'
 
 interface UseSpeechSemanticsProps {

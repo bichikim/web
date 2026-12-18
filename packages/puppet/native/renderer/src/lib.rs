@@ -1,4 +1,6 @@
-#[cfg(any(test, target_arch = "wasm32", target_os = "macos", windows))]
+#[cfg(target_os = "android")]
+pub mod android;
+#[cfg(any(test, target_arch = "wasm32", target_os = "macos", target_os = "android", windows))]
 mod bounds;
 #[cfg(any(target_arch = "wasm32", target_os = "macos", windows))]
 mod computation;
@@ -6,16 +8,18 @@ mod computation;
 mod geometry;
 #[cfg(target_arch = "wasm32")]
 pub use computation::GeometryFinisher;
-#[cfg(any(target_arch = "wasm32", target_os = "macos", windows))]
+#[cfg(any(target_arch = "wasm32", target_os = "macos", target_os = "android", windows))]
 mod renderer;
 #[cfg(target_arch = "wasm32")]
 pub use geometry::GeometryKernel;
 #[cfg(any(target_os = "macos", windows))]
 pub mod native;
-#[cfg(any(target_arch = "wasm32", target_os = "macos", windows))]
+#[cfg(any(target_arch = "wasm32", target_os = "macos", target_os = "android", windows))]
 mod readback;
-#[cfg(any(test, target_arch = "wasm32", target_os = "macos", windows))]
+#[cfg(any(test, target_arch = "wasm32", target_os = "macos", target_os = "android", windows))]
 mod upload;
+#[cfg(any(target_os = "macos", target_os = "android", windows))]
+mod native_display;
 #[cfg(target_arch = "wasm32")]
 use renderer::Renderer;
 #[cfg(target_arch = "wasm32")]

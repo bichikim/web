@@ -1,17 +1,13 @@
-import {modelTouchParameters, type TouchParameter} from '../touch'
+import {modelTouchParameters} from '../touch'
 import {type Accessor, createResource, createSignal} from 'solid-js'
-import {modelParameters} from './model-parameters'
-import {SAMPLE_PUPPET_ID} from '../background/constants'
-import type {TrackingParameter} from './types'
+import {modelParameters} from '@winter-love/poffo-player/tracking/model-parameters'
+import {SAMPLE_PUPPET_ID} from '@winter-love/poffo-player/constants'
+import type {ParameterSource as PlayerParameterSource} from '@winter-love/poffo-player'
 import {modelActions} from '../semantics/model-actions'
 import type {CharacterAction} from '../semantics/types'
 
-export interface ParameterSource {
-  readonly touchParameters?: Accessor<readonly TouchParameter[]>
+export interface ParameterSource extends PlayerParameterSource {
   readonly actions?: Accessor<readonly CharacterAction[]>
-  readonly error: Accessor<string | null>
-  readonly loading: Accessor<boolean>
-  readonly parameters: Accessor<readonly TrackingParameter[]>
 }
 
 interface UseParametersProps {

@@ -12,6 +12,7 @@ export * from './parameter-drag'
 export * from './parameter-value'
 export * from './parse-document'
 export * from './parse-document-blob'
+export type {PoffoDecodeLimits} from './poffo-file/types'
 export * from './parse-document-stream'
 export {
   configurePlayerBuffering,

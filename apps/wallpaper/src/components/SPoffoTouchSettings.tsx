@@ -1,6 +1,6 @@
 import {localizeMessage, text as uiText} from '../features/localization'
 import {createMemo, createSignal, Show} from 'solid-js'
-import {DEFAULT_POFFO_TOUCH, type PoffoTouch} from '@winter-love/wallpaper/settings/touch'
+import {DEFAULT_POFFO_TOUCH, type PoffoTouch} from '@winter-love/poffo-player/touch/settings'
 import type {ParameterSource} from '../features/tracking/use-parameters'
 import {useTouchEditor} from '../features/touch'
 import {SPoffoTouchOptions} from './SPoffoTouchOptions'

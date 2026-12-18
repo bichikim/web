@@ -10,6 +10,7 @@ import {SNumberInput} from './SNumberInput'
 import {SSwitch} from './SSwitch'
 
 interface SPoffoVoiceSettingsProps {
+  readonly localOnly?: boolean
   readonly value?: PoffoVoice
   readonly disabled?: boolean
   readonly onChange?: (voice: PoffoVoice) => void | Promise<void>
@@ -56,23 +57,25 @@ export const SPoffoVoiceSettings = (props: SPoffoVoiceSettingsProps) => {
         />
       </div>
       <div class="grid grid-cols-[4rem_minmax(0,1fr)] items-center gap-x-3 gap-y-3">
-        <span class="text-stone-600">{uiText('음성')}</span>
-        <SSelect
-          label={uiText('음성 서비스')}
-          value={value().provider}
-          disabled={disabled()}
-          options={[
-            {
-              label: uiText('로컬 음성'),
-              value: 'local',
-            },
-            {
-              label: uiText('ChatGPT 설정 음성'),
-              value: 'chatgpt',
-            },
-          ]}
-          onChange={(provider) => change({provider})}
-        />
+        <Show when={!props.localOnly}>
+          <span class="text-stone-600">{uiText('음성')}</span>
+          <SSelect
+            label={uiText('음성 서비스')}
+            value={value().provider}
+            disabled={disabled()}
+            options={[
+              {
+                label: uiText('로컬 음성'),
+                value: 'local',
+              },
+              {
+                label: uiText('ChatGPT 설정 음성'),
+                value: 'chatgpt',
+              },
+            ]}
+            onChange={(provider) => change({provider})}
+          />
+        </Show>
         <span class="text-stone-600">{uiText('언어')}</span>
         <SSelect
           label={uiText('읽어주기 언어')}

@@ -1,7 +1,7 @@
 import {type Accessor, createEffect, createSignal, onCleanup} from 'solid-js'
 import {isTauri} from '@tauri-apps/api/core'
 import {listen} from '@tauri-apps/api/event'
-import type {FacePosition} from './types'
+import type {FacePosition} from '@winter-love/vision-tracking'
 
 export const useFacePosition = (enabled: Accessor<boolean>) => {
   const [point, setPoint] = createSignal<FacePosition | null>(null)

@@ -1,9 +1,9 @@
-import {type PoffoTouch, poffoTouchSchema} from './touch'
-import {touchJointChains} from './touch-joint-chains'
+import {type PoffoTouch, poffoTouchSchema} from '@winter-love/poffo-player/touch/settings'
+import {touchJointChains} from '@winter-love/poffo-player/touch/joint-chains'
 import {type RandomActionSettings, randomActionSettingsSchema} from './random-actions'
 import {z} from 'zod'
 import {type AgentStateBindings, agentStateBindingsSchema} from './agent-state'
-import {type PoffoLipSync, poffoLipSyncSchema} from './lipsync'
+import {type PoffoLipSync, poffoLipSyncSchema} from '@winter-love/poffo-player/lipsync/settings'
 import {type SemanticAction, type SemanticBinding, semanticBindingsSchema} from './semantics'
 import {semanticTargets} from './semantic-targets'
 import {
@@ -15,7 +15,7 @@ import {
   type PoffoTrackingProfiles,
   poffoTrackingProfilesSchema,
   poffoTrackingSchema,
-} from './tracking'
+} from '@winter-love/poffo-player/tracking/settings'
 
 export const MAX_CONNECTION_BYTES = 262_144
 

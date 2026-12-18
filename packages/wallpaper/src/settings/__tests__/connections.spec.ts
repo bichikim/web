@@ -1,6 +1,6 @@
 import {expect, it} from 'vitest'
 import {parseConnectionProfile} from '../connections'
-import {DEFAULT_POFFO_TOUCH} from '../touch'
+import {DEFAULT_POFFO_TOUCH} from '@winter-love/poffo-player/touch/settings'
 const profile = {
   assetId: 'builtin:ash',
   connections: {

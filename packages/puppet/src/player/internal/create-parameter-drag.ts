@@ -1,8 +1,10 @@
 import type {PuppetDocument, PuppetPoint} from '../document'
 import type {ParameterDrag, ParameterDragOptions} from '../parameter-drag'
 import type {PlayerRenderer} from '../rendering/create-player-renderer'
-import {createPartPoseSampler} from './create-part-pose-sampler'
+import {preparePartPose, samplePartPose} from './create-part-pose-sampler'
 import {solveParameterPose} from './solve-parameter-pose'
+import {createParameterDragWorker} from './create-parameter-drag-worker'
+import {targetPartPose} from './parameter-drag-worker-input'
 
 interface CreateParameterDragOptions extends ParameterDragOptions {
   readonly document: () => PuppetDocument | undefined
@@ -19,7 +21,7 @@ export const createParameterDrag = (
     return undefined
   }
   const point = renderer.toDocumentPoint(options.point)
-  const partId = renderer.pickPart(point)
+  const partId = options.partId ?? renderer.pickPart(point)
   const vertices = partId === undefined ? undefined : renderer.getPartVertices(partId)
   const parameters = parameterIds.flatMap(
     (id) =>
@@ -36,36 +38,67 @@ export const createParameterDrag = (
   ) {
     return undefined
   }
-  const sample = createPartPoseSampler({document, partId, point, vertices})
-  if (sample === undefined) {
+  const input = preparePartPose({document, partId, point, vertices})
+  if (input === undefined) {
     return undefined
   }
-  const pose = sample(values())
   const pixel = renderer.toDocumentPoint({x: options.point.x + 1, y: options.point.y + 1})
   const PIXEL_TOLERANCE = 0.25
   const tolerance = Math.hypot(pixel.x - point.x, pixel.y - point.y) * PIXEL_TOLERANCE
   const ANGLE_DISTANCE_RATIO = 0.03
-  const target = (position: PuppetPoint) => {
-    const converted = renderer.toDocumentPoint(position)
-    return {angle: pose.angle, x: pose.x + converted.x - point.x, y: pose.y + converted.y - point.y}
+  const model = {
+    angleScale: options.preserveAngle
+      ? Math.max(document.viewport.width, document.viewport.height) * ANGLE_DISTANCE_RATIO
+      : 0,
+    initialValues: {...values()},
+    input,
+    mobility: options.mobility,
+    origin: point,
+    parameters,
+    tolerance,
   }
+  const jointValues = (solved: Readonly<Record<string, number>>) =>
+    Object.fromEntries(parameterIds.map((id) => [id, solved[id]!]))
+  const asyncSolve =
+    renderer.getRenderingInfo().nativeSurface === 'android' && typeof Worker === 'function'
+  let local:
+    | {
+        sample: ReturnType<typeof samplePartPose>
+        pose: ReturnType<ReturnType<typeof samplePartPose>>
+      }
+    | undefined
+  let worker: ReturnType<typeof createParameterDragWorker>
   return {
     solve(position) {
       if (options.document() !== document) {
         return {}
       }
+      if (local === undefined) {
+        const sample = samplePartPose(input)
+        local = {pose: sample(model.initialValues), sample}
+      }
       const solved = solveParameterPose({
-        angleScale: options.preserveAngle
-          ? Math.max(document.viewport.width, document.viewport.height) * ANGLE_DISTANCE_RATIO
-          : 0,
-        mobility: options.mobility,
-        parameters,
-        sample,
-        target: target(position),
-        tolerance,
+        ...model,
+        sample: local.sample,
+        target: targetPartPose(local.pose, point, renderer.toDocumentPoint(position)),
         values: values(),
       })
-      return Object.fromEntries(parameterIds.map((id) => [id, solved[id]!]))
+      return jointValues(solved)
     },
+    ...(asyncSolve
+      ? {
+          dispose: () => worker?.close(),
+          async solveAsync(position: PuppetPoint) {
+            if (options.document() !== document) {
+              return {}
+            }
+            worker ??= createParameterDragWorker(model)
+            if (worker === undefined) {
+              throw new Error('Cannot start parameter drag worker')
+            }
+            return jointValues(await worker.solve(renderer.toDocumentPoint(position), values()))
+          },
+        }
+      : {}),
   }
 }

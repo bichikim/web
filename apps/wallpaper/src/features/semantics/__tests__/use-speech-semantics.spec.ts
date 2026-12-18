@@ -2,8 +2,8 @@
 import {batch, createRoot, createSignal} from 'solid-js'
 import {afterEach, expect, it, vi} from 'vitest'
 import type {VoiceMessage} from '../../voice/text'
-import type {VoicePlayback} from '../../voice/types'
-import type {VoiceStatus} from '../../voice/readout'
+import type {VoicePlayback} from '@winter-love/voice-readout/types'
+import type {VoiceStatus} from '@winter-love/voice-readout/readout'
 import {sendSemanticInput} from '../channel'
 import {useSpeechSemantics} from '../use-speech-semantics'
 

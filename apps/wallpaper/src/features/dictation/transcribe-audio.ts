@@ -1,15 +1,10 @@
 import {invoke, isTauri} from '@tauri-apps/api/core'
 
+import type {SpeechInput} from '@winter-love/speech-input'
 import type {TranscriptionModel} from './types'
 
-interface TranscribeAudioOptions {
-  /** Mono PCM at 16 kHz; the caller retains the samples. */
-  readonly audio: Float32Array
-  /** Local recognition model used for this recording. */
+interface TranscribeAudioOptions extends SpeechInput {
   readonly model: TranscriptionModel
-  /** Cancels inference and terminates its native process. */
-  readonly signal: AbortSignal
-  /** Runs Silero speech segmentation when true; does not remove noise. */
   readonly vad: boolean
 }
 

@@ -200,6 +200,7 @@ impl GroupPath {
 #[derive(Debug, Clone)]
 pub(crate) struct CompiledGroup {
     pub(crate) properties: GroupProperties,
+    pub(crate) parent: Option<usize>,
     /// Keyed through each keyform's `deformers` rather than its `groups`.
     pub(crate) deformer: bool,
     /// `(binding, index into each keyform's groups or deformers)` for bindings targeting this
@@ -212,10 +213,12 @@ pub(crate) struct CompiledGroup {
 pub(crate) fn compile_groups(
     document: &Document,
     containers: &[EffectContainer<'_>],
+    parents: &[Option<usize>],
 ) -> Vec<CompiledGroup> {
     containers
         .iter()
-        .map(|&container| {
+        .zip(parents)
+        .map(|(&container, &parent)| {
             let id = container.id();
             let deformer = matches!(container, EffectContainer::Deformer(_));
             let bindings = document
@@ -246,6 +249,7 @@ pub(crate) fn compile_groups(
                 })
                 .collect();
             CompiledGroup {
+                parent,
                 properties: match container {
                     EffectContainer::Group(group) => GroupProperties::of(group),
                     EffectContainer::Deformer(node) => GroupProperties::of_deformer(node),
@@ -269,6 +273,7 @@ pub(crate) struct CompiledLayer {
 /// Groups and deformers in scene order with each part's and offscreen group's path.
 pub(crate) struct SceneGroups<'a> {
     pub(crate) groups: Vec<EffectContainer<'a>>,
+    pub(crate) parents: Vec<Option<usize>>,
     pub(crate) parts: Vec<(&'a str, GroupPath)>,
     /// `(group, ancestors' path, visible)` per offscreen group, in scene order.
     pub(crate) layers: Vec<(usize, GroupPath, bool)>,
@@ -277,6 +282,7 @@ pub(crate) struct SceneGroups<'a> {
 pub(crate) fn scene_groups(roots: &[SceneNode]) -> SceneGroups<'_> {
     let mut out = SceneGroups {
         groups: Vec::new(),
+        parents: Vec::new(),
         parts: Vec::new(),
         layers: Vec::new(),
     };
@@ -292,6 +298,7 @@ fn walk<'a>(nodes: &'a [SceneNode], path: &GroupPath, visible: bool, out: &mut S
             SceneNode::Deformer(deformer) => {
                 let index = out.groups.len();
                 out.groups.push(EffectContainer::Deformer(deformer));
+                out.parents.push(path.groups.last().copied());
                 let inner = GroupPath {
                     groups: path.groups.iter().copied().chain([index]).collect(),
                     layers: path.layers.clone(),
@@ -301,6 +308,7 @@ fn walk<'a>(nodes: &'a [SceneNode], path: &GroupPath, visible: bool, out: &mut S
             SceneNode::Group(group) => {
                 let index = out.groups.len();
                 out.groups.push(EffectContainer::Group(group));
+                out.parents.push(path.groups.last().copied());
                 let layers = if GroupProperties::of(group).offscreen {
                     out.layers.push((index, path.clone(), visible));
                     path.layers
@@ -321,23 +329,25 @@ fn walk<'a>(nodes: &'a [SceneNode], path: &GroupPath, visible: bool, out: &mut S
     }
 }
 
-/// The effect of the plain groups and deformers on `path` below its innermost offscreen group, folded from
-/// the outermost inwards (`inheritGroupEffects`): a plain group's effect applies after
-/// everything inside it, and an offscreen group starts a layer whose content inherits nothing.
-pub(crate) fn inherited_effect(
-    path: &[usize],
+/// The effect inherited from each container, including its own effect and the ordered prefix
+/// above it. An offscreen group starts a layer whose content inherits nothing.
+pub(crate) fn inherited_effects(
     groups: &[CompiledGroup],
     effects: &[ColorEffect],
     composition: Option<ColorComposition>,
-) -> ColorEffect {
-    path.iter()
-        .fold(ColorEffect::IDENTITY, |inherited, &group| {
-            if groups[group].properties.offscreen {
-                ColorEffect::IDENTITY
-            } else {
-                effects[group].compose(inherited, composition)
-            }
-        })
+) -> Vec<ColorEffect> {
+    let mut inherited = Vec::with_capacity(groups.len());
+    for (group, effect) in groups.iter().zip(effects) {
+        let parent = group
+            .parent
+            .map_or(ColorEffect::IDENTITY, |parent| inherited[parent]);
+        inherited.push(if group.properties.offscreen {
+            ColorEffect::IDENTITY
+        } else {
+            effect.compose(parent, composition)
+        });
+    }
+    inherited
 }
 
 /// Moves the members of each layer, recursively, to the position of the first one so that

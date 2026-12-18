@@ -1,7 +1,7 @@
-export interface ConversationMessage {
-  readonly role: 'user' | 'assistant'
-  readonly content: string
-}
+import type {ConversationMessage} from '@winter-love/character-conversation'
+
+export type {ConversationMessage} from '@winter-love/character-conversation'
+
 export interface ChatInput {
   readonly type: 'chat'
   readonly messages: readonly ConversationMessage[]

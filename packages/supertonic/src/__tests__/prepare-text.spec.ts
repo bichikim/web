@@ -13,6 +13,7 @@ it.each([
   {input: '', output: '.'},
   {input: ' \t\n\u00a0', output: '.'},
   {input: '♥☆♡©\\😀🇰🇷', output: '.'},
+  {input: 'Hi 👩🏽‍💻 ❤️ 🇰🇷 1️⃣! Keep 12.', output: 'Hi! Keep 12.'},
   {input: '[A]_|/#→←B', output: 'A B.'},
   {input: 'A—B‑C–D', output: 'A-B\u2010C-D.'},
   {input: 'Hello?', output: 'Hello?'},

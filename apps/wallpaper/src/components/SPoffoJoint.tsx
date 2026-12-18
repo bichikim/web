@@ -1,5 +1,5 @@
 import {text as uiText} from '../features/localization'
-import type {TouchJoint} from '@winter-love/wallpaper/settings/touch'
+import type {TouchJoint} from '@winter-love/poffo-player/touch/settings'
 import type {TouchParameter} from '../features/touch'
 import {SPoffoTouchParameterPicker} from './SPoffoTouchParameterPicker'
 import {SNumberInput} from './SNumberInput'

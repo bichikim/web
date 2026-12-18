@@ -30,7 +30,7 @@ import {
 import {normalizeMesh} from '../mesh/normalize'
 import {validateMesh} from '../mesh/validate'
 import {markPreparedPuppetDocument, type PreparedPuppetDocument} from './internal/prepared-document'
-import {canUsePartAsMask} from './part-mask'
+import {partMaskOrder} from './internal/part-mask-order'
 import {
   hasValidDeformerKeyform,
   isDeformer,
@@ -66,8 +66,15 @@ import {
   isParameterVisibility,
 } from './internal/parse-parameter-visibility'
 import {isFiniteNumber, isFiniteNumberArray, isRecord} from './internal/parse-primitives'
+import {complexityFits} from './internal/complexity-fits'
+import type {PoffoComplexityLimits} from './poffo-file/types'
 
-export type ParseDocumentErrorCode = 'invalid-document' | 'invalid-json'
+export type ParseDocumentErrorCode =
+  | 'invalid-document'
+  | 'invalid-json'
+  | 'invalid-mask'
+  | 'invalid-sound'
+  | 'invalid-texture'
 
 export interface ParseDocumentError {
   readonly code: ParseDocumentErrorCode
@@ -344,17 +351,6 @@ const isParameterBinding = (value: unknown): value is PuppetParameterBinding => 
 const hasUniqueIds = (values: ReadonlyArray<{readonly id: string}>) =>
   new Set(values.map((value) => value.id)).size === values.length
 
-const hasValidPartMasks = (parts: ReadonlyArray<PuppetPart>) => {
-  const partIds = new Set(parts.map((part) => part.id))
-  return parts.every((part) => {
-    const maskIds = part.properties?.clippingMaskIds ?? []
-    return maskIds.every(
-      (maskPartId) =>
-        partIds.has(maskPartId) && canUsePartAsMask({maskPartId, partId: part.id, parts}),
-    )
-  })
-}
-
 const hasValidParameterBindings = (
   parts: ReadonlyArray<PuppetPart>,
   parameters: ReadonlyArray<PuppetParameter>,
@@ -508,7 +504,7 @@ const isDocument = (value: unknown): value is PuppetDocument => {
     hasValidPoseGroups(value.poseGroups, value.parts, parameters) &&
     hasValidHitAreas(value.hitAreas, value.parts) &&
     hasUniqueIds(value.parts) &&
-    hasValidPartMasks(value.parts) &&
+    partMaskOrder(value.parts) !== undefined &&
     hasValidSpatialAttachments(value.parts, value.scene) &&
     hasUniqueIds(value.motions) &&
     hasUniqueIds(parameters) &&
@@ -526,7 +522,13 @@ const normalizeLegacyFormat = (value: unknown): unknown =>
     ? {...value, format: PUPPET_DOCUMENT_FORMAT}
     : value
 
-export const parseDocumentValue = (value: unknown): ParseDocumentResult => {
+export const parseDocumentValue = (
+  value: unknown,
+  limits?: PoffoComplexityLimits,
+): ParseDocumentResult => {
+  if (limits !== undefined && !complexityFits(value, limits)) {
+    return {error: {code: 'invalid-document'}, ok: false}
+  }
   const normalizedValue = normalizeLegacyTrackKinds(
     normalizeLegacyFormat(expandDocumentTextureAssets(value)),
   )
@@ -553,7 +555,10 @@ export const parseDocumentValue = (value: unknown): ParseDocumentResult => {
   }
 }
 
-export const parseDocument = (source: string): ParseDocumentResult => {
+export const parseDocument = (
+  source: string,
+  limits?: PoffoComplexityLimits,
+): ParseDocumentResult => {
   let value: unknown
 
   try {
@@ -562,5 +567,5 @@ export const parseDocument = (source: string): ParseDocumentResult => {
     return {error: {code: 'invalid-json'}, ok: false}
   }
 
-  return parseDocumentValue(value)
+  return parseDocumentValue(value, limits)
 }

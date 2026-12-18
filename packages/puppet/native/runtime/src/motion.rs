@@ -70,10 +70,11 @@ pub(crate) fn ease(easing: Option<Easing>, p: f64) -> f64 {
 
 /// Interpolated value at `time`, eased by the earlier keyframe (`sampleKeyframes`).
 pub fn sample_keyframes(keyframes: &[Keyframe], time: f64) -> f64 {
-    match keyframes.iter().position(|k| k.time >= time) {
-        None => keyframes.last().map_or(0.0, |k| k.value),
-        Some(0) => keyframes[0].value,
-        Some(next) => {
+    let next = keyframes.partition_point(|k| k.time < time || time.is_nan());
+    match next {
+        index if index == keyframes.len() => keyframes.last().map_or(0.0, |k| k.value),
+        0 => keyframes[0].value,
+        next => {
             let (previous, next) = (keyframes[next - 1], keyframes[next]);
             let duration = next.time - previous.time;
             let progress = if duration == 0.0 {
@@ -91,10 +92,10 @@ pub fn sample_keyframes(keyframes: &[Keyframe], time: f64) -> f64 {
 
 /// Held value at `time` for option parameters (`sampleDiscreteKeyframes`).
 pub fn sample_discrete_keyframes(keyframes: &[Keyframe], time: f64) -> f64 {
-    match keyframes.iter().position(|k| k.time > time) {
-        None => keyframes.last().map_or(0.0, |k| k.value),
-        Some(next) => keyframes[next.saturating_sub(1)].value,
-    }
+    let next = keyframes.partition_point(|k| k.time <= time || time.is_nan());
+    keyframes
+        .get(next.saturating_sub(1))
+        .map_or(0.0, |k| k.value)
 }
 
 /// How a playback combines with lower layers.
@@ -163,20 +164,19 @@ pub(crate) fn passed_events(
     if motion.events.is_empty() {
         return Vec::new();
     }
-    let mut events: Vec<&MotionEvent> = motion.events.iter().collect();
-    events.sort_by(|a, b| a.time.total_cmp(&b.time));
+    let events = &motion.events;
     let within = |start: f64, end: f64| {
-        events
-            .iter()
-            .copied()
-            .filter(move |e| e.time > start && e.time <= end)
+        let first = events.partition_point(|event| event.time <= start);
+        let last = events.partition_point(|event| event.time <= end);
+        events.get(first..last).unwrap_or_default().iter()
     };
     if wraps == 0 {
         return within(from, to).collect();
     }
     let full_loops = (wraps - 1).min(MAX_EVENT_LOOPS);
+    let complete_loop = within(0.0, motion.duration);
     within(from, motion.duration)
-        .chain((0..full_loops).flat_map(|_| within(0.0, motion.duration)))
+        .chain((0..full_loops).flat_map(|_| complete_loop.clone()))
         .chain(within(0.0, to))
         .collect()
 }

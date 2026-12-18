@@ -1,4 +1,4 @@
-import {touchJointChains} from '@winter-love/wallpaper/settings/touch-joint-chains'
+import {touchJointChains} from '@winter-love/poffo-player/touch/joint-chains'
 import {cleanup, render, screen} from '@solidjs/testing-library'
 import Dexie from 'dexie'
 import {createSignal} from 'solid-js'
@@ -9,8 +9,8 @@ import {SPoffoConnectionProfiles} from '../../src/components/SPoffoConnectionPro
 import type {PoffoWidget} from '@winter-love/wallpaper/settings/library-model'
 import type {ConnectionProfile} from '@winter-love/wallpaper/settings/connections'
 import {semanticTargets} from '@winter-love/wallpaper/settings/semantic-targets'
-import {builtinConnectionProfile} from '../../src/features/connection-profiles/builtin-profile'
-import ash from '../../src/features/connection-profiles/ash.json'
+import {builtinConnectionProfile} from '@winter-love/wallpaper/settings/builtin/profile'
+import ash from '@winter-love/wallpaper/settings/builtin/ash.json'
 import 'virtual:uno.css'
 
 const repositories: ReturnType<typeof createBuiltinLibrary>[] = []

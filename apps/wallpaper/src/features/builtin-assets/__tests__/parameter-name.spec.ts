@@ -1,5 +1,5 @@
 import {expect, it} from 'vitest'
-import names from '../parameter-names.json'
+import names from '@winter-love/wallpaper/settings/builtin/parameter-names.json'
 import {parameterName} from '../parameter-name'
 
 it.each(Object.entries(names))(

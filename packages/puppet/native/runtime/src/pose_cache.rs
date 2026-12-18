@@ -86,13 +86,25 @@ impl GridPose {
                 .iter()
                 .map(|&p| values.get(p).copied().unwrap_or(0.0).to_bits()),
         );
-        self.revision += 1;
+        // A moving parameter can still resolve to the same keyform and weights.
+        let mut changed = self.revision == 0;
         for binding in &mut self.bindings {
-            binding.sample = match model.binding_sample(&model.bindings[binding.index], values) {
+            let sample = match model.binding_sample(&model.bindings[binding.index], values) {
                 Some(KeyformSample::Grid(sample)) => Some(sample),
                 _ => None,
             };
-            binding.weight = model.binding_influence(&model.bindings[binding.index], values);
+            let weight = model.binding_influence(&model.bindings[binding.index], values);
+            let same = match (binding.sample.as_ref(), sample.as_ref()) {
+                (Some(previous), Some(next)) => previous.same_sample(next),
+                (None, None) => true,
+                _ => false,
+            };
+            changed |= !same || binding.weight.to_bits() != weight.to_bits();
+            binding.sample = sample;
+            binding.weight = weight;
+        }
+        if changed {
+            self.revision += 1;
         }
     }
 
@@ -200,9 +212,11 @@ impl GridView<'_> {
 pub(crate) struct PoseCache {
     indices: Vec<usize>,
     grids: Vec<Option<GridPose>>,
+    #[cfg(feature = "parallel")]
+    needed: Vec<bool>,
 }
 impl PoseCache {
-    pub(crate) fn prepare(&mut self, model: &Model, values: &[f64]) {
+    fn initialize(&mut self, model: &Model) {
         if self.indices.is_empty() {
             let mut canonical = HashMap::new();
             for (index, &id) in model.coordinate_ids.iter().enumerate() {
@@ -215,6 +229,33 @@ impl PoseCache {
                 );
             }
         }
+    }
+
+    #[cfg(feature = "parallel")]
+    pub(crate) fn prepare_for_worker(&mut self, model: &Model, values: &[f64], active: &[bool]) {
+        self.initialize(model);
+        self.needed.resize(self.grids.len(), false);
+        self.needed.fill(false);
+        for (&canonical, &active) in self.indices.iter().zip(active) {
+            if active {
+                self.needed[canonical] = true;
+            }
+        }
+        for (grid, &needed) in self.grids.iter_mut().zip(&self.needed) {
+            if needed && let Some(grid) = grid {
+                grid.prepare(model, values);
+            }
+        }
+    }
+
+    #[cfg(feature = "parallel")]
+    pub(crate) fn prepare_inline(&mut self, model: &Model, values: &[f64]) {
+        self.initialize(model);
+        self.prepare_serial(model, values);
+    }
+
+    pub(crate) fn prepare(&mut self, model: &Model, values: &[f64]) {
+        self.initialize(model);
         #[cfg(feature = "parallel")]
         if self.grids.len() >= 256 && rayon::current_num_threads() > 1 {
             self.grids
@@ -224,6 +265,10 @@ impl PoseCache {
                 .for_each(|grid| grid.prepare(model, values));
             return;
         }
+        self.prepare_serial(model, values);
+    }
+
+    fn prepare_serial(&mut self, model: &Model, values: &[f64]) {
         for grid in self.grids.iter_mut().flatten() {
             grid.prepare(model, values);
         }
@@ -276,6 +321,18 @@ mod tests {
         drop(posed);
         cache.prepare(&model, &[0.37, 0.61, 1.0]);
         assert_eq!(cache.grids[0].as_ref().unwrap().revision, revision);
+    }
+
+    #[test]
+    fn unchanged_snapped_weights_keep_cached_geometry_current() {
+        let model = model();
+        let mut cache = PoseCache::default();
+        cache.prepare(&model, &[0.00001, 0.61, 0.0]);
+        let before = cache.grids[0].as_ref().unwrap().revision;
+        cache.prepare(&model, &[0.00002, 0.61, 0.0]);
+        assert_eq!(cache.grids[0].as_ref().unwrap().revision, before);
+        cache.prepare(&model, &[0.37, 0.61, 0.0]);
+        assert_eq!(cache.grids[0].as_ref().unwrap().revision, before + 1);
     }
 
     #[test]

@@ -65,12 +65,12 @@ pub(super) fn compose_vertices(
     poses: &HashMap<usize, SpatialPartPose>,
     vertices: &mut [Vec<f32>],
     scratch: &mut Vec<Vec<f64>>,
-    required: Option<&[bool]>,
+    (required, parallel): (Option<&[bool]>, bool),
 ) {
     scratch.resize_with(vertices.len(), Vec::new);
     let needs_part = |index: usize| required.is_none_or(|needed| needed[index]);
     #[cfg(feature = "parallel")]
-    if vertices.len() >= 128 && rayon::current_num_threads() > 1 {
+    if parallel && vertices.len() >= 128 && rayon::current_num_threads() > 1 {
         vertices
             .par_iter_mut()
             .zip(scratch.par_iter_mut())
@@ -83,6 +83,8 @@ pub(super) fn compose_vertices(
             });
         return;
     }
+    #[cfg(not(feature = "parallel"))]
+    let _ = parallel;
     for (part, (vertices, scratch)) in vertices.iter_mut().zip(scratch).enumerate() {
         if needs_part(part) {
             compose_part(model, values, mix, poses, part, vertices, scratch);
@@ -122,7 +124,7 @@ mod tests {
                     &poses,
                     &mut serial,
                     &mut first,
-                    None,
+                    (None, true),
                 )
             });
             many.install(|| {
@@ -133,7 +135,7 @@ mod tests {
                     &poses,
                     &mut parallel,
                     &mut second,
-                    None,
+                    (None, true),
                 )
             });
             for (a, b) in serial.iter().flatten().zip(parallel.iter().flatten()) {

@@ -1,12 +1,12 @@
 import {convertFileSrc, invoke, isTauri} from '@tauri-apps/api/core'
-import type {SemanticReply, SemanticRequest} from './protocol'
+import type {SemanticModelSource, SemanticReply, SemanticRequest} from './protocol'
 
 interface SemanticPending {
   readonly resolve: (vectors: readonly (readonly number[])[]) => void
   readonly reject: (cause: Error) => void
 }
 
-export const createSemanticModel = () => {
+export const createSemanticModel = (source?: SemanticModelSource) => {
   let worker: Worker | null = null
   let nextId = 0
   let disposed = false
@@ -45,20 +45,25 @@ export const createSemanticModel = () => {
       if (disposed) {
         throw new Error('텍스트 분석이 종료됐어요.')
       }
-      const modelPath = isTauri()
-        ? `${convertFileSrc(await invoke<string>('prepare_semantic_model'))}/`
-        : new URL('/semantic-models/', globalThis.location.href).href
+      const modelPath =
+        source?.modelPath ??
+        (isTauri()
+          ? `${convertFileSrc(await invoke<string>('prepare_semantic_model'))}/`
+          : new URL('/semantic-models/', globalThis.location.href).href)
       if (disposed) {
         throw new Error('텍스트 분석이 종료됐어요.')
       }
-      const runtimePath = new URL('/semantic-runtime/', globalThis.location.href).href
+      const model = source ?? {
+        modelPath,
+        runtimePath: new URL('/semantic-runtime/', globalThis.location.href).href,
+      }
       const runtime = worker ?? start()
       nextId += 1
       const id = nextId
       return new Promise((resolve, reject) => {
         requests.set(id, {reject, resolve})
         try {
-          runtime.postMessage({id, modelPath, runtimePath, texts} satisfies SemanticRequest)
+          runtime.postMessage({...model, id, texts} satisfies SemanticRequest)
         } catch (cause) {
           requests.delete(id)
           reject(cause)

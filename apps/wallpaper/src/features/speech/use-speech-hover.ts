@@ -1,7 +1,7 @@
 import {invoke, isTauri} from '@tauri-apps/api/core'
 import {getCurrentWebviewWindow} from '@tauri-apps/api/webviewWindow'
 import {type Accessor, createEffect, onCleanup} from 'solid-js'
-import type {CursorPosition} from '../tracking/types'
+import type {CursorPosition} from '@winter-love/poffo-player/tracking/types'
 import type {SpeechPoint} from './types'
 
 interface UseSpeechHoverProps {

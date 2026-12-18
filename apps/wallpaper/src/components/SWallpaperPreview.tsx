@@ -4,13 +4,13 @@ import type {BackgroundMedia} from '@winter-love/wallpaper/model'
 import type {
   PoffoTrackingBindings,
   PoffoTrackingOptions,
-} from '@winter-love/wallpaper/settings/tracking'
+} from '@winter-love/poffo-player/tracking/settings'
 import type {PoffoPlacement} from '@winter-love/wallpaper/settings/model'
 import type {WallpaperController} from '../features/settings'
 import {SPoffoCalibrationPreview} from './SPoffoCalibrationPreview'
 import {SMediaPreview} from './SMediaPreview'
-import {trackingProfile} from '@winter-love/wallpaper/settings/tracking-profile'
-import {withTrackingProfile} from '@winter-love/wallpaper/settings/with-tracking-profile'
+import {trackingProfile} from '@winter-love/poffo-player/tracking/profile'
+import {withTrackingProfile} from '@winter-love/poffo-player/tracking/with-profile'
 
 const DEFAULT_MONITOR_SIZE = {height: 9, width: 16}
 

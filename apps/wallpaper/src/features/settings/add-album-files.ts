@@ -1,5 +1,5 @@
 import type {MediaImportRepository} from '@winter-love/wallpaper/model'
-import type {SettingsRepository} from '@winter-love/wallpaper/settings/repository'
+import type {SettingsRepository} from './repository'
 import {createMonitorWallpaper} from '@winter-love/wallpaper/settings/model'
 import {addMediaFiles} from './add-media-files'
 

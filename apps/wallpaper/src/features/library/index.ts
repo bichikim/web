@@ -7,8 +7,8 @@ import type {
   PoffoTrackingBindings,
   PoffoTrackingOptions,
   PoffoTrackingProfile,
-} from '@winter-love/wallpaper/settings/tracking'
-import {withTrackingProfile} from '@winter-love/wallpaper/settings/with-tracking-profile'
+} from '@winter-love/poffo-player/tracking/settings'
+import {withTrackingProfile} from '@winter-love/poffo-player/tracking/with-profile'
 import type {
   PoffoSpeech,
   PoffoWidget,
@@ -174,4 +174,5 @@ export const useWallpaperLibrary = () => {
 
 export type WallpaperLibraryController = ReturnType<typeof useWallpaperLibrary>
 
+export * from './repository'
 export * from './use-website-navigation'

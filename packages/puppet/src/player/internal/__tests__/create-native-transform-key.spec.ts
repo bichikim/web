@@ -35,6 +35,28 @@ test('should share coordinate work across names and IDs when geometry and curves
   const key = createNativeTransformKey([binding('a'), binding('b')])
   expect(key(shape)).toBe(key({...shape, id: 'b', name: 'B', visible: false}))
 })
+test('should compile only selected deformer bindings without caching an incomplete index', () => {
+  const unused = binding('other', 'other-parameter')
+  let reads = 0
+  const bindings = [
+    binding('a'),
+    binding('b'),
+    {
+      ...unused,
+      get keyforms() {
+        reads += 1
+        return unused.keyforms
+      },
+    },
+  ]
+  const key = createNativeTransformKey(bindings, new Set(['a', 'b']))
+  expect(key(shape)).toBe(key({...shape, id: 'b'}))
+  expect(reads).toBe(0)
+
+  const fullKey = createNativeTransformKey(bindings)
+  expect(fullKey(shape)).not.toBe(fullKey({...shape, id: 'other'}))
+  expect(reads).toBeGreaterThan(0)
+})
 test('should distinguish grids evaluated before and after their parent transform', () => {
   const key = createNativeTransformKey([])
   expect(key(shape)).not.toBe(key({...shape, coordinateSpace: undefined}))

@@ -1,6 +1,6 @@
 import {cleanup, fireEvent, render, screen} from '@solidjs/testing-library'
 import {afterEach, expect, test, vi} from 'vitest'
-import {createLibraryRepository} from '@winter-love/wallpaper/settings/library-repository'
+import {createLibraryRepository} from '../../src/features/library/repository'
 import type {PoffoConnections} from '@winter-love/wallpaper/settings/connections'
 import {useWallpaperLibrary} from '../../src/features/library'
 import {SPoffoCalibrationPreview} from '../../src/components/SPoffoCalibrationPreview'
@@ -11,6 +11,7 @@ import 'virtual:uno.css'
 vi.mock('../../src/features/background/use-puppet', () => ({
   usePuppet: () => ({
     cancel: vi.fn(),
+    canvasKey: () => 0,
     finish: vi.fn(),
     lostCapture: vi.fn(),
     move: vi.fn(),
@@ -176,23 +177,18 @@ test('should save and restore all Poffo settings across tabs without exporting c
       target: {files: [new File([source], 'poffo-settings.json', {type: 'application/json'})]},
     })
     await expect
-      .poll(
-        async () =>
-          (await repository.read()).widgets.find((item) => item.id === widget.id)?.trackingOptions,
-      )
-      .toEqual(connections.trackingOptions)
-    const stored = (await repository.read()).widgets.find((item) => item.id === widget.id)
-    expect(stored).toMatchObject({
-      speech: {
-        agentBindings: connections.agentBindings,
-        lipsync: connections.lipsync,
-        randomActions: connections.randomActions,
-        semanticBindings: connections.semanticBindings,
-      },
-      tracking: 'cursor',
-      trackingBindings: connections.trackingBindings,
-      trackingOptions: connections.trackingOptions,
-    })
+      .poll(async () => (await repository.read()).widgets.find((item) => item.id === widget.id))
+      .toMatchObject({
+        speech: {
+          agentBindings: connections.agentBindings,
+          lipsync: connections.lipsync,
+          randomActions: connections.randomActions,
+          semanticBindings: connections.semanticBindings,
+        },
+        tracking: 'cursor',
+        trackingBindings: connections.trackingBindings,
+        trackingOptions: connections.trackingOptions,
+      })
     expect(screen.queryByRole('alert')).toBeNull()
     fireEvent.click(screen.getByRole('radio', {name: '머리'}))
     await expect

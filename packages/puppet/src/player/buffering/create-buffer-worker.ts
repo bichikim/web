@@ -8,6 +8,7 @@ import type {
   BufferedInput,
   BufferWorker,
   CompactWorkerInput,
+  NativeControlInput,
   PackedBufferResponse,
   PlayerWorkerRuntime,
   ProduceBufferFrame,
@@ -28,11 +29,14 @@ interface WorkerCheckpoint {
 const prepareInput = (
   input: BufferedInput | undefined,
   checkpoint: WorkerCheckpoint | undefined,
-): BufferedInput | CompactWorkerInput | undefined => {
+): BufferedInput | CompactWorkerInput | NativeControlInput | undefined => {
   if (input === undefined) {
     return undefined
   }
-  const {adjustmentBase, ...full} = input
+  const {adjustmentBase, nativeControls, ...full} = input
+  if (nativeControls !== undefined) {
+    return {...nativeControls, kind: 'live-controls', revision: input.revision}
+  }
   if (checkpoint !== undefined && adjustmentBase === checkpoint.state) {
     return {
       adjustments: input.state.adjustments,

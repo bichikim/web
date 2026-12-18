@@ -1,4 +1,4 @@
-import {cursorResponse} from '@winter-love/wallpaper/tracking/cursor-response'
+import {cursorResponse} from '@winter-love/poffo-player/tracking/cursor-response'
 import geometry from '../../data/character-geometry.json'
 
 interface LookPoint {

@@ -180,7 +180,7 @@ pub struct Model {
 impl Model {
     /// Compiles a validated document (see [`poffo_format::PoffoFile::document`]).
     pub fn new(document: ValidDocument) -> Self {
-        let document = document.into_inner();
+        let mut document = document.into_inner();
         let part_index: HashMap<String, usize> = document
             .parts
             .iter()
@@ -194,7 +194,8 @@ impl Model {
             .map(|(i, p)| (p.id.clone(), i))
             .collect();
         let mut motion_index = HashMap::new();
-        for (index, motion) in document.motions.iter().enumerate() {
+        for (index, motion) in document.motions.iter_mut().enumerate() {
+            motion.events.sort_by(|a, b| a.time.total_cmp(&b.time));
             motion_index.entry(motion.id.clone()).or_insert(index);
         }
         let mut deformers = Vec::new();
@@ -212,7 +213,7 @@ impl Model {
         flatten_scene(&scene, true, &mut scene_order);
         let scene_groups = layers::scene_groups(roots);
         let mut paths: HashMap<&str, GroupPath> = scene_groups.parts.into_iter().collect();
-        let groups = layers::compile_groups(&document, &scene_groups.groups);
+        let groups = layers::compile_groups(&document, &scene_groups.groups, &scene_groups.parents);
         let part_ids: Vec<&str> = document.parts.iter().map(|p| p.id.as_str()).collect();
         let visibility = crate::visibility::SceneVisibility::new(
             roots,
@@ -406,6 +407,13 @@ impl Model {
         model.group_orders = (0..model.groups.len())
             .map(|group| model.compile_group_orders(group))
             .collect();
+        if model.draw_order.is_some()
+            && model.part_orders.iter().all(Vec::is_empty)
+            && model.group_orders.iter().all(Vec::is_empty)
+        {
+            model.scene_order = model.draw_ordered_parts(&[]);
+            model.draw_order = None;
+        }
         model
     }
 

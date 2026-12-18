@@ -2,7 +2,7 @@ import {createMemo, Show} from 'solid-js'
 import {
   DEFAULT_MICROPHONE_THRESHOLD,
   type PoffoLipSync,
-} from '@winter-love/wallpaper/settings/lipsync'
+} from '@winter-love/poffo-player/lipsync/settings'
 import {localizeMessage, text as uiText} from '../features/localization'
 import {useMicrophoneSettings} from '../features/lipsync/use-microphone-settings'
 import {SSelect} from './SSelect'

@@ -7,7 +7,7 @@ import {createMonitorWallpaper} from '@winter-love/wallpaper/settings/model'
 import {
   createSettingsRepository,
   type SettingsRepository,
-} from '@winter-love/wallpaper/settings/repository'
+} from '../../src/features/settings/repository'
 import {createBuiltinMedia} from '../../src/features/builtin-assets/create-builtin-media'
 import {SWebsiteSettings} from '../../src/components/SWebsiteSettings'
 import {SSettingsNavigation} from '../../src/components/SSettingsNavigation'
@@ -19,8 +19,8 @@ import {
 import {useWallpaper, type WallpaperController} from '../../src/features/settings'
 import 'virtual:uno.css'
 
-vi.mock('@winter-love/wallpaper/settings/repository', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@winter-love/wallpaper/settings/repository')>()
+vi.mock('../../src/features/settings/repository', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../src/features/settings/repository')>()
   return {...actual, createSettingsRepository: vi.fn(actual.createSettingsRepository)}
 })
 

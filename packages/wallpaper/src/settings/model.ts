@@ -16,7 +16,7 @@ import {
   type PoffoTrackingProfiles,
   poffoTrackingProfilesSchema,
   poffoTrackingSchema,
-} from './tracking'
+} from '@winter-love/poffo-player/tracking/settings'
 
 const MAXIMUM_PHOTO_SECONDS = 300
 

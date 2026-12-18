@@ -1,6 +1,6 @@
 import type {Player} from '@winter-love/puppet/player'
-import {smoothTrackingPoint} from '@winter-love/wallpaper/tracking/smooth-point'
-import type {TrackingPoint} from '@winter-love/wallpaper/tracking/types'
+import {smoothTrackingPoint} from '@winter-love/poffo-player/tracking/smooth-point'
+import type {TrackingPoint} from '@winter-love/poffo-player/tracking/types'
 
 interface LookParameter {
   readonly id: string

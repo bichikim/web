@@ -3,17 +3,23 @@ import {composeRenderScene} from '../../deformation/compose-render-scene'
 import {applySceneNodeDeformers} from '../../deformation/vertices'
 import {applyGlue} from '../../deformation/glue'
 import {composeParameterGlue} from '../../deformation/parameter-glue'
-import type {PuppetDocument, PuppetPoint, PuppetSceneNode} from '../document'
+import type {PuppetDocument, PuppetPart, PuppetPoint, PuppetSceneNode} from '../document'
 import {getDocumentScene} from '../scene'
-import {createNativeDeformation} from './create-native-deformation'
+import {createNativeDeformation, createNativeVertexSampler} from './create-native-deformation'
 import {meshPoint} from './mesh-point'
 import type {ParameterPose} from './solve-parameter-pose'
+import {selectPartPoseVertices} from './select-part-pose-vertices'
 
 interface CreatePartPoseSamplerOptions {
   readonly document: PuppetDocument
   readonly partId: string
   readonly point: PuppetPoint
   readonly vertices: ArrayLike<number>
+}
+export interface PartPoseInput {
+  readonly anchor: NonNullable<ReturnType<typeof meshPoint>>
+  readonly document: PuppetDocument
+  readonly part: PuppetPart
 }
 
 const branchForParts = (
@@ -65,8 +71,28 @@ const skinTargets = (
   return targets
 }
 
-/** Evaluates just the grabbed branch on the CPU; solving never redraws the GPU scene. */
-export const createPartPoseSampler = (options: CreatePartPoseSamplerOptions) => {
+const trianglePose = (
+  vertices: ArrayLike<number>,
+  indices: readonly [number, number, number],
+  weights: readonly [number, number, number],
+): ParameterPose => {
+  const coordinate = (axis: number) =>
+    indices.reduce((sum, index, corner) => sum + vertices[index * 2 + axis]! * weights[corner]!, 0)
+  const first = indices[0] * 2
+  const second = indices[1] * 2
+  return {
+    angle: Math.atan2(
+      vertices[second + 1]! - vertices[first + 1]!,
+      vertices[second]! - vertices[first]!,
+    ),
+    x: coordinate(0),
+    y: coordinate(1),
+  }
+}
+
+export const preparePartPose = (
+  options: CreatePartPoseSamplerOptions,
+): PartPoseInput | undefined => {
   const part = options.document.parts.find((item) => item.id === options.partId)
   if (part === undefined || part.spatial !== undefined) {
     return undefined
@@ -76,21 +102,58 @@ export const createPartPoseSampler = (options: CreatePartPoseSamplerOptions) => 
     point: options.point,
     vertices: options.vertices,
   })
-  const ids = connectedParts(options.document, part.id)
-  const source = getDocumentScene(options.document).roots
-  const roots = branchForParts(source, skinTargets(source, ids))
   if (anchor === undefined) {
     return undefined
   }
+  const ids = connectedParts(options.document, part.id)
+  const source = getDocumentScene(options.document).roots
+  const roots = branchForParts(source, skinTargets(source, ids))
   const document = {
     ...options.document,
     glue: options.document.glue?.filter(
       (connection) => ids.has(connection.first.partId) && ids.has(connection.second.partId),
     ),
+    parts: options.document.parts.filter((item) => ids.has(item.id)),
     scene: {roots},
   }
+  return {anchor, document, part}
+}
+
+/** Evaluates just the grabbed branch on the CPU; solving never redraws the GPU scene. */
+export const samplePartPose = ({anchor, document, part}: PartPoseInput) => {
+  const {parts} = document
+  const selected = selectPartPoseVertices(document.glue ?? [], part.id, anchor.indices)
+  const validSelection =
+    selected.indices.size === parts.length &&
+    parts.every(({id, mesh}) =>
+      selected.indices
+        .get(id)
+        ?.every(
+          (index) => Number.isInteger(index) && index >= 0 && index * 2 + 1 < mesh.vertices.length,
+        ),
+    )
+  const sample = validSelection ? createNativeVertexSampler(document, selected.indices) : undefined
+  if (sample !== undefined) {
+    const poseDocument = {...document, glue: selected.glue}
+    const inputs = new Map<string, readonly number[]>()
+    return (parameterValues: Readonly<Record<string, number>>) => {
+      for (const item of parts) {
+        inputs.set(
+          item.id,
+          composeParameterVertices({
+            document,
+            parameterValues,
+            partId: item.id,
+            restVertices: item.mesh.vertices,
+          }),
+        )
+      }
+      const output = sample(parameterValues, inputs)
+      applyGlue(composeParameterGlue({document: poseDocument, parameterValues}), output)
+      return trianglePose(output.get(part.id)!, selected.triangle, anchor.weights)
+    }
+  }
   const native = createNativeDeformation(document)
-  const parts = document.parts.filter((item) => ids.has(item.id))
   return (values: Readonly<Record<string, number>>): ParameterPose => {
     const byId = new Map(
       parts.map((item) => [
@@ -113,25 +176,11 @@ export const createPartPoseSampler = (options: CreatePartPoseSamplerOptions) => 
       native.apply(values, byId)
     }
     applyGlue(composeParameterGlue({document, parameterValues: values}), byId)
-    const vertices = byId.get(part.id)!
-    const {indices} = anchor
-    const x = indices.reduce(
-      (sum, index, position) => sum + vertices[index * 2]! * anchor.weights[position]!,
-      0,
-    )
-    const y = indices.reduce(
-      (sum, index, position) => sum + vertices[index * 2 + 1]! * anchor.weights[position]!,
-      0,
-    )
-    const first = indices[0]! * 2
-    const second = indices[1]! * 2
-    return {
-      angle: Math.atan2(
-        vertices[second + 1]! - vertices[first + 1]!,
-        vertices[second]! - vertices[first]!,
-      ),
-      x,
-      y,
-    }
+    return trianglePose(byId.get(part.id)!, anchor.indices, anchor.weights)
   }
+}
+
+export const createPartPoseSampler = (options: CreatePartPoseSamplerOptions) => {
+  const input = preparePartPose(options)
+  return input === undefined ? undefined : samplePartPose(input)
 }

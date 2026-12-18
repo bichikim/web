@@ -34,12 +34,28 @@ export interface SupertonicVoice {
   readonly speechStyle: Tensor
 }
 
+export const SUPERTONIC_DENOISING_STEPS = 8
+export const SUPERTONIC_FAST_DENOISING_STEPS = 5
+export type SupertonicDenoisingSteps =
+  | typeof SUPERTONIC_FAST_DENOISING_STEPS
+  | typeof SUPERTONIC_DENOISING_STEPS
+
 interface GenerateAudioOptions {
+  /** Waits for the caller's rendering budget before each model execution. */
+  readonly beforeInference?: () => Promise<void>
+  /** Denoising passes per utterance. Defaults to eight. */
+  readonly denoisingSteps?: SupertonicDenoisingSteps
+  /** Language used to prepare the supplied text. */
   readonly language: SupertonicLanguage
+  /** Called before each pass with the one-based pass number and the total. */
   readonly onProgress: (step: number, total: number) => void | Promise<void>
+  /** Cancels between model calls. An omitted signal allows generation to finish. */
   readonly signal?: AbortSignal
+  /** Speech rate multiplier. */
   readonly speed: number
+  /** Text to normalize and synthesize. */
   readonly text: string
+  /** Voice conditioning tensors for the model. */
   readonly voice: SupertonicVoice
 }
 
@@ -94,14 +110,12 @@ export const parseSupertonicVoice = (
 export type SupertonicConfig = z.infer<typeof configSchema>
 export type SupertonicIndexer = z.infer<typeof indexerSchema>
 
-const createTextInput = (
-  runtime: SupertonicRuntime,
+export const getSupertonicTextIds = (
   text: string,
   language: SupertonicLanguage,
   indexer: SupertonicIndexer,
-) => {
-  const characters = Array.from(prepareText(text, language))
-  const ids = characters.map((character) => {
+): ReadonlyArray<number> =>
+  Array.from(prepareText(text, language), (character) => {
     const codePoint = character.codePointAt(0)
 
     if (codePoint === undefined || codePoint >= indexer.length) {
@@ -110,6 +124,14 @@ const createTextInput = (
 
     return indexer[codePoint] ?? -1
   })
+
+const createTextInput = (
+  runtime: SupertonicRuntime,
+  text: string,
+  language: SupertonicLanguage,
+  indexer: SupertonicIndexer,
+) => {
+  const ids = getSupertonicTextIds(text, language, indexer)
   const textIds = new runtime.Tensor('int64', BigInt64Array.from(ids, BigInt), [1, ids.length])
   const textMask = new runtime.Tensor('float32', new Float32Array(ids.length).fill(1), [
     1,
@@ -152,12 +174,17 @@ export class SupertonicEngine {
 
   async generate(options: GenerateAudioOptions): Promise<Float32Array> {
     options.signal?.throwIfAborted()
+    const waitForInference = async () => {
+      await options.beforeInference?.()
+      options.signal?.throwIfAborted()
+    }
     const {textIds, textMask} = createTextInput(
       this.#runtime,
       options.text,
       options.language,
       this.#indexer,
     )
+    await waitForInference()
     const durationResult = await this.#sessions.durationPredictor.run({
       style_dp: options.voice.durationStyle,
       text_ids: textIds,
@@ -166,6 +193,7 @@ export class SupertonicEngine {
     options.signal?.throwIfAborted()
     const durationData = getFloatData(durationResult.duration)
     const duration = durationData[0] / options.speed
+    await waitForInference()
     const textResult = await this.#sessions.textEncoder.run({
       style_ttl: options.voice.speechStyle,
       text_ids: textIds,
@@ -182,7 +210,7 @@ export class SupertonicEngine {
       1,
       latentLength,
     ])
-    const totalSteps = 8
+    const totalSteps = options.denoisingSteps ?? SUPERTONIC_DENOISING_STEPS
     const totalStepTensor = new this.#runtime.Tensor('float32', Float32Array.of(totalSteps), [1])
     const latent = createGaussianNoise({
       length: latentDimension * latentLength,
@@ -191,7 +219,7 @@ export class SupertonicEngine {
 
     for (let step = 0; step < totalSteps; step += 1) {
       await options.onProgress(step + 1, totalSteps)
-      options.signal?.throwIfAborted()
+      await waitForInference()
       const result = await this.#sessions.vectorEstimator.run({
         current_step: new this.#runtime.Tensor('float32', Float32Array.of(step), [1]),
         latent_mask: latentMask,
@@ -204,7 +232,7 @@ export class SupertonicEngine {
       latent.set(getFloatData(result.denoised_latent))
     }
 
-    options.signal?.throwIfAborted()
+    await waitForInference()
     const vocoderResult = await this.#sessions.vocoder.run({
       latent: new this.#runtime.Tensor('float32', latent, latentShape),
     })

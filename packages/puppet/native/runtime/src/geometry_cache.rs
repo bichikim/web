@@ -1,7 +1,6 @@
 //! Exact per-part geometry reuse before Glue; display plans and simulation always advance.
 use crate::apply::PosedScene;
 use crate::model::{Model, SceneTree};
-use std::collections::HashMap;
 
 #[derive(Default)]
 struct PartCache {
@@ -13,10 +12,10 @@ struct PartCache {
 #[derive(Default)]
 pub(crate) struct GeometryCache {
     parts: Vec<PartCache>,
-    transforms: HashMap<usize, (Vec<u64>, u64)>,
+    transforms: Vec<(Vec<u64>, u64)>,
     revision: u64,
     versions: Vec<u64>,
-    seen: HashMap<usize, u64>,
+    seen: Vec<u64>,
     scratch: Vec<u64>,
     active: Vec<bool>,
     active_deformers: Vec<bool>,
@@ -58,20 +57,21 @@ impl GeometryCache {
         self.versions.resize(posed.len(), 0);
         // A zero version means no required, cacheable part has used this dependency yet.
         self.versions.fill(0);
-        self.seen.clear();
+        if self.transforms.is_empty() {
+            let count = model.coordinate_ids.iter().max().map_or(0, |id| id + 1);
+            self.transforms.resize_with(count, Default::default);
+            self.seen.resize(count, 0);
+        }
+        self.seen.fill(0);
         for (index, dependencies) in model.geometry_deformers.iter().enumerate() {
             if model.geometry_cacheable[index] && required.is_none_or(|required| required[index]) {
                 for &dependency in dependencies {
                     if self.versions[dependency] == 0 {
                         let id = model.coordinate_ids[dependency];
-                        let version = if let Some(&version) = self.seen.get(&id) {
-                            version
-                        } else {
-                            let version = self.version(id, posed.at(dependency));
-                            self.seen.insert(id, version);
-                            version
-                        };
-                        self.versions[dependency] = version;
+                        if self.seen[id] == 0 {
+                            self.seen[id] = self.version(id, posed.at(dependency));
+                        }
+                        self.versions[dependency] = self.seen[id];
                     }
                 }
             }
@@ -124,7 +124,7 @@ impl GeometryCache {
     }
     fn version(&mut self, id: usize, pose: &crate::deform::PosedDeformer<'_>) -> u64 {
         if let Some(revision) = pose.revision {
-            let previous = self.transforms.entry(id).or_default();
+            let previous = &mut self.transforms[id];
             if previous.0.as_slice() != [revision] || previous.1 == 0 {
                 self.revision += 1;
                 previous.0.clear();
@@ -168,7 +168,7 @@ impl GeometryCache {
                 values.extend(axis.map(f64::to_bits));
             }
         }
-        let previous = self.transforms.entry(id).or_default();
+        let previous = &mut self.transforms[id];
         if previous.0 != *values || previous.1 == 0 {
             self.revision += 1;
             previous.0.clone_from(values);
@@ -225,7 +225,11 @@ pub(crate) fn dependencies(model: &Model) -> (Vec<Vec<usize>>, Vec<bool>) {
     (parts, cacheable)
 }
 /// Dependencies are compiled at load; visit each active part's ancestors once per frame.
-fn mark_active_deformers(dependencies: &[Vec<usize>], active: &[bool], deformers: &mut [bool]) {
+pub(crate) fn mark_active_deformers(
+    dependencies: &[Vec<usize>],
+    active: &[bool],
+    deformers: &mut [bool],
+) {
     deformers.fill(false);
     for dependency in dependencies
         .iter()

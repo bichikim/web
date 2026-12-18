@@ -3,6 +3,11 @@
   "version": "0.1.1",
   "private": true,
   "type": "module",
+  "exports": {
+    "./components/*": "./src/components/*.tsx",
+    "./features/*": "./src/features/*.ts",
+    "./uno": "./uno.config.ts"
+  },
   "scripts": {
     "dev": "vite",
     "build": "vite build",
@@ -11,13 +16,16 @@
   },
   "dependencies": {
     "@huggingface/transformers": "4.3.2",
-    "@mediapipe/tasks-vision": "1.1.1",
-    "@ricky0123/vad-web": "0.0.31",
     "@tauri-apps/api": "^2.8.0",
+    "@winter-love/character-conversation": "workspace:*",
     "@winter-love/desktop-surface": "workspace:*",
     "@winter-love/model-cache": "workspace:*",
+    "@winter-love/poffo-player": "workspace:*",
     "@winter-love/puppet": "workspace:*",
+    "@winter-love/speech-input": "workspace:*",
     "@winter-love/supertonic": "workspace:*",
+    "@winter-love/vision-tracking": "workspace:*",
+    "@winter-love/voice-readout": "workspace:*",
     "@winter-love/wallpaper": "workspace:*",
     "dexie": "^4.4.4",
     "dexie-export-import": "4.4.2",

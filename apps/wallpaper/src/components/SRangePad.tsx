@@ -1,6 +1,6 @@
 import {text as uiText} from '../features/localization'
 import {createMemo, createSignal, For} from 'solid-js'
-import type {TrackingRange} from '@winter-love/wallpaper/settings/tracking-range'
+import type {TrackingRange} from '@winter-love/poffo-player/tracking/range'
 import {SRangeHandle} from './SRangeHandle'
 
 interface SRangePadProps {

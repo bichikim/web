@@ -19,9 +19,12 @@ it('should replace the loading silhouette only when the complete character frame
   vi.mocked(usePuppet).mockReturnValue({
     cancel: vi.fn(),
     canvasKey: () => document,
+    error: () => null,
     finish: vi.fn(),
+    loading: () => false,
     lostCapture: vi.fn(),
     move: vi.fn(),
+    parameters: () => [],
     ready,
     start: vi.fn(),
   })

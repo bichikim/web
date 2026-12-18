@@ -7,5 +7,13 @@
     "moduleDetection": "force",
     "noImplicitAny": true
   },
-  "include": ["src", "browser", "src-tauri/__tests__", "vite.config.ts", "uno.config.ts"]
+  "include": [
+    "src",
+    "api",
+    "browser",
+    "src-tauri/__tests__",
+    "vite.config.ts",
+    "uno.config.ts",
+    "neon.ts"
+  ]
 }

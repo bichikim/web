@@ -282,16 +282,41 @@ impl Renderer {
         );
         self.upload_bytes += bytes;
         self.upload_calls += calls;
-        let frame = match self.surface.get_current_texture() {
+        let acquired = {
+            #[cfg(target_os = "android")]
+            let _trace = crate::android::trace::section(c"Puppet acquire buffer");
+            self.surface.get_current_texture()
+        };
+        #[cfg(target_os = "android")]
+        let acquired = if matches!(acquired, wgpu::CurrentSurfaceTexture::Outdated) {
+            self.surface.configure(&self.device, &self.config);
+            self.surface.get_current_texture()
+        } else {
+            acquired
+        };
+        let frame = match acquired {
             wgpu::CurrentSurfaceTexture::Success(frame)
             | wgpu::CurrentSurfaceTexture::Suboptimal(frame) => frame,
+            #[cfg(target_os = "android")]
+            wgpu::CurrentSurfaceTexture::Occluded
+            | wgpu::CurrentSurfaceTexture::Timeout
+            | wgpu::CurrentSurfaceTexture::Outdated
+            | wgpu::CurrentSurfaceTexture::Lost => return Ok(()),
             other => return Err(format!("Surface acquisition: {other:?}")),
         };
+        #[cfg(target_os = "android")]
+        if let Some(picture) = &mut self.backdrop_picture {
+            picture.prepare(&self.queue, [self.width, self.height], self.picture_view);
+        }
         let surface_view = frame.texture.create_view(&Default::default());
         // CAMetalLayer drawables are render attachments only. A pick request resolves
         // into a sampleable GPU texture and presents that same image through a GPU blit.
         let needs_alpha_target = alpha_size.is_some() && self.surface_blit.is_some();
-        if needs_alpha_target {
+        #[cfg(target_os = "android")]
+        let needs_blur_target = self.backdrop_blur_layout.active();
+        #[cfg(not(target_os = "android"))]
+        let needs_blur_target = false;
+        if needs_alpha_target || needs_blur_target {
             self.alpha_target.get_or_insert_with(|| {
                 super::resources::color_target(
                     &self.device,
@@ -303,7 +328,10 @@ impl Renderer {
                 )
             });
         }
-        let alpha_target = self.alpha_target.as_ref().filter(|_| needs_alpha_target);
+        let alpha_target = self
+            .alpha_target
+            .as_ref()
+            .filter(|_| needs_alpha_target || needs_blur_target);
         let color_view = alpha_target.map_or(&surface_view, |target| &target.view);
         let mut encoder = self.device.create_command_encoder(&Default::default());
         let positions = resident.unwrap_or(&self.positions);
@@ -370,6 +398,15 @@ impl Renderer {
                 positions,
                 culling,
             );
+            #[cfg(target_os = "android")]
+            if planned.mask.is_none() {
+                pass.set_scissor_rect(0, 0, self.width, self.height);
+                if let Some(picture) = &self.backdrop_picture {
+                    picture.draw(&mut pass);
+                } else if let Some(backdrop) = &self.backdrop {
+                    backdrop.draw(&mut pass);
+                }
+            }
             drop(pass);
             self.batches += batches;
             self.draws += planned.jobs.len() as u32;
@@ -381,7 +418,31 @@ impl Renderer {
             self.alpha_readback =
                 Some(sampler.encode(&self.device, &self.queue, &mut encoder, color_view, size));
         }
-        if let Some((target, pipeline)) = alpha_target.zip(self.surface_blit.as_ref()) {
+        #[cfg(target_os = "android")]
+        if let Some(target) = alpha_target.filter(|_| needs_blur_target) {
+            let blur = self.backdrop_blur.get_or_insert_with(|| {
+                super::backdrop_blur::BackdropBlur::new(
+                    &self.device,
+                    &self.texture_layout,
+                    self.config.format,
+                )
+            });
+            blur.render(
+                &mut encoder,
+                &self.device,
+                &self.queue,
+                target,
+                &surface_view,
+                &self.texture_layout,
+                &self.sampler,
+                self.config.format,
+                &self.backdrop_blur_layout,
+            );
+        }
+        if let Some((target, pipeline)) = alpha_target
+            .filter(|_| !needs_blur_target)
+            .zip(self.surface_blit.as_ref())
+        {
             let attachments = [Some(wgpu::RenderPassColorAttachment {
                 view: &surface_view,
                 depth_slice: None,
@@ -399,8 +460,16 @@ impl Renderer {
             pass.set_bind_group(0, &target.group, &[]);
             pass.draw(0..3, 0..1);
         }
-        self.queue.submit([encoder.finish()]);
+        {
+            #[cfg(target_os = "android")]
+            let _trace = crate::android::trace::section(c"Puppet submit");
+            self.queue.submit([encoder.finish()]);
+        }
         frame.present();
+        #[cfg(target_os = "android")]
+        {
+            self.submitted_frames += 1;
+        }
         Ok(())
     }
 }

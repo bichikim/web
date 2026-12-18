@@ -1,6 +1,6 @@
 import {isTauri} from '@tauri-apps/api/core'
 import {emitTo, listen} from '@tauri-apps/api/event'
-import type {MicrophoneRequest, MicrophoneState} from './types'
+import type {MicrophoneRequest, MicrophoneState} from '@winter-love/poffo-player/lipsync/types'
 
 const STATE = 'poffo-microphone-state'
 const REQUEST = 'poffo-microphone-request'

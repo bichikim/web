@@ -3,6 +3,7 @@ import {createNativePlayer, type NativePlayerSurface} from '@winter-love/puppet/
 import {
   createEmptyDocument,
   flushPlayerInputs,
+  type PlayerViewCamera,
   preparePuppetDocument,
 } from '@winter-love/puppet/player'
 import {expect, test, vi} from 'vitest'
@@ -22,10 +23,15 @@ test.each(['metal', 'dx12'] as const)(
       readAlpha: vi.fn(),
       release: vi.fn(),
     }
-    const open = vi.fn(async () => surface)
+    let camera: PlayerViewCamera = {relativeTo: 'fit', x: 0, y: 0, zoom: 1}
+    const open = vi.fn(async () => {
+      camera = {...camera, zoom: 2}
+      return surface
+    })
     const player = await createNativePlayer({
       canvas: document.createElement('canvas'),
       document: prepared.document,
+      initialViewCamera: () => camera,
       nativeBackend: {kind, open},
     })
     try {
@@ -33,7 +39,11 @@ test.each(['metal', 'dx12'] as const)(
       await expect(flushPlayerInputs(player)).resolves.toBe('applied')
       expect(player.getRenderingInfo().nativeSurface).toBe(kind)
       expect(open).toHaveBeenCalledOnce()
-      expect(surface.present).toHaveBeenCalled()
+      const {height, width} = prepared.document.viewport
+      expect(surface.present).toHaveBeenNthCalledWith(
+        1,
+        expect.objectContaining({view: [4 / width, -4 / height, -2, 2]}),
+      )
     } finally {
       player.destroy()
     }

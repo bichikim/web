@@ -32,6 +32,17 @@ vi.mock('pixi.js', () => ({
   RenderTexture: {create: mocks.RenderTextureCreate},
   Sprite: mocks.Sprite,
   Texture: {from: mocks.TextureFrom},
+  TextureSource: class {
+    destroy = vi.fn()
+    pixelHeight: number
+    pixelWidth: number
+    resolution = 1
+
+    constructor({height, width}: {height: number; width: number}) {
+      this.pixelHeight = height
+      this.pixelWidth = width
+    }
+  },
   UPDATE_PRIORITY: {LOW: -50},
 }))
 
@@ -307,9 +318,11 @@ describe('createPlayer', () => {
         resize: vi.fn((width: number, height: number, resolution: number) => {
           texture.width = width
           texture.height = height
+          texture.source.pixelWidth = Math.round(width * resolution)
+          texture.source.pixelHeight = Math.round(height * resolution)
           texture.source.resolution = resolution
         }),
-        source: {resolution: 1},
+        source: {destroy: vi.fn(), pixelHeight: 1, pixelWidth: 1, resolution: 1},
         update: vi.fn(),
         width: 1,
       }

@@ -1,0 +1,17 @@
+{
+  "name": "@winter-love/vision-tracking",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./assets": {
+      "types": "./assets.d.mts",
+      "node": "./assets.mjs"
+    }
+  },
+  "dependencies": {
+    "@mediapipe/tasks-vision": "1.1.1",
+    "@winter-love/model-cache": "workspace:*"
+  }
+}

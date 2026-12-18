@@ -329,7 +329,7 @@ impl<'m> PosedDeformer<'m> {
                     &self.compiled.node.shape,
                     point,
                     interpolation,
-                    |i| self.control_points.point(i),
+                    |index| self.control_points.point(index),
                 );
             }
             return self.layout().transform(point, vertex);

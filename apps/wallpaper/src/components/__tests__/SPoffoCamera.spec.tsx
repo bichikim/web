@@ -2,10 +2,10 @@
 import {createSignal} from 'solid-js'
 import {cleanup, render} from '@solidjs/testing-library'
 import {afterEach, expect, test, vi} from 'vitest'
-import {createCameraSession} from '../../features/tracking/create-camera-session'
+import {createCameraSession} from '@winter-love/vision-tracking'
 import {SPoffoCamera} from '../SPoffoCamera'
 
-vi.mock('../../features/tracking/create-camera-session', () => ({createCameraSession: vi.fn()}))
+vi.mock('@winter-love/vision-tracking', () => ({createCameraSession: vi.fn()}))
 vi.mock('@tauri-apps/api/core', () => ({isTauri: () => false}))
 afterEach(() => {
   cleanup()

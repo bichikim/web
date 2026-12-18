@@ -1,7 +1,7 @@
 import {expect, it} from 'vitest'
 import {mergeTrackingProfiles} from '../merge-tracking-profiles'
-import {trackingProfile} from '../tracking-profile'
-import type {PoffoTrackingSettings} from '../tracking'
+import {trackingProfile} from '@winter-love/poffo-player/tracking/profile'
+import type {PoffoTrackingSettings} from '@winter-love/poffo-player/tracking/settings'
 
 const current: PoffoTrackingSettings = {
   trackingOptions: {headFollowSpeed: 0.8},

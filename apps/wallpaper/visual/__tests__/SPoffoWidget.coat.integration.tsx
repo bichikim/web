@@ -13,7 +13,7 @@ let ashDocument: playerModule.PreparedPuppetDocument | null = null
 let ashBlob: Blob
 let tick: (deltaTime: number) => void = () => undefined
 // Asset preparation is shared; every interaction still uses the actual validated model and renderer.
-vi.mock('../../src/features/background/use-puppet-document', () => ({
+vi.mock('@winter-love/poffo-player/use-puppet-document', () => ({
   usePuppetDocument: () => ({document: () => ashDocument, ready: () => ashDocument !== null}),
 }))
 beforeAll(async () => {

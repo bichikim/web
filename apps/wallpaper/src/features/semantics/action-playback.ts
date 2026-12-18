@@ -19,9 +19,13 @@ const startAction = (
       }
     }
     case 'motion': {
-      const playback = player.startMotion(action.id, {loop: true})
+      const {motionOptions} = selection.action
+      const playback = player.startMotion(action.id, motionOptions ?? {loop: true})
       if (playback === undefined) {
         return undefined
+      }
+      if (motionOptions !== undefined && playback.fadeOut !== undefined) {
+        return () => playback.fadeOut?.()
       }
       return () => {
         playback.stop()

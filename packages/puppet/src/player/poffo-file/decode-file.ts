@@ -1,11 +1,11 @@
 import {withAbort} from '../internal/with-abort'
 import {decodeHeader, POFFO_HEADER_BYTES} from './header'
 import {parseIndex} from './parse-index'
+import type {PoffoAssetEntry, PoffoDecodeLimits} from './types'
 import {digest, digestHex} from './digest'
 import {decodeSection} from './decode-section'
 import {decodeValue, type PoffoAssetValue} from './decode-value'
 import {encodeAsset} from './base64'
-import type {PoffoAssetEntry} from './types'
 
 const checkedSection = async (source: Blob, hash: string, signal?: AbortSignal): Promise<Blob> => {
   signal?.throwIfAborted()
@@ -18,6 +18,7 @@ const checkedSection = async (source: Blob, hash: string, signal?: AbortSignal):
 }
 
 interface DecodeFileOptions {
+  readonly limits?: PoffoDecodeLimits | undefined
   /** Cancels reads and validation; omitted to finish the whole file. */
   readonly signal?: AbortSignal | undefined
   /** Receives the verified numerical runtime section; omitted when only document fields are needed. */
@@ -59,7 +60,7 @@ export const decodeFile = async (
   source: Blob,
   options: DecodeFileOptions = {},
 ): Promise<unknown> => {
-  const {signal, storeTexture} = options
+  const {limits, signal, storeTexture} = options
   signal?.throwIfAborted()
   const header = decodeHeader(
     new Uint8Array(
@@ -68,6 +69,13 @@ export const decodeFile = async (
   )
   const indexEnd = POFFO_HEADER_BYTES + header.indexLength
   const metadataEnd = indexEnd + header.encodedLength
+  const metadataBytes = header.indexLength + header.decodedLength
+  if (
+    limits !== undefined &&
+    (header.decodedLength > limits.sectionBytes || metadataBytes > limits.totalBytes)
+  ) {
+    throw new SyntaxError('Poffo decoded byte budget exceeded')
+  }
   if (
     metadataEnd > source.size ||
     (header.codec === 0 && header.encodedLength !== header.decodedLength)
@@ -80,6 +88,14 @@ export const decodeFile = async (
     signal,
   )
   const index = parseIndex(await withAbort(() => indexBlob.text(), signal), header.assetCount)
+  if (
+    limits !== undefined &&
+    (index.assets.some((asset) => asset.decodedLength > limits.sectionBytes) ||
+      index.assets.reduce((length, asset) => length + asset.decodedLength, metadataBytes) >
+        limits.totalBytes)
+  ) {
+    throw new SyntaxError('Poffo decoded byte budget exceeded')
+  }
   const expectedLength = index.assets.reduce(
     (length, asset) => length + asset.encodedLength,
     metadataEnd,

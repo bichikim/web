@@ -1,11 +1,14 @@
 import {text as uiText} from '../features/localization'
 import {For} from 'solid-js'
-import {type PoffoTrackingOptions, TRACKING_LIMITS} from '@winter-love/wallpaper/settings/tracking'
+import {
+  type PoffoTrackingOptions,
+  TRACKING_LIMITS,
+} from '@winter-love/poffo-player/tracking/settings'
 import {
   resolveTrackingRange,
   TRACKING_RANGE_FIELDS,
   type TrackingRange,
-} from '@winter-love/wallpaper/settings/tracking-range'
+} from '@winter-love/poffo-player/tracking/range'
 import {SNumberInput} from './SNumberInput'
 import {SRangePad} from './SRangePad'
 

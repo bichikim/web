@@ -1,6 +1,6 @@
 import {invoke, isTauri} from '@tauri-apps/api/core'
 import {type Accessor, createSignal, onCleanup} from 'solid-js'
-import {createLibraryRepository} from '@winter-love/wallpaper/settings/library-repository'
+import {createLibraryRepository} from '../library/repository'
 import {
   POFFO_SPEECH_BOUNDS,
   type PoffoSpeech,

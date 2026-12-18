@@ -2,23 +2,24 @@
 
 mod alpha;
 mod atlas;
+#[cfg(target_os = "android")]
+mod backdrop;
+#[cfg(target_os = "android")]
+pub(crate) mod backdrop_blur;
 mod batch;
 mod cull;
 mod frame;
 mod resources;
 mod scene;
+mod surface;
 
 use crate::upload::UploadCache;
-use resources::{Target, multisampled_target, pipeline, target, texture_layout};
+use resources::{Target, multisampled_target, target};
 use scene::{Mask, Metadata, Part, collect_mask};
 
-use std::{
-    collections::{HashMap, HashSet},
-    num::NonZeroU64,
-};
+use std::collections::{HashMap, HashSet};
 #[cfg(target_arch = "wasm32")]
 use wasm_bindgen::{JsCast, JsValue};
-use wgpu::util::DeviceExt;
 
 const FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Rgba8Unorm;
 const STRIDE: usize = 256;
@@ -26,6 +27,8 @@ pub struct Renderer {
     pub(crate) device: wgpu::Device,
     pub(crate) queue: wgpu::Queue,
     surface: wgpu::Surface<'static>,
+    #[cfg(target_os = "android")]
+    adapter: wgpu::Adapter,
     normal: wgpu::RenderPipeline,
     multiply: wgpu::RenderPipeline,
     mask_pipeline: Option<wgpu::RenderPipeline>,
@@ -70,6 +73,20 @@ pub struct Renderer {
     alpha_sampler: Option<alpha::AlphaSampler>,
     alpha_size: Option<[u32; 2]>,
     alpha_readback: Option<wgpu::Buffer>,
+    #[cfg(target_os = "android")]
+    backdrop: Option<backdrop::Backdrop>,
+    #[cfg(target_os = "android")]
+    backdrop_picture: Option<backdrop::Picture>,
+    #[cfg(target_os = "android")]
+    backdrop_blur: Option<backdrop_blur::BackdropBlur>,
+    #[cfg(target_os = "android")]
+    backdrop_blur_layout: backdrop_blur::BackdropBlurLayout,
+    #[cfg(target_os = "android")]
+    pub(crate) android_clip_height: Option<u32>,
+    #[cfg(target_os = "android")]
+    pub(crate) picture_view: Option<[f32; 3]>,
+    #[cfg(target_os = "android")]
+    pub(crate) submitted_frames: u64,
 }
 impl Renderer {
     #[cfg(target_arch = "wasm32")]
@@ -129,155 +146,26 @@ impl Renderer {
                 return Err("Unsupported wgpu render properties".into());
             }
         }
-        let adapter = instance
-            .request_adapter(&wgpu::RequestAdapterOptions {
-                power_preference: wgpu::PowerPreference::HighPerformance,
-                compatible_surface: Some(&surface),
-                force_fallback_adapter: false,
-            })
-            .await
-            .map_err(|e| e.to_string())?;
+        let surface::ConfiguredSurface {
+            adapter,
+            device,
+            queue,
+            config,
+        } = surface::configure(&instance, &surface, [width, height], alpha_capture).await?;
         let info = adapter.get_info();
         let mask_atlas = (info.backend == wgpu::Backend::Metal).then(atlas::MaskAtlas::default);
         #[cfg(target_arch = "wasm32")]
         let adapter_info = format!("{:?}: {} ({:?})", info.backend, info.name, info.device_type);
-        let (device, queue) = adapter
-            .request_device(&wgpu::DeviceDescriptor {
-                label: Some("Poffo GPU renderer"),
-                required_limits: wgpu::Limits::downlevel_defaults()
-                    .using_resolution(adapter.limits()),
-                ..Default::default()
-            })
-            .await
-            .map_err(|e| e.to_string())?;
-        let caps = surface.get_capabilities(&adapter);
-        let mut config = surface
-            .get_default_config(&adapter, width, height)
-            .ok_or("surface configuration")?;
-        config.format = *caps
-            .formats
-            .iter()
-            .find(|f| !f.is_srgb())
-            .unwrap_or(&config.format); // The pinned browser backend explicitly maps PreMultiplied to GPUCanvasAlphaMode::Premultiplied.
-        #[cfg(target_arch = "wasm32")]
-        {
-            config.alpha_mode = wgpu::CompositeAlphaMode::PreMultiplied;
-        }
-        #[cfg(target_os = "macos")]
-        {
-            // wgpu's Metal backend uses this mode to make CAMetalLayer non-opaque.
-            // Its presentation path leaves our premultiplied pixel values intact.
-            config.alpha_mode = wgpu::CompositeAlphaMode::PostMultiplied;
-            if !caps.alpha_modes.contains(&config.alpha_mode) {
-                return Err("Metal surface does not support transparency".into());
-            }
-        }
-        #[cfg(windows)]
-        {
-            config.alpha_mode = wgpu::CompositeAlphaMode::PreMultiplied;
-            if !caps.alpha_modes.contains(&config.alpha_mode) {
-                return Err("DirectX 12 surface does not support transparency".into());
-            }
-        }
-        if cfg!(target_arch = "wasm32") && alpha_capture {
-            // wgpu's browser backend advertises only RENDER_ATTACHMENT in surface capabilities.
-            // GPUCanvasConfiguration can also expose the resolved color texture for sampling.
-            config.usage |= wgpu::TextureUsages::TEXTURE_BINDING;
-        }
-        surface.configure(&device, &config);
-        let sampled = texture_layout(&device);
-        let sampler = device.create_sampler(&wgpu::SamplerDescriptor {
-            label: Some("linear mipmaps"),
-            mag_filter: wgpu::FilterMode::Linear,
-            min_filter: wgpu::FilterMode::Linear,
-            mipmap_filter: wgpu::MipmapFilterMode::Linear,
-            ..Default::default()
-        });
-        let uniform_layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
-            label: Some("per draw uniforms"),
-            entries: &[wgpu::BindGroupLayoutEntry {
-                binding: 0,
-                visibility: wgpu::ShaderStages::VERTEX_FRAGMENT,
-                ty: wgpu::BindingType::Buffer {
-                    ty: wgpu::BufferBindingType::Uniform,
-                    has_dynamic_offset: true,
-                    min_binding_size: NonZeroU64::new(96),
-                },
-                count: None,
-            }],
-        });
-        let layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
-            label: None,
-            bind_group_layouts: &[Some(&uniform_layout), Some(&sampled), Some(&sampled)],
-            immediate_size: 0,
-        });
-        let shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
-            label: Some("Poffo mesh and alpha masks"),
-            source: wgpu::ShaderSource::Wgsl(include_str!("part.wgsl").into()),
-        });
-        let normal = pipeline(
-            &device,
-            &shader,
-            &layout,
-            config.format,
-            Some(wgpu::BlendState::PREMULTIPLIED_ALPHA_BLENDING),
-            true,
-            samples,
-        );
-        let mask_pipeline = (config.format != FORMAT).then(|| {
-            pipeline(
-                &device,
-                &shader,
-                &layout,
-                FORMAT,
-                Some(wgpu::BlendState::PREMULTIPLIED_ALPHA_BLENDING),
-                true,
-                samples,
-            )
-        });
-        let multiply = pipeline(
-            &device,
-            &shader,
-            &layout,
-            config.format,
-            Some(wgpu::BlendState {
-                color: wgpu::BlendComponent {
-                    src_factor: wgpu::BlendFactor::Dst,
-                    dst_factor: wgpu::BlendFactor::OneMinusSrcAlpha,
-                    operation: wgpu::BlendOperation::Add,
-                },
-                alpha: wgpu::BlendComponent {
-                    src_factor: wgpu::BlendFactor::Zero,
-                    dst_factor: wgpu::BlendFactor::One,
-                    operation: wgpu::BlendOperation::Add,
-                },
-            }),
-            true,
-            samples,
-        );
-        let blit_shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
-            label: Some("GPU texture presentation"),
-            source: wgpu::ShaderSource::Wgsl(include_str!("blit.wgsl").into()),
-        });
-        let blit_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
-            label: None,
-            bind_group_layouts: &[Some(&sampled)],
-            immediate_size: 0,
-        });
-        let mipmap = pipeline(&device, &blit_shader, &blit_layout, FORMAT, None, false, 1);
-        let surface_blit = (alpha_capture
-            && !config.usage.contains(wgpu::TextureUsages::TEXTURE_BINDING))
-        .then(|| {
-            pipeline(
-                &device,
-                &blit_shader,
-                &blit_layout,
-                config.format,
-                None,
-                false,
-                1,
-            )
-        });
+        let resources::Pipelines {
+            normal,
+            multiply,
+            mask_pipeline,
+            mipmap,
+            surface_blit,
+            uniform_layout,
+            texture_layout: sampled,
+            sampler,
+        } = resources::Pipelines::new(&device, &config, samples, alpha_capture);
         let ids: HashMap<_, _> = metadata
             .parts
             .iter()
@@ -310,53 +198,15 @@ impl Renderer {
             uvs.extend(&mesh.uvs);
         }
         let capacity = metadata.parts.len() + masks.iter().map(|m| m.sources.len()).sum::<usize>();
-        let uniform = device.create_buffer(&wgpu::BufferDescriptor {
-            label: Some("packed draw data"),
-            size: ((capacity + 1) * STRIDE) as u64,
-            usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
-            mapped_at_creation: false,
-        });
-        let uniform_group = device.create_bind_group(&wgpu::BindGroupDescriptor {
-            label: None,
-            layout: &uniform_layout,
-            entries: &[wgpu::BindGroupEntry {
-                binding: 0,
-                resource: wgpu::BindingResource::Buffer(wgpu::BufferBinding {
-                    buffer: &uniform,
-                    offset: 0,
-                    size: NonZeroU64::new(96),
-                }),
-            }],
-        });
-        let positions = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
-            label: Some("deformed positions"),
-            contents: bytemuck::cast_slice(&rest),
-            usage: wgpu::BufferUsages::VERTEX
-                | wgpu::BufferUsages::COPY_DST
-                | wgpu::BufferUsages::COPY_SRC
-                | wgpu::BufferUsages::STORAGE,
-        });
-        let uv_buffer = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
-            label: Some("static UVs"),
-            contents: bytemuck::cast_slice(&uvs),
-            usage: wgpu::BufferUsages::VERTEX,
-        });
-        let cull = cull::CullTriangles::new(&device, &parts, &indices, &rest);
-        let index_storage = if cull.is_some() {
-            wgpu::BufferUsages::STORAGE
-        } else {
-            wgpu::BufferUsages::empty()
-        };
-        let index_buffer = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
-            label: Some("triangle indices"),
-            contents: bytemuck::cast_slice(&indices),
-            usage: wgpu::BufferUsages::INDEX | wgpu::BufferUsages::COPY_DST | index_storage,
-        });
-        let mask_indices = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
-            label: Some("mask triangle indices"),
-            contents: bytemuck::cast_slice(&indices),
-            usage: wgpu::BufferUsages::INDEX,
-        });
+        let (uniform, uniform_group) =
+            resources::draw_uniforms(&device, &uniform_layout, (capacity + 1) * STRIDE);
+        let resources::GeometryBuffers {
+            positions,
+            uvs: uv_buffer,
+            indices: index_buffer,
+            mask_indices,
+            cull,
+        } = resources::GeometryBuffers::new(&device, &parts, &rest, &uvs, &indices);
         let empty = target(&device, &sampled, &sampler, 1, 1, 1, 1);
         queue.write_texture(
             wgpu::TexelCopyTextureInfo {
@@ -411,6 +261,8 @@ impl Renderer {
             device,
             queue,
             surface,
+            #[cfg(target_os = "android")]
+            adapter,
             normal,
             multiply,
             mask_pipeline,
@@ -455,7 +307,75 @@ impl Renderer {
             alpha_sampler: None,
             alpha_size: None,
             alpha_readback: None,
+            #[cfg(target_os = "android")]
+            backdrop: None,
+            #[cfg(target_os = "android")]
+            backdrop_picture: None,
+            #[cfg(target_os = "android")]
+            backdrop_blur: None,
+            #[cfg(target_os = "android")]
+            backdrop_blur_layout: Default::default(),
+            #[cfg(target_os = "android")]
+            android_clip_height: None,
+            #[cfg(target_os = "android")]
+            picture_view: None,
+            #[cfg(target_os = "android")]
+            submitted_frames: 0,
         })
+    }
+    #[cfg(target_os = "android")]
+    pub(crate) fn replace_android_surface(
+        &mut self,
+        surface: wgpu::Surface<'static>,
+    ) -> Result<(), String> {
+        let capabilities = surface.get_capabilities(&self.adapter);
+        if !capabilities.formats.contains(&self.config.format)
+            || (self.config.alpha_mode != wgpu::CompositeAlphaMode::Auto
+                && !capabilities.alpha_modes.contains(&self.config.alpha_mode))
+            || !capabilities
+                .present_modes
+                .contains(&self.config.present_mode)
+        {
+            return Err("The new Android surface cannot use the active Puppet swapchain".into());
+        }
+        self.surface = surface;
+        self.surface.configure(&self.device, &self.config);
+        Ok(())
+    }
+
+    #[cfg(target_os = "android")]
+    pub(crate) fn set_backdrop(&mut self, colors: [[f32; 4]; 2]) {
+        self.backdrop = Some(backdrop::Backdrop::new(
+            &self.device,
+            self.config.format,
+            self.samples,
+            colors,
+        ));
+    }
+
+    #[cfg(target_os = "android")]
+    pub(crate) fn set_stage_picture(&mut self, picture: Option<(image::RgbaImage, f32)>) {
+        self.backdrop_picture = picture.map(|(rgba, position_x)| {
+            backdrop::Picture::new(
+                &self.device,
+                &self.queue,
+                self.config.format,
+                self.samples,
+                &rgba,
+                position_x,
+            )
+        });
+    }
+    #[cfg(target_os = "android")]
+    pub(crate) fn set_backdrop_blur(&mut self, layout: backdrop_blur::BackdropBlurLayout) -> bool {
+        if layout == self.backdrop_blur_layout {
+            return false;
+        }
+        self.backdrop_blur_layout = layout;
+        if let Some(blur) = &mut self.backdrop_blur {
+            blur.invalidate_layout();
+        }
+        true
     }
     pub fn request_alpha(&mut self, width: u32, height: u32) {
         self.alpha_size = ((1..=512).contains(&width)
@@ -499,6 +419,7 @@ impl Renderer {
         if let Some(atlas) = &mut self.mask_atlas {
             *atlas = atlas::MaskAtlas::default();
         }
+        #[cfg(not(target_os = "android"))]
         for mask in &mut self.masks {
             mask.target = None;
             mask.bounds = [0, 0, 1, 1];

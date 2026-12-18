@@ -13,6 +13,7 @@ import {preparedTexture} from '../internal/prepared-document'
 const MAXIMUM_CONCURRENT_DECODES = 4
 
 const decodeTexture = limitAsync(loadTexture, MAXIMUM_CONCURRENT_DECODES)
+const decodeAndroidTexture = limitAsync(loadTexture, 1)
 
 interface InitializeRuntimePartsOptions {
   readonly antialias?: boolean
@@ -25,8 +26,11 @@ interface InitializeRuntimePartsOptions {
 export const initializeRuntimeParts = async (options: InitializeRuntimePartsOptions) => {
   // Parts sharing an image (an atlas) share one texture.
   const sources = [...new Set(options.document.parts.map((part) => part.texture.src))]
+  const decode = /Android/iu.test(globalThis.navigator?.userAgent ?? '')
+    ? decodeAndroidTexture
+    : decodeTexture
   const loaded = await Promise.allSettled(
-    sources.map((source) => decodeTexture(preparedTexture(options.document, source) ?? source)),
+    sources.map((source) => decode(preparedTexture(options.document, source) ?? source)),
   )
   const resultBySource = new Map(sources.map((source, index) => [source, loaded[index]!]))
   const textureResults = options.document.parts.map((part) => resultBySource.get(part.texture.src)!)
@@ -60,6 +64,8 @@ export const initializeRuntimeParts = async (options: InitializeRuntimePartsOpti
       uvs: new Float32Array(part.mesh.uvs),
       vertices,
     })
+    // The frame application already submits the current vertices for the parts it draws.
+    mesh.onRender = null
 
     options.partById.set(part.id, {mesh, partId: part.id, restVertices, vertices})
   }

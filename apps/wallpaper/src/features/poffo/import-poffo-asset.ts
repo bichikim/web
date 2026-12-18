@@ -1,4 +1,4 @@
-import {createSettingsRepository} from '@winter-love/wallpaper/settings/repository'
+import {createSettingsRepository} from '../settings/repository'
 import {readPuppetFile} from '../settings/read-puppet-file'
 
 /** Imports a shared Poffo asset without changing any monitor background. */

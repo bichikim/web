@@ -23,6 +23,7 @@ import {replaceBackBufferPresentation} from './back-buffer-presentation'
 import {documentUsesBackdropBlend} from './part-blend-filter'
 import {initializeRuntimeParts} from './initialize-runtime-parts'
 import {destroyRuntimeMask} from './part-mask'
+import {destroyMaskTexturePool} from './mask-texture-pool'
 import {renderMaskGroups} from './render-mask-groups'
 import {configureBackdropCopies} from './backdrop-copies'
 import {configureResolvedTargets} from './resolved-targets'
@@ -31,7 +32,6 @@ import {configureBatchGradients} from './configure-batch-gradients'
 import type {RuntimeLayer, RuntimePart} from './types'
 import {createPartPicker} from './create-part-picker'
 
-const MINIMUM_MASK_RESOLUTION = 0.01
 const MILLISECONDS_PER_SECOND = 1000
 
 export interface CreatePlayerRendererOptions extends PlayerRenderingOptions {
@@ -160,13 +160,16 @@ const renderPartMasks = (options: RenderPartMasksOptions) => {
   }
   const {application, root} = options
   const zoom = root.scale.x
+  if (!Number.isFinite(zoom) || zoom <= 0) {
+    return
+  }
   const viewport = {
     height: application.screen.height / zoom,
     width: application.screen.width / zoom,
     x: -root.position.x / zoom,
     y: -root.position.y / zoom,
   }
-  const resolution = Math.max(MINIMUM_MASK_RESOLUTION, application.renderer.resolution * zoom)
+  const resolution = application.renderer.resolution * zoom
   if (options.externalRendering) {
     // External drawing can change the shared WebGL state before the mask passes.
     application.renderer.resetState()
@@ -282,6 +285,7 @@ export const createPlayerRenderer = async (
     options.canvas.removeEventListener('webglcontextrestored', restoreContext)
     getNative = () => undefined
     destroyRuntimeFilters([...partById.values(), ...layerById.values()])
+    destroyMaskTexturePool(application.renderer)
     for (const {mesh} of partById.values()) {
       // Mask-only parts never enter the display tree destroyed by Application.
       if (mesh.parent === null) {
@@ -476,7 +480,7 @@ export const createPlayerRenderer = async (
       }
       camera = nextCamera
       layoutRoot()
-      renderMasks()
+      masksDirty = true
       renderLoop.invalidate()
     },
     subscribeFrame(onFrame) {

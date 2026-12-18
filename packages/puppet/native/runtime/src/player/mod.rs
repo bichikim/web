@@ -96,6 +96,8 @@ pub struct Player {
     dirty: bool,
     pub(crate) glue_cache: crate::glue_cache::GlueCache,
     pub(crate) geometry_cache: crate::geometry_cache::GeometryCache,
+    #[cfg(feature = "parallel")]
+    pub(crate) native_geometry: Option<crate::apply::NativeGeometry>,
     pub(crate) deferred: Option<crate::deferred::DeferredGeometry>,
     pub(crate) render_geometry_only: bool,
     pub(crate) maximum_frame_rate: Option<f64>,
@@ -155,6 +157,8 @@ impl Player {
             frame: Frame::default(),
             dirty: true,
             geometry_cache: crate::geometry_cache::GeometryCache::default(),
+            #[cfg(feature = "parallel")]
+            native_geometry: None,
             deferred: None,
             render_geometry_only: false,
             maximum_frame_rate: None,
@@ -229,6 +233,14 @@ impl Player {
 
     /// Replaces all overrides; unknown ids are ignored.
     pub fn set_parameter_values<'a>(&mut self, values: impl IntoIterator<Item = (&'a str, f64)>) {
+        self.replace_parameter_values(values);
+        self.refresh();
+    }
+
+    pub(crate) fn replace_parameter_values<'a>(
+        &mut self,
+        values: impl IntoIterator<Item = (&'a str, f64)>,
+    ) {
         self.overrides.iter_mut().for_each(|o| *o = None);
         for (id, value) in values {
             if let Some(index) = self.model.parameter_index(id) {
@@ -238,7 +250,6 @@ impl Player {
                 ));
             }
         }
-        self.refresh();
     }
 
     /// Releases overrides so motions control the parameters again; `None` releases all.

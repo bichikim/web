@@ -353,7 +353,6 @@ export const createRuntimePlayer = (options: CreateRuntimePlayerOptions): Player
         return
       }
       renderer.setViewCamera(camera)
-      applyFrame()
       redraw()
     },
     updateDocument,

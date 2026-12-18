@@ -2,10 +2,7 @@
 import 'fake-indexeddb/auto'
 import {renderHook, waitFor} from '@solidjs/testing-library'
 import {afterEach, beforeEach, expect, it, vi} from 'vitest'
-import {
-  createSettingsRepository,
-  type SettingsRepository,
-} from '@winter-love/wallpaper/settings/repository'
+import {createSettingsRepository, type SettingsRepository} from '../repository'
 import {createMonitorWallpaper, type MonitorWallpaper} from '@winter-love/wallpaper/settings/model'
 import {
   createWebRepository,
@@ -16,7 +13,7 @@ import {listWallpaperMonitors, subscribeWallpaperMonitors} from '../monitors'
 import {useWallpaper} from '../use-wallpaper'
 import {interfaceLanguage, nativeLanguage} from '../../localization'
 
-vi.mock('@winter-love/wallpaper/settings/repository', () => ({createSettingsRepository: vi.fn()}))
+vi.mock('../repository', () => ({createSettingsRepository: vi.fn()}))
 vi.mock('@winter-love/wallpaper/web-repository', () => ({createWebRepository: vi.fn()}))
 vi.mock('../monitors', () => ({
   listWallpaperMonitors: vi.fn(),

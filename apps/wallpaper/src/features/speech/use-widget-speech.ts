@@ -1,5 +1,5 @@
 import {type Accessor, createEffect, createSignal, onCleanup} from 'solid-js'
-import {createLibraryRepository} from '@winter-love/wallpaper/settings/library-repository'
+import {createLibraryRepository} from '../library/repository'
 import {
   DEFAULT_POFFO_SPEECH,
   type PoffoSpeech,

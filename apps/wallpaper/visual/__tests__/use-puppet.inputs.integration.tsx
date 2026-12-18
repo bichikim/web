@@ -1,14 +1,14 @@
 // oxlint-disable no-await-in-loop -- One player renders and releases each pose in sequence.
-import {createPlaybackMeter} from '../../src/features/voice/create-playback-meter'
+import {createPlaybackMeter} from '@winter-love/voice-readout/create-playback-meter'
 import {synthesizeVowel} from '../../../../packages/puppet/src/player/voice/__tests__/support/synthesize-vowel'
 import {cleanup, render} from '@solidjs/testing-library'
 import {createSignal} from 'solid-js'
 import {afterEach, expect, test, vi} from 'vitest'
 import * as playerModule from '@winter-love/puppet/player'
-import type {PoffoLipSync} from '@winter-love/wallpaper/settings/lipsync'
+import type {PoffoLipSync} from '@winter-love/poffo-player/lipsync/settings'
 import {usePuppet} from '../../src/features/background/use-puppet'
 import {createLipSyncPublisher} from '../../src/features/lipsync'
-import {builtinConnectionProfile} from '../../src/features/connection-profiles/builtin-profile'
+import {builtinConnectionProfile} from '@winter-love/wallpaper/settings/builtin/profile'
 import {sendSemanticFrame} from '../../src/features/semantics/channel'
 import 'virtual:uno.css'
 import ashUrl from '../../../wallpaper-web/public/models/white-cat/model.poffo?url'
@@ -38,6 +38,7 @@ test('should retain a vowel pose, gaze and state inputs together without replaci
     usePuppet({
       agentBindings: () => ({working: {parameterId: 'waiting'}}),
       assetId: () => 'combined-inputs',
+      browserRenderer: 'pixi-webgl',
       canvas,
       lipsync,
       lipsyncId: () => 'combined-widget',
@@ -85,6 +86,7 @@ test('should apply vowel poses and semantic expressions to the bundled Ash playe
     const [canvas, setCanvas] = createSignal<HTMLCanvasElement | null>(null)
     usePuppet({
       assetId: () => 'builtin:ash',
+      browserRenderer: 'pixi-webgl',
       canvas,
       lipsync: () => ({gain: 1, source: 'voice'}),
       lipsyncId: () => 'ash-widget',
@@ -307,6 +309,7 @@ test('should activate each builtin detail together with its prop and release the
     const [canvas, setCanvas] = createSignal<HTMLCanvasElement | null>(null)
     usePuppet({
       assetId: () => 'builtin:ash',
+      browserRenderer: 'pixi-webgl',
       canvas,
       lipsyncId: () => 'prop-widget',
       load: async () => blob,

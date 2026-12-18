@@ -15,6 +15,7 @@ export const createFrameQuery = (
   let expression: string | undefined
   let values: PuppetParameterValueMap = {}
   let paintOrder: ReadonlyArray<string> = []
+  let parts: PuppetDocument['parts'] = []
   let storage = new Float32Array(0)
   let vertices = new Map<string, Float32Array>()
   let hitTestDisplayed: RendererController['hitTestDisplayed']
@@ -23,6 +24,7 @@ export const createFrameQuery = (
       document = undefined
       hitTestDisplayed = undefined
       storage = new Float32Array(0)
+      parts = []
       vertices.clear()
       paintOrder = []
     },
@@ -51,13 +53,15 @@ export const createFrameQuery = (
         return
       }
       if (document !== source) {
-        const size = source.parts.reduce((total, part) => total + part.mesh.vertices.length, 0)
+        const targets = new Set(source.hitAreas?.flatMap((area) => area.partIds))
+        parts = source.parts.filter((part) => targets.has(part.id))
+        const size = parts.reduce((total, part) => total + part.mesh.vertices.length, 0)
         if (storage.length !== size) {
           storage = new Float32Array(size)
         }
         let offset = 0
         vertices = new Map(
-          source.parts.map((part) => {
+          parts.map((part) => {
             const buffer = storage.subarray(offset, offset + part.mesh.vertices.length)
             offset += buffer.length
             return [part.id, buffer]
@@ -65,11 +69,11 @@ export const createFrameQuery = (
         )
         document = source
       }
-      for (const part of source.parts) {
+      for (const part of parts) {
         const displayed = renderer.getPartVertices(part.id) ?? part.mesh.vertices
         vertices.get(part.id)!.set(displayed)
       }
-      paintOrder = [...renderer.getPaintOrder()]
+      paintOrder = parts.length > 0 ? [...renderer.getPaintOrder()] : []
     },
   }
 }

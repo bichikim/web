@@ -7,7 +7,7 @@ use poffo_format::document::{LayerOrderComparison, Placement};
 use poffo_format::resolve_parameter_value;
 
 use crate::apply::PosedScene;
-use crate::layers::{ColorEffect, LayerPlan, LayerProperties, gather_layers, inherited_effect};
+use crate::layers::{ColorEffect, LayerPlan, LayerProperties, gather_layers, inherited_effects};
 use crate::model::{MaskPlan, Model, PartProperties};
 use crate::motion::MotionMix;
 use crate::overrides::RenderOverrides;
@@ -179,8 +179,11 @@ impl Model {
             })
             .collect();
         let composition = self.document.color_composition;
-        let inherited =
-            |path: &[usize]| inherited_effect(path, &self.groups, &effects, composition);
+        let inheritance = inherited_effects(&self.groups, &effects, composition);
+        let inherited = |path: &[usize]| {
+            path.last()
+                .map_or(ColorEffect::IDENTITY, |&group| inheritance[group])
+        };
         let offscreen = |group: usize| self.groups[group].properties.offscreen;
         // App color overrides of a part or layer: its own, else the nearest plain group's.
         let override_colors = |own, ancestors: &[usize], effect: ColorEffect| ColorEffect {

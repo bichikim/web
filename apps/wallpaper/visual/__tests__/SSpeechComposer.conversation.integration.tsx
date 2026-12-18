@@ -5,12 +5,12 @@ import {page, userEvent} from 'vitest/browser'
 import {isTauri} from '@tauri-apps/api/core'
 import {getCurrentWebviewWindow} from '@tauri-apps/api/webviewWindow'
 import {SSpeechComposer} from '../../src/components/SSpeechComposer'
-import {startSpeechTurn} from '../../src/features/dictation/start-speech-turn'
+import {startSpeechTurn} from '@winter-love/speech-input/start-speech-turn'
 import {transcribeAudio} from '../../src/features/dictation/transcribe-audio'
 import 'virtual:uno.css'
 import speechUrl from '../../../wallpaper-web/public/speech/overview/audio.mp3?url'
 
-vi.mock('../../src/features/dictation/start-speech-turn', () => ({startSpeechTurn: vi.fn()}))
+vi.mock('@winter-love/speech-input/start-speech-turn', () => ({startSpeechTurn: vi.fn()}))
 vi.mock('../../src/features/dictation/transcribe-audio', () => ({transcribeAudio: vi.fn()}))
 vi.mock('@tauri-apps/api/core', async (original) => ({
   ...(await original<typeof import('@tauri-apps/api/core')>()),
@@ -27,8 +27,8 @@ test.each([true, false])(
   'should start and send real Silero speech from native shortcut events without moving focus (continuous=%s)',
   async (continuous) => {
     const actual = await vi.importActual<
-      typeof import('../../src/features/dictation/start-speech-turn')
-    >('../../src/features/dictation/start-speech-turn')
+      typeof import('@winter-love/speech-input/start-speech-turn')
+    >('@winter-love/speech-input/start-speech-turn')
     vi.mocked(startSpeechTurn).mockImplementation(actual.startSpeechTurn)
     vi.mocked(isTauri).mockReturnValue(true)
     let receive: () => void = () => undefined
@@ -118,8 +118,8 @@ test.each([true, false])(
 
 test('should send current Silero speech with the shortcut while retaining conversation mode', async () => {
   const actual = await vi.importActual<
-    typeof import('../../src/features/dictation/start-speech-turn')
-  >('../../src/features/dictation/start-speech-turn')
+    typeof import('@winter-love/speech-input/start-speech-turn')
+  >('@winter-love/speech-input/start-speech-turn')
   vi.mocked(startSpeechTurn).mockImplementation(actual.startSpeechTurn)
   const context = new AudioContext()
   const output = context.createMediaStreamDestination()

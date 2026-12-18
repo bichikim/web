@@ -1,4 +1,4 @@
-import type {SettingsRepository} from '@winter-love/wallpaper/settings/repository'
+import type {SettingsRepository} from '../settings/repository'
 import {type Accessor, createEffect, createSignal, onCleanup} from 'solid-js'
 import type {FrameAlphaSample} from '@winter-love/puppet/player'
 

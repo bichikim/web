@@ -1,9 +1,11 @@
 import {text as uiText} from '../features/localization'
 import {SSegmentedControl} from './SSegmentedControl'
+import {Show} from 'solid-js'
 import {SSwitch} from './SSwitch'
 import {DEFAULT_POFFO_SPEECH, type PoffoSpeech} from '@winter-love/wallpaper/settings/library-model'
 
 interface SPoffoSpeechSettingsProps {
+  readonly codex?: boolean
   readonly value?: PoffoSpeech
   readonly onChange?: (speech: PoffoSpeech) => void | Promise<void>
 }
@@ -34,15 +36,17 @@ export const SPoffoSpeechSettings = (props: SPoffoSpeechSettingsProps) => {
             disabled={!value().enabled || props.onChange === undefined}
           />
         </div>
-        <div class="flex items-center justify-between gap-2">
-          <span>{uiText('Codex 말풍선')}</span>
-          <SSwitch
-            label={uiText('Codex 말풍선 표시')}
-            checked={value().showCodex !== false}
-            onChange={toggleCodex}
-            disabled={!value().enabled || props.onChange === undefined}
-          />
-        </div>
+        <Show when={props.codex !== false}>
+          <div class="flex items-center justify-between gap-2">
+            <span>{uiText('Codex 말풍선')}</span>
+            <SSwitch
+              label={uiText('Codex 말풍선 표시')}
+              checked={value().showCodex !== false}
+              onChange={toggleCodex}
+              disabled={!value().enabled || props.onChange === undefined}
+            />
+          </div>
+        </Show>
       </div>
       <div class="grid gap-2 text-[13px]">
         <span class="shrink-0 whitespace-nowrap">{uiText('본문 보기')}</span>

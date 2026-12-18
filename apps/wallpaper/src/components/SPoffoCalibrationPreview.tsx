@@ -13,7 +13,7 @@ import type {PointBounds} from '../features/tracking/use-point-drag'
 import type {
   PoffoTrackingBindings,
   PoffoTrackingOptions,
-} from '@winter-love/wallpaper/settings/tracking'
+} from '@winter-love/poffo-player/tracking/settings'
 import {type PoffoCalibrationOptions, SPoffoTrackingPreview} from './SPoffoTrackingPreview'
 import {type CalibrationSection, SPoffoTrackingAdjustment} from './SPoffoTrackingAdjustment'
 import {SPoffoTrackingBindings} from './SPoffoTrackingBindings'

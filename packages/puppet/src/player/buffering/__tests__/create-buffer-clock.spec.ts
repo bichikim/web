@@ -48,3 +48,24 @@ test('should advance immediate input by elapsed time without accumulating a disp
   expect(elapsed).toBeCloseTo(3)
   expect(clock.next(3000).time).toBeCloseTo(3000 + 1000 / 60)
 })
+
+test('should pace predicted animation at the requested limit while keeping input immediate', () => {
+  const clock = createBufferClock(0, 60)
+  clock.observeRefresh(1000 / 120)
+  const first = clock.next(0)
+  expect(first.time).toBeCloseTo(1000 / 60)
+  expect(clock.next(10).time).toBeCloseTo(2000 / 60)
+  clock.rebase(0)
+  expect(clock.current(6)).toEqual({deltaTime: 0.006, time: 6})
+})
+
+test('should apply a changed frame rate limit without resetting the observed display cadence', () => {
+  let limit = 30
+  const clock = createBufferClock(0, () => limit)
+  clock.observeRefresh(1000 / 120)
+  expect(clock.next(0).deltaTime).toBeCloseTo(1 / 30)
+  limit = 120
+  expect(clock.next(0).deltaTime).toBeCloseTo(1 / 120)
+  limit = 60
+  expect(clock.next(0).deltaTime).toBeCloseTo(1 / 60)
+})

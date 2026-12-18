@@ -172,7 +172,8 @@ const hangPendulums = (chain: PuppetPhysicsChain, root: ChainRoot, world: ChainW
     const parent = placed.at(-1)?.position ?? root.position
     const along = unit(force(root, world, pendulum.acceleration), root.direction)
     const position = snap(add(parent, scale(along, pendulum.length)), chain)
-    return [...placed, {gravity: root.direction, position, velocity: [0, 0]}]
+    placed.push({gravity: root.direction, position, velocity: [0, 0]})
+    return placed
   }, [])
 
 /**
@@ -213,7 +214,8 @@ const stepPendulums = (
       time === 0
         ? previous.velocity
         : scale(subtract(position, previous.position), pendulum.mobility / time)
-    return [...placed, {gravity: root.direction, position, velocity}]
+    placed.push({gravity: root.direction, position, velocity})
+    return placed
   }, [])
 
 /**
@@ -481,14 +483,12 @@ export const releaseChains = (options: {
           outputs.find(({output}) => output.axis === 'x')?.value,
           outputs.find(({output}) => output.axis === 'y')?.value,
         )
-        return [
-          ...placed,
-          {
-            gravity: previous.pendulums[index]!.gravity,
-            position: add(parent, segment),
-            velocity: [0, 0],
-          },
-        ]
+        placed.push({
+          gravity: previous.pendulums[index]!.gravity,
+          position: add(parent, segment),
+          velocity: [0, 0],
+        })
+        return placed
       },
       [],
     )

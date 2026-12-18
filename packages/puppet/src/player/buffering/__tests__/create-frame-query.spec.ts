@@ -57,3 +57,22 @@ test('should read renderer-owned hit areas on demand instead of copying the disp
   query.clearGeometry()
   expect(query.hitTest(point)).toBeUndefined()
 })
+
+test('should snapshot only parts referenced by a hit area', () => {
+  const vertices = new Float32Array([0, 0, 1, 0, 0, 1])
+  const document = createDocument(vertices)
+  const [face] = document.parts
+  const getPartVertices = vi.fn(() => vertices)
+  const query = createFrameQuery({
+    getPaintOrder: () => ['part', 'decoration'],
+    getPartVertices,
+    toDocumentPoint: (point) => point,
+  })
+  query.update(
+    {...document, parts: [face!, {...face!, id: 'decoration'}]},
+    createState(),
+    undefined,
+  )
+  expect(getPartVertices).toHaveBeenCalledExactlyOnceWith('part')
+  expect(query.hitTest({x: 0.2, y: 0.2})).toBe('face')
+})

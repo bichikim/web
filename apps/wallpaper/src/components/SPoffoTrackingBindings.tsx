@@ -6,12 +6,12 @@ import type {
   PoffoTracking,
   PoffoTrackingBinding,
   PoffoTrackingBindings,
-} from '@winter-love/wallpaper/settings/tracking'
+} from '@winter-love/poffo-player/tracking/settings'
 import {
   resolveTrackingInversion,
   resolveTrackingParameter,
   TRACKING_AXES,
-} from '../features/tracking/parameters'
+} from '@winter-love/poffo-player/tracking/parameters'
 import {type ParameterSource, useParameters} from '../features/tracking/use-parameters'
 import {SSelect} from './SSelect'
 

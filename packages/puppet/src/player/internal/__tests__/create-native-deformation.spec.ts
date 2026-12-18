@@ -6,7 +6,7 @@ import {
 } from '../../document'
 import {composeParameterScene} from '../../../deformation/scene'
 import {applySceneNodeDeformers} from '../../../deformation/vertices'
-import {createNativeDeformation} from '../create-native-deformation'
+import {createNativeDeformation, createNativeVertexSampler} from '../create-native-deformation'
 import {computeRenderFrame} from '../compute-render-frame'
 import {mixMotionFrames} from '../../playback/mix-motion-frames'
 const shape: PuppetSceneDeformerNode = {
@@ -35,6 +35,8 @@ const createDocument = (root = shape): PuppetDocument => ({
 const createVertices = () => new Map([['part', [-0.2, 0.1, 0.3, 0.8, 1.2, 0.6]]])
 const compare = (document: PuppetDocument, inputs: ReadonlyArray<number>) => {
   const native = createNativeDeformation(document)!
+  const indices = [2, 0, 1]
+  const samplePart = createNativeVertexSampler(document, new Map([['part', indices]]))!
   let before: Map<string, number[]> | undefined
   let snapshot: ReadonlyArray<number> | undefined
   for (const p of inputs) {
@@ -43,6 +45,11 @@ const compare = (document: PuppetDocument, inputs: ReadonlyArray<number>) => {
     const actual = createVertices()
     native.apply({p}, actual)
     expect(actual).toEqual(expected)
+    const expectedVertices = expected.get('part')!
+    const picked = samplePart({p}, createVertices()).get('part')!
+    expect(Array.from(picked)).toEqual(
+      indices.flatMap((index) => expectedVertices.slice(index * 2, index * 2 + 2)),
+    )
     if (before === undefined) {
       before = actual
       snapshot = [...actual.get('part')!]

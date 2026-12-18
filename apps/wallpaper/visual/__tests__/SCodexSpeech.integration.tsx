@@ -3,7 +3,7 @@ import {createSignal} from 'solid-js'
 import {afterEach, expect, it, vi} from 'vitest'
 import {SCodexSpeech} from '../../src/components/SCodexSpeech'
 import {SSpeechOverflow} from '../../src/components/SSpeechOverflow'
-import type {VoiceStatus} from '../../src/features/voice/readout'
+import type {VoiceStatus} from '@winter-love/voice-readout/readout'
 import 'virtual:uno.css'
 
 afterEach(cleanup)

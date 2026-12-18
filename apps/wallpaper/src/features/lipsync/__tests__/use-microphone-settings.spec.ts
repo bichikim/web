@@ -4,7 +4,7 @@ import {afterEach, expect, it, vi} from 'vitest'
 import {waitFor} from '@solidjs/testing-library'
 import {requestMicrophone, subscribeMicrophoneState} from '../microphone-channel'
 import {useMicrophoneSettings} from '../use-microphone-settings'
-import type {MicrophoneState} from '../types'
+import type {MicrophoneState} from '@winter-love/poffo-player/lipsync/types'
 
 vi.mock('../microphone-channel', () => ({
   requestMicrophone: vi.fn().mockResolvedValue(undefined),

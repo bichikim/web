@@ -1,11 +1,11 @@
 import {spokenText} from '../src/features/voice/text'
 import {createVoiceClient} from '../src/features/voice/client'
-import {createReadout} from '../src/features/voice/readout'
+import {createReadout} from '@winter-love/voice-readout/readout'
 import {beforeAll, expect, it} from 'vitest'
 import {commands, userEvent} from 'vitest/browser'
 import {DEFAULT_POFFO_VOICE} from '@winter-love/wallpaper/settings/voice'
 import {createSynthesis} from '../src/features/voice/synthesis'
-import {playAudio} from '../src/features/voice/play-audio'
+import {playAudio} from '@winter-love/voice-readout/play-audio'
 
 const AUDIBLE_AMPLITUDE = 0.01
 const MODEL_TEST_TIMEOUT = 180_000

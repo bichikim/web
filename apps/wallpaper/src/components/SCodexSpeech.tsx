@@ -1,7 +1,7 @@
 import {localizeMessage, text as uiText} from '../features/localization'
 
 import {SSpeechVoiceActivity} from './SSpeechVoiceActivity'
-import type {VoiceStatus} from '../features/voice/readout'
+import type {VoiceStatus} from '@winter-love/voice-readout/readout'
 import {createSignal, type JSX, Show} from 'solid-js'
 import {
   type ChatTone,

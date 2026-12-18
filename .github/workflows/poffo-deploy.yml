@@ -8,6 +8,7 @@ on:
   pull_request:
     paths:
       - apps/poffo/**
+      - apps/wallpaper-web/public/wallpapers/ash-afternoon/window.webp
       - packages/**
       - package.json
       - pnpm-lock.yaml

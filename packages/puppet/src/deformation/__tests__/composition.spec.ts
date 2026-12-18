@@ -93,6 +93,7 @@ describe('parameter composition', () => {
     const equivalent = {...binding, id: 'equivalent', keyforms: []}
     const parameterValues: Record<string, number> = {'angle-x': 0.25, 'angle-y': 0.5}
     const first = getParameterBindingValues({binding, document, parameterValues})
+    expect(getParameterBindingValues({binding: equivalent, document, parameterValues})).toBe(first)
     parameterValues['angle-x'] = 100
     parameterValues['angle-y'] = Number.NaN
     expect(getParameterBindingValues({binding: equivalent, document, parameterValues})).toEqual([

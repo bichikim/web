@@ -13,7 +13,7 @@ import {
 } from '../../src/features/codex'
 import {SPoffoSpeechSurface} from '../../src/components/SPoffoSpeechSurface'
 import {invoke, isTauri} from '@tauri-apps/api/core'
-import {createLibraryRepository} from '@winter-love/wallpaper/settings/library-repository'
+import {createLibraryRepository} from '../../src/features/library/repository'
 import 'virtual:uno.css'
 
 vi.mock('@tauri-apps/api/core', async (original) => ({
@@ -24,6 +24,10 @@ vi.mock('@tauri-apps/api/core', async (original) => ({
 }))
 
 vi.mock('@tauri-apps/api/webviewWindow', () => ({getCurrentWebviewWindow: vi.fn()}))
+vi.mock('@tauri-apps/api/window', async (original) => ({
+  ...(await original<typeof import('@tauri-apps/api/window')>()),
+  getCurrentWindow: () => ({label: 'manager'}),
+}))
 beforeEach(() => {
   vi.mocked(getCurrentWebviewWindow).mockReturnValue({
     listen: vi.fn().mockResolvedValue(vi.fn()),

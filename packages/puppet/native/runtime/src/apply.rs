@@ -1,6 +1,10 @@
 //! Scene deformation of posed vertices (`vertices.ts`, `skinning.ts` frames, `glue.ts`).
 
+#[cfg(feature = "parallel")]
+mod parallel;
 mod steps;
+#[cfg(feature = "parallel")]
+pub(crate) use parallel::NativeGeometry;
 
 pub(crate) use steps::{Step, compile as compile_steps};
 
@@ -153,28 +157,75 @@ pub(crate) fn apply_scene_geometry<'m>(
     if let Some(batch) = execution.deferred() {
         batch.begin(model.parts.iter().map(|part| part.rest.len()));
     }
+    cached_geometry(
+        model,
+        posed,
+        cache,
+        vertices,
+        required,
+        |prepared, vertices| {
+            let frames = skinning_frames(model, posed);
+            apply_steps(model, posed, &frames, prepared, (0, vertices), execution);
+        },
+    );
+}
+
+fn cached_geometry<'m>(
+    model: &'m Model,
+    posed: &PosedScene<'m>,
+    cache: &mut crate::geometry_cache::GeometryCache,
+    vertices: &mut [Vec<f32>],
+    required: Option<&[bool]>,
+    apply: impl FnOnce(crate::geometry_cache::PreparedGeometry<'_>, &mut [Vec<f32>]),
+) {
     {
-        let prepared = cache.prepare(model, posed, vertices, required);
-        let frames = if model.uses_skinning {
-            skin_frames(model, posed)
-        } else {
-            HashMap::new()
+        let prepared = {
+            #[cfg(target_os = "android")]
+            let _section = crate::android_trace::section(c"Puppet prepare deformer cache");
+            cache.prepare(model, posed, vertices, required)
         };
-        let identity: crate::deform::parent::Transform<'_> = std::rc::Rc::new(|point, _| point);
-        let coordinate_count = model.coordinate_ids.iter().max().map_or(0, |id| id + 1);
-        let mut evaluation = SceneEvaluation {
-            posed,
-            frames: &frames,
-            coordinate_ids: &model.coordinate_ids,
-            transforms: vec![None; coordinate_count],
-            projections: vec![None; coordinate_count],
-            execution,
-            active: prepared.active,
-            active_deformers: prepared.deformers,
-        };
-        steps::apply(&model.geometry_steps, &identity, &mut evaluation, vertices);
+        #[cfg(target_os = "android")]
+        let _section = crate::android_trace::section(c"Puppet apply deformers");
+        apply(prepared, vertices);
     }
     cache.record(model, vertices);
+}
+
+fn skinning_frames<'m>(model: &'m Model, posed: &PosedScene<'m>) -> HashMap<&'m str, Matrix> {
+    if model.uses_skinning {
+        skin_frames(model, posed)
+    } else {
+        HashMap::new()
+    }
+}
+
+fn apply_steps<'m>(
+    model: &'m Model,
+    posed: &PosedScene<'m>,
+    frames: &HashMap<&'m str, Matrix>,
+    prepared: crate::geometry_cache::PreparedGeometry<'_>,
+    (first_part, vertices): (usize, &mut [Vec<f32>]),
+    execution: GeometryExecution<'_>,
+) {
+    let identity: crate::deform::parent::Transform<'_> = std::rc::Rc::new(|point, _| point);
+    let coordinate_count = model.coordinate_ids.iter().max().map_or(0, |id| id + 1);
+    let mut evaluation = SceneEvaluation {
+        posed,
+        frames,
+        coordinate_ids: &model.coordinate_ids,
+        transforms: vec![None; coordinate_count],
+        projections: vec![None; coordinate_count],
+        execution,
+        active: prepared.active,
+        active_deformers: prepared.deformers,
+    };
+    steps::apply(
+        &model.geometry_steps,
+        &identity,
+        &mut evaluation,
+        first_part,
+        vertices,
+    );
 }
 
 struct SceneEvaluation<'a, 'm> {

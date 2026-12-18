@@ -12,9 +12,9 @@ import {
   preparePuppetDocument,
 } from '@winter-love/puppet/player'
 import {createNativePlayer} from '@winter-love/puppet/native'
-import {SAMPLE_PUPPET_ID} from '../constants'
+import {SAMPLE_PUPPET_ID} from '@winter-love/poffo-player/constants'
 import {usePuppet} from '../use-puppet'
-import type {PoffoTracking} from '@winter-love/wallpaper/settings/tracking'
+import type {PoffoTracking} from '@winter-love/poffo-player/tracking/settings'
 import {createNativeWidgetBackend} from '../../native-widget'
 
 vi.mock('@winter-love/puppet/player', () => ({
@@ -87,6 +87,7 @@ const sample = actual.createDemoDocument()
 const prepared = await actual.preparePuppetDocument({document: sample})
 
 beforeEach(() => {
+  vi.mocked(player.getRenderingInfo).mockReturnValue({antialiasing: 'msaa', renderer: 'webgl'})
   vi.mocked(configurePlayerBuffering).mockResolvedValue('applied')
   vi.mocked(createDemoDocument).mockReturnValue(sample)
   vi.mocked(preparePuppetDocument).mockResolvedValue(prepared)

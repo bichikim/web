@@ -39,7 +39,9 @@ const application = {
   stop: vi.fn(),
   ticker: {add: vi.fn(), remove: vi.fn()},
 }
-const root = {addChild: vi.fn(), position: {set: vi.fn()}, scale: {set: vi.fn()}}
+const position = {set: vi.fn(), x: 0, y: 0}
+const scale = {set: vi.fn(), x: 1}
+const root = {addChild: vi.fn(), position, scale}
 const part = (id: string) => ({
   id,
   mesh: {indices: [0, 1, 2], uvs: [0, 0, 1, 0, 0, 1], vertices: [0, 0, 100, 0, 0, 100]},
@@ -48,6 +50,13 @@ const part = (id: string) => ({
 
 beforeEach(() => {
   application.renderer.type = undefined
+  position.set.mockImplementation((x: number, y: number) => {
+    position.x = x
+    position.y = y
+  })
+  scale.set.mockImplementation((x: number) => {
+    scale.x = x
+  })
   vi.mocked(Application).mockImplementation(function mockApplication() {
     return application as unknown as Application
   })
@@ -258,7 +267,7 @@ describe('createPlayerRenderer', () => {
   })
 })
 
-test('should render prepared masks once at presentation while keeping explicit redraw immediate', async () => {
+test('should render prepared masks and camera changes once on presentation', async () => {
   const destroy = vi.fn()
   const mask = {
     container: {destroy},
@@ -287,10 +296,14 @@ test('should render prepared masks once at presentation while keeping explicit r
   }
   renderer.applyPreparedFrame(frame)
   renderer.applyPreparedFrame(frame)
+  renderer.setViewCamera({x: 5, y: 10, zoom: 2})
+  renderer.setViewCamera({x: 10, y: 20, zoom: 3})
   expect(renderMaskGroups).not.toHaveBeenCalled()
   renderer.redraw()
   expect(renderMaskGroups).toHaveBeenCalledOnce()
   expect(application.render).toHaveBeenCalledOnce()
+  expect(root.scale.set).toHaveBeenLastCalledWith(3)
+  expect(root.position.set).toHaveBeenLastCalledWith(-30, -60)
   renderer.redraw()
   expect(renderMaskGroups).toHaveBeenCalledOnce()
   expect(application.render).toHaveBeenCalledTimes(2)

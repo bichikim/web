@@ -2,12 +2,12 @@ import {type Accessor, createEffect, createMemo, createSignal, onCleanup, untrac
 import {
   DEFAULT_MICROPHONE_THRESHOLD,
   type PoffoLipSync,
-} from '@winter-love/wallpaper/settings/lipsync'
+} from '@winter-love/poffo-player/lipsync/settings'
 import {startMicrophone} from './start-microphone'
 import {createMicrophoneAnalysis} from './create-microphone-analysis'
 import {createLipSyncPublisher} from './channel'
 import {createMicrophonePublisher, subscribeMicrophoneRequests} from './microphone-channel'
-import type {MicrophoneDevice, MicrophoneState} from './types'
+import type {MicrophoneDevice, MicrophoneState} from '@winter-love/poffo-player/lipsync/types'
 import {readMicrophones} from './read-microphones'
 
 interface UseMicrophoneLipSyncProps {

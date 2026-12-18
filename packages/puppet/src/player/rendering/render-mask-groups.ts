@@ -1,5 +1,6 @@
 import type {Renderer} from 'pixi.js'
 import {type MaskViewport, renderMaskTexture} from './part-mask'
+import {resizeMaskTexture} from './mask-texture-pool'
 import type {RuntimePartMask} from './types'
 
 export interface MaskRenderRequest {
@@ -84,8 +85,7 @@ export const renderMaskGroups = (options: RenderMaskGroupsOptions): void => {
   // Animated visibility can change the representative. Retain only this frame's large targets.
   for (const mask of previousMasks.get(options.renderer) ?? []) {
     if (!rendered.has(mask) && !mask.texture.destroyed) {
-      mask.texture.resize(1, 1, 1)
-      mask.texture.update()
+      resizeMaskTexture(options.renderer, mask.texture, [1, 1], 1)
     }
   }
   previousMasks.set(options.renderer, rendered)

@@ -66,20 +66,36 @@ export const fitDocument = (options: FitDocumentOptions): DocumentFit => {
   }
 }
 
-interface LayoutPlayerRootOptions extends FitDocumentOptions {
-  /** Shows this document point and zoom instead of fitting the document. */
+interface DocumentViewOptions extends FitDocumentOptions {
+  /** Overrides the automatic view or pans and zooms relative to it. */
   readonly camera?: PlayerViewCamera
+}
+
+interface LayoutPlayerRootOptions extends DocumentViewOptions {
   readonly root: Container
 }
 
-export const layoutPlayerRoot = (options: LayoutPlayerRootOptions) => {
-  if (options.camera !== undefined) {
-    const {x, y, zoom} = options.camera
-    options.root.scale.set(zoom)
-    options.root.position.set(-x * zoom, -y * zoom)
-    return
+export const resolveDocumentView = (options: DocumentViewOptions): DocumentFit => {
+  const {camera, screen} = options
+  if (camera === undefined) {
+    return fitDocument(options)
+  }
+  const {x, y, zoom, relativeTo} = camera
+  if (relativeTo !== 'fit') {
+    return {offset: {x: -x * zoom, y: -y * zoom}, scale: zoom}
   }
   const {offset, scale} = fitDocument(options)
+  return {
+    offset: {
+      x: offset.x * zoom + (screen.width / 2) * (1 - zoom) + x,
+      y: offset.y * zoom + (screen.height / 2) * (1 - zoom) + y,
+    },
+    scale: scale * zoom,
+  }
+}
+
+export const layoutPlayerRoot = (options: LayoutPlayerRootOptions) => {
+  const {offset, scale} = resolveDocumentView(options)
   options.root.scale.set(scale)
   options.root.position.set(offset.x, offset.y)
 }

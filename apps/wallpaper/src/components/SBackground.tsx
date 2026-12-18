@@ -5,7 +5,7 @@ import type {AlbumWallpaper, PuppetWallpaper} from '@winter-love/wallpaper/setti
 import {useBackgroundSettings} from '../features/background/use-background-settings'
 import {SAlbumBackground} from './SAlbumBackground'
 import {SPositionedPoffo} from './SPositionedPoffo'
-import {trackingProfile} from '@winter-love/wallpaper/settings/tracking-profile'
+import {trackingProfile} from '@winter-love/poffo-player/tracking/profile'
 
 interface SBackgroundProps {
   readonly monitorId: string

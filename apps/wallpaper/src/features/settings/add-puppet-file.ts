@@ -1,4 +1,4 @@
-import type {SettingsRepository} from '@winter-love/wallpaper/settings/repository'
+import type {SettingsRepository} from './repository'
 import {createMonitorWallpaper} from '@winter-love/wallpaper/settings/model'
 import {readPuppetFile} from './read-puppet-file'
 

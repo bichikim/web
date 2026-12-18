@@ -1,9 +1,9 @@
 import {interfaceLanguage, text as uiText} from '../features/localization'
 import {jointChainName} from '../features/builtin-assets/joint-chain-name'
 import {createMemo, For, Show} from 'solid-js'
-import type {TouchJoint, TouchJointChain} from '@winter-love/wallpaper/settings/touch'
+import type {TouchJoint, TouchJointChain} from '@winter-love/poffo-player/touch/settings'
 import type {TouchParameter} from '../features/touch'
-import {jointChainState} from '../features/touch/joint-chain-state'
+import {jointChainState} from '@winter-love/poffo-player/touch/joint-chain-state'
 import {SPoffoJoint} from './SPoffoJoint'
 import {SSwitch} from './SSwitch'
 

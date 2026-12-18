@@ -1,0 +1,20 @@
+{
+  "name": "@winter-love/speech-input",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./assets": {
+      "types": "./assets.d.mts",
+      "node": "./assets.mjs"
+    },
+    "./*": "./src/*.ts"
+  },
+  "dependencies": {
+    "@ricky0123/vad-web": "0.0.31"
+  },
+  "peerDependencies": {
+    "solid-js": "catalog:"
+  }
+}

@@ -174,6 +174,7 @@ impl WorkerRuntime {
         &mut self,
         message: &mut Value,
         packed: bool,
+        advance: bool,
     ) -> Result<WorkerReply<'_>, WorkerError> {
         let id = message["id"].clone();
         match message["kind"].as_str() {
@@ -237,17 +238,15 @@ impl WorkerRuntime {
                     &mut self.revision,
                     &mut request["input"],
                 )?;
-                let completed = player.update(request["deltaTime"].as_f64().unwrap_or(0.0));
-                self.geometry_pending = player.deferred.as_ref().is_some_and(|batch| batch.pending);
-                player.update_worker_state(
-                    &completed,
-                    request["acknowledgedNotices"].as_u64().unwrap_or(0),
-                )?;
-                self.vertices.clear();
-                self.vertices
-                    .reserve(player.frame.vertices.iter().map(Vec::len).sum());
-                for part in &player.frame.vertices {
-                    self.vertices.extend_from_slice(part);
+                if advance {
+                    Self::advance_frame(
+                        player,
+                        request["deltaTime"].as_f64().unwrap_or(0.0),
+                        request["acknowledgedNotices"].as_u64().unwrap_or(0),
+                        &mut self.vertices,
+                    )?;
+                    self.geometry_pending =
+                        player.deferred.as_ref().is_some_and(|batch| batch.pending);
                 }
                 let values = Value::Object(
                     player
@@ -284,6 +283,54 @@ impl WorkerRuntime {
                 })
             }
             _ => Err(WorkerError::Message),
+        }
+    }
+
+    fn advance_frame(
+        player: &mut Player,
+        seconds: f64,
+        acknowledged: u64,
+        vertices: &mut Vec<f32>,
+    ) -> Result<(), WorkerError> {
+        let completed = {
+            #[cfg(target_os = "android")]
+            let _section = crate::android_trace::section(c"Puppet evaluate pose and geometry");
+            player.update(seconds)
+        };
+        {
+            #[cfg(target_os = "android")]
+            let _section = crate::android_trace::section(c"Puppet build checkpoint");
+            player.update_worker_state(&completed, acknowledged)?;
+        }
+        #[cfg(target_os = "android")]
+        let _section = crate::android_trace::section(c"Puppet pack vertices");
+        vertices.clear();
+        vertices.reserve(player.frame.vertices.iter().map(Vec::len).sum());
+        for part in &player.frame.vertices {
+            vertices.extend_from_slice(part);
+        }
+        Ok(())
+    }
+
+    /// Evaluates the next displayed frame on a native host between protocol snapshots.
+    pub fn advance_native(&mut self, seconds: f64, acknowledged: u64) -> Result<(), WorkerError> {
+        let player = self.player.as_mut().ok_or(WorkerError::Uninitialized)?;
+        if player.deferred.is_some() {
+            return Err(WorkerError::Checkpoint(
+                "Native playback requires owned CPU geometry".into(),
+            ));
+        }
+        Self::advance_frame(player, seconds, acknowledged, &mut self.vertices)
+    }
+
+    /// Enables one additional geometry worker for the native display clock.
+    #[cfg(feature = "parallel")]
+    pub fn set_native_geometry_helper(&mut self, enabled: bool) {
+        if let Some(player) = &mut self.player {
+            player
+                .native_geometry
+                .get_or_insert_with(Default::default)
+                .helper = enabled;
         }
     }
 }

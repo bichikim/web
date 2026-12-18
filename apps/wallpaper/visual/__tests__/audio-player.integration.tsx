@@ -1,7 +1,7 @@
 import {cleanup, render} from '@solidjs/testing-library'
 import {afterEach, expect, it, vi} from 'vitest'
 import {page} from 'vitest/browser'
-import {createAudioPlayer} from '../../src/features/voice/audio-player'
+import {createAudioPlayer} from '@winter-love/voice-readout/audio-player'
 
 afterEach(() => {
   cleanup()

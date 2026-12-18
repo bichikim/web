@@ -6,9 +6,14 @@
   "exports": {
     ".": "./src/index.ts",
     "./number-speech": "./src/number-speech/index.ts",
+    "./assets": {
+      "types": "./assets.d.mts",
+      "node": "./assets.mjs"
+    },
     "./*": "./src/*.ts"
   },
   "dependencies": {
+    "@winter-love/model-cache": "workspace:*",
     "es-toolkit": "catalog:",
     "onnxruntime-web": "1.23.2",
     "zod": "catalog:"

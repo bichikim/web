@@ -5,7 +5,7 @@ import {afterEach, beforeEach, expect, it} from 'vitest'
 import {userEvent} from 'vitest/browser'
 import {SWebsiteSettings} from '../../src/components/SWebsiteSettings'
 import {useWallpaper, type WallpaperController} from '../../src/features/settings'
-import {createSettingsRepository} from '@winter-love/wallpaper/settings/repository'
+import {createSettingsRepository} from '../../src/features/settings/repository'
 import 'virtual:uno.css'
 
 const clearStorage = async () => {

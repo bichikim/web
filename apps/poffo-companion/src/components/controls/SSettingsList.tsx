@@ -1,0 +1,82 @@
+import {formatText} from '../text'
+import {createMemo, createSignal, For, Show} from 'solid-js'
+import {SSettingsLink} from './SSettingsLink'
+
+interface SettingsListOption {
+  /** Unique selection ID; option order is preserved. */
+  readonly value: string
+  /** Visible item name. */
+  readonly label: string
+  /** Optional trailing summary; omitted leaves the row name alone. */
+  readonly description?: string
+  /** Additional searchable names or IDs; omitted searches the label alone. */
+  readonly keywords?: string
+}
+interface SSettingsListProps {
+  /** Items available for editing. */
+  readonly options: readonly SettingsListOption[]
+  /** Accessible list and search name; defaults to 설정 항목. */
+  readonly label?: string
+  /** Keeps search available for short or empty lists when true. */
+  readonly searchable?: boolean
+  readonly emptyMessage?: string
+  /** Selected item ID; omitted leaves every item unselected. */
+  readonly value?: string
+  /** Receives a chosen ID; omitted disables selection while retaining search. */
+  readonly onChange?: (value: string) => void
+}
+const SEARCH_THRESHOLD = 4
+
+/** Searches editable items without changing their saved settings. */
+export const SSettingsList = (props: SSettingsListProps) => {
+  const [query, setQuery] = createSignal('')
+  const label = () => props.label ?? '설정 항목'
+  const filtered = createMemo(() => {
+    const search = query().trim().toLocaleLowerCase()
+    return props.options.filter((option) =>
+      `${option.label} ${option.keywords ?? ''}`.toLocaleLowerCase().includes(search),
+    )
+  })
+  const handleSearch = (event: InputEvent & {currentTarget: HTMLInputElement}) =>
+    setQuery(event.currentTarget.value)
+  return (
+    <section aria-label={label()} class="grid min-w-0 gap-2">
+      <Show
+        when={(props.searchable ?? props.options.length > SEARCH_THRESHOLD) || query().length > 0}
+      >
+        <input
+          type="search"
+          aria-label={formatText('{value0} 검색', {value0: String(label())})}
+          placeholder={'이름 또는 파라미터 검색'}
+          value={query()}
+          onInput={handleSearch}
+          class="companion-ui-field"
+        />
+      </Show>
+      <div class="grid min-w-0 gap-1">
+        <For each={filtered().map((option) => option.value)}>
+          {(id) => {
+            const option = () => props.options.find((item) => item.value === id)!
+            const handleSelect = () => props.onChange?.(id)
+            return (
+              <SSettingsLink
+                accessibleLabel={formatText('{value0} 편집', {value0: String(option().label)})}
+                description={option().description}
+                label={option().label}
+                onSelect={props.onChange === undefined ? undefined : handleSelect}
+                selected={props.value === id}
+              />
+            )
+          }}
+        </For>
+      </div>
+      <Show when={filtered().length === 0}>
+        <p role="status" class="m-0 py-2 text-xs text-ui-muted">
+          {query().trim().length === 0
+            ? (props.emptyMessage ?? '검색 결과가 없어요.')
+            : '검색 결과가 없어요.'}
+        </p>
+      </Show>
+    </section>
+  )
+}

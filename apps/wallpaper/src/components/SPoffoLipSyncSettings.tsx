@@ -7,9 +7,9 @@ import {
   type LipSyncSource,
   MAXIMUM_LIPSYNC_GAIN,
   type PoffoLipSync,
-} from '@winter-love/wallpaper/settings/lipsync'
+} from '@winter-love/poffo-player/lipsync/settings'
 import {type ParameterSource, useParameters} from '../features/tracking/use-parameters'
-import type {PoffoTrackingBinding} from '@winter-love/wallpaper/settings/tracking'
+import type {PoffoTrackingBinding} from '@winter-love/poffo-player/tracking/settings'
 import {SPoffoLipSyncBinding} from './SPoffoLipSyncBinding'
 import {SSelect} from './SSelect'
 import {SNumberInput} from './SNumberInput'
@@ -18,6 +18,8 @@ import {SPoffoMicrophoneSettings} from './SPoffoMicrophoneSettings'
 interface SPoffoLipSyncSettingsProps {
   /** Existing widget for microphone level and retry; omission keeps input configuration available. */
   readonly widgetId?: string
+  /** Limits choices to inputs available on the current platform. */
+  readonly sources?: readonly LipSyncSource[]
   readonly source?: ParameterSource
   readonly assetId: string | null
   readonly load: (id: string) => Promise<string | Blob>
@@ -85,26 +87,30 @@ export const SPoffoLipSyncSettings = (props: SPoffoLipSyncSettingsProps) => {
         <SSelect
           label={uiText('립싱크 입력')}
           value={value().source}
-          options={[
-            {
-              label: uiText('끄기'),
-              value: 'off',
-            },
-            {
-              label: uiText('읽어주는 음성'),
-              value: 'voice',
-            },
-            {
-              label: uiText('말풍선 글'),
-              value: 'speech',
-            },
-            {label: uiText('마이크'), value: 'microphone'},
-          ]}
+          options={(
+            [
+              {
+                label: uiText('끄기'),
+                value: 'off',
+              },
+              {
+                label: uiText('읽어주는 음성'),
+                value: 'voice',
+              },
+              {
+                label: uiText('말풍선 글'),
+                value: 'speech',
+              },
+              {label: uiText('마이크'), value: 'microphone'},
+            ] as const
+          ).filter((option) => props.sources?.some((source) => source === option.value) ?? true)}
           disabled={props.onChange === undefined}
           onChange={handleSource}
         />
       </div>
-      <Show when={value().source === 'microphone'}>
+      <Show
+        when={value().source === 'microphone' && (props.sources?.includes('microphone') ?? true)}
+      >
         <SPoffoMicrophoneSettings
           widgetId={props.widgetId}
           value={value().microphone}

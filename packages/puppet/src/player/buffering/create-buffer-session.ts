@@ -12,6 +12,7 @@ import {
   type BufferScheduler,
   type BufferWorker,
   PLAYER_BUFFER_FRAMES,
+  type PlayerFrameRateLimit,
   type PlayerWorkerRuntime,
   type StaleBufferFrame,
 } from './types'
@@ -36,6 +37,8 @@ interface CreateBufferSessionOptions {
   /** Immutable prepared geometry; textures and GPU resources remain with the host. */
   readonly document: PuppetDocument
   readonly workerRuntime?: PlayerWorkerRuntime
+  /** Upper rate for predicted playback, in frames per second. Omitted, follows the display. */
+  readonly frameRateLimit?: PlayerFrameRateLimit
   /** Limits Rust geometry to rendered parts and dependencies. Omitted, evaluates all parts. */
   readonly renderGeometryOnly?: boolean
   /** Decoded audio for numeric mouth analysis; omitted, no sounds are available. */
@@ -117,7 +120,7 @@ export const createBufferSession = (options: CreateBufferSessionOptions) => {
   let refreshInterval: number | undefined
   let origin = scheduler.now()
   let lastTime = origin
-  let clock = createBufferClock(origin)
+  let clock = createBufferClock(origin, options.frameRateLimit)
   let presentationDelay: number | undefined
   let frames: BufferFrame[] = []
   let readyInput: BufferFrame | undefined
@@ -253,6 +256,13 @@ export const createBufferSession = (options: CreateBufferSessionOptions) => {
       ? (immediate ? clock.current : clock.next)(now - (presentationDelay ?? 0))
       : {deltaTime: 0, time: lastTime}
   }
+  const nativeClockInput = (running: boolean) => {
+    if (options.presentDuringPlayback !== true) {
+      return {}
+    }
+    const limit = options.frameRateLimit
+    return {frameRateLimit: typeof limit === 'function' ? limit() : limit, running}
+  }
   const pump = (mode: 'latest' | 'prediction' = 'latest') => {
     const running = isRunning()
     const now = availableFrameTime(mode, running)
@@ -303,6 +313,7 @@ export const createBufferSession = (options: CreateBufferSessionOptions) => {
         generation,
         input,
         ...nativeFrameBudget,
+        ...nativeClockInput(running),
         ...(options.renderGeometryOnly === true ? {renderGeometryOnly: true} : {}),
       })
       .then((frame) => {
@@ -491,7 +502,7 @@ export const createBufferSession = (options: CreateBufferSessionOptions) => {
       if (!disposed && request === generation) {
         origin = scheduler.now() - (presentationDelay ?? 0)
         lastTime = origin
-        clock = createBufferClock(origin)
+        clock = createBufferClock(origin, options.frameRateLimit)
         previousRefresh = undefined
         submittedBase = {revision: inputRevision, state}
         consumedRevision = inputRevision

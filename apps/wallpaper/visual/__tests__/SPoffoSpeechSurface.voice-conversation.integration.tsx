@@ -4,7 +4,7 @@ import {page, userEvent} from 'vitest/browser'
 import {DEFAULT_POFFO_VOICE} from '@winter-love/wallpaper/settings/voice'
 import {SPoffoSpeechSurface} from '../../src/components/SPoffoSpeechSurface'
 import {useCodexNotifications, useSpeechTarget} from '../../src/features/codex'
-import {startSpeechTurn} from '../../src/features/dictation/start-speech-turn'
+import {startSpeechTurn} from '@winter-love/speech-input/start-speech-turn'
 import {transcribeAudio} from '../../src/features/dictation/transcribe-audio'
 import {createLocalInference} from '../../src/features/inference/create-local-inference'
 import {useWidgetSpeech} from '../../src/features/speech/use-widget-speech'
@@ -15,7 +15,7 @@ vi.mock('../../src/features/codex/use-codex-notifications', () => ({
   useCodexNotifications: vi.fn(),
 }))
 vi.mock('../../src/features/codex/use-speech-target', () => ({useSpeechTarget: vi.fn()}))
-vi.mock('../../src/features/dictation/start-speech-turn', () => ({startSpeechTurn: vi.fn()}))
+vi.mock('@winter-love/speech-input/start-speech-turn', () => ({startSpeechTurn: vi.fn()}))
 vi.mock('../../src/features/dictation/transcribe-audio', () => ({transcribeAudio: vi.fn()}))
 vi.mock('../../src/features/inference/create-local-inference', () => ({
   createLocalInference: vi.fn(),

@@ -19,9 +19,8 @@ test('should upload premultiplied RGBA bytes and release the temporary canvas', 
   const canvas = document.createElement('canvas')
   const createElement = vi.spyOn(document, 'createElement').mockReturnValue(canvas)
   const drawImage = vi.fn()
-  const getImageData = vi.fn().mockReturnValue({
-    data: Uint8ClampedArray.of(255, 127, 1, 128, 17, 23, 201, 255),
-  })
+  const pixels = Uint8ClampedArray.of(255, 127, 1, 128, 17, 23, 201, 255)
+  const getImageData = vi.fn().mockReturnValue({data: pixels})
   const context = {drawImage, getImageData} as unknown as CanvasRenderingContext2D
   vi.spyOn(canvas, 'getContext').mockImplementation(
     (() => context) as unknown as typeof canvas.getContext,
@@ -42,6 +41,8 @@ test('should upload premultiplied RGBA bytes and release the temporary canvas', 
     scaleMode: 'linear',
     width: 2,
   })
+  const resource = vi.mocked(Texture.from).mock.calls[0]?.[0] as {resource: Uint8Array}
+  expect(resource.resource.buffer).toBe(pixels.buffer)
   expect([canvas.width, canvas.height]).toEqual([0, 0])
   expect(texture.destroy).not.toHaveBeenCalled()
 })

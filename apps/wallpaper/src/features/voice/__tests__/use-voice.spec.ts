@@ -3,9 +3,9 @@ import {cleanup, renderHook} from '@solidjs/testing-library'
 import {createSignal} from 'solid-js'
 import {afterEach, expect, test, vi} from 'vitest'
 import {useVoice} from '../use-voice'
-import {createReadout} from '../readout'
+import {createReadout} from '@winter-love/voice-readout/readout'
 import {createVoiceClient} from '../client'
-vi.mock('../readout', () => ({createReadout: vi.fn()}))
+vi.mock('@winter-love/voice-readout/readout', () => ({createReadout: vi.fn()}))
 vi.mock('../client', () => ({createVoiceClient: vi.fn()}))
 afterEach(() => {
   cleanup()
@@ -13,6 +13,7 @@ afterEach(() => {
 })
 test('should extend audible text only for appended prose and keep rewritten or queued responses separate', () => {
   vi.mocked(createReadout).mockReturnValue({
+    clearReplay: vi.fn(),
     dispose: vi.fn(),
     retry: vi.fn(),
     toggle: vi.fn(),
@@ -34,6 +35,7 @@ test('should extend audible text only for appended prose and keep rewritten or q
 })
 test('should identify a new narration at playback start and retain it through buffering until it ends', () => {
   const reader = {
+    clearReplay: vi.fn(),
     dispose: vi.fn(),
     retry: vi.fn(),
     toggle: vi.fn().mockResolvedValue(undefined),
@@ -65,6 +67,7 @@ test('should identify a new narration at playback start and retain it through bu
 })
 test('should expose playback only for enabled nonempty narration and report control failures', async () => {
   const reader = {
+    clearReplay: vi.fn(),
     dispose: vi.fn(),
     retry: vi.fn(),
     toggle: vi.fn().mockRejectedValue(new Error('resume failed')),

@@ -2,7 +2,7 @@ import {afterEach, expect, test, vi} from 'vitest'
 import {cleanup, render} from '@solidjs/testing-library'
 import {page} from 'vitest/browser'
 import speechUrl from '../../../wallpaper-web/public/speech/overview/audio.mp3?url'
-import {startSpeechTurn} from '../../src/features/dictation/start-speech-turn'
+import {startSpeechTurn} from '@winter-love/speech-input/start-speech-turn'
 
 afterEach(() => {
   cleanup()

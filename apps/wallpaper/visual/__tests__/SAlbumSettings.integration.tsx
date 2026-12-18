@@ -6,7 +6,7 @@ import {page, userEvent} from 'vitest/browser'
 import {SAlbumSettings} from '../../src/components/SAlbumSettings'
 import {useWallpaper, type WallpaperController} from '../../src/features/settings'
 import {createBuiltinMedia} from '../../src/features/builtin-assets'
-import {createSettingsRepository} from '@winter-love/wallpaper/settings/repository'
+import {createSettingsRepository} from '../../src/features/settings/repository'
 import 'virtual:uno.css'
 
 const clearStorage = async () => {
