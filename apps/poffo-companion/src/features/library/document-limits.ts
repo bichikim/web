@@ -47,7 +47,7 @@ export const COMPANION_DOCUMENT_LIMITS: PoffoDecodeLimits = {
   ...characterDocumentLimits,
   complexity: {
     ...characterDocumentLimits.complexity,
-    structure: {containers: 262_144, depth: 128, entries: 4_194_304},
+    structure: {containers: 262_144, depth: 128, entries: 4_194_304, textUnits: 8_388_608},
   },
 }
 

@@ -27,6 +27,8 @@ export interface PoffoComplexityLimits {
     readonly containers: number
     readonly depth: number
     readonly entries: number
+    /** UTF-16 code units in property names and strings outside referenced embedded media. */
+    readonly textUnits?: number
   }
   readonly parts: number
   /** Aggregate PSD path segments and UTF-16 code units in source paths, IDs and file names. */
