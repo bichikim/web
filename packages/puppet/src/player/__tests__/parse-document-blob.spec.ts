@@ -364,6 +364,39 @@ const parseBoundedImport = async (document: PuppetDocument, format: string) => {
 }
 
 test.each(['JSON', 'packed'])(
+  'should bound combined property names and string values in %s imports',
+  async (format) => {
+    const editorNotes = {summary: '메모', title: '한글'}
+    const document = {...createEmptyDocument(), editorNotes}
+    const parse = await parseBoundedImport(document, format)
+    const structure = {containers: 64, depth: 16, entries: 128, textUnits: 125}
+
+    await expect(parse({structure})).resolves.toMatchObject({document: {editorNotes}, ok: true})
+    await expect(parse({structure: {...structure, textUnits: 124}})).resolves.toEqual({
+      error: {code: 'invalid-document'},
+      ok: false,
+    })
+  },
+)
+
+test.each(['JSON', 'packed'])(
+  'should exclude referenced media while counting data URLs in metadata in %s imports',
+  async (format) => {
+    const document = {...textureDocument(png, webp), motions: motionDocument(wav(0.5).src).motions}
+    const documentWithNote = {...document, note: png}
+    const parse = await parseBoundedImport(document, format)
+    const parseWithNote = await parseBoundedImport(documentWithNote, format)
+    const structure = {containers: 512, depth: 32, entries: 8192, textUnits: 1160}
+
+    await expect(parse({structure})).resolves.toMatchObject({ok: true})
+    await expect(parseWithNote({structure})).resolves.toEqual({
+      error: {code: 'invalid-document'},
+      ok: false,
+    })
+  },
+)
+
+test.each(['JSON', 'packed'])(
   'should bound document structure including optional metadata in %s imports',
   async (format) => {
     const empty = createEmptyDocument()

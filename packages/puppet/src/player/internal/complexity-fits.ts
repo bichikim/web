@@ -531,10 +531,7 @@ const layerOrderFits = (
 
 /** Checks work budgets before normalizing and validating document contents. */
 export const complexityFits = (value: unknown, limits: PoffoComplexityLimits) => {
-  if (
-    !isRecord(value) ||
-    (limits.structure !== undefined && !documentStructureFits(value, limits.structure))
-  ) {
+  if (!isRecord(value)) {
     return false
   }
   const parts = entries(value.parts)
@@ -542,6 +539,8 @@ export const complexityFits = (value: unknown, limits: PoffoComplexityLimits) =>
   const parameters = entries(value.parameters)
   return (
     parts.length <= limits.parts &&
+    motions.length <= limits.motions &&
+    (limits.structure === undefined || documentStructureFits(value, limits.structure)) &&
     parameters.length <= limits.parameters &&
     parameterOptionsFit(parameters, limits) &&
     physicsFits(value.physics, limits.physics) &&
@@ -554,7 +553,6 @@ export const complexityFits = (value: unknown, limits: PoffoComplexityLimits) =>
     parameterGroupsFit(entries(value.parameterGroups), limits) &&
     expressionsFit(entries(value.expressions), limits) &&
     hitAreasFit(entries(value.hitAreas), limits) &&
-    motions.length <= limits.motions &&
     psdSourcesFit(parts, limits.psdSource) &&
     meshesFit(parts, limits) &&
     glueFits(entries(value.glue), parts, limits.glue) &&
