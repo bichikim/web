@@ -243,6 +243,11 @@ export function addSummon(combat: Combat, cast: Cast): boolean {
   return true
 }
 
+export function projectileImpactDamage(duel: Duel, cast: Cast): number {
+  const {airborne, burning} = flightBonus(duel, cast)
+  return cast.damage + airborne + burning
+}
+
 function flightBonus(duel: Duel, cast: Cast) {
   if (!cast.bolt) {
     return {airborne: 0, burning: 0}
@@ -261,7 +266,7 @@ function flightBonus(duel: Duel, cast: Cast) {
 
 function flightDamage(combat: Combat, cast: Cast): number {
   const {airborne, burning} = flightBonus(combat.duel, cast)
-  const damage = cast.damage + airborne + burning
+  const damage = projectileImpactDamage(combat.duel, cast)
   if (damage > cast.damage) {
     const reasons = [
       ...(airborne > 0 ? [`공중 +${airborne}`] : []),
