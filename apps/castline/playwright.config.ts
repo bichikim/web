@@ -12,6 +12,7 @@ export default defineConfig({
   ],
   reporter: 'list',
   testDir: './browser',
+  testIgnore: 'postgres.e2e.ts',
   testMatch: '**/*.e2e.ts',
   timeout: 45_000,
   use: {baseURL, contextOptions: {reducedMotion: 'reduce'}, trace: 'retain-on-failure'},

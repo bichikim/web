@@ -8,7 +8,7 @@ import {agentGuide} from './agent-guide'
 import {type agentLog, type agentState} from './agent-state'
 import {type DuelReplay, type ReplaySummary, type RoomLinks, type RoomResponse} from './protocol'
 import {type ReplaySelection} from './replay'
-import {callerNetwork} from './transport'
+import {allowsRequestOrigin, hasRelayedPeer, roomCaller, roomOrigin} from './transport'
 
 const code = z
   .string()
@@ -44,6 +44,7 @@ const METHOD_NOT_ALLOWED = 405
 export type AgentAccess = z.infer<typeof accessSchema>
 export type AgentReplayAccess = z.infer<typeof replayAccessSchema>
 export type AgentSubmission = z.infer<typeof submissionSchema>
+type Awaitable<Value> = Value | Promise<Value>
 type AgentState = ReturnType<typeof agentState>
 
 interface JoinOptions {
@@ -56,13 +57,17 @@ export interface AgentRooms {
     roomCode: string,
     options: JoinOptions,
     caller: string,
-  ): {access: AgentAccess; links: RoomLinks; state: AgentState}
-  links(access: AgentAccess): RoomLinks
-  takeControl(access: AgentAccess): AgentState
-  state(access: AgentAccess): AgentState
-  history(access: AgentAccess, limit: number): readonly ReturnType<typeof agentLog>[]
-  replays(access: AgentReplayAccess): readonly ReplaySummary[]
-  replay(access: AgentReplayAccess, selection: ReplaySelection, caller: string): DuelReplay
+  ): Awaitable<{access: AgentAccess; links: RoomLinks; state: AgentState}>
+  links(access: AgentAccess): Awaitable<RoomLinks>
+  takeControl(access: AgentAccess): Awaitable<AgentState>
+  state(access: AgentAccess): Awaitable<AgentState>
+  history(access: AgentAccess, limit: number): Awaitable<readonly ReturnType<typeof agentLog>[]>
+  replays(access: AgentReplayAccess): Awaitable<readonly ReplaySummary[]>
+  replay(
+    access: AgentReplayAccess,
+    selection: ReplaySelection,
+    caller: string,
+  ): Awaitable<DuelReplay>
   submit(
     input: AgentSubmission,
     caller: string,
@@ -73,7 +78,7 @@ export interface AgentRooms {
     signal: AbortSignal,
     caller: string,
   ): Promise<AgentState>
-  leave(access: AgentAccess): void
+  leave(access: AgentAccess): Awaitable<void>
 }
 
 const result = (structuredContent: Record<string, unknown>, isError = false): CallToolResult => ({
@@ -104,8 +109,8 @@ function castlineServer(
       description: '참전·복구 링크의 roomCode와 playerKey, 또는 이어하기 코드로 접속합니다.',
       inputSchema: {handoffCode: token.optional(), playerKey: token.optional(), roomCode: code},
     },
-    ({roomCode, handoffCode, playerKey}) => {
-      const {access, links, state} = rooms.join(roomCode, {handoffCode, playerKey}, caller)
+    async ({roomCode, handoffCode, playerKey}) => {
+      const {access, links, state} = await rooms.join(roomCode, {handoffCode, playerKey}, caller)
       return result({access, links: absoluteLinks(links, origin), state})
     },
   )
@@ -116,7 +121,7 @@ function castlineServer(
       description: '내 자리 참가·복구 링크와 공개 관전 링크를 읽습니다.',
       inputSchema: accessSchema,
     },
-    (input) => result(absoluteLinks(rooms.links(input), origin)),
+    async (input) => result(absoluteLinks(await rooms.links(input), origin)),
   )
 
   server.registerTool(
@@ -126,7 +131,7 @@ function castlineServer(
         '같은 자리의 조작을 이 연결로 가져옵니다. 사용자가 조작을 넘겨 달라고 했을 때 호출하세요.',
       inputSchema: accessSchema,
     },
-    (input) => result(rooms.takeControl(input)),
+    async (input) => result(await rooms.takeControl(input)),
   )
 
   server.registerTool(
@@ -136,7 +141,7 @@ function castlineServer(
         '내 마나, 공개 단서, 현재 단계와 최신 판정을 읽습니다. 입장 시 받은 자리 토큰을 사용합니다.',
       inputSchema: access,
     },
-    (input) => result(rooms.state(input)),
+    async (input) => result(await rooms.state(input)),
   )
 
   server.registerTool(
@@ -145,7 +150,7 @@ function castlineServer(
       description: '최근 전투 판정과 내 전술 코드 및 조건 실행 결과를 읽습니다.',
       inputSchema: {...access, limit: z.int().min(1).max(MAX_HISTORY).default(DEFAULT_HISTORY)},
     },
-    (input) => result({history: rooms.history(input, input.limit)}),
+    async (input) => result({history: await rooms.history(input, input.limit)}),
   )
 
   server.registerTool(
@@ -154,7 +159,7 @@ function castlineServer(
       description: '이 방에서 완료한 대결의 회차, 승패, 최종 체력과 기록된 단계 수를 조회합니다.',
       inputSchema: replayAccessSchema,
     },
-    (input) => result({replays: rooms.replays(input)}),
+    async (input) => result({replays: await rooms.replays(input)}),
   )
 
   server.registerTool(
@@ -169,7 +174,8 @@ function castlineServer(
         offset: z.int().nonnegative().default(0),
       },
     },
-    ({id, limit, offset, ...seat}) => result({...rooms.replay(seat, {id, limit, offset}, caller)}),
+    async ({id, limit, offset, ...seat}) =>
+      result({...(await rooms.replay(seat, {id, limit, offset}, caller))}),
   )
 
   server.registerTool(
@@ -209,8 +215,8 @@ function castlineServer(
         '이 에이전트의 연결을 종료합니다. 같은 자리 토큰으로 다시 get_state를 호출해 복귀할 수 있습니다.',
       inputSchema: accessSchema,
     },
-    (input) => {
-      rooms.leave(input)
+    async (input) => {
+      await rooms.leave(input)
       return result({ok: true})
     },
   )
@@ -226,6 +232,9 @@ function absoluteLinks({invitationPath, playerPath, watchPath}: RoomLinks, origi
 }
 
 function allowedRequest(request: IncomingMessage): boolean {
+  if (hasRelayedPeer(request)) {
+    return allowsRequestOrigin(request)
+  }
   const {host, origin} = request.headers
   if (!host || !URL.canParse(`http://${host}`)) {
     return false
@@ -262,13 +271,7 @@ export async function serveMcp(
     return
   }
   const controller = new AbortController()
-  const scheme = 'encrypted' in request.socket && request.socket.encrypted ? 'https' : 'http'
-  const server = castlineServer(
-    rooms,
-    controller.signal,
-    `${scheme}://${request.headers.host}`,
-    callerNetwork(request.socket.remoteAddress),
-  )
+  const server = castlineServer(rooms, controller.signal, roomOrigin(request), roomCaller(request))
   const transport = new StreamableHTTPServerTransport({enableJsonResponse: true})
   response.once('close', () => {
     controller.abort()

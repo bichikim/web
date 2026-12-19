@@ -128,8 +128,20 @@ function subscribeAt(
   status: (online: boolean) => void,
 ): () => void {
   const stream = new EventSource(url)
-  stream.onopen = () => status(true)
-  stream.onerror = () => status(false)
+  let renewing = false
+  stream.addEventListener('renew', () => {
+    renewing = true
+  })
+  stream.onopen = () => {
+    renewing = false
+    status(true)
+  }
+  stream.onerror = () => {
+    if (!renewing || stream.readyState === EventSource.CLOSED) {
+      status(false)
+    }
+    renewing = false
+  }
   stream.onmessage = (event: MessageEvent<string>) =>
     snapshot(JSON.parse(event.data) as RoomSnapshot)
   return () => stream.close()

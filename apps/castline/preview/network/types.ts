@@ -9,7 +9,14 @@ export interface RoomStream {
   close(): void
 }
 
+export interface RoomLease {
+  readonly renewable?: true
+  readonly token: string | null
+  readonly expires: number
+}
+
 export interface Room {
+  readonly leases: Map<string, RoomLease>
   readonly agents: Map<string, number>
   readonly changes: RoomChanges
   readonly code: string

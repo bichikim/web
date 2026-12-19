@@ -1,6 +1,6 @@
 import {type ServerResponse} from 'node:http'
 import {HostResourceBudget} from './host-resource-budget'
-import {callerNetwork} from './transport'
+import {roomCaller} from './transport'
 
 const MAX_CALLER_STREAMS = 8
 const MAX_TOTAL_STREAMS = 64
@@ -14,15 +14,15 @@ export class RoomStreamLimits {
     this.resources = resources
   }
 
-  open(response: ServerResponse, connect: () => boolean): boolean {
-    const caller = callerNetwork(response.req.socket.remoteAddress)
+  reserve(response: ServerResponse): (() => void) | null {
+    const caller = roomCaller(response.req)
     const occupied = this.callers.get(caller) ?? 0
     if (response.destroyed || occupied >= MAX_CALLER_STREAMS || this.active >= MAX_TOTAL_STREAMS) {
-      return false
+      return null
     }
     const releaseResource = this.resources.reserve(caller, 'connection')
     if (releaseResource === null) {
-      return false
+      return null
     }
     this.active += 1
     this.callers.set(caller, occupied + 1)
@@ -44,6 +44,14 @@ export class RoomStreamLimits {
       }
     }
     response.once('close', release)
+    return release
+  }
+
+  open(response: ServerResponse, connect: () => boolean): boolean {
+    const release = this.reserve(response)
+    if (release === null) {
+      return false
+    }
     try {
       if (connect()) {
         return true
