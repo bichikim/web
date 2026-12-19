@@ -1,14 +1,12 @@
 import {and, eq, gt, sql} from 'drizzle-orm'
 
+import type {CalendarProviderId} from 'src/features/calendar/types'
 import {
   calendarConnections,
   calendarOauthStates,
-  calendarProviderEnum,
   getDatabase,
   withTransactionalDatabase,
 } from 'src/server/database'
-
-export type CalendarProviderId = (typeof calendarProviderEnum.enumValues)[number]
 
 export interface CalendarConnectionRecord {
   readonly accountLabel: string
@@ -85,16 +83,21 @@ export const calendarRepository: CalendarRepository = {
       .returning({id: calendarConnections.id})
     return deleted.length > 0
   },
-  listConnections: (userId) =>
-    getDatabase()
+  listConnections: async (userId) => {
+    const provider = 'google'
+    const connections = await getDatabase()
       .select({
         accountLabel: calendarConnections.accountLabel,
         encryptedTokens: calendarConnections.encryptedTokens,
         id: calendarConnections.id,
-        provider: calendarConnections.provider,
       })
       .from(calendarConnections)
-      .where(eq(calendarConnections.userId, userId)),
+      .where(
+        and(eq(calendarConnections.userId, userId), eq(calendarConnections.provider, provider)),
+      )
+
+    return connections.map((connection) => ({...connection, provider}))
+  },
   saveConnection: async (options) => {
     await getDatabase()
       .insert(calendarConnections)

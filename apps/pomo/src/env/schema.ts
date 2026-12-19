@@ -147,8 +147,6 @@ export const envSchema = {
   GOOGLE_CALENDAR_CLIENT_ID: optionalStringSchema,
   GOOGLE_CALENDAR_CLIENT_SECRET: optionalStringSchema,
   KMA_SERVICE_KEY: requiredStringSchema('KMA_SERVICE_KEY'),
-  MICROSOFT_CALENDAR_CLIENT_ID: optionalStringSchema,
-  MICROSOFT_CALENDAR_CLIENT_SECRET: optionalStringSchema,
   NEON_AUTH_BASE_URL: urlSchema('NEON_AUTH_BASE_URL', ['https:', 'http:']),
   NEON_AUTH_COOKIE_SECRET: requiredStringSchema('NEON_AUTH_COOKIE_SECRET').min(
     MINIMUM_COOKIE_SECRET_LENGTH,

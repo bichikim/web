@@ -40,7 +40,7 @@ describe('listPaginatedEvents', () => {
   })
 
   it('should preserve cursor identity and return complete event pages', async () => {
-    const cursor = new URL('https://graph.microsoft.com/v1.0/events?next=1')
+    const cursor = new URL('https://calendar.example.com/events?next=1')
     const loadPage = vi
       .fn()
       .mockResolvedValueOnce({items: [event], nextCursor: cursor})

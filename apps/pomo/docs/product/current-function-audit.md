@@ -178,7 +178,7 @@ pnpm --filter @apps/pomo dev --port 3300
 - 리마인더: 정확한 시점, 반복, 무작위·강화 회상 입력이
   [`ReminderFields.tsx`](../../src/components/memory-assist/ReminderFields.tsx)에 있다.
 - 캘린더: [`calendar/query.ts`](../../src/features/calendar/query.ts)에 캘린더
-  질의 의도가 있고 Google·Microsoft 캘린더 경로가 존재한다.
+  질의 의도가 있고 Google 캘린더 경로가 존재한다.
 
 로컬 실행에서는 기억 보조 탭이 열리고, 저장된 데이터가 없는 초기 상태와
 캘린더 연결 안내를 확인했다. 사용자 데이터가 기기 간에 어떻게 이동하는지는

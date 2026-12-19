@@ -48,11 +48,11 @@ it('should use the app session and await native navigation in Apps in Toss', asy
   const navigation = Promise.withResolvers<void>()
   vi.mocked(openURL).mockReturnValueOnce(navigation.promise)
   let completed = false
-  const authorization = authorizeCalendarConnection('microsoft').then(() => {
+  const authorization = authorizeCalendarConnection('google').then(() => {
     completed = true
   })
   await vi.waitFor(() => expect(openURL).toHaveBeenCalledOnce())
-  expect(apiJson).toHaveBeenCalledWith('calendar/connect/microsoft', {
+  expect(apiJson).toHaveBeenCalledWith('calendar/connect/google', {
     headers: {Authorization: 'Bearer token'},
     method: 'POST',
     responseSchema: expect.any(Object),
@@ -102,7 +102,7 @@ it('should keep concurrent consent requests independent', async () => {
   const second = Promise.withResolvers<{authorizationUrl: string}>()
   vi.mocked(apiJson).mockReturnValueOnce(first.promise).mockReturnValueOnce(second.promise)
   const one = authorizeCalendarConnection('google')
-  const two = authorizeCalendarConnection('microsoft')
+  const two = authorizeCalendarConnection('google')
   await vi.waitFor(() => expect(apiJson).toHaveBeenCalledTimes(2))
   second.resolve({authorizationUrl: `${authorizationUrl}&request=second`})
   await two

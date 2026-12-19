@@ -3,42 +3,32 @@ import * as m from '@paraglide/message'
 import {type CalendarConnection} from '../../features/calendar'
 import {PButton} from '../p-button/PButton'
 
-const PROVIDER_LABELS = {
-  google: 'Google Calendar',
-  microsoft: 'Microsoft Outlook',
-} as const
-
 interface CalendarProviderActionsProps {
   readonly connections: ReadonlyArray<CalendarConnection>
   readonly confirmingId: string | null
   readonly onConnect: (provider: CalendarConnection['provider']) => void
   readonly onDisconnect: (connection: CalendarConnection) => void
   readonly pending: boolean
-  readonly provider: CalendarConnection['provider']
 }
 
 export const CalendarProviderActions = (props: CalendarProviderActionsProps) => {
-  const providerConnections = () =>
-    props.connections.filter((connection) => connection.provider === props.provider)
   return (
     <Show
-      when={providerConnections().length > 0}
+      when={props.connections.length > 0}
       fallback={
         <PButton
           bordered
           transparent
           class="w-full"
           disabled={props.pending}
-          onPress={() => props.onConnect(props.provider)}
+          onPress={() => props.onConnect('google')}
           tone="secondary"
         >
-          {props.provider === 'google'
-            ? m.calendar_connect_google()
-            : m.calendar_connect_microsoft()}
+          {m.calendar_connect_google()}
         </PButton>
       }
     >
-      <For each={providerConnections()}>
+      <For each={props.connections}>
         {(connection) => (
           <div class="grid gap-1.5">
             <PButton
@@ -55,7 +45,7 @@ export const CalendarProviderActions = (props: CalendarProviderActionsProps) => 
                   {props.confirmingId === connection.id
                     ? m.calendar_disconnect_confirm()
                     : m.calendar_disconnect_provider({
-                        provider: PROVIDER_LABELS[connection.provider],
+                        provider: 'Google Calendar',
                       })}
                 </span>
                 <span class="break-all text-sm leading-5 font-500 text-muted-foreground">

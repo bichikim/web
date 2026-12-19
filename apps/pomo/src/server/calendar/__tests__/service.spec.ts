@@ -24,14 +24,6 @@ const googleProvider: CalendarProvider = {
   readAccount: vi.fn(),
   refreshTokens: vi.fn(),
 }
-const microsoftProvider: CalendarProvider = {
-  createAuthorizationUrl: vi.fn(() => 'https://login.microsoftonline.com/authorize'),
-  exchangeCode: vi.fn(),
-  listEvents: vi.fn(),
-  provider: 'microsoft',
-  readAccount: vi.fn(),
-  refreshTokens: vi.fn(),
-}
 const repository: CalendarRepository = {
   consumeOauthState: vi.fn(),
   createOauthState: vi.fn(),
@@ -44,8 +36,7 @@ const vault: TokenVault = {
   open: vi.fn(),
   seal: vi.fn(() => 'sealed-tokens'),
 }
-const providerFor = (provider: 'google' | 'microsoft') =>
-  provider === 'google' ? googleProvider : microsoftProvider
+const providerFor = () => googleProvider
 
 beforeEach(() => {
   vi.clearAllMocks()
@@ -128,7 +119,7 @@ it('should exchange one consumed OAuth state and store encrypted account tokens'
   })
 })
 
-it('should refresh expired tokens and preserve events from another provider failure', async () => {
+it('should refresh expired tokens and preserve events from another account failing', async () => {
   vi.mocked(repository.listConnections).mockResolvedValue([
     {
       accountLabel: 'work@example.com',
@@ -138,9 +129,9 @@ it('should refresh expired tokens and preserve events from another provider fail
     },
     {
       accountLabel: 'Personal',
-      encryptedTokens: 'microsoft-sealed',
-      id: 'microsoft-connection',
-      provider: 'microsoft',
+      encryptedTokens: 'personal-sealed',
+      id: 'personal-connection',
+      provider: 'google',
     },
   ])
   vi.mocked(vault.open).mockImplementation((encryptedTokens) =>
@@ -157,9 +148,9 @@ it('should refresh expired tokens and preserve events from another provider fail
             refreshToken: 'new-refresh',
           }
         : {
-            accessToken: 'microsoft-access',
+            accessToken: 'personal-access',
             expiresAt: '2026-09-04T11:00:00.000Z',
-            refreshToken: 'microsoft-refresh',
+            refreshToken: 'personal-refresh',
           },
   )
   vi.mocked(repository.withLockedTokens).mockImplementation(async (_connectionId, operation) =>
@@ -170,21 +161,25 @@ it('should refresh expired tokens and preserve events from another provider fail
     expiresAt: '2026-09-04T11:00:00.000Z',
     refreshToken: 'new-refresh',
   })
-  vi.mocked(googleProvider.listEvents).mockResolvedValue({
-    events: [
-      {
-        allDay: false,
-        calendarLabel: '업무',
-        end: '2026-09-04T11:00:00.000Z',
-        id: 'event-1',
-        start: '2026-09-04T10:30:00.000Z',
-        title: '회의',
-      },
-    ],
-    truncated: true,
-    unavailableCalendars: 0,
+  vi.mocked(googleProvider.listEvents).mockImplementation(async ({accessToken}) => {
+    if (accessToken === 'personal-access') {
+      throw new Error('Personal calendar unavailable')
+    }
+    return {
+      events: [
+        {
+          allDay: false,
+          calendarLabel: '업무',
+          end: '2026-09-04T11:00:00.000Z',
+          id: 'event-1',
+          start: '2026-09-04T10:30:00.000Z',
+          title: '회의',
+        },
+      ],
+      truncated: true,
+      unavailableCalendars: 0,
+    }
   })
-  vi.mocked(microsoftProvider.listEvents).mockRejectedValue(new Error('Graph unavailable'))
   const service = createCalendarService({
     now: () => new Date('2026-09-04T10:00:00.000Z'),
     providerFor,

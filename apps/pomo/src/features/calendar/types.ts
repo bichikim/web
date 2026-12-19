@@ -5,12 +5,12 @@ const MAXIMUM_CALENDAR_RANGE_DAYS = 32
 export const MAXIMUM_CALENDAR_RANGE_MILLISECONDS =
   MAXIMUM_CALENDAR_RANGE_DAYS * MILLISECONDS_PER_DAY
 
-export const CALENDAR_PROVIDERS = ['google', 'microsoft'] as const
+export const CALENDAR_PROVIDERS = ['google'] as const
 
 export type CalendarProviderId = (typeof CALENDAR_PROVIDERS)[number]
 
 export const isCalendarProviderId = (value: string): value is CalendarProviderId =>
-  value === 'google' || value === 'microsoft'
+  value === CALENDAR_PROVIDERS[0]
 
 export interface CalendarEvent {
   readonly accountLabel: string

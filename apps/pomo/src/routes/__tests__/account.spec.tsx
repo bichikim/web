@@ -23,17 +23,15 @@ vi.mock('../../components/account-page/AccountPage', () => ({
 
 afterEach(cleanup)
 
-it.each(['google', 'microsoft'])(
-  'should show the connected %s provider after authorization',
-  (provider) => {
-    mocks.search = {calendar: 'connected', provider}
-    render(() => <AccountRoute />)
-    expect(screen.getByText(provider)).toBeVisible()
-  },
-)
+it('should show the connected Google provider after authorization', () => {
+  mocks.search = {calendar: 'connected', provider: 'google'}
+  render(() => <AccountRoute />)
+  expect(screen.getByText('google')).toBeVisible()
+})
 
 it.each([
   {},
+  {calendar: 'connected', provider: 'microsoft'},
   {calendar: 'connected', provider: 'unknown'},
   {calendar: 'connected', provider: ['google', 'microsoft']},
 ])('should show the ordinary account page without a valid successful callback: %j', (search) => {

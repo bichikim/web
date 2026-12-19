@@ -93,10 +93,7 @@ it('should retain sorted events and count each partially unavailable connection 
     truncated: false,
     unavailableCalendars: 0,
   })
-  const partialEvent = Object.freeze({
-    ...event('partial'),
-    exactInstantRange: Object.freeze({end: RANGE.end, start: RANGE.start}),
-  })
+  const partialEvent = Object.freeze(event('partial'))
   const partial = Object.freeze({
     events: Object.freeze([partialEvent]),
     truncated: true,
@@ -135,7 +132,6 @@ it('should retain sorted events and count each partially unavailable connection 
   })
   expect(healthy.events.map(({id}) => id)).toEqual(['late', 'early'])
   expect(partial.events[0]).toBe(partialEvent)
-  expect(partialEvent.exactInstantRange).toEqual({end: RANGE.end, start: RANGE.start})
 })
 
 it('should preserve connection order for equal starts despite reverse completion order', async () => {

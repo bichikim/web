@@ -3,10 +3,6 @@ import type {APIEvent} from '@solidjs/start/server'
 import {afterEach, beforeEach, expect, it, vi} from 'vitest'
 
 import {UserRequestResolutionError} from 'src/server/auth/user-request-resolution-error'
-import {createMicrosoftCalendarProvider} from 'src/server/calendar/providers/microsoft'
-import {createCalendarService} from 'src/server/calendar/service'
-import type {TokenVault} from 'src/server/calendar/token-vault'
-import {type CalendarRepository} from 'src/server/repositories/calendar'
 
 const dependencyMocks = vi.hoisted(() => ({
   getCalendarService: vi.fn(),
@@ -197,85 +193,4 @@ it('should return service unavailable when the calendar service fails', async ()
     'Failed to list connected calendar events',
     expect.any(Error),
   )
-})
-
-it('should normalize Microsoft all-day events using the requested display time zone', async () => {
-  const fetch = vi
-    .fn<typeof globalThis.fetch>()
-    .mockResolvedValueOnce(Response.json({value: [{id: 'work', name: '업무'}]}))
-    .mockResolvedValueOnce(
-      Response.json({
-        value: [
-          {
-            end: {dateTime: '2026-09-05T15:00:00.0000000', timeZone: 'UTC'},
-            id: 'all-day',
-            isAllDay: true,
-            start: {dateTime: '2026-09-04T15:00:00.0000000', timeZone: 'UTC'},
-            subject: '종일 일정',
-          },
-        ],
-      }),
-    )
-  const provider = createMicrosoftCalendarProvider({
-    clientId: 'client',
-    clientSecret: 'secret',
-    fetch,
-  })
-  const listEvents = vi.spyOn(provider, 'listEvents')
-  const repository: CalendarRepository = {
-    consumeOauthState: vi.fn(),
-    createOauthState: vi.fn(),
-    deleteConnection: vi.fn(),
-    listConnections: vi.fn(),
-    saveConnection: vi.fn(),
-    withLockedTokens: vi.fn(),
-  }
-  vi.mocked(repository.listConnections).mockResolvedValue([
-    {
-      accountLabel: 'work@example.com',
-      encryptedTokens: 'sealed',
-      id: 'connection-1',
-      provider: 'microsoft',
-    },
-  ])
-  const vault: TokenVault = {open: vi.fn(), seal: vi.fn(() => 'sealed')}
-  vi.mocked(vault.open).mockReturnValue({
-    accessToken: 'access',
-    expiresAt: null,
-    refreshToken: null,
-  })
-  const service = createCalendarService({providerFor: () => provider, repository, vault})
-  dependencyMocks.getCalendarService.mockReturnValue(service)
-
-  const response = await GET(
-    createEvent(
-      'start=2026-09-04T00%3A00%3A00.000Z&end=2026-09-08T00%3A00%3A00.000Z&timeZone=Asia%2FSeoul',
-    ),
-  )
-
-  expect(response.status).toBe(200)
-  await expect(response.json()).resolves.toEqual({
-    connectedConnections: 1,
-    events: [
-      {
-        accountLabel: 'work@example.com',
-        allDay: true,
-        calendarLabel: '업무',
-        end: '2026-09-06',
-        id: 'connection-1:all-day',
-        provider: 'microsoft',
-        start: '2026-09-05',
-        title: '종일 일정',
-      },
-    ],
-    timeZone: 'Asia/Seoul',
-    truncated: false,
-    unavailableConnections: 0,
-  })
-  expect(listEvents).toHaveBeenCalledWith({
-    accessToken: 'access',
-    displayTimeZone: 'Asia/Seoul',
-    end: '2026-09-08T00:00:00.000Z',
-    start: '2026-09-04T00:00:00.000Z',
-  })
 })

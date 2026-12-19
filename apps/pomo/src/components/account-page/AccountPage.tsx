@@ -19,14 +19,9 @@ const CALENDAR_SUCCESS_ACTION_CLASSES = cx(
   'bg-highlight text-background hover:opacity-90',
 )
 
-const getCalendarProviderLabel = (provider: CalendarProviderId) =>
-  provider === 'google' ? m.calendar_provider_google() : m.calendar_provider_microsoft()
-
 export const AccountPage = (props: AccountPageProps) => {
   const connectedProvider = () =>
-    props.connectedCalendarProvider === undefined
-      ? null
-      : getCalendarProviderLabel(props.connectedCalendarProvider)
+    props.connectedCalendarProvider === undefined ? null : m.calendar_provider_google()
 
   return (
     <main
