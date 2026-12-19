@@ -12,17 +12,25 @@ export const SAdminLogin = (props: SAdminLoginProps) => {
   const [otp, setOtp] = createSignal('')
   const [sent, setSent] = createSignal(false)
   const [notice, setNotice] = createSignal<string | null>(null)
-  const requestingCode = () => !sent() && props.busy
+  const [requestingCode, setRequestingCode] = createSignal(false)
   const requestCode = async () => {
-    const result = await props.onRequestCode(email())
-    if (result === null) {
+    if (props.busy || requestingCode()) {
       return
     }
-    if (result.notice === undefined) {
-      setOtp('')
+    setRequestingCode(true)
+    try {
+      const result = await props.onRequestCode(email())
+      if (result === null) {
+        return
+      }
+      if (result.notice === undefined) {
+        setOtp('')
+      }
+      setNotice(result.notice ?? null)
+      setSent(true)
+    } finally {
+      setRequestingCode(false)
     }
-    setNotice(result.notice ?? null)
-    setSent(true)
   }
 
   const handleSubmit: JSX.EventHandler<HTMLFormElement, SubmitEvent> = async (event) => {
@@ -62,7 +70,7 @@ export const SAdminLogin = (props: SAdminLoginProps) => {
           }
         >
           <p class="m-0 break-all text-sm text-ui-muted">{email()}</p>
-          <Show when={notice()}>
+          <Show when={!requestingCode() && notice()}>
             {(message) => (
               <p class="m-0 text-sm text-ui-muted" role="status">
                 {message()}
@@ -88,12 +96,16 @@ export const SAdminLogin = (props: SAdminLoginProps) => {
         <button
           class="admin-primary"
           type="submit"
-          aria-busy={requestingCode() ? 'true' : undefined}
+          aria-busy={props.busy && (!sent() || !requestingCode()) ? 'true' : undefined}
           disabled={props.busy}
         >
           <span class="relative inline-block">
-            {sent() ? '로그인' : '인증 코드 받기'}
-            <Show when={requestingCode()}>
+            {sent()
+              ? props.busy && !requestingCode()
+                ? '로그인 중…'
+                : '로그인'
+              : '인증 코드 받기'}
+            <Show when={!sent() && requestingCode()}>
               <span
                 aria-hidden="true"
                 class="absolute inset-y-0 left-full my-auto ml-2 box-border size-4 animate-spin
@@ -103,7 +115,7 @@ export const SAdminLogin = (props: SAdminLoginProps) => {
             </Show>
           </span>
         </button>
-        <Show when={!sent()}>
+        <Show when={!sent() || requestingCode()}>
           <span role="status" class="sr-only">
             {requestingCode() ? '인증 코드 요청 중…' : ''}
           </span>
@@ -114,9 +126,10 @@ export const SAdminLogin = (props: SAdminLoginProps) => {
               class="admin-secondary"
               type="button"
               onClick={requestCode}
+              aria-busy={requestingCode() ? 'true' : undefined}
               disabled={props.busy}
             >
-              코드 다시 받기
+              {requestingCode() ? '요청 중…' : '코드 다시 받기'}
             </button>
             <button
               class="admin-secondary"

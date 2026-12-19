@@ -7,13 +7,12 @@ import {
   type CompanionModel,
 } from '../companion/model-settings'
 import type {CloudCompactionPolicy} from '../companion/compaction-policy'
+import {otpDeliveryNotice, otpVerificationNotice} from '../companion/otp-feedback'
 import type {VoiceSettings} from '../companion/voice-settings'
 
 const MODEL_PATH = '/api/v1/admin/model'
 const STATUS = {forbidden: 403, limited: 429, ok: 200, unauthorized: 401} as const
-const MILLISECONDS_PER_SECOND = 1000
-const SECONDS_PER_MINUTE = 60
-const codeDelivery = z.object({reason: z.enum(['recent_code', 'delivery_pending'])})
+const codeDelivery = z.object({reason: z.enum(['recent_code', 'delivery_pending', 'queued'])})
 const unmeteredModel = z.object({error: z.literal('unmetered_model')})
 
 interface ReadyScreen {
@@ -43,21 +42,6 @@ const confirm = (response: Response, fallback: string) => {
   if (!response.ok) {
     throw new RequestError(fallback)
   }
-}
-
-const retryAfterLabel = (value: string | null): string | undefined => {
-  if (value === null || value === '') {
-    return undefined
-  }
-  const seconds = /^\d+$/u.test(value)
-    ? Number(value)
-    : Math.ceil((Date.parse(value) - Date.now()) / MILLISECONDS_PER_SECOND)
-  if (!Number.isSafeInteger(seconds) || seconds < 1) {
-    return undefined
-  }
-  return seconds < SECONDS_PER_MINUTE
-    ? `${seconds}초`
-    : `${Math.ceil(seconds / SECONDS_PER_MINUTE)}분`
 }
 
 const readScreen = async (response: Response): Promise<Screen> => {
@@ -117,15 +101,7 @@ export const useAdminModel = () => {
       if (response.status === STATUS.limited) {
         const reason = codeDelivery.safeParse(await response.json().catch(() => undefined)).data
           ?.reason
-        const wait = retryAfterLabel(response.headers.get('Retry-After'))
-        const message =
-          reason === 'recent_code'
-            ? '받은 인증 코드를 입력해 주세요.'
-            : reason === 'delivery_pending'
-              ? '인증 코드를 보내는 중이에요. 이메일을 확인해 주세요.'
-              : '발송 한도에 도달했습니다. 이미 받은 코드가 있으면 사용할 수 있습니다.'
-        const retry = wait === undefined ? '' : ` ${wait} 후에 다시 요청할 수 있습니다.`
-        return {notice: message + retry}
+        return {notice: otpDeliveryNotice(reason ?? 'limit', response.headers.get('Retry-After'))}
       }
       confirm(response, '인증 코드를 보내지 못했습니다.')
       return {}
@@ -134,6 +110,9 @@ export const useAdminModel = () => {
   const signIn = async (email: string, otp: string) => {
     const result = await run(async () => {
       const response = await post('/api/v1/auth/sign-in', {email: email.trim(), otp: otp.trim()})
+      if (response.status === STATUS.limited) {
+        throw new RequestError(otpVerificationNotice(response.headers.get('Retry-After')))
+      }
       const fallback =
         response.status === STATUS.unauthorized
           ? '인증 코드가 올바르지 않거나 만료되었습니다.'

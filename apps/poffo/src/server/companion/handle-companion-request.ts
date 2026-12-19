@@ -9,6 +9,7 @@ import {maintainMemory} from './memory-maintenance.js'
 import {synthesizeVoice} from './voice.js'
 import {replayVoice} from './replay-voice.js'
 import {handleAdminVoiceCatalog, handleVoiceCatalog} from './voice-catalog.js'
+import {drainOtpDelivery, handleAdminOtpDelivery} from './otp-delivery.js'
 import type {CompanionOptions} from './types.js'
 
 const changesState = (method: string) => method === 'POST' || method === 'DELETE'
@@ -20,6 +21,8 @@ const delegatedRoutes = new Map([
   ['DELETE /api/v1/account/memories', handleAccountMemories],
   ['GET /api/v1/admin/voice-catalog', handleAdminVoiceCatalog],
   ['POST /api/v1/admin/voice-catalog', handleAdminVoiceCatalog],
+  ['GET /api/v1/admin/otp-delivery', handleAdminOtpDelivery],
+  ['GET /api/v1/internal/otp-delivery', drainOtpDelivery],
   ['GET /api/v1/voice', handleVoiceCatalog],
   ['POST /api/v1/voice', synthesizeVoice],
   ['POST /api/v1/voice/replay', replayVoice],

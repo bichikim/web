@@ -67,6 +67,12 @@ DB에 [요청 제한 마이그레이션](neon/migrations/001-companion-rate-limi
 
 [음성 보관함 상한](neon/migrations/024-companion-voice-archive-limits.sql)은 계정당 기존 음성과 화자별 음성 합계 1,024개, 128 MiB를 적용한다. 생성 전에 저장 공간을 예약하고 저장할 때 실제 음성 크기로 바꾼다. 상한에 도달해도 저장된 음성은 계속 재생할 수 있다.
 
+[인증 코드 발송 대기열](neon/migrations/026-companion-otp-dispatch.sql)은 Neon Auth의 이메일 인증 여부로 신규 발송과 재로그인을 집계한다. 시간당 일반 발송 120건과 예약 발송 30건을 공유한다. 기존 이메일을 새 기기에서 사용하면 재로그인으로 집계하며, 예약분은 이전 인증에서 발급한 증명이 이메일과 일치할 때 사용할 수 있다. 메일함당 발송은 시간당 5건, 성공한 발송 뒤 재전송 대기는 60초, 이메일별 코드 확인은 10분에 5회로 제한한다. 코드 발급과 확인은 Neon Auth가 담당한다.
+
+대기열은 일반 90건과 예약 자격 30건까지 접수하며 대기표는 2시간 후 만료된다. 발송 가능한 요청을 접수 순서대로 처리한다. 발송 제공자가 한도를 명시적으로 반환하면 기존 대기표를 한 번만 다시 처리할 수 있다. 결과가 확정되거나 발송 예약이 만료되면 수신 주소를 지운다. 관리자는 `GET /api/v1/admin/otp-delivery`에서 현재 제한 시간대의 발송 집계와 대기 건수를 확인할 수 있다.
+
+Production의 [Vercel 예약 작업](vercel.json)은 1분마다 `/api/v1/internal/otp-delivery`를 호출한다. 1분 간격은 Vercel Pro 또는 Enterprise가 필요하다. 대기열을 사용하려면 `CRON_SECRET`과 배포 환경을 확인할 수 있는 Vercel 시스템 환경 변수가 필요하다. 별도 발송 워커를 연결해 프리뷰에서 대기열을 검증할 때는 `COMPANION_OTP_EXTERNAL_WORKER=true`를 설정한다.
+
 장기 기억을 사용하려면 같은 DB에 [장기 기억 마이그레이션](neon/migrations/005-companion-memory.sql)을 적용한다. 포포는 [대화 압축](../poffo-companion/src/features/conversation/cloud.ts) 요청에서 계정별 기억을 추출하고, 같은 내용이 있으면 저장을 건너뛴다. [정기 정리](vercel.json)는 수정된 기억을 검토하고 아직 벡터가 없는 기억의 임베딩을 다시 시도한다.
 
 [대화 압축 설정 마이그레이션](neon/migrations/006-companion-compaction-settings.sql)을 적용하면 **관리자 → 대화 모델 → 대화 압축**에서 기준을 바꿀 수 있다. 기본은 입력 토큰이 모델 한도의 65%에 도달할 때다. 테스트할 때는 **완료된 대화 횟수**를 선택해 최소 3회로 설정할 수 있다. 변경한 기준은 앱에 다음 클라우드 답변부터 전달되며, 최근 두 번의 대화는 원문으로 유지된다.
@@ -90,7 +96,7 @@ DB에 [요청 제한 마이그레이션](neon/migrations/001-companion-rate-limi
 | -------------------------------------------------------- | --------------------------------------------------- |
 | `NEON_AUTH_BASE_URL`                                     | Companion 전용 Neon Auth URL                        |
 | `DATABASE_URL`                                           | Neon Postgres 연결 주소                             |
-| `CRON_SECRET`                                            | 장기 기억 정리 작업 인증값                          |
+| `CRON_SECRET`                                            | 장기 기억 정리와 인증 코드 대기열 작업 인증값       |
 | `COMPANION_OPENAI_KEY`                                   | OpenAI 답변 및 장기 기억 임베딩 API 키              |
 | `COMPANION_OPENAI_MODEL`                                 | OpenAI 모델 지정. 기본값은 `gpt-6-luna`             |
 | `COMPANION_MODEL_PROVIDER`                               | `openai`가 기본값이며 `openrouter`로 전환할 수 있다 |
