@@ -54,16 +54,9 @@ type ListCalendarEventsOptions = CalendarEventLookup & {
   readonly userId: string
 }
 
-interface CalendarServiceEvent extends CalendarEvent {
-  readonly exactInstantRange?: {readonly end: string; readonly start: string}
-}
-
-interface ConnectionEventsResult {
-  readonly events: ReadonlyArray<CalendarServiceEvent>
+interface ProviderConnectionEventsResult {
+  readonly events: ReadonlyArray<CalendarEvent>
   readonly truncated: boolean
-}
-
-interface ProviderConnectionEventsResult extends ConnectionEventsResult {
   readonly unavailableCalendars: number
 }
 
@@ -102,19 +95,8 @@ const createCalendarEventSearch = (lookup: CalendarEventLookup): CalendarEventSe
   return {instant, lookupInstant: lookup.at, range: createInstantLookupRange(instant)}
 }
 
-const eventMatchesInstant = (event: CalendarServiceEvent, instant: Date, timeZone: string) => {
+const eventMatchesInstant = (event: CalendarEvent, instant: Date, timeZone: string) => {
   if (event.allDay) {
-    if (event.exactInstantRange !== undefined) {
-      const start = new Date(event.exactInstantRange.start).getTime()
-      const end = new Date(event.exactInstantRange.end).getTime()
-      return (
-        Number.isFinite(start) &&
-        Number.isFinite(end) &&
-        start <= instant.getTime() &&
-        instant.getTime() < end
-      )
-    }
-
     const startDate = parseAllDayDateKey(event.start)
     const endDate = parseAllDayDateKey(event.end)
     if (startDate === null || endDate === null) {
@@ -265,7 +247,7 @@ export const createCalendarService = (options: CreateCalendarServiceOptions): Ca
       const events = fulfilled
         .flatMap(({value}) => value.events)
         .filter((event) => instant === null || eventMatchesInstant(event, instant, displayTimeZone))
-        .map(({exactInstantRange: _exactInstantRange, ...event}) => ({
+        .map((event) => ({
           event,
           startTime: getEventStartTime(event, displayTimeZone),
         }))

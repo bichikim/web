@@ -88,11 +88,15 @@ it.each([true, false])(
   },
 )
 
-it('should list only the requested user connections', async () => {
-  const connections = [{encryptedTokens: 'sealed', id: 'connection-1'}]
-  where.mockResolvedValue(connections)
-  expect(await calendarRepository.listConnections('user-1')).toEqual(connections)
-  expect(query(where.mock.calls[0][0]).params).toEqual(['user-1'])
+it('should list only Google connections belonging to the requested user', async () => {
+  const connection = {accountLabel: 'Personal', encryptedTokens: 'sealed', id: 'connection-1'}
+  where.mockResolvedValue([connection])
+  expect(await calendarRepository.listConnections('user-1')).toEqual([
+    {...connection, provider: 'google'},
+  ])
+  const filter = query(where.mock.calls[0][0])
+  expect(filter.sql).toContain('"calendar_connections"."provider" =')
+  expect(filter.params).toEqual(['user-1', 'google'])
 })
 
 it('should upsert account labels and encrypted tokens for the same provider identity', async () => {

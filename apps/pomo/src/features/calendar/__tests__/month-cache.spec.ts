@@ -77,3 +77,19 @@ it('should ignore account-scoped version 2 entries with unscoped Google event ID
   )
   expect(readCalendarMonthCache(range)).toBeNull()
 })
+
+it('should ignore version 3 connection counts from before Microsoft support ended', () => {
+  sessionStorage.setItem(
+    'pomo:calendar-month-cache:v1',
+    JSON.stringify({
+      entries: [
+        {
+          key: JSON.stringify([range.accountKey, range.start, range.end, range.timeZone]),
+          value: calendar,
+        },
+      ],
+      version: 3,
+    }),
+  )
+  expect(readCalendarMonthCache(range)).toBeNull()
+})

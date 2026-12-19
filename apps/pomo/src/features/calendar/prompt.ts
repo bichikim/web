@@ -11,11 +11,6 @@ interface CreateCalendarPromptContextOptions {
   readonly timeZone: string
 }
 
-const PROVIDER_LABELS = {
-  google: 'Google',
-  microsoft: 'Microsoft',
-} as const
-
 const hasValidEventTimes = (event: CalendarEvent) => {
   if (!event.allDay) {
     return parseTimedInterval(event.start, event.end) !== null
@@ -56,7 +51,7 @@ const formatEventTime = (event: CalendarEvent, timeZone: string) => {
 }
 
 const formatEvent = (event: CalendarEvent, timeZone: string) =>
-  `- [${PROVIDER_LABELS[event.provider]} · ${event.accountLabel} · ${event.calendarLabel}] ` +
+  `- [Google · ${event.accountLabel} · ${event.calendarLabel}] ` +
   `${formatEventTime(event, timeZone)} · ${event.title}`
 
 export const formatCalendarEventList = (events: ReadonlyArray<CalendarEvent>, timeZone: string) =>

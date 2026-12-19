@@ -53,30 +53,24 @@ it('should show the calendar error and continue offering the account page', () =
   expect(screen.getByText('Web account')).toBeVisible()
 })
 
-it.each([
-  ['google', 'Google 캘린더가 연결되었습니다'],
-  ['microsoft', 'Microsoft Outlook 캘린더가 연결되었습니다'],
-] as const)(
-  'should replace account controls with the %s calendar connection success',
-  (provider, heading) => {
-    vi.stubEnv('VITE_POMO_IS_APPS_IN_TOSS', '')
+it('should replace account controls with the Google Calendar connection success', () => {
+  vi.stubEnv('VITE_POMO_IS_APPS_IN_TOSS', '')
 
-    render(() => <AccountPage connectedCalendarProvider={provider} />)
+  render(() => <AccountPage connectedCalendarProvider="google" />)
 
-    expect(screen.getByRole('heading', {name: heading})).toBeVisible()
-    expect(screen.getByRole('link', {name: '앱으로 돌아가기'})).toHaveAttribute('href', '/')
-    expect(screen.getByRole('link', {name: '앱으로 돌아가기'})).toHaveClass(
-      'bg-highlight',
-      'rounded-panel-inner',
-      'text-background',
-    )
-    expect(screen.getByRole('link', {name: '앱으로 돌아가기'})).not.toHaveClass('rounded-full')
-    expect(
-      screen.queryByText('이제 Pomo에게 일정에 관해 물어보세요. 질문에 필요한 기간만 읽어요.'),
-    ).not.toBeInTheDocument()
-    expect(screen.queryByText('Web account')).not.toBeInTheDocument()
-  },
-)
+  expect(screen.getByRole('heading', {name: 'Google 캘린더가 연결되었습니다'})).toBeVisible()
+  expect(screen.getByRole('link', {name: '앱으로 돌아가기'})).toHaveAttribute('href', '/')
+  expect(screen.getByRole('link', {name: '앱으로 돌아가기'})).toHaveClass(
+    'bg-highlight',
+    'rounded-panel-inner',
+    'text-background',
+  )
+  expect(screen.getByRole('link', {name: '앱으로 돌아가기'})).not.toHaveClass('rounded-full')
+  expect(
+    screen.queryByText('이제 Pomo에게 일정에 관해 물어보세요. 질문에 필요한 기간만 읽어요.'),
+  ).not.toBeInTheDocument()
+  expect(screen.queryByText('Web account')).not.toBeInTheDocument()
+})
 
 it.each([
   ['ko', '앱으로 돌아가기'],

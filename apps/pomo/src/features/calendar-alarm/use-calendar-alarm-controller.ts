@@ -19,7 +19,7 @@ const getDateInputValue = (date: Date, timeZone: string) =>
 const getTimeInputValue = (date: Date, timeZone: string) => dayjs(date).tz(timeZone).format('HH:mm')
 const getMemoId = (eventId: string) => `${CALENDAR_ALARM_ID_PREFIX}${eventId}`
 const getLegacyMemoId = (event: CalendarEvent) => {
-  const legacyEventId = getLegacyEventId(event)
+  const legacyEventId = getLegacyEventId(event.id)
   return legacyEventId === null ? undefined : getMemoId(legacyEventId)
 }
 const getEventAlarmAt = (

@@ -28,17 +28,24 @@ beforeEach(() => {
 })
 
 it('should complete a valid provider callback and redirect to account settings', async () => {
-  const response = await GET(createEvent('microsoft', 'code=code&state=state'))
+  const response = await GET(createEvent('google', 'code=code&state=state'))
 
   expect(response.status).toBe(302)
   expect(response.headers.get('Location')).toBe(
-    'https://www.pomofi.io/account?calendar=connected&provider=microsoft',
+    'https://www.pomofi.io/account?calendar=connected&provider=google',
   )
   expect(dependencyMocks.completeConnection).toHaveBeenCalledWith({
     code: 'code',
-    provider: 'microsoft',
+    provider: 'google',
     state: 'state',
   })
+})
+
+it('should reject a pending Microsoft callback without exchanging the code', async () => {
+  const response = await GET(createEvent('microsoft', 'code=code&state=state'))
+
+  expect(response.status).toBe(400)
+  expect(dependencyMocks.getCalendarService).not.toHaveBeenCalled()
 })
 
 it('should distinguish a rejected consent and an invalid state', async () => {

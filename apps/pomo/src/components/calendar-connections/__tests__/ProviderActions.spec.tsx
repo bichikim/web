@@ -18,7 +18,6 @@ it('should offer connecting only the requested provider when no account is linke
       onConnect={onConnect}
       onDisconnect={vi.fn()}
       pending={false}
-      provider="google"
     />
   ))
   fireEvent.click(screen.getByRole('button'))
@@ -35,7 +34,6 @@ it('should forward the connected account for disconnection and disable pending a
       onConnect={vi.fn()}
       onDisconnect={onDisconnect}
       pending={pending()}
-      provider="google"
     />
   ))
   const button = screen.getByRole('button')

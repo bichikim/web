@@ -264,10 +264,6 @@ describe('calendar integration settings', () => {
   it('should treat calendar credentials as optional until the feature is used', () => {
     expect(envSchema.GOOGLE_CALENDAR_CLIENT_ID.parse('')).toBeUndefined()
     expect(envSchema.GOOGLE_CALENDAR_CLIENT_SECRET.parse(' google-secret ')).toBe('google-secret')
-    expect(envSchema.MICROSOFT_CALENDAR_CLIENT_ID.parse(' microsoft-client ')).toBe(
-      'microsoft-client',
-    )
-    expect(envSchema.MICROSOFT_CALENDAR_CLIENT_SECRET.parse(undefined)).toBeUndefined()
     expect(envSchema.POMO_CALENDAR_TOKEN_ENCRYPTION_KEY.parse(' token-key ')).toBe('token-key')
   })
 })

@@ -43,11 +43,12 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-it('should reject an unsupported provider', async () => {
-  const response = await POST(createEvent('apple'))
+it.each(['apple', 'microsoft'])('should reject the unsupported provider %s', async (provider) => {
+  const response = await POST(createEvent(provider))
 
   expect(response.status).toBe(400)
   expect(dependencyMocks.resolveUserRequest).not.toHaveBeenCalled()
+  expect(dependencyMocks.beginConnection).not.toHaveBeenCalled()
 })
 
 it('should create an authorization URL for the authenticated user', async () => {

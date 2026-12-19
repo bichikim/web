@@ -153,7 +153,6 @@ export const CalendarConnections = (props: CalendarConnectionsProps) => {
                   onConnect={connect}
                   onDisconnect={disconnect}
                   pending={pendingAction() !== null}
-                  provider="google"
                 />
               </div>
             </Show>
