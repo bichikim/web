@@ -1,22 +1,14 @@
-import {createHash, timingSafeEqual} from 'node:crypto'
+import {cronAuthorized} from './cron-authorized.js'
 import {HTTP, json} from './http.js'
 import {indexMemories} from './memory-embeddings.js'
 import {readProviderKey} from './model-environment.js'
 import type {CompanionOptions} from './types.js'
 
-const digest = (value: string) => createHash('sha256').update(value).digest()
-
 export const maintainMemory = async (
   request: Request,
   options: CompanionOptions,
 ): Promise<Response> => {
-  const secret = options.env.CRON_SECRET?.trim()
-  const authorization = request.headers.get('authorization')
-  if (
-    !secret ||
-    authorization === null ||
-    !timingSafeEqual(digest(authorization), digest(`Bearer ${secret}`))
-  ) {
+  if (!cronAuthorized(request, options.env.CRON_SECRET)) {
     return json({error: 'unauthorized'}, HTTP.UNAUTHORIZED)
   }
   const {env, memoryStore} = options

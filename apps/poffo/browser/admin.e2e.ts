@@ -112,7 +112,9 @@ test('saves the Fish Audio model and shared concurrency limit from the admin pan
 test('accepts a previously delivered code after a duplicate delivery request', async ({page}) => {
   let signedIn = false
   let codeRequests = 0
+  let signInRequests = 0
   const releaseFirstRequest = Promise.withResolvers<void>()
+  const releaseResend = Promise.withResolvers<void>()
   await page.route('**/api/v1/admin/model', (route) =>
     signedIn
       ? route.fulfill({
@@ -129,15 +131,21 @@ test('accepts a previously delivered code after a duplicate delivery request', a
     codeRequests += 1
     if (codeRequests === 1) {
       await releaseFirstRequest.promise
+    } else {
+      await releaseResend.promise
     }
     return route.fulfill({
       headers: {'Retry-After': codeRequests === 1 ? '35' : '600'},
-      json: codeRequests === 1 ? {error: 'limit', reason: 'recent_code'} : {error: 'limit'},
+      json: {error: 'limit', reason: codeRequests === 1 ? 'recent_code' : 'queued'},
       status: 429,
     })
   })
   await page.route('**/api/v1/auth/sign-in', (route) => {
     expect(route.request().postDataJSON()).toEqual({email: 'admin@example.test', otp: '123456'})
+    signInRequests += 1
+    if (signInRequests === 1) {
+      return route.fulfill({headers: {'Retry-After': '480'}, json: {error: 'limit'}, status: 429})
+    }
     signedIn = true
     return route.fulfill({status: 204})
   })
@@ -164,10 +172,22 @@ test('accepts a previously delivered code after a duplicate delivery request', a
   await expect(page.getByRole('alert')).toHaveCount(0)
   const otp = page.getByLabel('이메일 인증 코드')
   await otp.fill('123456')
-  await page.getByRole('button', {name: '코드 다시 받기'}).click()
-  await expect(page.getByRole('status')).toContainText('10분 후')
+  const resend = page.getByRole('button', {name: '코드 다시 받기'})
+  await resend.click()
+  try {
+    await expect(page.getByRole('button', {name: '요청 중…'})).toBeDisabled()
+    await expect(page.getByRole('status')).toHaveText('인증 코드 요청 중…')
+  } finally {
+    releaseResend.resolve()
+  }
+  await expect(page.getByRole('status')).toContainText('대기열에 등록됐어요')
+  await expect(page.getByRole('status')).toContainText('약 10분 뒤에 이메일을 확인해 주세요')
   await expect(otp).toHaveValue('123456')
-  await page.getByRole('button', {exact: true, name: '로그인'}).click()
+  const signIn = page.getByRole('button', {exact: true, name: '로그인'})
+  await signIn.click()
+  await expect(page.getByRole('alert')).toContainText('8분 후에 다시 시도해 주세요')
+  await expect(otp).toHaveValue('123456')
+  await signIn.click()
   await expect(page.getByRole('button', {name: '대화 모델'})).toBeVisible()
 })
 

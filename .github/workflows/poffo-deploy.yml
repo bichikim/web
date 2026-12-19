@@ -8,6 +8,7 @@ on:
   pull_request:
     paths:
       - apps/poffo/**
+      - apps/poffo-companion/**
       - apps/wallpaper-web/public/wallpapers/ash-afternoon/window.webp
       - packages/**
       - package.json
@@ -42,6 +43,20 @@ jobs:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    services:
+      postgres:
+        image: pgvector/pgvector@sha256:5b07d56d9dff59b4dcfa6bb385f1870c9c4a2f30389bab4444e8d361e0739061 # pg17
+        env:
+          POSTGRES_DB: poffo_ci
+          POSTGRES_USER: poffo_ci
+          POSTGRES_PASSWORD: poffo_ci
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U poffo_ci -d poffo_ci"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 12
     steps:
       - name: Check build credentials are absent
         shell: bash
@@ -53,6 +68,23 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
+      - name: Verify Companion database contracts
+        shell: bash
+        timeout-minutes: 5
+        env:
+          LC_ALL: C
+          PGHOST: 127.0.0.1
+          PGPORT: ${{ job.services.postgres.ports['5432'] }}
+          PGDATABASE: poffo_ci
+          PGUSER: poffo_ci
+          PGPASSWORD: poffo_ci
+          PGCONNECT_TIMEOUT: '5'
+          PGOPTIONS: -c plpgsql.check_asserts=on
+        run: |
+          for sql in apps/poffo/neon/migrations/*.sql apps/poffo/neon/tests/*.sql; do
+            printf 'Running %s\n' "$sql"
+            psql --no-psqlrc --set=ON_ERROR_STOP=1 --file="$sql"
+          done
       - name: Verify source and document contracts
         uses: ./.github/actions/poffo/verify
       - name: Verify build UI and assets

@@ -4,11 +4,11 @@ import {expect, test, vi} from 'vitest'
 import {handleCompanionRequest} from '../handle-companion-request'
 import {MAXIMUM_CONTEXT_TURNS} from '../../../companion/conversation-archive'
 import type {
-  CompanionCodeDelivery,
   CompanionConversationStore,
   CompanionEnvironment,
   CompanionMemoryStore,
   CompanionOptions,
+  CompanionOtpDispatch,
   CompanionRateLimit,
   CompanionRateLimitCheck,
   CompanionVoiceCatalog,
@@ -28,7 +28,7 @@ const setup = (
   checkRateLimit?: CompanionRateLimitCheck,
   memoryStore?: CompanionMemoryStore,
   conversationStore?: CompanionConversationStore,
-  codeDelivery?: CompanionCodeDelivery,
+  otpDispatch?: CompanionOtpDispatch,
   voiceCatalog?: CompanionVoiceCatalog,
   sessionAdmission?: CompanionOptions['sessionAdmission'],
 ) => {
@@ -65,7 +65,6 @@ const setup = (
       {
         ...(checkRateLimit === undefined ? {} : {checkRateLimit}),
         clientAddress: '127.0.0.1',
-        codeDelivery,
         conversationStore,
         defer: (task) => {
           work.push(task)
@@ -73,6 +72,15 @@ const setup = (
         env,
         fetch: upstream,
         memoryStore,
+        otpDispatch: otpDispatch ?? {
+          cancel: async () => {},
+          claim: async (entry) =>
+            entry === undefined
+              ? {kind: 'empty'}
+              : {email: entry.email, id: '1', kind: 'dispatch', origin: entry.origin},
+          finish: async () => {},
+          stats: async () => ({}),
+        },
         rateLimit,
         sessionAdmission,
         voiceCatalog,
@@ -766,10 +774,8 @@ test('should run memory maintenance only with the configured schedule credential
 })
 
 test.each([
+  ['auth:send:ip:127.0.0.1', 5, undefined],
   ['auth:send:ip:hour:127.0.0.1', 15, 3600],
-  ['auth:send:cooldown:', 1, 60],
-  ['auth:send:hour:', 5, 3600],
-  ['auth:send:global:hour', 150, 3600],
 ] as const)(
   'should reject OTP delivery when the %s limit is reached',
   async (prefix, cap, seconds) => {
@@ -790,15 +796,21 @@ test.each([
 ] as const)(
   'should apply the mailbox delivery policy to %s and %s',
   async (email, other, status) => {
-    const {rateLimit, send, upstream} = setup()
     const used = new Set<string>()
-    rateLimit.mockImplementation(async (key) => {
-      if (!key.startsWith('auth:send:cooldown:')) {
-        return true
-      }
-      const allowed = !used.has(key)
-      used.add(key)
-      return allowed
+    const {send, upstream} = setup(undefined, undefined, undefined, {
+      cancel: async () => {},
+      claim: async (entry) => {
+        if (entry === undefined) {
+          return {kind: 'empty'}
+        }
+        if (used.has(entry.mailbox)) {
+          return {kind: 'limit', retryAfterSeconds: 60}
+        }
+        used.add(entry.mailbox)
+        return {email: entry.email, id: '1', kind: 'dispatch', origin: entry.origin}
+      },
+      finish: async () => {},
+      stats: async () => ({}),
     })
     upstream.mockImplementation(async () => new Response(null))
 
@@ -821,11 +833,22 @@ test.each([
 
 test('should retry a failed email delivery and recognize a code only after a successful send', async () => {
   let sent = false
-  const finish = vi.fn(async (delivered: boolean) => {
+  const finish = vi.fn<CompanionOtpDispatch['finish']>(async (_id, delivered) => {
     sent = delivered
   })
-  const delivery: CompanionCodeDelivery = async () =>
-    sent ? {kind: 'recent_code', retryAfterSeconds: 45} : {finish, kind: 'send'}
+  const delivery: CompanionOtpDispatch = {
+    cancel: async () => {},
+    claim: async (entry) => {
+      if (entry === undefined) {
+        return {kind: 'empty'}
+      }
+      return sent
+        ? {kind: 'recent_code', retryAfterSeconds: 45}
+        : {email: entry.email, id: '1', kind: 'dispatch', origin: entry.origin}
+    },
+    finish,
+    stats: async () => ({}),
+  }
   const {send, upstream} = setup(undefined, undefined, undefined, delivery)
   upstream.mockResolvedValueOnce(new Response(null, {status: 503}))
   upstream.mockResolvedValueOnce(new Response(null, {status: 204}))
@@ -836,7 +859,10 @@ test('should retry a failed email delivery and recognize a code only after a suc
   expect(recent.status).toBe(429)
   expect(recent.headers.get('Retry-After')).toBe('45')
   expect(await recent.json()).toEqual({error: 'limit', reason: 'recent_code'})
-  expect(finish.mock.calls).toEqual([[false], [true]])
+  expect(finish.mock.calls).toEqual([
+    ['1', false, 0],
+    ['1', true, 0],
+  ])
   expect(upstream).toHaveBeenCalledTimes(2)
 })
 
@@ -853,8 +879,8 @@ test('should check a submitted OTP independently using the submitted address', a
     expect.objectContaining({body: JSON.stringify(input)}),
   )
   expect(rateLimit).toHaveBeenCalledTimes(2)
-  expect(rateLimit).toHaveBeenCalledWith('auth:ip:127.0.0.1', 5)
-  expect(rateLimit).toHaveBeenCalledWith(expect.stringContaining('auth:email:'), 5)
+  expect(rateLimit).toHaveBeenCalledWith('auth:ip:127.0.0.1', 5, undefined)
+  expect(rateLimit).toHaveBeenCalledWith(expect.stringContaining('auth:email:'), 5, 600)
 })
 
 test('should return the upstream code delivery wait when present', async () => {
@@ -867,9 +893,12 @@ test('should return the upstream code delivery wait when present', async () => {
 })
 
 test('should return the remaining address limit without forwarding another email request', async () => {
-  const {send, upstream} = setup(async (key) =>
-    key.startsWith('auth:send:hour:') ? {allowed: false, retryAfterSeconds: 600} : {allowed: true},
-  )
+  const {send, upstream} = setup(undefined, undefined, undefined, {
+    cancel: async () => {},
+    claim: async () => ({kind: 'limit', retryAfterSeconds: 600}),
+    finish: async () => {},
+    stats: async () => ({}),
+  })
   const response = await send('/api/v1/auth/code', {email: 'user@example.com'})
   expect(response.status).toBe(429)
   expect(response.headers.get('Retry-After')).toBe('600')
@@ -883,7 +912,7 @@ test('should skip recipient and upstream checks when the OTP source is limited',
   const response = await send('/api/v1/auth/sign-in', {email: 'user@example.com', otp: '123456'})
 
   expect(response.status).toBe(429)
-  expect(rateLimit).toHaveBeenCalledExactlyOnceWith('auth:ip:127.0.0.1', 5)
+  expect(rateLimit).toHaveBeenCalledExactlyOnceWith('auth:ip:127.0.0.1', 5, undefined)
   expect(upstream).not.toHaveBeenCalled()
 })
 

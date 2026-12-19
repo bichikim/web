@@ -22,8 +22,10 @@ export interface CompanionEnvironment {
   COMPANION_OPENAI_MODEL?: string | undefined
   COMPANION_OPENROUTER_KEY?: string | undefined
   COMPANION_OPENROUTER_MODEL?: string | undefined
+  COMPANION_OTP_EXTERNAL_WORKER?: string | undefined
   CRON_SECRET?: string | undefined
   NEON_AUTH_BASE_URL?: string | undefined
+  VERCEL_ENV?: string | undefined
 }
 
 export type CompanionRateLimit = (
@@ -40,20 +42,39 @@ export type CompanionRateLimitCheck = (
   weight?: number,
 ) => Promise<{readonly allowed: boolean; readonly retryAfterSeconds?: number}>
 
-export type CompanionCodeDelivery = (
-  mailboxHash: string,
-  addressHash: string,
-) => Promise<
-  | {readonly kind: 'send'; readonly finish: (delivered: boolean) => Promise<void>}
-  | {
-      readonly kind: 'recent_code' | 'delivery_pending' | 'limit'
-      readonly retryAfterSeconds: number
-    }
->
-
 export interface CompanionOtpAdmission {
   readonly has: (token: string, email: string) => Promise<boolean>
   readonly issue: (email: string) => Promise<{readonly expires: Date; readonly token: string}>
+}
+
+export interface OtpDispatchRequest {
+  readonly email: string
+  readonly origin: string
+  readonly mailbox: string
+  readonly address: string
+  readonly clientAddress: string
+  readonly proven: boolean
+  readonly queueEnabled: boolean
+}
+
+export type OtpDispatchDecision =
+  | {
+      readonly kind: 'dispatch'
+      readonly id: string
+      readonly email: string
+      readonly origin: string
+    }
+  | {readonly kind: 'empty'}
+  | {
+      readonly kind: 'queued' | 'limit' | 'recent_code' | 'delivery_pending'
+      readonly retryAfterSeconds: number
+    }
+
+export interface CompanionOtpDispatch {
+  readonly cancel: (address: string) => Promise<void>
+  readonly claim: (input?: OtpDispatchRequest) => Promise<OtpDispatchDecision>
+  readonly finish: (id: string, delivered: boolean, retryAfterSeconds: number) => Promise<void>
+  readonly stats: () => Promise<Record<string, unknown>>
 }
 
 export interface CompanionModelConfiguration {
@@ -206,7 +227,6 @@ export interface CompanionVoiceCatalog {
 export interface CompanionOptions {
   readonly checkRateLimit?: CompanionRateLimitCheck
   readonly clientAddress: string
-  readonly codeDelivery?: CompanionCodeDelivery | undefined
   readonly conversationStore?: CompanionConversationStore | undefined
   readonly defer?: (work: Promise<void>) => void
   readonly env: CompanionEnvironment
@@ -214,6 +234,7 @@ export interface CompanionOptions {
   readonly memoryStore?: CompanionMemoryStore | undefined
   readonly modelStore?: CompanionModelStore | undefined
   readonly otpAdmission?: CompanionOtpAdmission | undefined
+  readonly otpDispatch?: CompanionOtpDispatch | undefined
   readonly quotaStore?: CompanionQuotaStore | undefined
   readonly rateLimit: CompanionRateLimit
   readonly sessionAdmission?: ReturnType<typeof createPostgresSessionAdmission> | undefined

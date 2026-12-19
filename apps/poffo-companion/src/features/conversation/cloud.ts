@@ -9,6 +9,7 @@ import type {
 } from '@winter-love/character-conversation'
 import type {EmotionOption} from '../../../../poffo/src/companion/narrated-reply'
 import type {CloudReply, ReplyFrame} from '../../../../poffo/src/companion/reply-stream'
+import {otpVerificationNotice} from '../../../../poffo/src/companion/otp-feedback'
 import {createReplyAudio} from './reply-audio'
 import {voiceEndError} from '../voice/cloud-synthesis'
 import type {CompanionMemoryPage, MemorySource} from '../../../../poffo/src/companion/memory'
@@ -278,7 +279,12 @@ const summarizeCloud = async (
   return text === undefined ? undefined : {messageCount: prefix.length, text}
 }
 
+const VERIFY_LIMIT_PREFIX = 'verify-limit:'
+
 export const cloudError = (cause: unknown): string => {
+  if (typeof cause === 'string' && cause.startsWith(VERIFY_LIMIT_PREFIX)) {
+    return otpVerificationNotice(cause.slice(VERIFY_LIMIT_PREFIX.length))
+  }
   switch (cause) {
     case 'login':
       return '오른쪽 위 계정 버튼에서 로그인해 주세요.'
@@ -314,7 +320,7 @@ export interface CloudAccountProfile {
 }
 
 interface CodeDelivery {
-  readonly status: 'sent' | 'recent_code' | 'delivery_pending' | 'limit'
+  readonly status: 'sent' | 'recent_code' | 'delivery_pending' | 'queued' | 'limit'
   readonly retryAfter?: string | null
 }
 

@@ -12,28 +12,9 @@ import {SSettingsLink} from './controls/SSettingsLink'
 import {SCodeRequestForm} from './account/SCodeRequestForm'
 import {SAccountMemories} from './account/SAccountMemories'
 import {formatPo} from '../../../poffo/src/companion/usage-settings'
+import {otpDeliveryNotice} from '../../../poffo/src/companion/otp-feedback'
 
 type AccountAction = 'request-code' | 'sign-in' | 'sign-out'
-const SECONDS_PER_MINUTE = 60
-
-const codeDeliveryNotice = (delivery: Awaited<ReturnType<typeof cloudAccount.requestCode>>) => {
-  if (delivery === undefined || delivery.status === 'sent') {
-    return null
-  }
-  const seconds = Number(delivery.retryAfter)
-  const delay =
-    seconds < SECONDS_PER_MINUTE ? `${seconds}초` : `${Math.ceil(seconds / SECONDS_PER_MINUTE)}분`
-  const wait =
-    Number.isSafeInteger(seconds) && seconds > 0 ? ` ${delay} 후 다시 요청할 수 있어요.` : ''
-  switch (delivery.status) {
-    case 'recent_code':
-      return `이미 보낸 인증 코드를 입력해 주세요.${wait}`
-    case 'delivery_pending':
-      return `인증 코드를 보내는 중이에요. 이메일을 확인해 주세요.${wait}`
-    case 'limit':
-      return `발송 한도에 도달했어요. 받은 코드가 있으면 입력해 주세요.${wait}`
-  }
-}
 
 interface SCloudAccountProps {
   readonly account: ReturnType<typeof useCloudAccount>
@@ -290,15 +271,16 @@ export const SCloudAccount = (props: SCloudAccountProps) => {
   }
   const requestEmailCode = () => {
     const address = email()
-    setCodeNotice(null)
     return run(
       'request-code',
       async () => {
         const delivery = await cloudAccount.requestCode(address)
         if (delivery === undefined || delivery.status === 'sent') {
           setOtp('')
+          setCodeNotice(null)
+        } else {
+          setCodeNotice(otpDeliveryNotice(delivery.status, delivery.retryAfter))
         }
-        setCodeNotice(codeDeliveryNotice(delivery))
       },
       'code',
     )

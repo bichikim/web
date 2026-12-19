@@ -1,16 +1,19 @@
 import {Buffer} from 'node:buffer'
 import {z} from 'zod'
 import {HTTP, json, readJson} from './http.js'
-import type {CompanionOptions, CompanionRateLimitCheck} from './types.js'
+import type {
+  CompanionOptions,
+  CompanionOtpDispatch,
+  CompanionRateLimitCheck,
+  OtpDispatchDecision,
+} from './types.js'
 
 const AUTH_RATE_LIMIT = 5
 const OTP_RESEND_SECONDS = 60
 const OTP_HOUR_SECONDS = 3600
-const OTP_RECIPIENT_HOURLY_LIMIT = 5
+const MILLISECONDS_PER_SECOND = 1000
 const OTP_CLIENT_HOURLY_LIMIT = 15
-const OTP_GLOBAL_HOURLY_LIMIT = 150
-const OTP_RESERVED_HOURLY_CAPACITY = 30
-const OTP_GLOBAL_LIMIT_KEY = 'auth:send:global:hour'
+const OTP_VERIFICATION_WINDOW_SECONDS = 600
 const AUTH_TIMEOUT = 12_000
 const AUTH_INPUT_BYTES = 4096
 const SESSION_BYTES = 16_384
@@ -204,7 +207,7 @@ const deliveryMailbox = (email: string): string => {
 
 const codeRateLimit = (
   retryAfter: string | undefined,
-  reason?: 'recent_code' | 'delivery_pending',
+  reason?: 'recent_code' | 'delivery_pending' | 'queued',
 ): Response => {
   const response = json(
     reason === undefined ? {error: 'limit'} : {error: 'limit', reason},
@@ -226,45 +229,12 @@ const codeDeliveryLimit = ({checkRateLimit, rateLimit}: CompanionOptions) => {
   }
 }
 
-const reserveCodeDelivery = async (options: CompanionOptions, mailbox: string, email: string) => {
-  if (options.codeDelivery === undefined) {
-    return codeDeliveryLimit(options)(`auth:send:cooldown:${mailbox}`, 1, OTP_RESEND_SECONDS)
-  }
-  const delivery = await options.codeDelivery(mailbox, await recipientDigest(email))
-  return delivery.kind === 'send'
-    ? delivery.finish
-    : codeRateLimit(
-        String(delivery.retryAfterSeconds),
-        delivery.kind === 'limit' ? undefined : delivery.kind,
-      )
-}
-
 const hasOtpAdmission = async (request: Request, email: string, options: CompanionOptions) => {
   const cookie = findCookie(request.headers.get('Cookie') ?? '', OTP_ADMISSION_COOKIE)
   const token = cookie?.slice(OTP_ADMISSION_COOKIE.length + 1)
   return token !== undefined && otpAdmissionToken.test(token)
     ? options.otpAdmission?.has(token, email).catch(() => false)
     : false
-}
-
-const reserveGlobalOtp = async (
-  request: Request,
-  email: string,
-  options: CompanionOptions,
-  blocked: ReturnType<typeof codeDeliveryLimit>,
-) => {
-  if (options.otpAdmission !== undefined) {
-    const publicLimit = await blocked(
-      OTP_GLOBAL_LIMIT_KEY,
-      OTP_GLOBAL_HOURLY_LIMIT - OTP_RESERVED_HOURLY_CAPACITY,
-      OTP_HOUR_SECONDS,
-    )
-    if (publicLimit === undefined || !(await hasOtpAdmission(request, email, options))) {
-      return publicLimit
-    }
-  }
-  // Both thresholds use the same atomic counter and expiry.
-  return blocked(OTP_GLOBAL_LIMIT_KEY, OTP_GLOBAL_HOURLY_LIMIT, OTP_HOUR_SECONDS)
 }
 
 const issueOtpAdmission = async (email: string, options: CompanionOptions) => {
@@ -281,13 +251,14 @@ const issueOtpAdmission = async (email: string, options: CompanionOptions) => {
 const allowCodeVerification = async (
   options: CompanionOptions,
   email: string,
-): Promise<boolean> => {
-  const {clientAddress, rateLimit} = options
-  if (!(await rateLimit(`auth:ip:${clientAddress}`, AUTH_RATE_LIMIT))) {
-    return false
+): Promise<Response | undefined> => {
+  const blocked = codeDeliveryLimit(options)
+  const source = await blocked(`auth:ip:${options.clientAddress}`, AUTH_RATE_LIMIT)
+  if (source !== undefined) {
+    return source
   }
   const recipient = await recipientDigest(email)
-  return rateLimit(`auth:email:${recipient}`, AUTH_RATE_LIMIT)
+  return blocked(`auth:email:${recipient}`, AUTH_RATE_LIMIT, OTP_VERIFICATION_WINDOW_SECONDS)
 }
 
 const authError = (status: number, verifying: boolean): Response => {
@@ -315,6 +286,61 @@ const deliverCode = async (
   return response.ok ? json(null, HTTP.NO_CONTENT) : authError(response.status, false)
 }
 
+export const sendClaimedCode = async (
+  claim: Extract<OtpDispatchDecision, {kind: 'dispatch'}>,
+  options: CompanionOptions,
+  dispatch: CompanionOtpDispatch,
+  signal: AbortSignal,
+): Promise<Response> => {
+  // If the connection fails after dispatch, keep the mailbox lease until it expires.
+  const response = await deliverCode(new Request(claim.origin, {signal}), options, claim.email)
+  let retryAfter = 0
+  if (response.status === HTTP.TOO_MANY_REQUESTS) {
+    const header = response.headers.get('Retry-After') ?? ''
+    const delay = /^\d+$/u.test(header)
+      ? Number(header)
+      : Math.ceil((Date.parse(header) - Date.now()) / MILLISECONDS_PER_SECOND)
+    retryAfter =
+      Number.isSafeInteger(delay) && delay > 0
+        ? Math.min(OTP_HOUR_SECONDS, delay)
+        : OTP_RESEND_SECONDS
+  }
+  await dispatch
+    .finish(claim.id, response.status === HTTP.NO_CONTENT, retryAfter)
+    .catch(() => console.warn('companion_otp_dispatch_finish_failed'))
+  return response
+}
+
+const requestQueuedCode = async (
+  request: Request,
+  options: CompanionOptions,
+  dispatch: CompanionOtpDispatch,
+  email: string,
+): Promise<Response> => {
+  const {env} = options
+  const claim = await dispatch.claim({
+    address: await recipientDigest(email),
+    clientAddress: options.clientAddress,
+    email,
+    mailbox: await recipientDigest(deliveryMailbox(email)),
+    origin: new URL(request.url).origin,
+    proven: (await hasOtpAdmission(request, email, options)) === true,
+    queueEnabled:
+      Boolean(env.CRON_SECRET?.trim()) &&
+      (env.VERCEL_ENV === 'production' || env.COMPANION_OTP_EXTERNAL_WORKER === 'true'),
+  })
+  if (claim.kind === 'dispatch') {
+    return sendClaimedCode(claim, options, dispatch, request.signal)
+  }
+  if (claim.kind === 'empty') {
+    return codeRateLimit(String(OTP_RESEND_SECONDS))
+  }
+  return codeRateLimit(
+    String(claim.retryAfterSeconds),
+    claim.kind === 'limit' ? undefined : claim.kind,
+  )
+}
+
 export const requestCode = async (
   request: Request,
   options: CompanionOptions,
@@ -332,24 +358,11 @@ export const requestCode = async (
   if (clientBlock !== undefined) {
     return clientBlock
   }
-  const mailbox = await recipientDigest(deliveryMailbox(email))
-  const reservation = await reserveCodeDelivery(options, mailbox, email)
-  if (reservation instanceof Response) {
-    return reservation
+  const {otpDispatch} = options
+  if (otpDispatch === undefined) {
+    return json({error: 'unavailable'}, HTTP.SERVICE_UNAVAILABLE)
   }
-  let delivered = false
-  try {
-    const limit =
-      (await blocked(`auth:send:hour:${mailbox}`, OTP_RECIPIENT_HOURLY_LIMIT, OTP_HOUR_SECONDS)) ??
-      (await reserveGlobalOtp(request, email, options, blocked))
-    const response = limit ?? (await deliverCode(request, options, email))
-    delivered = response.status === HTTP.NO_CONTENT
-    return response
-  } finally {
-    await reservation?.(delivered).catch(() =>
-      console.warn('companion_code_delivery_receipt_failed'),
-    )
-  }
+  return requestQueuedCode(request, options, otpDispatch, email)
 }
 
 export const signIn = async (request: Request, options: CompanionOptions): Promise<Response> => {
@@ -357,11 +370,15 @@ export const signIn = async (request: Request, options: CompanionOptions): Promi
   if (!input.success) {
     return json({error: 'invalid_request'}, HTTP.BAD_REQUEST)
   }
-  if (!(await allowCodeVerification(options, input.data.email))) {
-    return json({error: 'limit'}, HTTP.TOO_MANY_REQUESTS)
+  const verificationLimit = await allowCodeVerification(options, input.data.email)
+  if (verificationLimit !== undefined) {
+    return verificationLimit
   }
   const response = await forwardAuth(request, options, '/sign-in/email-otp', input.data)
   await response.body?.cancel()
+  if (response.status === HTTP.TOO_MANY_REQUESTS) {
+    return codeRateLimit(response.headers.get('Retry-After') ?? undefined)
+  }
   if (!response.ok) {
     return authError(response.status, true)
   }
@@ -371,6 +388,12 @@ export const signIn = async (request: Request, options: CompanionOptions): Promi
     .find((value) => value !== undefined)
   if (session === undefined) {
     return json({error: 'unavailable'}, HTTP.SERVICE_UNAVAILABLE)
+  }
+  if (options.otpDispatch !== undefined) {
+    const address = await recipientDigest(input.data.email)
+    await options.otpDispatch
+      .cancel(address)
+      .catch(() => console.warn('companion_otp_dispatch_cancel_failed'))
   }
   await rememberSession(session, options)
   const result = json(null, HTTP.NO_CONTENT)

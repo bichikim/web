@@ -224,6 +224,7 @@ const mockCloud = async (
         if (codeRequests === 1) {
           return rejectCommand('connection')
         }
+        return {retryAfter: '600', status: 'queued'}
       }
       const replyWithCompaction = async ({
         messages,
@@ -440,7 +441,10 @@ test('should show the code request in progress and allow a retry after an error'
   await expect(page.locator('html')).toHaveAttribute('data-code-requests', '2')
   await expect(account.getByRole('status')).toHaveText('인증 코드 요청 중…')
   await finishRequest()
-  await expect(account.getByLabel('이메일 인증 코드')).toBeVisible()
+  await expect(account.getByLabel('이메일 인증 코드')).toBeEnabled()
+  await expect(account.getByText(/대기열에 등록됐어요/u)).toContainText(
+    '약 10분 뒤에 이메일을 확인해 주세요',
+  )
   await expect(account.getByText('인증 코드 요청 중…')).toHaveCount(0)
 })
 

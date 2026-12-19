@@ -201,6 +201,7 @@ pub async fn companion_request_code(
         let status = match body.as_ref().and_then(|body| body["reason"].as_str()) {
             Some("recent_code") => "recent_code",
             Some("delivery_pending") => "delivery_pending",
+            Some("queued") => "queued",
             _ => "limit",
         };
         return Ok(json!({"status": status, "retryAfter": retry_after}));
@@ -215,16 +216,25 @@ pub async fn companion_sign_in(
     state: State<'_, Companion>,
     email: String,
     otp: String,
-) -> Result<AccountProfile, &'static str> {
+) -> Result<AccountProfile, String> {
     let _account = state.account_operation.lock().await;
     let mut restored = state.restored.lock().await;
     let email = email.trim().to_lowercase();
     let response = state
-        .post(
+        .post_response(
             "v1/auth/sign-in",
             json!({ "email": email, "otp": otp.trim() }),
         )
         .await?;
+    if response.status() == StatusCode::TOO_MANY_REQUESTS {
+        let retry_after = response
+            .headers()
+            .get(reqwest::header::RETRY_AFTER)
+            .and_then(|header| header.to_str().ok())
+            .unwrap_or_default();
+        return Err(format!("verify-limit:{retry_after}"));
+    }
+    let response = check_response(response).await?;
     let cookie = response
         .headers()
         .get_all(SET_COOKIE)
