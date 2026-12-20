@@ -1,5 +1,5 @@
 import {executeCalendarTool} from '../calendar/agent-tool'
-import type {CalendarToolClock} from '../calendar/agent-tool-contract'
+import {calendarToolCallSchema, type CalendarToolClock} from '../calendar/agent-tool-contract'
 import {createCloudTextTask} from '../cloud-text/create-cloud-text-task'
 import * as m from '@paraglide/message'
 import {parseJson} from '@winter-love/utils'
@@ -42,9 +42,10 @@ const completeCloudReply = async (options: CloudReplyOptions) => {
     if (!reply.success) {
       return null
     }
+    const call = calendarToolCallSchema.safeParse(reply.data.calendarTool)
     const answer =
-      calendarTool !== undefined && reply.data.calendarTool !== undefined
-        ? await executeCalendarTool(reply.data.calendarTool, calendarTool.timeZone, signal)
+      calendarTool !== undefined && call.success && call.data.name === 'calendar_lookup'
+        ? await executeCalendarTool(call.data, calendarTool.timeZone, signal)
         : reply.data.answer
     return answer.length > 0 ? {answer, summary: reply.data.summary} : null
   }
