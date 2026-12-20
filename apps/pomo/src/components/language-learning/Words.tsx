@@ -116,7 +116,10 @@ export const LanguageLearningWords = () => {
     }
 
     try {
-      appendLanguageLearningWords(language(), values)
+      const {addedCount} = appendLanguageLearningWords(language(), values)
+      if (addedCount > 0 && wordFilter() === 'memorized') {
+        handleWordFilterChange('unmemorized')
+      }
       setPendingWords([])
       setInputValue('')
       setMessage(null)
