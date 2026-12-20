@@ -191,9 +191,7 @@ describe('PMusicPlayer queue and restoration paths', () => {
 
     featureMocks.loadPTrackQueueSource.mockRejectedValueOnce(new Error('playlist failed'))
     render(() => <PMusicPlayer />, {wrapper: PreferenceProvider})
-    await Promise.resolve()
-    await Promise.resolve()
-    expect(featureMocks.visualizerStop).toHaveBeenCalled()
+    await vi.waitFor(() => expect(featureMocks.visualizerStop).toHaveBeenCalled())
   })
 
   it('should restore stored playback after an uncontrolled playlist resolves', async () => {

@@ -1,4 +1,5 @@
 import {hasUniqueIds} from 'src/features/catalog-policy'
+import type {PTrack} from './focus-room-playlist/model'
 
 /** Creates stable fallback IDs for legacy playlist occurrences until they are explicitly saved. */
 export const createLegacyPlaylistEntryIds = (trackIds: readonly string[]): readonly string[] => {
@@ -23,3 +24,18 @@ export const hasValidPlaylistEntryIds = (
   entryIds.length === trackIds.length &&
   entryIds.every((entryId) => entryId.length > 0) &&
   hasUniqueIds(entryIds)
+
+/** Matches older playlists without entry IDs by track occurrence. */
+export const matchLegacyQueueEntries = (
+  currentTracks: readonly Pick<PTrack, 'id'>[],
+  currentEntryIds: readonly string[],
+  nextTrackIds: readonly string[],
+): readonly string[] => {
+  const previousOccurrences = createLegacyPlaylistEntryIds(currentTracks.map(({id}) => id))
+  const entriesByOccurrence = new Map(
+    previousOccurrences.map((id, index) => [id, currentEntryIds[index]]),
+  )
+  const nextOccurrences = createLegacyPlaylistEntryIds(nextTrackIds)
+  const entries = nextOccurrences.map((id) => entriesByOccurrence.get(id) ?? id)
+  return hasValidPlaylistEntryIds(nextTrackIds, entries) ? entries : nextOccurrences
+}

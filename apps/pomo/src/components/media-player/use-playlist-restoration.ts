@@ -1,4 +1,4 @@
-import {type Accessor, createEffect, onCleanup, onMount} from 'solid-js'
+import {type Accessor, createEffect, createSignal, on, onCleanup, onMount} from 'solid-js'
 import {
   loadPTrackQueueSource,
   type PlaylistPreference,
@@ -6,7 +6,7 @@ import {
   type PTrack,
   readPPlayback,
 } from '../../features/focus-room-audio'
-import {restorePPlayerState} from './restoration'
+import {resolvePlaylistSnapshot, restorePPlayerState} from './restoration'
 import {resolveStoredPlaylistTracks} from './resolve-stored-playlist-tracks'
 
 export interface PlaylistLoad {
@@ -19,6 +19,8 @@ export interface UsePlaylistRestorationProps {
   readonly savedPlaylist: Accessor<PlaylistPreference | null>
   /** 셔플 설정을 읽어 초기 곡을 정할 수 있는지 나타낸다. */
   readonly shufflePreferenceReady: Accessor<boolean>
+  /** 관찰한 저장 목록이 이미 적용됐는지 확인한다. */
+  readonly isCurrentPlaylist: (playlist: PlaylistPreference) => boolean
   /** 현재 사용 가능한 트랙으로, 외부 제어 목록의 재생 상태 복원에도 사용한다. */
   readonly tracks: Accessor<readonly PTrack[]>
   /** true이면 호출자가 큐를 소유하므로 저장 목록 대신 재생 상태만 복원한다. */
@@ -37,15 +39,75 @@ export interface UsePlaylistRestorationProps {
     playback: PPlaybackState | null,
     entryIds?: readonly string[],
   ) => void
+  /** 초기 복원 뒤 저장 목록이 바뀌면 재생 위치를 건드리지 않고 남은 항목을 반영한다. */
+  readonly onPlaylistChange: (tracks: readonly PTrack[], entryIds?: readonly string[]) => void
+  /** 현재 재생을 유지하며 다른 창의 목록을 읽을 때 발생한 실패를 전달한다. */
+  readonly onPlaylistError: (error: unknown) => void
   /** 손상 레코드의 비치명 진단과 요청 ID를 전달하며, owner 폐기 후에는 호출하지 않는다. */
   readonly onCorruptTrack: (error: unknown, trackId: string) => void
   /** 목록·재생 상태·DB 복원 실패를 전달한다. 손상 건별 진단과 폐기 후 알림은 제외한다. */
   readonly onError: (error: unknown) => void
 }
 
+const watchPlaylistChanges = (
+  props: UsePlaylistRestorationProps,
+  catalog: Accessor<Awaited<ReturnType<typeof loadPTrackQueueSource>> | undefined>,
+) => {
+  let appliedPlaylist: PlaylistPreference | null = null
+  createEffect(
+    on([catalog, props.savedPlaylist], ([source, saved]) => {
+      if (
+        source === undefined ||
+        saved === null ||
+        saved === appliedPlaylist ||
+        props.isQueueControlled() ||
+        props.isCurrentPlaylist(saved)
+      ) {
+        return
+      }
+
+      const revision = props.queueRevision()
+      let superseded = false
+      onCleanup(() => {
+        superseded = true
+      })
+      const isCurrent = () =>
+        !superseded && !props.isQueueControlled() && revision === props.queueRevision()
+      const reportPlaylistError = (error: unknown) => {
+        if (isCurrent()) {
+          props.onPlaylistError(error)
+        }
+      }
+      resolveStoredPlaylistTracks({
+        onCorruptTrack: (error, trackId) => {
+          if (isCurrent()) {
+            props.onCorruptTrack(error, trackId)
+          }
+        },
+        onError: reportPlaylistError,
+        sourceTracks: source.tracks,
+        storedTrackIds: Promise.resolve(saved.trackIds),
+      })
+        .then((available) => {
+          if (available !== null && isCurrent()) {
+            const restored = resolvePlaylistSnapshot(saved, source.defaultTracks, available)
+            appliedPlaylist = saved
+            props.onPlaylistChange(restored.tracks, restored.entryIds)
+          }
+        })
+        .catch(reportPlaylistError)
+    }),
+  )
+  return (initial: PlaylistPreference | null) => {
+    appliedPlaylist = initial
+  }
+}
+
 /** 목록과 저장된 재생 상태를 불러오고, 사용자 조작 이후의 오래된 복원과 종료 후 적용을 막는다. */
 export const usePlaylistRestoration = (props: UsePlaylistRestorationProps): void => {
   const playlist = Promise.withResolvers<PlaylistPreference | null>()
+  const [catalog, setCatalog] = createSignal<Awaited<ReturnType<typeof loadPTrackQueueSource>>>()
+  let initialPlaylist: PlaylistPreference | null = null
   const shuffleReady = Promise.withResolvers<void>()
   createEffect(() => {
     if (props.shufflePreferenceReady()) {
@@ -54,7 +116,8 @@ export const usePlaylistRestoration = (props: UsePlaylistRestorationProps): void
   })
   createEffect(() => {
     const saved = props.savedPlaylist()
-    if (saved !== null) {
+    if (saved !== null && initialPlaylist === null) {
+      initialPlaylist = saved
       playlist.resolve(saved)
     }
   })
@@ -74,6 +137,7 @@ export const usePlaylistRestoration = (props: UsePlaylistRestorationProps): void
       props.onCorruptTrack(error, trackId)
     }
   }
+  const markPlaylistApplied = watchPlaylistChanges(props, catalog)
   const restoreControlledPlayback = (tracks: readonly PTrack[]) => {
     if (
       disposed ||
@@ -94,7 +158,6 @@ export const usePlaylistRestoration = (props: UsePlaylistRestorationProps): void
     if (!controlledRestoreWaitingForTracks && playbackRevision !== controlledRestoreRevision) {
       return
     }
-
     // 트랙 대기 중에는 복원을 무효화할 재생 대상이 없으므로 도착 시점의 revision을 기준으로 삼는다.
     controlledRestoreRevision = playbackRevision
     controlledPlaybackRestored = true
@@ -145,6 +208,7 @@ export const usePlaylistRestoration = (props: UsePlaylistRestorationProps): void
         resolvedQueueRevision = props.queueRevision()
         // 초기 로드 중 바뀐 큐는 저장 목록보다 최신이므로 저장 목록 대기를 생략한다.
         const effectivePlaylistRequest = queueChanged ? Promise.resolve(null) : playlistRequest
+        const editedPlaylist = queueChanged ? props.savedPlaylist() : null
         return restorePPlayerState({
           canRestore: () =>
             !disposed &&
@@ -168,6 +232,11 @@ export const usePlaylistRestoration = (props: UsePlaylistRestorationProps): void
               storedTrackIds: Promise.resolve(storedTrackIds),
             }),
           tracks: source.tracks,
+        }).then(() => {
+          if (!disposed) {
+            markPlaylistApplied(queueChanged ? editedPlaylist : initialPlaylist)
+            setCatalog(source)
+          }
         })
       })
       .catch((error: unknown) => {

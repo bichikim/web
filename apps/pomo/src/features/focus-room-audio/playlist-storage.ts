@@ -3,6 +3,7 @@ import {createTimestampedDualRuntimeStorage} from 'src/utils/runtime-storage/cre
 import {z} from 'zod'
 
 import {createLatestAsyncTask} from 'src/utils/create-latest-async-task'
+import {subscribeWebStorageChange} from 'src/utils/subscribe-web-storage-change'
 import {hasValidPlaylistEntryIds} from './playlist-entry'
 
 const PLAYLIST_STORAGE_KEY = 'pomo:focus-room-playlist:v1'
@@ -202,6 +203,8 @@ export const playlistPreference = {
   parse: parsePlaylistPreference,
   storage: {
     read: async () => (await readPPlaylistWithEntryIds()) ?? {trackIds: null},
+    subscribe: (onChange: (key: string | null) => void) =>
+      subscribeWebStorageChange({key: PLAYLIST_STORAGE_KEY, onChange}),
     write: (_key: string, value: unknown) => {
       const result = parsePlaylistPreference(value)
       if (result === null || result.trackIds === null) {
