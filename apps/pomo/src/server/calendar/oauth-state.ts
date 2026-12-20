@@ -7,17 +7,6 @@ export type TossCalendarTarget =
 const TOSS_STATE =
   /^(?<target>toss|toss-private)(?:\.(?<deploymentId>[a-fA-F0-9-]{36}))?\.[A-Za-z0-9_-]{43}$/u
 
-export const getCalendarOAuthStatePrefix = (target: TossCalendarTarget | undefined): string => {
-  switch (target?.kind) {
-    case 'toss':
-      return 'toss.'
-    case 'toss-private':
-      return `toss-private.${target.deploymentId}.`
-    default:
-      return ''
-  }
-}
-
 export const readTossCalendarStateTarget = (state: string): TossCalendarTarget | undefined => {
   const match = TOSS_STATE.exec(state)?.groups
   if (match?.target === 'toss' && match.deploymentId === undefined) {
