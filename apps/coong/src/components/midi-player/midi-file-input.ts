@@ -21,11 +21,10 @@ export const useMidiFileInput = (
 ) => {
   const inputElement = resolveAccessor(element)
   const [isFocused, setIsFocused] = createSignal(false)
-  const [isTouchStart, setIsTouchStart] = createSignal(false)
+  const [touchId, setTouchId] = createSignal<number | null>(null)
   const [isDragOver, setIsDragOver] = createSignal(false)
 
   let isCleanup = false
-  // let isTouchStart = false
 
   const handleInputFiles = async (files: FileList | null) => {
     if (!files || files.length === 0) {
@@ -93,14 +92,25 @@ export const useMidiFileInput = (
     options.onAdd?.(samples)
   }
 
-  const globalTarget = createMemo(() => (isTouchStart() ? getWindow() : null))
+  const globalTarget = createMemo(() => (touchId() === null ? null : getWindow()))
+  const getTrackedTouch = (event: TouchEvent) =>
+    Array.from(event.changedTouches).find((touch) => touch.identifier === touchId())
 
-  useEvent(globalTarget, 'touchend', () => {
-    if (isTouchStart()) {
-      inputElement()?.click()
+  useEvent(globalTarget, 'touchend', (event) => {
+    const touch = getTrackedTouch(event)
+    if (touch === undefined) {
+      return
     }
-
-    setIsTouchStart(false)
+    const input = inputElement()
+    if (input?.ownerDocument.elementFromPoint(touch.clientX, touch.clientY) === input) {
+      input?.click()
+    }
+    setTouchId(null)
+  })
+  useEvent(globalTarget, 'touchcancel', (event) => {
+    if (getTrackedTouch(event) !== undefined) {
+      setTouchId(null)
+    }
   })
 
   onCleanup(() => {
@@ -111,15 +121,17 @@ export const useMidiFileInput = (
     options.onClick?.(event)
 
     // 터치 끝날 시 클릭 방지 터치가 시작된후 바로 그 시작된 엘리먼트 자리에 다른 엘리먼트가 있을 경우 클릭 방지
-    if (!isTouchStart() && event.pointerType === 'touch') {
+    if (touchId() === null && event.pointerType === 'touch') {
       event.preventDefault()
     }
 
-    setIsTouchStart(false)
+    setTouchId(null)
   }
 
-  const handleTouchStart = () => {
-    setIsTouchStart(true)
+  const handleTouchStart = (event: TouchEvent) => {
+    if (touchId() === null) {
+      setTouchId(event.changedTouches[0]?.identifier ?? null)
+    }
   }
 
   const handleDragOver = () => {
