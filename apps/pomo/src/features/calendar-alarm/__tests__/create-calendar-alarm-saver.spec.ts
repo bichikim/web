@@ -3,7 +3,7 @@ import {
   type CalendarAlarmSaveOptions,
   createCalendarAlarmSaver,
 } from '../create-calendar-alarm-saver'
-import {createMemoryMemo} from '../../memory-assist/schedule'
+import {createMemoryMemo, getDueMemoryReminder} from '../../memory-assist/schedule'
 import {type MemoryMemo, parseMemoryMemos} from '../../memory-assist/schema'
 
 const options: CalendarAlarmSaveOptions = {
@@ -102,6 +102,46 @@ it('should rearm a consumed calendar alarm when saving the same schedule', async
     reminderHistory: [options.alarmAt.toISOString()],
   })
 })
+
+it.each([
+  {minutes: 5, next: '2026-09-15T09:05:00.000Z'},
+  {minutes: 30, next: '2026-09-15T09:15:00.000Z'},
+])(
+  'should rearm a consumed alarm $minutes minutes ahead without delivering early',
+  async ({minutes, next}) => {
+    const now = options.alarmAt
+    const alarmAt = new Date(now.getTime() + minutes * 60_000)
+    let stored: ReadonlyArray<MemoryMemo> = [
+      {
+        ...memo,
+        exactReminderAdvanceMinutes: 15,
+        exactReminderAt: null,
+        nextExactReminderAt: null,
+        reminderEvents: [
+          {deliveredAt: now.toISOString(), kind: 'exact', scheduledAt: now.toISOString()},
+        ],
+      },
+    ]
+    const save = createCalendarAlarmSaver({
+      cleanup: vi.fn().mockResolvedValue(undefined),
+      deleteMemo: vi.fn(),
+      reportError: vi.fn(),
+      updateMemos: async (update) => {
+        stored = update(stored)
+        return stored
+      },
+    })
+
+    await save({...options, alarmAt, now})
+
+    expect(stored[0]).toMatchObject({
+      exactReminderAdvanceMinutes: 15,
+      nextExactReminderAt: next,
+    })
+    expect(getDueMemoryReminder(stored[0]!, now)).toBeNull()
+    expect(getDueMemoryReminder(stored[0]!, new Date(next))).toBe('exact')
+  },
+)
 
 it('should persist the rescheduled alarm before retrying previously retired dialogue cleanup', async () => {
   const retiredDialogueIds = ['memory-memo-calendar-alarm:event:retired']

@@ -46,6 +46,7 @@ export interface CreateMemoryMemoOptions {
 }
 
 export interface EditMemoryMemoOptions {
+  readonly skipElapsedAdvanceOnRearm?: boolean
   readonly exactReminderAdvanceMinutes?: number
   readonly exactReminderAt: string | null
   readonly exactReminderRepeatIntervalMinutes?: number | null
@@ -182,6 +183,7 @@ const getExactReminderSchedule = (
 }
 
 interface GetNextExactReminderAtAfterEditOptions {
+  readonly skipElapsedAdvanceOnRearm: boolean
   readonly exactReminderAt: string | null
   readonly exactSchedule: ReturnType<typeof getExactReminderSchedule>
   readonly exactScheduleChanged: boolean
@@ -195,7 +197,17 @@ const getNextExactReminderAtAfterEdit = (
   const currentNextExactReminderAt = options.memo.nextExactReminderAt
 
   if (currentNextExactReminderAt === null) {
-    return options.exactReminderAt === null ? null : options.exactSchedule.nextExactReminderAt
+    const next = options.exactSchedule.nextExactReminderAt
+    if (
+      options.skipElapsedAdvanceOnRearm &&
+      options.exactReminderAt !== null &&
+      next !== null &&
+      Date.parse(next) <= options.now.getTime() &&
+      Date.parse(options.exactReminderAt) > options.now.getTime()
+    ) {
+      return options.exactReminderAt
+    }
+    return next
   }
 
   if (!options.exactScheduleChanged) {
@@ -334,6 +346,7 @@ export const editMemoryMemo = (options: EditMemoryMemoOptions): MemoryMemo => {
     exactScheduleChanged,
     memo: options.memo,
     now: options.now,
+    skipElapsedAdvanceOnRearm: options.skipElapsedAdvanceOnRearm ?? false,
   })
 
   return {
