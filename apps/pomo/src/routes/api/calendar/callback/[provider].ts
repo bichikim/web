@@ -3,24 +3,30 @@ import type {APIEvent} from '@solidjs/start/server'
 import {type CalendarProviderId, isCalendarProviderId} from 'src/features/calendar'
 import {getCalendarService} from 'src/server/calendar/runtime'
 import {noStoreText} from 'src/server/http/response'
+import {appendSetCookies} from 'src/server/http/append-set-cookies'
+import {resolveUserRequestOrUnavailable} from 'src/server/auth/resolve-user-request-or-unavailable'
 
 const HTTP_BAD_REQUEST = 400
 
-const redirectToAccount = (requestUrl: string, outcome: string, provider?: CalendarProviderId) => {
+const redirectToAccount = (
+  requestUrl: string,
+  outcome: string,
+  provider?: CalendarProviderId,
+  cookies: readonly string[] = [],
+) => {
   const url = new URL('/account', requestUrl)
   url.searchParams.set('calendar', outcome)
   if (provider !== undefined) {
     url.searchParams.set('provider', provider)
   }
-  return new Response(null, {
-    headers: {
-      'Cache-Control': 'no-store',
-      Location: url.href,
-      Pragma: 'no-cache',
-      'Referrer-Policy': 'no-referrer',
-    },
-    status: 302,
+  const headers = new Headers({
+    'Cache-Control': 'no-store',
+    Location: url.href,
+    Pragma: 'no-cache',
+    'Referrer-Policy': 'no-referrer',
   })
+  appendSetCookies(headers, cookies)
+  return new Response(null, {headers, status: 302})
 }
 
 export const GET = async (event: APIEvent): Promise<Response> => {
@@ -39,19 +45,38 @@ export const GET = async (event: APIEvent): Promise<Response> => {
     return redirectToAccount(event.request.url, 'invalid')
   }
 
+  const resolved = await resolveUserRequestOrUnavailable(event.request, {
+    logMessage: 'Failed to resolve calendar callback user',
+    unavailableError: 'calendar_connection_unavailable',
+  })
+  if (resolved.kind === 'unavailable') {
+    return redirectToAccount(
+      event.request.url,
+      'failed',
+      undefined,
+      resolved.response.headers.getSetCookie(),
+    )
+  }
+  const {userId, cookies} = resolved.identity
+  if (userId === null) {
+    return redirectToAccount(event.request.url, 'invalid', undefined, cookies)
+  }
+
   try {
     const completed = await getCalendarService().completeConnection({
       code,
       provider: event.params.provider,
       state,
+      userId,
     })
     return redirectToAccount(
       event.request.url,
       completed ? 'connected' : 'invalid',
       completed ? event.params.provider : undefined,
+      cookies,
     )
   } catch (error: unknown) {
     console.error('Failed to complete calendar authorization', error)
-    return redirectToAccount(event.request.url, 'failed')
+    return redirectToAccount(event.request.url, 'failed', undefined, cookies)
   }
 }

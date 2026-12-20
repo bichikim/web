@@ -61,7 +61,7 @@ it('should persist a provided OAuth state hash, PKCE verifier, and expiry', asyn
 })
 
 it.each([true, false])(
-  'should consume only an unexpired matching OAuth state: %s',
+  'should consume only an unexpired OAuth state for the authenticated owner: %s',
   async (found) => {
     const state = {
       codeVerifier: 'verifier',
@@ -70,12 +70,13 @@ it.each([true, false])(
     }
     returning.mockResolvedValue(found ? [state] : [])
     const now = new Date('2026-09-05T00:00:00Z')
-    expect(await calendarRepository.consumeOauthState('google', 'state-hash', now)).toEqual(
-      found ? state : null,
-    )
+    expect(
+      await calendarRepository.consumeOauthState('google', 'state-hash', now, 'user-1'),
+    ).toEqual(found ? state : null)
     const filter = query(where.mock.calls[0][0])
     expect(filter.sql).toContain('"expires_at" >')
-    expect(filter.params).toEqual(['google', 'state-hash', now.toISOString()])
+    expect(filter.sql).toContain('"user_id" =')
+    expect(filter.params).toEqual(['google', 'state-hash', now.toISOString(), 'user-1'])
   },
 )
 

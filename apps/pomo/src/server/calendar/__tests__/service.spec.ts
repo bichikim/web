@@ -103,12 +103,18 @@ it('should exchange one consumed OAuth state and store encrypted account tokens'
   })
 
   await expect(
-    service.completeConnection({code: 'code', provider: 'google', state: 'state-token'}),
+    service.completeConnection({
+      code: 'code',
+      provider: 'google',
+      state: 'state-token',
+      userId: 'user-1',
+    }),
   ).resolves.toBe(true)
   expect(repository.consumeOauthState).toHaveBeenCalledWith(
     'google',
     'hash:state-token',
     new Date('2026-09-04T10:00:00.000Z'),
+    'user-1',
   )
   expect(repository.saveConnection).toHaveBeenCalledWith({
     accountLabel: 'person@example.com',

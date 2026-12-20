@@ -5,10 +5,15 @@ import {beforeEach, expect, it, vi} from 'vitest'
 const dependencyMocks = vi.hoisted(() => ({
   completeConnection: vi.fn(),
   getCalendarService: vi.fn(),
+  resolveUserRequest: vi.fn(),
 }))
 
 vi.mock('src/server/calendar/runtime', () => ({
   getCalendarService: dependencyMocks.getCalendarService,
+}))
+
+vi.mock('src/server/auth/resolve-user-request', () => ({
+  resolveUserRequest: dependencyMocks.resolveUserRequest,
 }))
 
 import {GET} from '../[provider]'
@@ -21,6 +26,11 @@ const createEvent = (provider: string, query: string): APIEvent =>
 
 beforeEach(() => {
   vi.clearAllMocks()
+  dependencyMocks.resolveUserRequest.mockResolvedValue({
+    access: 'authenticated',
+    cookies: [],
+    userId: 'user-1',
+  })
   dependencyMocks.getCalendarService.mockReturnValue({
     completeConnection: dependencyMocks.completeConnection,
   })
@@ -38,6 +48,7 @@ it('should complete a valid provider callback and redirect to account settings',
     code: 'code',
     provider: 'google',
     state: 'state',
+    userId: 'user-1',
   })
 })
 
@@ -64,4 +75,16 @@ it('should return to account settings after calendar connection fails on the ser
   expect(response.status).toBe(302)
   expect(response.headers.get('Location')).toBe('https://www.pomofi.io/account?calendar=failed')
   expect(response.headers.get('Referrer-Policy')).toBe('no-referrer')
+})
+
+it('should require an active Pomo identity before completing consent', async () => {
+  dependencyMocks.resolveUserRequest.mockResolvedValueOnce({
+    access: 'anonymous',
+    cookies: [],
+    userId: null,
+  })
+  const response = await GET(createEvent('google', 'code=code&state=state'))
+
+  expect(response.headers.get('Location')).toContain('calendar=invalid')
+  expect(dependencyMocks.completeConnection).not.toHaveBeenCalled()
 })

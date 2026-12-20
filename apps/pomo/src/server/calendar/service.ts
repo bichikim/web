@@ -47,6 +47,7 @@ interface CompleteCalendarConnectionOptions {
   readonly code: string
   readonly provider: CalendarProviderId
   readonly state: string
+  readonly userId: string
 }
 
 type ListCalendarEventsOptions = CalendarEventLookup & {
@@ -202,6 +203,7 @@ export const createCalendarService = (options: CreateCalendarServiceOptions): Ca
         completeOptions.provider,
         hashOpaqueToken(completeOptions.state),
         now(),
+        completeOptions.userId,
       )
 
       if (oauthState === null) {

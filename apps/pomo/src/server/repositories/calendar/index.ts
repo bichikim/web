@@ -43,6 +43,7 @@ export interface CalendarRepository {
     provider: CalendarProviderId,
     stateHash: string,
     now: Date,
+    userId: string,
   ) => Promise<CalendarOauthState | null>
   readonly createOauthState: (options: CreateOauthStateOptions) => Promise<void>
   readonly deleteConnection: (userId: string, connectionId: string) => Promise<boolean>
@@ -55,7 +56,7 @@ export interface CalendarRepository {
 }
 
 export const calendarRepository: CalendarRepository = {
-  consumeOauthState: async (provider, stateHash, now) => {
+  consumeOauthState: async (provider, stateHash, now, userId) => {
     const [oauthState] = await getDatabase()
       .delete(calendarOauthStates)
       .where(
@@ -63,6 +64,7 @@ export const calendarRepository: CalendarRepository = {
           eq(calendarOauthStates.provider, provider),
           eq(calendarOauthStates.stateHash, stateHash),
           gt(calendarOauthStates.expiresAt, now),
+          eq(calendarOauthStates.userId, userId),
         ),
       )
       .returning({
