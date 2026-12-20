@@ -90,7 +90,7 @@ describe('useWorkspace', () => {
     await workspace.upscale()
     expect(workspace.original()).toEqual(original)
     expect(workspace.result()).toBeNull()
-    expect(workspace.error()).not.toBeNull()
+    expect(workspace.error()).toBe('이미지를 확대하지 못했습니다. 다시 시도해 주세요.')
     expect(workspace.busy()).toBe(false)
   })
 
