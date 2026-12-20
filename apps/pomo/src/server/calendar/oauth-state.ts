@@ -1,5 +1,4 @@
 import {tossDeploymentIdSchema} from 'src/features/calendar/toss-return'
-import {createOpaqueToken} from 'src/server/utils/token'
 
 export type TossCalendarTarget =
   | {readonly kind: 'toss'}
@@ -8,15 +7,14 @@ export type TossCalendarTarget =
 const TOSS_STATE =
   /^(?<target>toss|toss-private)(?:\.(?<deploymentId>[a-fA-F0-9-]{36}))?\.[A-Za-z0-9_-]{43}$/u
 
-export const createCalendarOAuthState = (target: TossCalendarTarget | undefined): string => {
-  const state = createOpaqueToken()
+export const getCalendarOAuthStatePrefix = (target: TossCalendarTarget | undefined): string => {
   switch (target?.kind) {
     case 'toss':
-      return `toss.${state}`
+      return 'toss.'
     case 'toss-private':
-      return `toss-private.${target.deploymentId}.${state}`
+      return `toss-private.${target.deploymentId}.`
     default:
-      return state
+      return ''
   }
 }
 
