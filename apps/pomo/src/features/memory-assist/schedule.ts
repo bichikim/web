@@ -379,7 +379,7 @@ export const editMemoryMemo = (options: EditMemoryMemoOptions): MemoryMemo => {
   }
 }
 
-const getActiveExactReminderTime = (memo: MemoryMemo, nowTime: number): number | null => {
+export const getActiveExactReminderTime = (memo: MemoryMemo, nowTime: number): number | null => {
   if (memo.nextExactReminderAt === null) {
     return null
   }
