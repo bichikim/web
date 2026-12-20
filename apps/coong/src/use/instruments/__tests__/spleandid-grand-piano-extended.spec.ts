@@ -238,7 +238,7 @@ describe('createSplendidGrandPianoExtended', () => {
           [ORIGINAL_NOTE_KEY]: 'E4',
           [PLAY_STARTED_AT_KEY]: 55,
           stopId: 'E4',
-          [TARGET_ID_KEY]: '',
+          [TARGET_ID_KEY]: 'test',
           time: 65,
           [USER_PLAY_FLAG_KEY]: false,
           velocity: 100,

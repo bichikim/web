@@ -1,7 +1,7 @@
 import {describe, expect, it, vi} from 'vitest'
 
 const mocks = vi.hoisted(() => ({
-  cacheStore: {get: vi.fn(), put: vi.fn()},
+  cacheStore: {get: vi.fn(), precache: vi.fn(), put: vi.fn()},
   createCacheStore: vi.fn(),
   createLogger: vi.fn(),
   createStrategyHandlers: vi.fn(),
@@ -68,6 +68,7 @@ describe('service worker entry', () => {
       log: mocks.log,
     })
     expect(mocks.createStrategyHandlers).toHaveBeenCalledWith({
+      appFileUrls: new Set(['https://example.com/app.js']),
       cacheStore: mocks.cacheStore,
       log: mocks.log,
     })
@@ -79,6 +80,7 @@ describe('service worker entry', () => {
       cacheVersion: 2,
       log: mocks.log,
       notifyClients: mocks.notifyClients,
+      precache: mocks.cacheStore.precache,
     })
     expect(mocks.registerFetchHandler).toHaveBeenCalledWith({
       origin: 'https://example.com',

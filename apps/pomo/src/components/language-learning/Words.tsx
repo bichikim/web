@@ -91,6 +91,8 @@ export const LanguageLearningWords = () => {
       : parseLanguageLearningTags([...pendingWords(), inputValue()].join(','))
   const handleLanguageChange = (value: LanguageLearningLanguage) => {
     setSelectedWordValues([])
+    setMessage(null)
+    pronunciation.resetRequest()
     setLanguage(value)
   }
   const handleWordFilterChange = (value: string) => {
@@ -114,7 +116,10 @@ export const LanguageLearningWords = () => {
     }
 
     try {
-      appendLanguageLearningWords(language(), values)
+      const {addedCount} = appendLanguageLearningWords(language(), values)
+      if (addedCount > 0 && wordFilter() === 'memorized') {
+        handleWordFilterChange('unmemorized')
+      }
       setPendingWords([])
       setInputValue('')
       setMessage(null)

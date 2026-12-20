@@ -3,6 +3,9 @@ import {z} from 'zod'
 import {WEATHER_CITY_SLUGS, type WeatherCitySlug} from './catalog'
 
 export {WEATHER_CITY_SLUGS, type WeatherCitySlug} from './catalog'
+export const MINIMUM_WEATHER_LOCATION_QUERY_LENGTH = 2
+export const MAXIMUM_WEATHER_LOCATION_QUERY_LENGTH = 80
+
 const weatherCitySlugSchema = z.enum(WEATHER_CITY_SLUGS)
 
 const weatherLocationIdSchema = z

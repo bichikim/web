@@ -5,6 +5,7 @@ import {requestAdminMagicLink} from '../admin-auth/magic-link'
 import {signOutAdminSession} from '../admin-auth/session'
 import {requestUserMagicLink} from '../user-auth/magic-link'
 import {signOutWebSession} from '../user-auth/web-session'
+import {publishWebAccountSignedOut} from './web-sign-out'
 
 export type MagicLinkActionResult =
   | {readonly status: 'rejected'}
@@ -62,6 +63,7 @@ const signOutAccount = async (): Promise<SignOutActionResult> => {
   const result = await signOut(signOutWebSession)
   if (result.status === 'signed-out') {
     clearCalendarMonthCache()
+    publishWebAccountSignedOut()
   }
   return result
 }

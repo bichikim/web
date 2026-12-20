@@ -36,9 +36,10 @@ export interface PlaybackOrder {
   readonly canNavigatePreviousTrack: Accessor<boolean>
   readonly repeatMode: Accessor<RepeatMode>
   readonly shuffleEnabled: Accessor<boolean>
+  readonly shufflePreferenceReady: Accessor<boolean>
   readonly resetOrder: () => void
   readonly clearShuffleQueue: () => void
-  readonly selectChosenTrack: (index: number) => void
+  readonly selectChosenTrack: (index: number, shouldResume?: boolean) => void
   readonly selectNextTrack: () => void
   readonly selectPreviousTrack: () => void
   readonly toggleRepeatMode: (mode: Exclude<RepeatMode, 'none'>) => void
@@ -267,7 +268,7 @@ export const usePlaybackOrder = (props: UsePlaybackOrderProps): PlaybackOrder =>
     setRepeatMode(repeatMode() === mode ? 'none' : mode)
   }
 
-  const selectChosenTrack = (index: number) => {
+  const selectChosenTrack = (index: number, shouldResume?: boolean) => {
     const {trackCount} = readSnapshot()
     const selectedIndex = normalizeTrackIndex(index, trackCount)
 
@@ -280,7 +281,7 @@ export const usePlaybackOrder = (props: UsePlaybackOrderProps): PlaybackOrder =>
       setShuffleHistory([])
     }
 
-    props.onSelect({index: selectedIndex})
+    props.onSelect({index: selectedIndex, ...(shouldResume === undefined ? {} : {shouldResume})})
   }
 
   const handleEnded = () => {
@@ -364,6 +365,7 @@ export const usePlaybackOrder = (props: UsePlaybackOrderProps): PlaybackOrder =>
     selectNextTrack,
     selectPreviousTrack,
     shuffleEnabled,
+    shufflePreferenceReady: () => savedShuffleEnabled() !== null,
     toggleRepeatMode,
     toggleShuffle,
   }

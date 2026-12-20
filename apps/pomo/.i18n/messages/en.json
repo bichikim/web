@@ -254,7 +254,16 @@
   "feature_request_goal_reached": "Goal reached",
   "feature_request_vote_progress": "Development goal",
   "feature_request_goal_progress": "{count} / {target} votes",
-  "feature_request_vote_count": "{count} votes",
+  "feature_request_vote_count": [
+    {
+      "declarations": ["input count", "local category = count: plural"],
+      "selectors": ["category"],
+      "match": {
+        "category=one": "{count} vote",
+        "category=*": "{count} votes"
+      }
+    }
+  ],
   "feature_request_vote": "Add a +1",
   "feature_request_voted": "+1 added",
   "feature_request_vote_closed": "This feature request is no longer accepting votes.",
@@ -361,7 +370,16 @@
   "memory_memo_edit_save": "Save changes",
   "memory_memo_exact_time": "Scheduled reminder time {time}",
   "memory_memo_recall_time": "Repeat reminder time {time}",
-  "memory_memo_history": "Reminded {count} times",
+  "memory_memo_history": [
+    {
+      "declarations": ["input count", "local category = count: plural"],
+      "selectors": ["category"],
+      "match": {
+        "category=one": "Reminded {count} time",
+        "category=*": "Reminded {count} times"
+      }
+    }
+  ],
   "memory_memo_invalid_time": "Set the first reminder for a time in the future.",
   "memory_memo_save_failed": "The memo could not be saved.",
   "memory_memo_edit_failed": "The memo could not be updated.",
@@ -869,7 +887,16 @@
   "album_add_all": "Add entire album",
   "album_remove_all": "Remove entire album",
   "album_cover_alt": "{title} album cover",
-  "album_track_count": "{count} tracks",
+  "album_track_count": [
+    {
+      "declarations": ["input count", "local category = count: plural"],
+      "selectors": ["category"],
+      "match": {
+        "category=one": "{count} track",
+        "category=*": "{count} tracks"
+      }
+    }
+  ],
   "album_duration": "{minutes} min {seconds} sec",
   "album_track_list": "Tracks on {title}",
   "album_preview": "Preview",

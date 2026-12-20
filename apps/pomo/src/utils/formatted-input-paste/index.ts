@@ -1,7 +1,10 @@
 import {normalizePasteNumericInput} from '@winter-love/supertonic/normalize-paste-numeric-input'
 
 export const normalizeClockInput = (value: string): string | null => {
-  const normalized = normalizePasteNumericInput(value).replaceAll('：', ':').trim()
+  const normalized = normalizePasteNumericInput(value)
+    .replaceAll('：', ':')
+    .trim()
+    .replace(/^(?<hour>\d):/u, '0$<hour>:')
   return /^(?:[01]\d|2[0-3]):[0-5]\d$/u.test(normalized) ? normalized : null
 }
 

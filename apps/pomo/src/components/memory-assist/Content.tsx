@@ -12,7 +12,7 @@ import type {TarotReadingController, TarotSpeechController} from '../../features
 import {Tarot} from '../tarot/Tarot'
 import {Saju} from '../saju/Saju'
 import type {SajuReadingController} from '../../features/saju'
-import {getLocale} from '@paraglide/runtime'
+import {getAppLocale} from 'src/features/locale'
 
 interface PMemoryAssistContentProps {
   readonly weatherState?: WeatherState
@@ -54,7 +54,7 @@ export const PMemoryAssistContent = (props: PMemoryAssistContentProps) => (
       />
     </Tabs.Content>
     <Tabs.Content value="tarot">
-      <Tarot locale={getLocale()} reading={props.tarot} speech={props.tarotSpeech} />
+      <Tarot locale={getAppLocale()} reading={props.tarot} speech={props.tarotSpeech} />
     </Tabs.Content>
     <Tabs.Content value="saju">
       <Saju reading={props.saju} />

@@ -1,4 +1,4 @@
-import {createMemo, createSignal} from 'solid-js'
+import {createEffect, createMemo, createSignal, on} from 'solid-js'
 import {getArrowKeyDelta} from '@winter-love/utils/browser/events/get-arrow-key-delta'
 import {
   addDays,
@@ -74,6 +74,17 @@ export const usePicker = (props: UsePickerProps) => {
     setOpen(true)
     focus(view())
   }
+  createEffect(
+    on(
+      () => props.value,
+      (controlled) => {
+        if (controlled !== undefined && open()) {
+          setView(clamp(parseDate(controlled) ?? civilDateFromUtc(new Date())))
+        }
+      },
+      {defer: true},
+    ),
+  )
   const onKeyDown = (event: KeyboardEvent, date: CivilDate) => {
     const weekday = new Date(dateEpoch(date)).getUTCDay()
     const {key} = event

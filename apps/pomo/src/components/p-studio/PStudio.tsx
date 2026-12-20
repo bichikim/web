@@ -457,8 +457,8 @@ export const PStudio = () => {
   const events = usePEvents()
   const pomoSay = usePSay({onBeforeSpeech: events.onStopDialoguePlayback})
   const [automaticPeriod, setAutomaticPeriod] = createSignal<ScenePeriod>('day')
-  const {motionInput, motionInputSession, setMotionInput} = usePStudioMotionInput()
-  const [motionMode, setMotionMode] = createSignal<PSceneMotionMode>('depth')
+  const {motionInput, motionInputSession, motionMode, setMotionInput, setMotionMode} =
+    usePStudioMotionInput()
   const [canUseGyroscope, setCanUseGyroscope] = createSignal(false)
   const [isSceneLoading, setIsSceneLoading] = createSignal(true)
   const [hasSceneRendered, setHasSceneRendered] = createSignal(false)

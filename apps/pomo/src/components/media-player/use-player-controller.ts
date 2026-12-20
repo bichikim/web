@@ -1,5 +1,5 @@
 import {type Preference, usePreference} from 'src/hooks/use-preference'
-import {type Accessor, createEffect, createMemo, createSignal, untrack} from 'solid-js'
+import {type Accessor, batch, createEffect, createMemo, createSignal, untrack} from 'solid-js'
 import {useEvent} from '@winter-love/solid-use/event'
 import {clamp} from 'es-toolkit/math'
 
@@ -19,6 +19,7 @@ import {
   hasValidPlaylistEntryIds,
 } from '../../features/focus-room-audio/playlist-entry'
 import {usePlayerVolumeDucking} from '../../features/focus-room-dialogue'
+import type {DetachedTrack} from './shared-queue-playback'
 import type {MediaPlayerOptions, PlayerState, SelectTrackOptions} from './types'
 import {createPlayerQueueController} from './create-player-queue-controller'
 import {type Playback, usePlayback} from './use-playback'
@@ -36,7 +37,6 @@ import {readPlaybackPosition} from 'src/features/focus-room-audio/read-playback-
 export interface UsePlayerControllerProps extends MediaPlayerOptions {
   readonly element: Accessor<HTMLAudioElement | undefined>
 }
-
 export interface PlayerController extends PlayerState {
   readonly ensureSource: () => boolean
   readonly invalidate: Playback['invalidate']
@@ -55,23 +55,22 @@ export interface PlayerController extends PlayerState {
   readonly stop: Playback['stop']
 }
 
-const clampTrackIndex = (index: number, trackCount: number) =>
-  clamp(index, 0, Math.max(trackCount - 1, 0))
-
 /** 음악 목록, 곡 선택·반복·셔플 정책, 저장된 재생 위치 복원과 미리듣기를 조율한다. */
 // oxlint-disable-next-line eslint/max-lines-per-function, eslint/max-statements -- Transport, persistence, and lifecycle callbacks remain coordinated here; playlist queue mutations are extracted to create-player-queue-controller.
 export const usePlayerController = (props: UsePlayerControllerProps): PlayerController => {
   const initialTracks = untrack(() => props.tracks ?? [])
-  const initialState = createInitialPlaybackState({trackCount: initialTracks.length})
   const [loadedTracks, setLoadedTracks] = createSignal<readonly PTrack[]>(initialTracks)
   const [loadedEntryIds, setLoadedEntryIds] = createSignal<readonly string[]>(
     createLegacyPlaylistEntryIds(initialTracks.map((track) => track.id)),
   )
   const [isPlaylistLoading, setIsPlaylistLoading] = createSignal(props.tracks === undefined)
   const [isPreparing, setIsPreparing] = createSignal(false)
+  const [detachedTrack, setDetachedTrack] = createSignal<DetachedTrack | null>(null)
   const tracks = () => props.tracks ?? loadedTracks()
-  const [currentIndexValue, setCurrentIndex] = createSignal(initialState.currentIndex)
-  const currentIndex = createMemo(() => clampTrackIndex(currentIndexValue(), tracks().length))
+  const [currentIndexValue, setCurrentIndex] = createSignal(0)
+  const currentIndex = createMemo(() =>
+    clamp(currentIndexValue(), 0, Math.max(tracks().length - 1, 0)),
+  )
   const queueEntryIds = createMemo(() => {
     const currentTracks = tracks()
     const entryIds = loadedEntryIds()
@@ -83,13 +82,16 @@ export const usePlayerController = (props: UsePlayerControllerProps): PlayerCont
       ? entryIds
       : createLegacyPlaylistEntryIds(currentTracks.map((track) => track.id))
   })
-  const currentQueueEntryId = createMemo(() => queueEntryIds()[currentIndex()])
+  const currentQueueEntryId = createMemo(() => {
+    const detached = detachedTrack()
+    return detached === null ? queueEntryIds()[currentIndex()] : detached.entryId
+  })
   const visualizer = usePAudioVisualizer()
   usePlayerVolumeDucking({
     isDialogueActive: () => props.isDialogueActive ?? false,
     onGainChange: visualizer.setOutputGain,
   })
-  const currentTrack = createMemo(() => tracks()[currentIndex()])
+  const currentTrack = createMemo(() => detachedTrack()?.track ?? tracks()[currentIndex()])
   createEffect(() => {
     const currentIndexSnapshot = currentIndexValue()
     const nextIndex = currentIndex()
@@ -158,7 +160,7 @@ export const usePlayerController = (props: UsePlayerControllerProps): PlayerCont
   const order = usePlaybackOrder({
     createShuffleQueue,
     currentIndex,
-    initialQueue: initialState.queue,
+    initialQueue: [],
     onRestart: () => restartCurrentTrack(),
     onSelect: (options) => selectTrack(options),
     onStop: () => {
@@ -166,6 +168,23 @@ export const usePlayerController = (props: UsePlayerControllerProps): PlayerCont
       playback.onPause()
     },
     trackCount: () => tracks().length,
+  })
+  let initializedControlledTrack = false
+  createEffect(() => {
+    const trackCount = props.tracks?.length ?? 0
+    if (initializedControlledTrack || trackCount === 0 || !order.shufflePreferenceReady()) {
+      return
+    }
+
+    initializedControlledTrack = true
+    if (playbackRevision === 0) {
+      const initial = createInitialPlaybackState({
+        shuffleEnabled: order.shuffleEnabled(),
+        trackCount,
+      })
+      setCurrentIndex(initial.currentIndex)
+      untrack(order.resetOrder)
+    }
   })
   const handleStorageError = (error: unknown) => {
     const notifyError = props.onError
@@ -248,7 +267,9 @@ export const usePlayerController = (props: UsePlayerControllerProps): PlayerCont
   const queueController = createPlayerQueueController({
     cancelPendingRestart,
     clearPlaybackTransition,
+    detachedTrack,
     isPlaying,
+    isPreparing,
     isQueueControlled: () => props.tracks !== undefined,
     onPlaybackRevisionChange: () => {
       playbackRevision += 1
@@ -264,6 +285,7 @@ export const usePlayerController = (props: UsePlayerControllerProps): PlayerCont
     readTracks: tracks,
     restorePendingPlayback,
     setCurrentIndex,
+    setDetachedTrack,
     setLoadedEntryIds,
     setLoadedTracks,
     visualizer,
@@ -297,10 +319,14 @@ export const usePlayerController = (props: UsePlayerControllerProps): PlayerCont
     playback.invalidate()
     playbackRevision += 1
     playbackPersistence.setPendingPosition(nextPlayback)
-    setCurrentIndex(nextIndex)
+    batch(() => {
+      setDetachedTrack(null)
+      setCurrentIndex(nextIndex)
+    })
     playbackPersistence.writePlayback(nextPlayback)
     queueMicrotask(restorePendingPlayback)
   }
+
   let previousTrackKey: string | null = null
   createEffect(() => {
     const track = currentTrack() ?? null
@@ -422,15 +448,22 @@ export const usePlayerController = (props: UsePlayerControllerProps): PlayerCont
   }
 
   usePlaylistRestoration({
+    isCurrentPlaylist: queueController.isCurrentPlaylist,
     isQueueControlled: () => props.tracks !== undefined,
     onCorruptTrack: handleStorageError,
     onError: handleAudioError,
     onLoad: queueController.onLoad,
     onLoadSettled: () => setIsPlaylistLoading(false),
-    onRestore: queueController.initializePlayback,
+    onPlaylistChange: queueController.applySharedPlaylist,
+    onPlaylistError: handleStorageError,
+    onRestore: (restoredTracks, storedPlayback, entryIds) => {
+      initializedControlledTrack = true
+      queueController.initializePlayback(restoredTracks, storedPlayback, entryIds)
+    },
     playbackRevision: () => playbackRevision,
     queueRevision: queueController.queueRevision,
     savedPlaylist,
+    shufflePreferenceReady: order.shufflePreferenceReady,
     tracks,
   })
 
@@ -489,24 +522,35 @@ export const usePlayerController = (props: UsePlayerControllerProps): PlayerCont
     playbackPersistence.persistPlaybackProgress()
   }
 
+  let stoppedForExit = false
+  const persistOnExit = () => {
+    if (stoppedForExit) {
+      return
+    }
+    if (!props.stopOnUnmount) {
+      persistCurrentPlayback()
+      return
+    }
+
+    stoppedForExit = true
+    const stopRestoredPlayback = playbackRevision === 0
+    playbackRevision += 1
+    clearPlaybackTransition()
+    playback.stop()
+    if (stopRestoredPlayback) {
+      stopPPlayback().catch(globalThis.reportError)
+    } else {
+      playbackPersistence.persistStoppedPlayback()
+    }
+  }
   if (typeof globalThis.addEventListener === 'function') {
-    useEvent(globalThis, 'pagehide', persistCurrentPlayback)
+    useEvent(globalThis, 'pagehide', persistOnExit)
   }
 
   const playbackSource = useTrackPlaybackSource({
     element: props.element,
     onBeforeDispose: () => {
-      if (props.stopOnUnmount) {
-        clearPlaybackTransition()
-        playback.stop()
-        if (playbackRevision === 0) {
-          stopPPlayback().catch(globalThis.reportError)
-        } else {
-          playbackPersistence.persistStoppedPlayback()
-        }
-      } else {
-        persistCurrentPlayback()
-      }
+      persistOnExit()
       destroyed = true
     },
     onError: playback.onError,
@@ -516,10 +560,10 @@ export const usePlayerController = (props: UsePlayerControllerProps): PlayerCont
   return {
     addTracksToQueue: queueController.addTracksToQueue,
     canEditQueue: () => props.tracks === undefined,
-    canNavigateNextTrack: order.canNavigateNextTrack,
+    canNavigateNextTrack: queueController.canNavigateNextTrack,
     canNavigatePreviousTrack: order.canNavigatePreviousTrack,
     clearTrackQueue: queueController.clearTrackQueue,
-    currentIndex,
+    currentIndex: () => (detachedTrack() === null ? currentIndex() : -1),
     currentTrack,
     ensureSource: playbackSource.ensureSource,
     invalidate: playback.invalidate,
@@ -528,7 +572,7 @@ export const usePlayerController = (props: UsePlayerControllerProps): PlayerCont
     isPreparing,
     levels: visualizer.levels,
     markPauseIntent: playback.markPauseIntent,
-    onEnded: order.handleEnded,
+    onEnded: queueController.onEnded,
     onError: playback.onError,
     onLoadedMetadata: restorePendingPlayback,
     onPause: playback.onPause,
@@ -544,7 +588,7 @@ export const usePlayerController = (props: UsePlayerControllerProps): PlayerCont
     repeatMode: order.repeatMode,
     seek: playback.seek,
     selectChosenTrack: order.selectChosenTrack,
-    selectNextTrack: order.selectNextTrack,
+    selectNextTrack: queueController.selectNextTrack,
     selectPreviousTrack: order.selectPreviousTrack,
     shuffleEnabled: order.shuffleEnabled,
     stop: playback.stop,

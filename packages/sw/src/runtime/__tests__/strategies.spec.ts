@@ -13,6 +13,8 @@ const createFetchEvent = (url: string) => {
   return {event, waitUntil}
 }
 
+const appFileUrls = new Set(['https://example.com/app.js'])
+
 describe('createStrategyHandlers', () => {
   let cacheStore: CacheStore
   let fetchMock: ReturnType<typeof vi.fn<typeof fetch>>
@@ -37,7 +39,7 @@ describe('createStrategyHandlers', () => {
   it('should cache a successful network-first response', async () => {
     const networkResponse = new Response('network')
     const {event} = createFetchEvent('https://example.com/app.js')
-    const handlers = createStrategyHandlers({cacheStore, log})
+    const handlers = createStrategyHandlers({appFileUrls, cacheStore, log})
 
     fetchMock.mockResolvedValue(networkResponse)
 
@@ -50,7 +52,7 @@ describe('createStrategyHandlers', () => {
   it('should return a cached response after a network-first failure', async () => {
     const cachedResponse = new Response('cached')
     const {event} = createFetchEvent('https://example.com/app.js')
-    const handlers = createStrategyHandlers({cacheStore, log})
+    const handlers = createStrategyHandlers({appFileUrls, cacheStore, log})
 
     fetchMock.mockRejectedValue(new Error('offline'))
     get.mockResolvedValue(cachedResponse)
@@ -71,7 +73,7 @@ describe('createStrategyHandlers', () => {
   it('should return a network-first response when cache persistence fails', async () => {
     const networkResponse = new Response('network')
     const {event, waitUntil} = createFetchEvent('https://example.com/app.js')
-    const handlers = createStrategyHandlers({cacheStore, log})
+    const handlers = createStrategyHandlers({appFileUrls, cacheStore, log})
 
     fetchMock.mockResolvedValue(networkResponse)
     put.mockRejectedValue(new Error('cache unavailable'))
@@ -85,9 +87,54 @@ describe('createStrategyHandlers', () => {
     })
   })
 
+  it.each([502, 503, 504])('should use a cached app bundle after HTTP %i', async (status) => {
+    const {event} = createFetchEvent('https://example.com/app.js')
+    const handlers = createStrategyHandlers({appFileUrls, cacheStore, log})
+    const cached = new Response('cached bundle')
+    fetchMock.mockResolvedValue(new Response(null, {status}))
+    get.mockResolvedValue(cached)
+
+    await expect(handlers['network-first'](event, 'script')).resolves.toBe(cached)
+  })
+
+  it.each([
+    {destination: 'document', path: '/app.js', status: 503},
+    {destination: 'script', path: '/external-bundle.js', status: 503},
+    {destination: 'script', path: '/app.js', status: 401},
+    {destination: 'script', path: '/app.js', status: 403},
+    {destination: 'script', path: '/app.js', status: 404},
+  ] as const)(
+    'should pass through HTTP $status for $destination $path',
+    async ({destination, path, status}) => {
+      const {event} = createFetchEvent(`https://example.com${path}`)
+      const handlers = createStrategyHandlers({appFileUrls, cacheStore, log})
+      const response = new Response(null, {status})
+      fetchMock.mockResolvedValue(response)
+      get.mockResolvedValue(new Response('previous response'))
+
+      await expect(handlers['network-first'](event, destination)).resolves.toBe(response)
+      expect(get).not.toHaveBeenCalled()
+    },
+  )
+
+  it.each(['miss', 'error'])(
+    'should preserve the gateway response on cache %s',
+    async (failure) => {
+      const {event} = createFetchEvent('https://example.com/app.js')
+      const handlers = createStrategyHandlers({appFileUrls, cacheStore, log})
+      const response = new Response('upstream unavailable', {status: 502})
+      fetchMock.mockResolvedValue(response)
+      if (failure === 'error') {
+        get.mockRejectedValue(new Error('cache unavailable'))
+      }
+
+      await expect(handlers['network-first'](event, 'script')).resolves.toBe(response)
+    },
+  )
+
   it('should return 503 when network and cache fallback fail', async () => {
     const {event} = createFetchEvent('https://example.com/app.js')
-    const handlers = createStrategyHandlers({cacheStore, log})
+    const handlers = createStrategyHandlers({appFileUrls, cacheStore, log})
 
     fetchMock.mockRejectedValue(new Error('offline'))
     get.mockRejectedValue(new Error('cache unavailable'))
@@ -106,7 +153,7 @@ describe('createStrategyHandlers', () => {
 
   it('should return 503 when the cache has no fallback response', async () => {
     const {event} = createFetchEvent('https://example.com/app.js')
-    const handlers = createStrategyHandlers({cacheStore, log})
+    const handlers = createStrategyHandlers({appFileUrls, cacheStore, log})
 
     fetchMock.mockRejectedValue(new Error('offline'))
     get.mockResolvedValue(undefined)
@@ -120,7 +167,7 @@ describe('createStrategyHandlers', () => {
   it('should return a cache-first hit without fetching', async () => {
     const cachedResponse = new Response('cached')
     const {event} = createFetchEvent('https://example.com/image.png')
-    const handlers = createStrategyHandlers({cacheStore, log})
+    const handlers = createStrategyHandlers({appFileUrls, cacheStore, log})
 
     get.mockResolvedValue(cachedResponse)
 
@@ -134,7 +181,7 @@ describe('createStrategyHandlers', () => {
     'should return an uncached 503 when the network fails on a %s cache miss',
     async (strategy) => {
       const {event} = createFetchEvent('https://example.com/cover.png')
-      const handlers = createStrategyHandlers({cacheStore, log})
+      const handlers = createStrategyHandlers({appFileUrls, cacheStore, log})
       fetchMock.mockRejectedValue(new Error('offline'))
 
       const response = await handlers[strategy](event, 'image')
@@ -152,7 +199,7 @@ describe('createStrategyHandlers', () => {
   it('should fetch and cache a cache-first miss', async () => {
     const networkResponse = new Response('network')
     const {event} = createFetchEvent('https://example.com/image.png')
-    const handlers = createStrategyHandlers({cacheStore, log})
+    const handlers = createStrategyHandlers({appFileUrls, cacheStore, log})
 
     get.mockResolvedValue(undefined)
     fetchMock.mockResolvedValue(networkResponse)
@@ -166,7 +213,7 @@ describe('createStrategyHandlers', () => {
   it('should return a cache-first network response when cache persistence fails', async () => {
     const networkResponse = new Response('network')
     const {event, waitUntil} = createFetchEvent('https://example.com/image.png')
-    const handlers = createStrategyHandlers({cacheStore, log})
+    const handlers = createStrategyHandlers({appFileUrls, cacheStore, log})
 
     get.mockResolvedValue(undefined)
     fetchMock.mockResolvedValue(networkResponse)
@@ -182,7 +229,7 @@ describe('createStrategyHandlers', () => {
     const cachedResponse = new Response('cached')
     const networkResponse = new Response('network')
     const {event, waitUntil} = createFetchEvent('https://example.com/image.png')
-    const handlers = createStrategyHandlers({cacheStore, log})
+    const handlers = createStrategyHandlers({appFileUrls, cacheStore, log})
 
     get.mockResolvedValue(cachedResponse)
     fetchMock.mockResolvedValue(networkResponse)
@@ -201,7 +248,7 @@ describe('createStrategyHandlers', () => {
   it('should retry stale-while-revalidate when the initial request fails without cache', async () => {
     const retryResponse = new Response('retry')
     const {event} = createFetchEvent('https://example.com/image.png')
-    const handlers = createStrategyHandlers({cacheStore, log})
+    const handlers = createStrategyHandlers({appFileUrls, cacheStore, log})
 
     get.mockResolvedValue(undefined)
     fetchMock.mockRejectedValueOnce('offline').mockResolvedValueOnce(retryResponse)
@@ -220,7 +267,7 @@ describe('createStrategyHandlers', () => {
   it('should delegate network-only requests directly to fetch', async () => {
     const networkResponse = new Response('network')
     const {event} = createFetchEvent('https://example.com/data.json')
-    const handlers = createStrategyHandlers({cacheStore, log})
+    const handlers = createStrategyHandlers({appFileUrls, cacheStore, log})
 
     fetchMock.mockResolvedValue(networkResponse)
 

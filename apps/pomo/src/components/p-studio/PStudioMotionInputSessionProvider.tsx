@@ -8,11 +8,13 @@ import {
   useContext,
 } from 'solid-js'
 
-import type {PSceneMotionInput} from '../../features/focus-room-animation'
+import type {PSceneMotionInput, PSceneMotionMode} from '../../features/focus-room-animation'
 
 interface PStudioMotionInputSession {
   readonly motionInput: Accessor<PSceneMotionInput | undefined>
+  readonly motionMode: Accessor<PSceneMotionMode>
   readonly setMotionInput: Setter<PSceneMotionInput | undefined>
+  readonly setMotionMode: Setter<PSceneMotionMode>
 }
 
 interface PStudioMotionInputSessionProviderProps {
@@ -25,9 +27,12 @@ export const PStudioMotionInputSessionProvider = (
   props: PStudioMotionInputSessionProviderProps,
 ) => {
   const [motionInput, setMotionInput] = createSignal<PSceneMotionInput | undefined>()
+  const [motionMode, setMotionMode] = createSignal<PSceneMotionMode>('depth')
 
   return (
-    <PStudioMotionInputSessionContext.Provider value={{motionInput, setMotionInput}}>
+    <PStudioMotionInputSessionContext.Provider
+      value={{motionInput, motionMode, setMotionInput, setMotionMode}}
+    >
       {props.children}
     </PStudioMotionInputSessionContext.Provider>
   )
@@ -44,5 +49,12 @@ export const usePStudioMotionInput = () => {
     motionInputSession?.setMotionInput(value)
   }
 
-  return {motionInput, motionInputSession, setMotionInput}
+  const [localMotionMode, setLocalMotionMode] = createSignal<PSceneMotionMode>('depth')
+  return {
+    motionInput,
+    motionInputSession,
+    motionMode: motionInputSession?.motionMode ?? localMotionMode,
+    setMotionInput,
+    setMotionMode: motionInputSession?.setMotionMode ?? setLocalMotionMode,
+  }
 }

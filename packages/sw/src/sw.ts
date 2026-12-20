@@ -40,6 +40,7 @@ const cacheStore = createCacheStore({
 })
 
 const strategyHandlers = createStrategyHandlers({
+  appFileUrls,
   cacheStore,
   log,
 })
@@ -52,6 +53,7 @@ registerLifecycleHandlers({
   cacheVersion: runtimeConfig.cacheVersion,
   log,
   notifyClients,
+  precache: cacheStore.precache,
 })
 
 registerFetchHandler({

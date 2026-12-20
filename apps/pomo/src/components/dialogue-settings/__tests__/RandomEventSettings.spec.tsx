@@ -237,7 +237,7 @@ it('should report a load failure after a successful edit when settings reload', 
   expect(consoleError).toHaveBeenCalledWith('Failed to load random event settings.', reloadFailure)
 })
 
-it('should keep a save failure classification while a later edit is pending', async () => {
+it('should identify a read failure even when a later edit is pending', async () => {
   const firstWrite = createDeferred<void>()
   const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined)
   settingsMocks.write.mockReturnValueOnce(firstWrite.promise)
@@ -261,9 +261,9 @@ it('should keep a save failure classification while a later edit is pending', as
   )
   await vi.advanceTimersByTimeAsync(0)
 
-  expect(screen.getByRole('status')).toHaveTextContent('랜덤 이벤트 설정을 저장하지 못했어요.')
+  expect(screen.getByRole('status')).toHaveTextContent('랜덤 이벤트 설정을 불러오지 못했어요.')
   expect(minimumInput).toHaveValue('13')
-  expect(consoleError).toHaveBeenCalledWith('Failed to save random event settings.', reloadFailure)
+  expect(consoleError).toHaveBeenCalledWith('Failed to load random event settings.', reloadFailure)
   await vi.advanceTimersByTimeAsync(500)
   expect(settingsMocks.write).toHaveBeenLastCalledWith({
     ...DEFAULT_RANDOM_EVENT_SETTINGS,

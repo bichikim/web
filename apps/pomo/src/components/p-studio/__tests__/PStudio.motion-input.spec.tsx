@@ -24,15 +24,20 @@ vi.mock('../../settings/Content', async () => {
 
   return {
     PSettingsContent: (props: PSettingsProps) => (
-      <PRadioSwitch
-        label="장면 조작 방식"
-        onChange={props.onMotionInputChange ?? (() => undefined)}
-        options={[
-          {label: '드래그', value: 'drag'},
-          {label: '자이로스코프', value: 'gyroscope'},
-        ]}
-        value={props.motionInput ?? 'drag'}
-      />
+      <>
+        <PRadioSwitch
+          label="장면 조작 방식"
+          onChange={props.onMotionInputChange ?? (() => undefined)}
+          options={[
+            {label: '드래그', value: 'drag'},
+            {label: '자이로스코프', value: 'gyroscope'},
+          ]}
+          value={props.motionInput ?? 'drag'}
+        />
+        <button onClick={() => props.onMotionModeChange?.('pan')} type="button">
+          좌우 보기
+        </button>
+      </>
     ),
   }
 })
@@ -161,6 +166,23 @@ describe('PStudio motion input session', () => {
     expect(getScene()).toHaveAttribute('data-motion-input', 'drag')
     expect(history.get()).toBe('/focus-room')
     expect(readMotionSelectionStorage()).toEqual(storageBefore)
+  })
+
+  it('should keep the chosen motion mode after returning to the focus room', async () => {
+    configureStudio({entrySession: true, gyroscope: false})
+    const history = createMemoryHistory()
+    history.set({value: '/focus-room'})
+    renderRoutedStudio(history)
+
+    fireEvent.click(screen.getByRole('button', {name: '장면 로드 완료'}))
+    fireEvent.click(screen.getByRole('button', {name: '설정'}))
+    fireEvent.click(await screen.findByRole('button', {name: '좌우 보기'}))
+    expect(document.querySelector('[data-motion-mode]')).toHaveAttribute('data-motion-mode', 'pan')
+    history.set({value: '/away'})
+    await Promise.resolve()
+    history.set({value: '/focus-room'})
+    await Promise.resolve()
+    expect(getScene()).toHaveAttribute('data-motion-mode', 'pan')
   })
 
   it('uses drag when the device does not support gyroscope input', () => {

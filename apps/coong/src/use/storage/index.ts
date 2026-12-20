@@ -37,11 +37,22 @@ const deserialize = <T>(value: string | null | undefined, initValue: T): T => {
     return initValue
   }
 
+  let parsed: unknown
   try {
-    return JSON.parse(value) as T
+    parsed = JSON.parse(value)
   } catch {
-    return value as T
+    parsed = value
   }
+
+  if (Array.isArray(initValue)) {
+    return Array.isArray(parsed) ? (parsed as T) : initValue
+  }
+  if (initValue !== null && typeof initValue === 'object') {
+    return parsed !== null && typeof parsed === 'object' && !Array.isArray(parsed)
+      ? ({...initValue, ...parsed} as T)
+      : initValue
+  }
+  return parsed as T
 }
 
 export const useCookieStorage = <T>(

@@ -3,7 +3,7 @@ import {createRoot, createSignal, flush} from 'solid-js'
 import {afterEach, beforeEach, describe, expect, it, onTestFinished, vi} from 'vitest'
 import {createDuel} from '../../duel/resolve-phase'
 import {type Duel} from '../../duel/types'
-import {openRoom, sendOrder, subscribe} from '../../network/client'
+import {claimRoom, openRoom, sendOrder, subscribe} from '../../network/client'
 import {type RoomSnapshot, type RoomTicket} from '../../network/protocol'
 import {type DuelStage} from '../../presentation/types'
 import {type TacticExecutor} from '../../tactics/types'
@@ -11,6 +11,7 @@ import {useDuel} from '../use-duel'
 
 vi.mock('../../network/client', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../network/client')>()),
+  claimRoom: vi.fn(),
   openRoom: vi.fn(),
   sendOrder: vi.fn(),
   subscribe: vi.fn(),
@@ -148,6 +149,11 @@ describe('useDuel', () => {
     flush()
     expect(stage.play).toHaveBeenCalledWith(packet)
     expect(game.busy()).toBe(true)
+    globalThis.history.replaceState(null, '', '/?room=ABCDEF#player=new-invite')
+    globalThis.dispatchEvent(new HashChangeEvent('hashchange'))
+    await Promise.resolve()
+    expect(claimRoom).not.toHaveBeenCalled()
+    expect(unsubscribe).not.toHaveBeenCalled()
     game.leaveRoom()
     playback.resolve()
     receive(resolved)

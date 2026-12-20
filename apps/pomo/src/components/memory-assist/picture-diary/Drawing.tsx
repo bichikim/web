@@ -62,7 +62,7 @@ export const PictureDiaryDrawing = (props: PictureDiaryDrawingProps) => {
         class="picture-diary-drawing__trigger"
         disabled={props.disabled}
         onClick={() => {
-          history.reset()
+          changeHistory(history.reset)
           setGenerationVisited(mode() === 'generate')
           setIsOpen(true)
         }}
@@ -104,12 +104,13 @@ export const PictureDiaryDrawing = (props: PictureDiaryDrawingProps) => {
               drawing={mode() === 'draw'}
               canUndo={history.canUndo()}
               canRedo={history.canRedo()}
-              canClear={props.strokes.length > 0}
+              canClear={history.strokes().length > 0}
               onUndo={() => changeHistory(history.undo)}
               onRedo={() => changeHistory(history.redo)}
               onClear={() => changeHistory(history.clear)}
               doneDisabled={mode() === 'generate' && generating()}
               onDone={() => {
+                history.commit()
                 const image = preview()
                 if (image !== undefined) {
                   props.onImageChange?.(image)
@@ -145,13 +146,13 @@ export const PictureDiaryDrawing = (props: PictureDiaryDrawingProps) => {
             <div class="picture-diary-drawing__surface max-w-[max(6rem,calc((100dvh-22rem)*1000/562))]">
               <PictureDiaryCanvas
                 image={props.image}
-                strokes={props.strokes}
+                strokes={history.strokes()}
                 color={color()}
                 thickness={thickness()}
                 tool={tool()}
                 gestureRevision={gestureRevision()}
                 onStart={history.begin}
-                onChange={props.onChange}
+                onChange={history.change}
                 onLimit={() => setLimitReached(true)}
               />
             </div>

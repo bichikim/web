@@ -2,10 +2,13 @@ import {createSignal} from 'solid-js'
 import {type AsyncSearchStatus, useAsyncSearch} from 'src/hooks/use-async-search'
 
 import {searchWeatherLocations} from './location-client'
-import type {WeatherLocation} from './contract'
+import {
+  MAXIMUM_WEATHER_LOCATION_QUERY_LENGTH,
+  MINIMUM_WEATHER_LOCATION_QUERY_LENGTH,
+  type WeatherLocation,
+} from './contract'
 
 const SEARCH_DELAY_MILLISECONDS = 300
-const MINIMUM_QUERY_LENGTH = 2
 
 export type WeatherLocationSearchStatus = AsyncSearchStatus
 
@@ -21,7 +24,8 @@ export const useWeatherLocationSearch = (): WeatherLocationSearchController => {
   const [query, setQuery] = createSignal('', {equals: false})
   const search = useAsyncSearch({
     delayMs: SEARCH_DELAY_MILLISECONDS,
-    minLength: MINIMUM_QUERY_LENGTH,
+    maxLength: MAXIMUM_WEATHER_LOCATION_QUERY_LENGTH,
+    minLength: MINIMUM_WEATHER_LOCATION_QUERY_LENGTH,
     query,
     search: (query, signal) => searchWeatherLocations({query, signal}),
   })

@@ -57,6 +57,10 @@ sw build ./public/sw.js -r ./dist -a "**/*"
 | `swTemplatePath`     | `string`                                                          | Path to custom `sw.mjs` template.         |
 | `cwd`                | `string`                                                          | Working directory for file resolution.    |
 
+## HTTP error fallback
+
+For `network-first` requests, HTTP 502, 503, and 504 can serve a cached script, stylesheet, or worker listed in the precache manifest. The worker passes through the original HTTP response if the cache misses. Document responses keep the upstream HTTP status. [Network-first strategy](src/runtime/strategies.ts#L100)
+
 ## Environment variables
 
 | Variable               | Description                                 |

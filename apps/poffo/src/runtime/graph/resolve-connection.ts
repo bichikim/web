@@ -115,3 +115,46 @@ export const resolveConnection = (
   }
   return resolveAvailableConnection(options)
 }
+
+export interface ReplaceConnectionOptions {
+  readonly input: ParameterMapping['input']
+  readonly parameterId: string
+  readonly previousId: string
+}
+
+interface ResolveReplacementOptions
+  extends ReplaceConnectionOptions, Omit<ResolveConnectionOptions, 'connection'> {}
+
+/** Resolves both endpoints together. Null indicates that the established connections already match. */
+export const resolveConnectionReplacement = (
+  options: ResolveReplacementOptions,
+): ResolvedConnection | null | undefined => {
+  const {input, mappings, parameterId, previousId} = options
+  const existing = mappings.find((mapping) => mapping.parameterId === previousId)
+  if (existing === undefined) {
+    return undefined
+  }
+  const nodeId = `mapping:${previousId}`
+  const changedInput = input !== existing.input || existing.inputConnected === false
+  const inputResult = changedInput
+    ? resolveConnection({
+        ...options,
+        connection: {source: getInputNode(input), sourceHandle: input, target: nodeId},
+      })
+    : null
+  if (inputResult === undefined) {
+    return undefined
+  }
+  if (parameterId === previousId && existing.outputConnected !== false) {
+    return inputResult
+  }
+
+  return resolveConnection({
+    ...options,
+    connection: {previousId, source: nodeId, target: 'parameters', targetHandle: parameterId},
+    mappings:
+      inputResult === null
+        ? mappings
+        : mappings.map((mapping) => (mapping === existing ? inputResult.mapping : mapping)),
+  })
+}

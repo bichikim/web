@@ -243,6 +243,21 @@ describe('field and mana interactions', () => {
     expect(end.terrain.opponent.front?.duration).toBe(2)
   })
 
+  it.each(['left', 'right'] as const)(
+    'should skip the burning center when a bolt targets the %s tile',
+    (flank) => {
+      const summoned = step(createDuel(), null, cast('summon-boulder', 'self', flank))
+      const duel = step(summoned)
+      const [target] = duel.summons
+      const castAtFlank = cast('fire-bolt', target.id)
+      duel.terrain.opponent.center = {duration: 2, status: 'burning'}
+
+      const hit = step(step(step(duel, castAtFlank)))
+
+      expect(hit.summons.find(({id}) => id === target.id)?.hp).toBe(target.hp - 2)
+    },
+  )
+
   it('should put water on every adjacent tile and use the front summon for a chain', () => {
     const initial = createDuel()
     const main = step(initial, cast('water-ball', 'enemy'), cast('summon-boulder', 'self', 'front'))

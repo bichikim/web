@@ -1,9 +1,11 @@
 import {type Accessor, batch} from 'solid-js'
+import {isEqual} from 'es-toolkit/predicate'
 
 import {
   appendUniqueTracks,
   createInitialPlaybackState,
   type PAudioVisualizer,
+  type PlaylistPreference,
   type PPlaybackPersistence,
   type PPlaybackState,
   type PTrack,
@@ -19,14 +21,30 @@ import type {PreviewPlayback} from './preview-playback'
 import type {Playback} from './use-playback'
 import type {PlaylistLoad} from './use-playlist-restoration'
 import type {PlaybackOrder} from './use-playback-order'
+import {createSharedQueuePlayback, type DetachedTrack} from './shared-queue-playback'
 
 export interface CreatePlayerQueueControllerOptions {
   readonly cancelPendingRestart: () => void
   readonly clearPlaybackTransition: () => void
+  /** 다른 창의 편집으로 목록에서 빠진 현재 재생 항목이다. */
+  readonly detachedTrack: Accessor<DetachedTrack | null>
+  /** 목록 밖에서 재생할 항목을 설정하거나 해제한다. */
+  readonly setDetachedTrack: (value: DetachedTrack | null) => void
+  /** 다음 음원의 로드를 기다리는 중인지 나타낸다. */
+  readonly isPreparing: Accessor<boolean>
   readonly isPlaying: Accessor<boolean>
   readonly isQueueControlled: Accessor<boolean>
   readonly onPlaybackRevisionChange: () => void
-  readonly order: Pick<PlaybackOrder, 'clearShuffleQueue' | 'resetOrder'>
+  readonly order: Pick<
+    PlaybackOrder,
+    | 'canNavigateNextTrack'
+    | 'clearShuffleQueue'
+    | 'handleEnded'
+    | 'resetOrder'
+    | 'selectChosenTrack'
+    | 'selectNextTrack'
+    | 'shuffleEnabled'
+  >
   readonly prepareTrackChange: (shouldResume: boolean, trackId: string) => void
   readonly persistTrackQueue: (tracks: readonly PTrack[], entryIds: readonly string[]) => void
   readonly playback: Pick<Playback, 'invalidate' | 'stop'>
@@ -58,6 +76,11 @@ export interface PlayerQueueController {
   readonly queueRevision: Accessor<number>
   readonly reorderTrackInQueue: (fromIndex: number, toIndex: number) => void
   readonly removeTrackFromQueue: (removeIndex: number) => void
+  readonly applySharedPlaylist: (tracks: readonly PTrack[], entryIds?: readonly string[]) => void
+  readonly canNavigateNextTrack: Accessor<boolean>
+  readonly isCurrentPlaylist: (playlist: PlaylistPreference) => boolean
+  readonly onEnded: () => void
+  readonly selectNextTrack: () => void
 }
 
 const stopPlayback = (options: CreatePlayerQueueControllerOptions) => {
@@ -174,7 +197,10 @@ const initializeQueuePlayback = (
     : createLegacyPlaylistEntryIds(trackIds)
   const fallbackIndex =
     storedPlayback === null
-      ? createInitialPlaybackState({trackCount: nextTracks.length}).currentIndex
+      ? createInitialPlaybackState({
+          shuffleEnabled: options.order.shuffleEnabled(),
+          trackCount: nextTracks.length,
+        }).currentIndex
       : options.readCurrentIndex()
   const restoration = resolvePlaybackRestore({
     fallbackIndex,
@@ -297,20 +323,21 @@ const removeTrackFromQueue = (
   const removedTrack = currentTracks[removeIndex]
   const nextTrack = nextTracks[resolution.nextCurrentIndex]
   const shouldResume = options.isPlaying()
+  const keepDetached = options.detachedTrack() !== null
 
   if (!initialPlaylistResolved && removedTrack !== undefined) {
     const removedCount = state.removedBeforeLoad.get(removedTrack.id) ?? 0
     state.removedBeforeLoad.set(removedTrack.id, removedCount + 1)
   }
 
-  if (resolution.currentTrackChanged) {
+  if (resolution.currentTrackChanged && !keepDetached) {
     options.cancelPendingRestart()
     options.playback.invalidate()
     options.onPlaybackRevisionChange()
   }
   state.queueRevision += 1
 
-  if (resolution.currentTrackChanged && nextTrack !== undefined) {
+  if (resolution.currentTrackChanged && nextTrack !== undefined && !keepDetached) {
     const nextEntryId = nextEntryIds[resolution.nextCurrentIndex]
     const nextPlayback = createPlaybackState(
       nextTrack,
@@ -323,7 +350,7 @@ const removeTrackFromQueue = (
     options.playbackPersistence.writePlayback(nextPlayback)
   }
 
-  if (nextTrack === undefined) {
+  if (nextTrack === undefined && !keepDetached) {
     options.clearPlaybackTransition()
     stopPlayback(options)
   }
@@ -337,7 +364,7 @@ const removeTrackFromQueue = (
   options.persistTrackQueue(nextTracks, nextEntryIds)
   options.order.resetOrder()
 
-  if (nextTrack !== undefined && resolution.currentTrackChanged) {
+  if (nextTrack !== undefined && resolution.currentTrackChanged && !keepDetached) {
     queueMicrotask(options.restorePendingPlayback)
   }
 }
@@ -463,16 +490,61 @@ export const createPlayerQueueController = (
     storedEntryIds?: readonly string[],
   ) => initializeQueuePlayback(options, nextTracks, storedPlayback, storedEntryIds)
 
+  const shared = createSharedQueuePlayback({
+    applyQueue: (tracks, entryIds, index) => {
+      options.setLoadedTracks(tracks)
+      options.setLoadedEntryIds(entryIds)
+      options.setCurrentIndex(index)
+    },
+    clearPendingPlayback: () => {
+      options.cancelPendingRestart()
+      options.clearPlaybackTransition()
+      options.playbackPersistence.setPendingPosition(null)
+    },
+    clearQueue: () => clearTrackQueue(options, state),
+    detached: options.detachedTrack,
+    entryIds: options.readQueueEntryIds,
+    index: options.readCurrentIndex,
+    isPlaying: options.isPlaying,
+    order: options.order,
+    readActiveTrack: () => {
+      const detached = options.detachedTrack()
+      if (detached !== null) {
+        return detached
+      }
+      const index = options.readCurrentIndex()
+      const track = options.readTracks()[index]
+      return track === undefined ? null : {entryId: options.readQueueEntryIds()[index], track}
+    },
+    setDetached: options.setDetachedTrack,
+    shouldRetainTrack: () => options.isPlaying() || options.isPreparing(),
+    stopPlayback: () => {
+      options.clearPlaybackTransition()
+      stopPlayback(options)
+    },
+    tracks: options.readTracks,
+  })
+
   return {
     addTracksToQueue: (tracks) => addTracksToQueue(options, state, tracks),
-    clearTrackQueue: () => clearTrackQueue(options, state),
+    applySharedPlaylist: shared.apply,
+    canNavigateNextTrack: shared.canNavigateNextTrack,
+    clearTrackQueue: shared.clear,
     initializePlayback,
+    isCurrentPlaylist: ({entryIds, trackIds}) =>
+      isEqual(
+        trackIds,
+        options.readTracks().map(({id}) => id),
+      ) &&
+      (entryIds === undefined || isEqual(entryIds, options.readQueueEntryIds())),
+    onEnded: shared.onEnded,
     onLoad: (loaded) => loadTrackQueue(options, state, loaded, initializePlayback),
     queueRevision: () => state.queueRevision,
     removeTrackFromQueue: (removeIndex) =>
       removeTrackFromQueue(options, state, state.initialPlaylistResolved, removeIndex),
     reorderTrackInQueue: (fromIndex, toIndex) =>
       reorderTrackInQueue(options, state, fromIndex, toIndex),
+    selectNextTrack: shared.selectNext,
     updateTrackArtists: (tracks) => updateTrackArtists(options, tracks),
   }
 }

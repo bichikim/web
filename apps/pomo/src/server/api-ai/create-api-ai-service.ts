@@ -150,11 +150,15 @@ const recoverSubmittedAttempt = async (
   now: Date,
 ): Promise<void> => {
   const provider = providers.find((candidate) => candidate.id === attempt.providerId)
-  if (attempt.responseId === null || provider?.protocol === 'openrouter-responses-queue') {
+  if (
+    provider === undefined ||
+    attempt.responseId === null ||
+    provider.protocol === 'openrouter-responses-queue'
+  ) {
     if (attempt.deadlineAt <= now) {
       await dependencies.repository.failUnknownApiAiJob(attempt.jobId, now)
     }
-  } else if (provider !== undefined) {
+  } else {
     const {responseId} = attempt
     try {
       const job = await dependencies.repository.findApiAiJob(attempt.jobId)

@@ -2,7 +2,7 @@
 import '@testing-library/jest-dom/vitest'
 import {fireEvent, render, screen, within} from '@solidjs/testing-library'
 import {createSignal, flush} from 'solid-js'
-import {beforeEach, describe, expect, it, vi} from 'vitest'
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
 import {createGame} from '../../game/create'
 import {SInspector} from '../SInspector'
 import {copyGame} from '../../game/state'
@@ -11,7 +11,43 @@ const state = createGame({cause: 'flare', seed: 731})
 beforeEach(() => {
   Object.defineProperty(HTMLElement.prototype, 'scrollTo', {configurable: true, value: vi.fn()})
 })
+afterEach(() => vi.unstubAllGlobals())
 describe('SInspector', () => {
+  it('should refresh the active tab when a section above it grows', () => {
+    let notify: (() => void) | undefined
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(callback: () => void) {
+          notify = callback
+        }
+        disconnect() {}
+        observe() {}
+      },
+    )
+    render(() => <SInspector state={state} selection={state.origin.planet} view="system" />)
+    const overview = screen.getByRole('region', {name: '개요'})
+    const host = overview.parentElement!
+    const resources = screen.getByRole('region', {name: '자원'})
+    Object.defineProperties(host, {
+      clientHeight: {value: 200},
+      scrollHeight: {value: 1600},
+      scrollTop: {value: 500, writable: true},
+    })
+    Array.from(host.children).forEach((section, index) => {
+      Object.defineProperty(section, 'offsetTop', {configurable: true, value: index * 200})
+    })
+    fireEvent.scroll(host)
+    const resourcesButton = screen.getByRole('button', {name: '자원'})
+    expect(resourcesButton).toHaveAttribute('aria-pressed', 'true')
+
+    Object.defineProperty(resources, 'offsetTop', {configurable: true, value: 550})
+    notify?.()
+    flush()
+    expect(resourcesButton).toHaveAttribute('aria-pressed', 'false')
+    expect(screen.getByRole('button', {name: '효과'})).toHaveAttribute('aria-pressed', 'true')
+  })
+
   it('should show applied effects in a separate anchored group and hide it for an unaffected target', () => {
     const [selection, setSelection] = createSignal(state.origin.planet)
     render(() => <SInspector state={state} selection={selection()} view="system" />)

@@ -1,4 +1,5 @@
 /** @vitest-environment jsdom */
+import {createSignal} from 'solid-js'
 
 import {fireEvent, render, screen, waitFor} from '@solidjs/testing-library'
 import {beforeEach, expect, it, vi} from 'vitest'
@@ -96,4 +97,24 @@ it('should save a selected status and display a save error', async () => {
   fireEvent.click(screen.getByRole('button', {name: m.feature_request_status_completed()}))
   fireEvent.click(screen.getByRole('button', {name: m.admin_feature_request_save()}))
   expect(await screen.findByRole('alert')).toHaveTextContent('저장하지 못했습니다.')
+})
+
+it('should synchronize the form when the server updates a request in place', () => {
+  const [request, setRequest] = createSignal<FeatureRequest>(REQUEST)
+  const onSave = vi.fn(async () => null)
+  render(() => <AdminFeatureRequestCard disabled={false} onSave={onSave} request={request()} />)
+
+  setRequest({...REQUEST, status: 'voting', targetVoteCount: 25})
+
+  expect(screen.getByRole('button', {name: m.feature_request_status_voting()})).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+  expect(screen.getByRole('spinbutton')).toHaveValue(25)
+  fireEvent.click(screen.getByRole('button', {name: m.admin_feature_request_save()}))
+  expect(onSave).toHaveBeenCalledExactlyOnceWith({
+    requestId: REQUEST.id,
+    status: 'voting',
+    targetVoteCount: 25,
+  })
 })

@@ -275,6 +275,23 @@ describe('PPomodoro', () => {
     expect(characterEmotion?.hasAttribute('data-active')).toBe(false)
   })
 
+  it('should keep the active focus session running while the routine editor is open', async () => {
+    const {quickControls, timeTrigger} = await renderPomodoro()
+    fireEvent.click(within(quickControls).getByRole('button', {name: '집중 시작'}))
+    fireEvent.click(timeTrigger)
+    const dialog = screen.getByRole('dialog', {name: '포모도로'})
+    const routineToggle = within(dialog).getByRole('button', {name: /4세션/u})
+    fireEvent.click(routineToggle)
+    expect(routineToggle).toHaveAttribute('aria-expanded', 'true')
+
+    vi.advanceTimersByTime(15_000)
+    vi.advanceTimersToNextFrame()
+
+    expect(timeTrigger).toHaveAccessibleName('포모도로 열기, 집중 중, 24:45')
+    fireEvent.click(routineToggle)
+    expect(within(dialog).getByRole('button', {name: '일시정지'})).toBeInTheDocument()
+  })
+
   it('should advance phases, save session settings and restore trigger focus', async () => {
     const {quickControls, timeTrigger} = await renderPomodoro()
     const characterEmotion = within(quickControls)

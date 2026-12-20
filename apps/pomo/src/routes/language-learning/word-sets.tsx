@@ -7,7 +7,7 @@ import {
   localizeLanguageLearningWordSet,
 } from 'src/features/language-learning'
 import * as m from '@paraglide/message'
-import {getLocale} from '@paraglide/runtime'
+import {getAppLocale} from 'src/features/locale'
 import {LanguageLearningWordSets} from '../../components/language-learning/WordSets'
 
 export default function LanguageLearningWordSetsPage() {
@@ -32,7 +32,9 @@ export default function LanguageLearningWordSetsPage() {
             {(sets) => (
               <LanguageLearningWordSets
                 onAddSet={handleAddSet}
-                sets={sets.map((wordSet) => localizeLanguageLearningWordSet(wordSet, getLocale()))}
+                sets={sets.map((wordSet) =>
+                  localizeLanguageLearningWordSet(wordSet, getAppLocale()),
+                )}
               />
             )}
           </Show>

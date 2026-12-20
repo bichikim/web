@@ -1,3 +1,4 @@
+import {useMinuteClock} from 'src/hooks/use-minute-clock'
 import {usePendingDeleteConfirmation} from 'src/hooks/use-pending-delete-confirmation'
 import {formatMediumDateTime} from 'src/utils/format-medium-date-time'
 import {KeyedList} from '../keyed-list'
@@ -5,6 +6,7 @@ import {cx} from 'class-variance-authority'
 import {createMemo, createSignal, For, Show} from 'solid-js'
 
 import type {PFeedController} from '../../features/focus-room-feed'
+import {isSupportedFeedUrl} from '../../features/focus-room-feed/schema'
 import * as m from '@paraglide/message'
 import {getLocale} from '@paraglide/runtime'
 
@@ -122,14 +124,16 @@ const HOUR_MS = MINUTES_PER_HOUR * MINUTE_MS
 const DIALOGUE_PAGE_SIZE = 20
 
 export interface PFeedDialogueListProps {
+  /** 구독 중인 피드 ID로 표시 목록을 제한한다. 생략하면 전달된 대화를 모두 보여 준다. */
+  readonly connectionIds?: readonly string[]
   readonly controller: PFeedController
 }
 
 const formatPublishedAt = (value: string) =>
   formatMediumDateTime(value, getLocale() === 'ko' ? 'ko-KR' : 'en-US')
 
-const formatRemaining = (value: string) => {
-  const remainingMilliseconds = Date.parse(value) - Date.now()
+const formatRemaining = (value: string, now: number) => {
+  const remainingMilliseconds = Date.parse(value) - now
   if (remainingMilliseconds <= 0) {
     return m.settings_feed_cleanup_next()
   }
@@ -162,9 +166,11 @@ const FeedIssueList = (props: {readonly issues: ReturnType<PFeedController['issu
               <strong>{item.itemTitle}</strong>
               <small>{getFeedIssueMessage(item)}</small>
             </span>
-            <a href={item.sourceUrl} rel="noreferrer" target="_blank">
-              {m.settings_feed_open_source()}
-            </a>
+            <Show when={isSupportedFeedUrl(item.sourceUrl)}>
+              <a href={item.sourceUrl} rel="noreferrer" target="_blank">
+                {m.settings_feed_open_source()}
+              </a>
+            </Show>
           </li>
         )}
       </For>
@@ -172,23 +178,37 @@ const FeedIssueList = (props: {readonly issues: ReturnType<PFeedController['issu
   </Show>
 )
 
+const listenToDialogue = (controller: PFeedController, dialogueId: string) => {
+  controller.listen(dialogueId).catch((error: unknown) => {
+    console.error('Failed to play saved feed dialogue.', error)
+  })
+}
+
+const filterSubscribedDialogues = (
+  dialogues: ReturnType<PFeedController['dialogues']>,
+  connectionIds: readonly string[] | undefined,
+) => {
+  if (connectionIds === undefined) {
+    return dialogues
+  }
+  const subscribedIds = new Set(connectionIds)
+  return dialogues.filter(({metadata}) => subscribedIds.has(metadata.feedConnectionId))
+}
+
 export const PFeedDialogueList = (props: PFeedDialogueListProps) => {
   const [visibleDialogueCount, setVisibleDialogueCount] = createSignal(DIALOGUE_PAGE_SIZE)
   const deletion = usePendingDeleteConfirmation()
   const [deleteError, setDeleteError] = createSignal<string | null>(null)
   const [refreshButton, setRefreshButton] = createSignal<HTMLButtonElement>()
   const [dialogueList, setDialogueList] = createSignal<HTMLUListElement>()
-  const visibleDialogues = createMemo(() =>
-    props.controller.dialogues().slice(0, visibleDialogueCount()),
+  const subscribedDialogues = createMemo(() =>
+    filterSubscribedDialogues(props.controller.dialogues(), props.connectionIds),
   )
+  const visibleDialogues = createMemo(() => subscribedDialogues().slice(0, visibleDialogueCount()))
+  const now = useMinuteClock(() => visibleDialogues().length > 0)
   const hiddenDialogueCount = () =>
-    Math.max(0, props.controller.dialogues().length - visibleDialogueCount())
+    Math.max(0, subscribedDialogues().length - visibleDialogueCount())
   const nextDialogueCount = () => Math.min(DIALOGUE_PAGE_SIZE, hiddenDialogueCount())
-  const handleListen = (dialogueId: string) => {
-    props.controller.listen(dialogueId).catch((error: unknown) => {
-      console.error('Failed to play saved feed dialogue.', error)
-    })
-  }
   const cancelDelete = () => {
     deletion.cancel()
     setDeleteError(null)
@@ -218,7 +238,7 @@ export const PFeedDialogueList = (props: PFeedDialogueListProps) => {
     <>
       <div class={CLASSES.feedSettingsListHeading}>
         <h4 id="pomo-feed-dialogues-title">{m.settings_feed_dialogues()}</h4>
-        <span>{m.settings_count({count: props.controller.dialogues().length})}</span>
+        <span>{m.settings_count({count: subscribedDialogues().length})}</span>
         <button
           class={CLASSES.feedSettingsRefresh}
           onClick={() => props.controller.syncNow()}
@@ -230,7 +250,7 @@ export const PFeedDialogueList = (props: PFeedDialogueListProps) => {
         </button>
       </div>
       <Show
-        when={props.controller.dialogues().length > 0}
+        when={subscribedDialogues().length > 0}
         fallback={<p class={CLASSES.feedSettingsEmpty}>{m.settings_feed_empty()}</p>}
       >
         <ul
@@ -254,11 +274,16 @@ export const PFeedDialogueList = (props: PFeedDialogueListProps) => {
                         ? m.settings_feed_not_listened()
                         : m.settings_feed_listened()}
                     </span>{' '}
-                    · {formatRemaining(item().metadata.expiresAt)}
+                    · {formatRemaining(item().metadata.expiresAt, now())}
                   </small>
                 </span>
                 <span class={CLASSES.feedSettingsDialogueActions}>
-                  <button onClick={() => handleListen(item().dialogue.id)} type="button">
+                  <button
+                    aria-busy={props.controller.isListening()}
+                    disabled={props.controller.isListening()}
+                    onClick={() => listenToDialogue(props.controller, item().dialogue.id)}
+                    type="button"
+                  >
                     {item().metadata.listenedAt === null
                       ? m.settings_feed_listen()
                       : m.settings_feed_listen_again()}

@@ -33,6 +33,7 @@ vi.mock('../../../features/focus-room-audio', async () => {
 })
 
 const PLAYBACK_STORAGE_KEY = 'pomo:focus-room-playback:v1'
+const PLAYLIST_STORAGE_KEY = 'pomo:focus-room-playlist:v1'
 const TRACK = {
   artist: 'Artist',
   durationSeconds: 120,
@@ -59,6 +60,21 @@ const FOURTH_TRACK = {
   title: 'Track 4',
 } as const satisfies PTrack
 
+it.each([
+  {shuffle: false, track: TRACK},
+  {shuffle: true, track: NEXT_TRACK},
+])(
+  'should honor persisted shuffle=$shuffle when no playback is saved',
+  async ({shuffle, track}) => {
+    vi.spyOn(Math, 'random').mockReturnValue(0)
+    localStorage.setItem('pomo:music-shuffle:v1', JSON.stringify(shuffle))
+    const {controller} = renderControlledController([TRACK, NEXT_TRACK, THIRD_TRACK])
+
+    await vi.waitFor(() => expect(controller.shuffleEnabled()).toBe(shuffle))
+    await vi.waitFor(() => expect(controller.currentTrack()).toBe(track))
+  },
+)
+
 const readStoredPlayback = () =>
   JSON.parse(localStorage.getItem(PLAYBACK_STORAGE_KEY) ?? 'null') as {
     readonly isPlaying: boolean
@@ -67,12 +83,12 @@ const readStoredPlayback = () =>
     readonly trackIndex?: number
   } | null
 
-const renderController = () => {
+const renderController = (tracks: readonly PTrack[] | null = [TRACK]) => {
   const [element, setElement] = createSignal<HTMLAudioElement>()
   let controller: PlayerController | undefined
   render(
     () => {
-      controller = usePlayerController({element, tracks: [TRACK]})
+      controller = usePlayerController({element, tracks: tracks ?? undefined})
       return null
     },
     {wrapper: PreferenceProvider},
@@ -130,6 +146,134 @@ afterEach(() => {
   cleanup()
   vi.restoreAllMocks()
 })
+
+const publishQueueFromAnotherTab = (
+  entries: readonly (readonly [entryId: string, track: PTrack])[],
+) => {
+  const value = JSON.stringify({
+    entryIds: entries.map(([id]) => id),
+    savedAt: Date.now(),
+    trackIds: entries.map(([, track]) => track.id),
+    version: 1,
+  })
+  localStorage.setItem(PLAYLIST_STORAGE_KEY, value)
+  globalThis.dispatchEvent(
+    new StorageEvent('storage', {
+      key: PLAYLIST_STORAGE_KEY,
+      newValue: value,
+      storageArea: localStorage,
+    }),
+  )
+  return value
+}
+
+const renderSharedQueue = async (
+  entries: readonly (readonly [string, PTrack])[] = [
+    ['first', TRACK],
+    ['middle', NEXT_TRACK],
+    ['last', THIRD_TRACK],
+  ],
+) => {
+  const tracks = [TRACK, NEXT_TRACK, THIRD_TRACK]
+  vi.spyOn(focusRoomAudio, 'loadPTrackQueueSource').mockResolvedValue({
+    defaultTracks: tracks,
+    tracks,
+  })
+  localStorage.setItem('pomo:music-shuffle:v1', 'false')
+  localStorage.setItem('pomo:music-repeat:v1', '"repeat-one"')
+  publishQueueFromAnotherTab(entries)
+  const player = renderController(null)
+  Object.defineProperty(player.audio, 'readyState', {value: HTMLMediaElement.HAVE_METADATA})
+  await vi.waitFor(
+    () => expect(player.controller.tracks()).toEqual(entries.map(([, track]) => track)),
+    {
+      interval: 1,
+    },
+  )
+  return player
+}
+
+it('should reorder the open queue without interrupting the retained active entry', async () => {
+  const {audio, controller} = await renderSharedQueue()
+  controller.onPlay()
+  audio.currentTime = 22
+  const saved = publishQueueFromAnotherTab([
+    ['middle', NEXT_TRACK],
+    ['first', TRACK],
+    ['last', THIRD_TRACK],
+  ])
+
+  await vi.waitFor(() => expect(controller.tracks()).toEqual([NEXT_TRACK, TRACK, THIRD_TRACK]), {
+    interval: 1,
+  })
+  expect(controller.currentIndex()).toBe(1)
+  expect(controller.currentTrack()).toBe(TRACK)
+  expect(audio.currentTime).toBe(22)
+  expect(audio.pause).not.toHaveBeenCalled()
+  expect(localStorage.getItem(PLAYLIST_STORAGE_KEY)).toBe(saved)
+})
+
+it('should distinguish a removed playing entry from another occurrence of the same track', async () => {
+  const {audio, controller} = await renderSharedQueue([
+    ['first', TRACK],
+    ['duplicate', TRACK],
+    ['last', NEXT_TRACK],
+  ])
+  controller.onPlay()
+  audio.currentTime = 22
+  publishQueueFromAnotherTab([
+    ['duplicate', TRACK],
+    ['last', NEXT_TRACK],
+  ])
+  await vi.waitFor(() => expect(controller.currentIndex()).toBe(-1), {interval: 1})
+  expect(audio.currentTime).toBe(22)
+
+  controller.onEnded()
+  await Promise.resolve()
+  controller.onLoadedMetadata()
+  expect(controller.currentIndex()).toBe(0)
+  expect(audio.currentTime).toBe(0)
+  expect(readStoredPlayback()).toHaveProperty('queueEntryId', 'duplicate')
+})
+
+it.each([
+  {
+    entries: [
+      ['middle', NEXT_TRACK],
+      ['last', THIRD_TRACK],
+    ] as const,
+    nextTrack: NEXT_TRACK,
+  },
+  {entries: [], nextTrack: undefined},
+])(
+  'should finish a removed track before using the updated queue ($nextTrack)',
+  async ({entries, nextTrack}) => {
+    const {audio, controller} = await renderSharedQueue()
+    controller.onPlay()
+    audio.currentTime = 22
+    const saved = publishQueueFromAnotherTab(entries)
+
+    await vi.waitFor(() => expect(controller.tracks()).toEqual(entries.map(([, track]) => track)), {
+      interval: 1,
+    })
+    expect(controller.currentIndex()).toBe(-1)
+    expect(controller.currentTrack()).toBe(TRACK)
+    expect(audio.getAttribute('src')).toBe(TRACK.source)
+    expect(audio.currentTime).toBe(22)
+    expect(audio.pause).not.toHaveBeenCalled()
+
+    controller.onEnded()
+    await Promise.resolve()
+    expect(controller.currentTrack()).toBe(nextTrack)
+    if (nextTrack === undefined) {
+      expect(controller.isPlaying()).toBe(false)
+    } else {
+      controller.onLoadedMetadata()
+      expect(audio.play).toHaveBeenCalled()
+    }
+    expect(localStorage.getItem(PLAYLIST_STORAGE_KEY)).toBe(saved)
+  },
+)
 
 it('should preserve restart playback intent until the play event follows seeked', () => {
   const {audio, controller} = renderController()

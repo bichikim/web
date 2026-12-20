@@ -1,5 +1,6 @@
 import {createManualMemo, MaybeAccessor, resolveAccessor} from '@winter-love/solid-use'
-import {Accessor, onMount} from 'solid-js'
+import {observeScrollViewport} from '@winter-love/solid-use/scroll-viewport'
+import {Accessor, createEffect, onCleanup} from 'solid-js'
 import {ScrollState} from './scroll-context'
 
 /**
@@ -50,8 +51,12 @@ export const useScrollState = (
     }
   })
 
-  onMount(() => {
+  createEffect(() => {
+    const viewport = elementAccessor()
     updateNativeScrollState()
+    if (viewport) {
+      onCleanup(observeScrollViewport(viewport, updateNativeScrollState))
+    }
   })
 
   return [nativeScrollState, {onScroll: updateNativeScrollState}]

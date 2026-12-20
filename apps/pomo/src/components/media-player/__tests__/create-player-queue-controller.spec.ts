@@ -31,12 +31,19 @@ const createHarness = (
   const controller = createPlayerQueueController({
     cancelPendingRestart,
     clearPlaybackTransition: vi.fn(),
+    detachedTrack: () => null,
     isPlaying: () => true,
+    isPreparing: () => false,
     isQueueControlled: () => false,
     onPlaybackRevisionChange: vi.fn(),
     order: {
+      canNavigateNextTrack: () => false,
       clearShuffleQueue: vi.fn(),
+      handleEnded: vi.fn(),
       resetOrder: vi.fn(),
+      selectChosenTrack: vi.fn(),
+      selectNextTrack: vi.fn(),
+      shuffleEnabled: () => false,
     },
     persistTrackQueue,
     playback: {
@@ -56,6 +63,7 @@ const createHarness = (
     readTracks: tracks,
     restorePendingPlayback: vi.fn(),
     setCurrentIndex: (index) => setCurrentIndex(index),
+    setDetachedTrack: vi.fn(),
     setLoadedEntryIds: (nextEntryIds) => setEntryIds(nextEntryIds),
     setLoadedTracks: (nextTracks) => setTracks(nextTracks),
     visualizer: {stop: vi.fn()},

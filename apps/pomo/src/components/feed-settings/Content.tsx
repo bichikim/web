@@ -79,6 +79,7 @@ export function PFeedSettingsContent() {
   const automatic = runtime?.automaticPreparation ?? useAutoPreparePreference()
   const preference = useReadingStatusPreference()
   const feeds = useFeedConnections()
+  const connectionIds = createMemo(() => feeds.connections().map(({id}) => id))
   const publicOrigin = getRuntimePublicOrigin()
   const {origin: localOrigin} = globalThis.location
   const {timeZone} = Intl.DateTimeFormat().resolvedOptions()
@@ -214,7 +215,7 @@ export function PFeedSettingsContent() {
           {(controller) => (
             <>
               <PFeedProgress controller={controller()} />
-              <PFeedDialogueList controller={controller()} />
+              <PFeedDialogueList connectionIds={connectionIds()} controller={controller()} />
             </>
           )}
         </Show>

@@ -147,12 +147,14 @@ export const prepareModelAsset = (directory, file, url, previous = []) => {
   ) {
     return Promise.reject(new Error('Invalid model cache path'))
   }
-  const key = `${join(directory, file.path)}:${file.sha256}`
-  if (!pending.has(key)) {
-    pending.set(
-      key,
-      prepare(directory, file, url, previous).finally(() => pending.delete(key)),
-    )
+  const path = join(directory, file.path)
+  const active = pending.get(path)
+  if (active !== undefined) {
+    return active.checksum === file.sha256 && active.size === file.size
+      ? active.promise
+      : Promise.reject(new Error(`Conflicting model manifests for ${file.path}`))
   }
-  return pending.get(key)
+  const promise = prepare(directory, file, url, previous).finally(() => pending.delete(path))
+  pending.set(path, {checksum: file.sha256, promise, size: file.size})
+  return promise
 }

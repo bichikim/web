@@ -68,6 +68,7 @@ beforeEach(() => {
 afterEach(() => {
   overwriteGetLocale(originalGetLocale)
   vi.restoreAllMocks()
+  vi.useRealTimers()
 })
 
 it('should render feed dialogue controls in English', () => {
@@ -252,8 +253,8 @@ it('should show truthful cleanup copy at expiry and minute-hour boundaries', () 
 
 it('should update cleanup copy after time advances without remounting the dialogue row', () => {
   const startingNow = Date.parse('2026-08-16T00:00:00.000Z')
-  let now = startingNow
-  vi.spyOn(Date, 'now').mockImplementation(() => now)
+  vi.useFakeTimers()
+  vi.setSystemTime(startingNow)
   const dialogue = {
     ...FEED_DIALOGUE,
     metadata: {
@@ -262,23 +263,18 @@ it('should update cleanup copy after time advances without remounting the dialog
       itemTitle: 'Changing feed update',
     },
   }
-  const [dialogues, setDialogues] = createSignal<ReadonlyArray<FeedDialogueListItem>>([dialogue])
-  const {controller: baseController} = createController()
-  const controller: PFeedController = {...baseController, dialogues}
-
+  const {controller} = createController([dialogue])
   render(() => <PFeedDialogueList controller={controller} />)
 
   const row = screen.getByText('Changing feed update').closest('li')
   expect(row?.querySelector('small')?.textContent).toContain('1시간 후 정리')
 
-  now += 60_000
-  setDialogues((current) => current.map((item) => ({...item})))
+  vi.advanceTimersByTime(60_000)
 
   expect(screen.getByText('Changing feed update').closest('li')).toBe(row)
   expect(row?.querySelector('small')?.textContent).toContain('59분 후 정리')
 
-  now += 58 * 60_000
-  setDialogues((current) => current.map((item) => ({...item})))
+  vi.advanceTimersByTime(58 * 60_000)
 
   expect(screen.getByText('Changing feed update').closest('li')).toBe(row)
   expect(row?.querySelector('small')?.textContent).toContain('1분 후 정리')
@@ -385,6 +381,18 @@ it('should preserve the feed dialogue control and focus when listened metadata c
   expect(document.activeElement).toBe(nextButton)
 })
 
+it('should hide an unsubscribed feed’s dialogue without deleting the saved item', () => {
+  const {controller, onDeleteDialogue} = createController()
+  const [connectionIds, setConnectionIds] = createSignal<readonly string[]>(['feed-1'])
+  render(() => <PFeedDialogueList connectionIds={connectionIds()} controller={controller} />)
+
+  expect(screen.getByText('새 피드 소식')).toBeVisible()
+  setConnectionIds([])
+  expect(screen.queryByText('새 피드 소식')).not.toBeInTheDocument()
+  expect(controller.dialogues()).toEqual([FEED_DIALOGUE])
+  expect(onDeleteDialogue).not.toHaveBeenCalled()
+})
+
 it('should move focus to the next remaining dialogue after keyboard deletion', async () => {
   const next = {
     ...FEED_DIALOGUE,
@@ -405,4 +413,27 @@ it('should move focus to the next remaining dialogue after keyboard deletion', a
   await waitFor(() => expect(screen.getByRole('button', {name: '듣기'})).toHaveFocus(), {
     interval: 1,
   })
+})
+
+it('should refresh expiry labels with one shared clock for visible feed dialogue lists', () => {
+  vi.useFakeTimers()
+  try {
+    vi.setSystemTime(new Date('2026-08-15T23:57:59.000Z'))
+    const existingTimers = vi.getTimerCount()
+    const {controller} = createController()
+    const first = render(() => <PFeedDialogueList controller={controller} />)
+    const second = render(() => <PFeedDialogueList controller={controller} />)
+
+    expect(screen.getAllByText(/3분 후 정리/u)).toHaveLength(2)
+    expect(vi.getTimerCount()).toBe(existingTimers + 1)
+    vi.advanceTimersByTime(60_000)
+    expect(screen.getAllByText(/2분 후 정리/u)).toHaveLength(2)
+
+    first.unmount()
+    expect(vi.getTimerCount()).toBe(existingTimers + 1)
+    second.unmount()
+    expect(vi.getTimerCount()).toBe(existingTimers)
+  } finally {
+    vi.useRealTimers()
+  }
 })

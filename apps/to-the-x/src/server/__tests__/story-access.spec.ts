@@ -1,5 +1,5 @@
 /** @vitest-environment node */
-import {mkdtempSync, rmSync, writeFileSync} from 'node:fs'
+import {mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {afterEach, beforeEach, expect, it, vi} from 'vitest'
@@ -50,6 +50,19 @@ it('should count existing daily usage toward the same overall spending limit', (
   expect(reserve(access, first)).toBe(true)
   expect(reserve(access, second)).toBe(false)
 })
+
+it.each(['{truncated', '{"count":-1,"day":"2026-11-01"}', '{"count":1,"day":"invalid"}'])(
+  'should deny generation and preserve an invalid budget record (%s)',
+  (record) => {
+    using log = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    const path = join(directory, 'paid-story-budget.json')
+    writeFileSync(path, record)
+
+    expect(reserve(createStoryAccess(environment, directory), first)).toBe(false)
+    expect(readFileSync(path, 'utf8')).toBe(record)
+    expect(log).toHaveBeenCalledOnce()
+  },
+)
 
 it('should reset both paid limits at UTC midnight', () => {
   const day = new Date().toISOString().slice(0, 10)

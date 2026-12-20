@@ -9,11 +9,11 @@ export const useResizeObserver = (
 
   createEffect(() => {
     const target = resolvedTarget()
-    const observer = new ResizeObserver(callback)
-
-    if (target) {
-      observer.observe(target)
+    if (target === null || typeof globalThis.ResizeObserver === 'undefined') {
+      return
     }
+    const observer = new ResizeObserver(callback)
+    observer.observe(target)
 
     onCleanup(() => {
       observer.disconnect()

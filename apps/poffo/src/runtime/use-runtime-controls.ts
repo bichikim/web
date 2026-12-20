@@ -65,13 +65,19 @@ export const useRuntimeControls = (props: UseRuntimeControlsProps) => {
   const toggleExpression = (id: string) =>
     setActiveExpression((current) => (current === id ? null : id))
   useRuntimeHotkeys({onExpression: toggleExpression, onMotion: (id) => props.onMotion(id), profile})
-  createEffect(profile, (current) => {
-    setActiveExpression((id) =>
-      current?.expressions.some((preset) => preset.id === id) ? id : null,
-    )
-    setTracked({})
-    lastTimestamp = undefined
+  const expressions = createMemo(() => profile()?.expressions)
+  createEffect(expressions, (current) => {
+    setActiveExpression((id) => (current?.some((preset) => preset.id === id) ? id : null))
   })
+  const mappingsSettings = createMemo(() => profile()?.mappings)
+  const mouth = createMemo(() => profile()?.mouth)
+  createEffect(
+    () => [mappingsSettings(), mouth()],
+    () => {
+      setTracked({})
+      lastTimestamp = undefined
+    },
+  )
   const correctionValues = createMemo(() => ({...tracked(), ...local.localValues()}))
   const mappedValues = createMemo(() => ({
     ...correctionValues(),

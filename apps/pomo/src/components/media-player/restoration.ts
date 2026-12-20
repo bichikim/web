@@ -52,33 +52,40 @@ export const restorePPlayerState = async (options: RestorePPlayerStateOptions): 
     storedTrackIds === null || options.resolveTracks === undefined
       ? options.tracks
       : await options.resolveTracks(storedTrackIds)
-  const restoredTracks =
-    storedTrackIds === null || availableTracks === null
-      ? options.defaultTracks
-      : resolvePPlaylist({
-          defaultTracks: options.defaultTracks,
-          storedTrackIds,
-          tracks: availableTracks,
-        })
-  const restoredEntryIds =
-    storedTrackIds === null || storedPlaylist?.entryIds === undefined
-      ? undefined
-      : resolveEntryIdsForTracks({
-          entryIds: storedPlaylist.entryIds,
-          restoredTracks,
-          storedTrackIds,
-        })
+  const restored = resolvePlaylistSnapshot(storedPlaylist, options.defaultTracks, availableTracks)
 
   if (!options.canRestore()) {
     return
   }
 
-  if (restoredEntryIds === undefined) {
-    options.onRestore(restoredTracks, storedPlayback)
+  if (restored.entryIds === undefined) {
+    options.onRestore(restored.tracks, storedPlayback)
     return
   }
 
-  options.onRestore(restoredTracks, storedPlayback, restoredEntryIds)
+  options.onRestore(restored.tracks, storedPlayback, restored.entryIds)
+}
+
+/** Maps saved entries to available tracks, preserving their identities after filtering missing tracks. */
+export const resolvePlaylistSnapshot = (
+  playlist: PlaylistPreference | null,
+  defaultTracks: readonly PTrack[],
+  availableTracks: readonly PTrack[] | null,
+) => {
+  const storedTrackIds = playlist?.trackIds ?? null
+  const tracks =
+    storedTrackIds === null || availableTracks === null
+      ? defaultTracks
+      : resolvePPlaylist({defaultTracks, storedTrackIds, tracks: availableTracks})
+  const entryIds =
+    storedTrackIds === null || playlist?.entryIds === undefined
+      ? undefined
+      : resolveEntryIdsForTracks({
+          entryIds: playlist.entryIds,
+          restoredTracks: tracks,
+          storedTrackIds,
+        })
+  return {entryIds, tracks}
 }
 
 const resolveEntryIdsForTracks = (options: {

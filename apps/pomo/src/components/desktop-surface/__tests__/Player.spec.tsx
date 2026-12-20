@@ -26,6 +26,7 @@ const playerActions = vi.hoisted(() => ({pause: vi.fn(), play: vi.fn()}))
 const playerActionsReady = vi.hoisted(() => ({value: true}))
 
 vi.mock('../../../features/focus-room-display-preferences', () => ({
+  readWebPDisplayPreferences: () => null,
   usePDisplayPreferences: vi.fn(),
 }))
 

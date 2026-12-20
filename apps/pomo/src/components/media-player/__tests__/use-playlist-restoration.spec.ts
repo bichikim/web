@@ -1,9 +1,10 @@
 /** @vitest-environment jsdom */
 
 import {createRoot, createSignal} from 'solid-js'
-import {afterEach, expect, it, vi} from 'vitest'
+import {afterEach, expect, it, onTestFinished, vi} from 'vitest'
 
-import type {PPlaybackState, PTrack} from '../../../features/focus-room-audio'
+import type {PlaylistPreference, PPlaybackState, PTrack} from '../../../features/focus-room-audio'
+import {resolveStoredPlaylistTracks} from '../resolve-stored-playlist-tracks'
 import {usePlaylistRestoration} from '../use-playlist-restoration'
 
 const audioMocks = vi.hoisted(() => ({
@@ -11,7 +12,11 @@ const audioMocks = vi.hoisted(() => ({
   readPPlayback: vi.fn(),
 }))
 
-vi.mock('../../../features/focus-room-audio', () => audioMocks)
+vi.mock('../../../features/focus-room-audio', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../../features/focus-room-audio')>()),
+  ...audioMocks,
+}))
+vi.mock('../resolve-stored-playlist-tracks', () => ({resolveStoredPlaylistTracks: vi.fn()}))
 
 const TRACK = {
   artist: 'Artist',
@@ -40,15 +45,19 @@ it('should restore controlled playback after a revision changes while tracks are
 
   const dispose = createRoot(() => {
     usePlaylistRestoration({
+      isCurrentPlaylist: () => false,
       isQueueControlled: () => true,
       onCorruptTrack: vi.fn(),
       onError: vi.fn(),
       onLoad: ({defaultTracks}) => defaultTracks,
       onLoadSettled: vi.fn(),
+      onPlaylistChange: vi.fn(),
+      onPlaylistError: vi.fn(),
       onRestore,
       playbackRevision: () => playbackRevision,
       queueRevision: () => 0,
       savedPlaylist: () => null,
+      shufflePreferenceReady: () => true,
       tracks,
     })
     return () => undefined
@@ -75,15 +84,19 @@ it('should skip controlled playback when revision changes after tracks are ready
 
   const dispose = createRoot(() => {
     usePlaylistRestoration({
+      isCurrentPlaylist: () => false,
       isQueueControlled: () => true,
       onCorruptTrack: vi.fn(),
       onError: vi.fn(),
       onLoad: ({defaultTracks}) => defaultTracks,
       onLoadSettled: vi.fn(),
+      onPlaylistChange: vi.fn(),
+      onPlaylistError: vi.fn(),
       onRestore,
       playbackRevision: () => playbackRevision,
       queueRevision: () => 0,
       savedPlaylist: () => null,
+      shufflePreferenceReady: () => true,
       tracks,
     })
     return () => undefined
@@ -96,4 +109,51 @@ it('should skip controlled playback when revision changes after tracks are ready
 
   expect(onRestore).not.toHaveBeenCalled()
   dispose()
+})
+
+it('should ignore a saved playlist after a newer update finishes resolving', async () => {
+  const firstTrack = {...TRACK, id: 'first-update'}
+  const latestTrack = {...TRACK, id: 'latest-update'}
+  const previous = Promise.withResolvers<readonly PTrack[]>()
+  const resolveTracks = vi.mocked(resolveStoredPlaylistTracks)
+  resolveTracks
+    .mockReset()
+    .mockReturnValueOnce(previous.promise)
+    .mockResolvedValueOnce([latestTrack])
+  audioMocks.readPPlayback.mockResolvedValueOnce(null)
+  audioMocks.loadPTrackQueueSource.mockResolvedValueOnce({defaultTracks: [TRACK], tracks: [TRACK]})
+  const [savedPlaylist, setSavedPlaylist] = createSignal<PlaylistPreference>({trackIds: null})
+  const onPlaylistChange = vi.fn()
+
+  createRoot((dispose) => {
+    onTestFinished(dispose)
+    usePlaylistRestoration({
+      isCurrentPlaylist: () => false,
+      isQueueControlled: () => false,
+      onCorruptTrack: vi.fn(),
+      onError: vi.fn(),
+      onLoad: ({defaultTracks}) => defaultTracks,
+      onLoadSettled: vi.fn(),
+      onPlaylistChange,
+      onPlaylistError: vi.fn(),
+      onRestore: vi.fn(),
+      playbackRevision: () => 0,
+      queueRevision: () => 0,
+      savedPlaylist,
+      shufflePreferenceReady: () => true,
+      tracks: () => [TRACK],
+    })
+  })
+  setSavedPlaylist({trackIds: [firstTrack.id]})
+  await vi.waitFor(() => expect(resolveTracks).toHaveBeenCalledOnce(), {interval: 1})
+
+  setSavedPlaylist({trackIds: [latestTrack.id]})
+  await vi.waitFor(() => expect(onPlaylistChange).toHaveBeenCalledWith([latestTrack], undefined), {
+    interval: 1,
+  })
+  previous.resolve([firstTrack])
+  await previous.promise
+  await Promise.resolve()
+
+  expect(onPlaylistChange).toHaveBeenCalledTimes(1)
 })

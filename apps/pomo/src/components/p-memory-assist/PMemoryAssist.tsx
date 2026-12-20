@@ -16,7 +16,6 @@ import {MEMORY_ASSIST_ICON} from '../memory-assist/icon'
 import {PMemoryAssistTabList} from '../memory-assist/TabList'
 import {PScribbleCircleControl} from '../scribble/CircleControl'
 import {openDesktopDialog} from '../../features/desktop-mode/dialogs'
-import {getLocale} from '@paraglide/runtime'
 import {useTarotReading, useTarotSpeech} from '../../features/tarot'
 import {useSajuReading} from '../../features/saju'
 
@@ -42,7 +41,7 @@ const PMemoryAssistContent = lazy(async () => {
 
 export const PMemoryAssist = (props: PMemoryAssistProps) => {
   onMount(() => PMemoryAssistContent.preload())
-  const tarot = useTarotReading({locale: getLocale})
+  const tarot = useTarotReading({locale: getAppLocale})
   const saju = useSajuReading()
   const tarotSpeech = useTarotSpeech({
     locale: getAppLocale,

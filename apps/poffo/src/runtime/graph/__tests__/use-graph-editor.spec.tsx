@@ -4,6 +4,7 @@ import {renderHook} from '@solidjs/testing-library'
 import {afterEach, expect, test, vi} from 'vitest'
 import {createDemoDocument} from '@winter-love/puppet/player'
 import {createRuntimeProfile} from '../../../tracking/create-runtime-profile'
+import {getInputNode} from '../../../tracking/tracking-inputs'
 import {getRuntimeParameters} from '../../../tracking/parameter-groups'
 import {useRuntimeControls} from '../../use-runtime-controls'
 import {useGraphEditor} from '../use-graph-editor'
@@ -169,4 +170,36 @@ test('should retain the latest model layout when models switch before queued pos
   expect(nodeIds(result.workspace)).not.toContain('button')
   expect(JSON.parse(sessionStorage.getItem(layoutKey(second))!).hiddenIds).toEqual(['button'])
   expect(JSON.parse(sessionStorage.getItem(layoutKey())!).hiddenIds).toEqual(['manual'])
+})
+
+test('should leave both endpoints intact when the requested output is already occupied', () => {
+  const {result} = mount()
+  result.workspace.handleConnect({
+    source: getInputNode('faceYaw'),
+    sourceHandle: 'faceYaw',
+    target: 'parameters',
+    targetHandle: 'angle-x',
+  })
+  flush()
+  result.workspace.handleConnect({
+    source: getInputNode('mouthOpen'),
+    sourceHandle: 'mouthOpen',
+    target: 'parameters',
+    targetHandle: 'angle-y',
+  })
+  flush()
+
+  expect(
+    result.workspace.replaceConnection({
+      input: 'eyeBlinkLeft',
+      parameterId: 'angle-y',
+      previousId: 'angle-x',
+    }),
+  ).toBe(false)
+  expect(result.controls.profile()?.mappings).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({input: 'faceYaw', parameterId: 'angle-x'}),
+      expect.objectContaining({input: 'mouthOpen', parameterId: 'angle-y'}),
+    ]),
+  )
 })

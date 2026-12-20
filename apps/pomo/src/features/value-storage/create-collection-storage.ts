@@ -12,6 +12,7 @@ export interface CreateCollectionStorageOptions<Value> {
 
 export interface CollectionStorage<Value> {
   readonly read: () => ReadonlyArray<Value>
+  readonly readForUpdate: () => ReadonlyArray<Value>
   readonly write: (values: ReadonlyArray<Value>) => void
 }
 
@@ -24,15 +25,17 @@ export const createCollectionStorage = <Value>(
     key: options.key,
     storage: options.storage,
   })
+  const readForUpdate = () => value.read() ?? []
   return {
     read() {
       try {
-        return value.read() ?? []
+        return readForUpdate()
       } catch (error: unknown) {
         console.warn(options.readFailureMessage, error)
         return []
       }
     },
+    readForUpdate,
     write(values) {
       const parsed = options.parse(values)
       value.write(parsed)

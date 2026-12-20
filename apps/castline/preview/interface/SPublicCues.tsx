@@ -44,10 +44,12 @@ export function SPublicCues(props: SPublicCuesProps) {
                 </strong>
                 <span class="text-xs text-[#dfc3a7]">
                   {ELEMENT_NAMES[cast.element]} ·{' '}
-                  {meteor()
-                    ? `${SIZES[cast.size]} · ${cast.direction === 'overhead' ? '수직' : '비스듬히'}`
-                    : '투사체'}
-                  {' · '}
+                  <Show when={meteor() || cast.projectile}>
+                    {meteor()
+                      ? `${SIZES[cast.size]} · ${cast.direction === 'overhead' ? '수직' : '비스듬히'}`
+                      : '투사체'}
+                    {' · '}
+                  </Show>
                   {target()} {POS_NAMES[cast.target.position]} · {cast.uid}
                   <Show when={findSpell(cast.id).ignoresSmoke}>{' · 연막·수증기 통과'}</Show>
                 </span>

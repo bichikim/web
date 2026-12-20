@@ -1,4 +1,4 @@
-import {createMemo, createSignal, For, Show, untrack} from 'solid-js'
+import {createEffect, createMemo, createSignal, For, on, Show, untrack} from 'solid-js'
 import {cx} from 'class-variance-authority'
 import * as m from '@paraglide/message'
 
@@ -25,6 +25,21 @@ export const AdminFeatureRequestCard = (props: AdminFeatureRequestCardProps) => 
   )
   const [errorMessage, setErrorMessage] = createSignal<string | null>(null)
   const [targetError, setTargetError] = createSignal(false)
+  const statusSource = createMemo(() => props.request.status)
+  const targetSource = createMemo(() => props.request.targetVoteCount)
+  const requestId = createMemo(() => props.request.id)
+  createEffect(
+    on(
+      [requestId, statusSource, targetSource],
+      ([, status, target]) => {
+        setStatus(status)
+        setTargetVoteCount(target?.toString() ?? '10')
+        setErrorMessage(null)
+        setTargetError(false)
+      },
+      {defer: true},
+    ),
+  )
   const requiresTarget = () => status() === 'voting' || status() === 'confirmed'
   const visibleError = () =>
     targetError() && requiresTarget() ? m.admin_feature_request_target_invalid() : errorMessage()
@@ -34,6 +49,9 @@ export const AdminFeatureRequestCard = (props: AdminFeatureRequestCardProps) => 
 
   const handleSave = async (event: SubmitEvent) => {
     event.preventDefault()
+    if (props.disabled) {
+      return
+    }
     setErrorMessage(null)
     setTargetError(false)
     const targetRequired = requiresTarget()

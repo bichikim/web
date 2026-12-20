@@ -10,6 +10,7 @@ import {
 import {cva} from 'class-variance-authority'
 import {getWindow, HUNDRED} from '@winter-love/utils'
 import {useEvent, useStyles} from '@winter-love/solid-use'
+import {useResizeObserver} from './resize-observer'
 
 export interface SFlowDisplayProps extends ComponentProps<'span'> {
   move?: boolean
@@ -69,6 +70,12 @@ export const SFlowDisplay = (props: SFlowDisplayProps) => {
       }
     }
   })
+
+  useResizeObserver(
+    () => (innerProps.move ? (element()?.parentElement ?? null) : null),
+    measureDimensions,
+  )
+  useResizeObserver(() => (innerProps.move ? textElement() : null), measureDimensions)
 
   const globalTarget = createMemo(() => {
     if (innerProps.move) {

@@ -168,3 +168,19 @@ test('should reject paths outside the model directory without downloading', asyn
   expect(fetchAsset).not.toHaveBeenCalled()
   expect(await readdir(cache)).toEqual([])
 })
+
+test('should reject a different manifest for a path currently being prepared', async () => {
+  const cache = await directory()
+  const response = Promise.withResolvers()
+  const fetchAsset = vi.fn().mockReturnValue(response.promise)
+  vi.stubGlobal('fetch', fetchAsset)
+
+  const current = prepareModelAsset(cache, file, 'https://model.invalid/weights')
+  const different = {...file, sha256: createHash('sha256').update('other').digest('hex')}
+  await expect(
+    prepareModelAsset(cache, different, 'https://model.invalid/weights'),
+  ).rejects.toThrow('Conflicting model manifests')
+  response.resolve(new Response('model'))
+  expect(await readFile(await current, 'utf8')).toBe('model')
+  expect(fetchAsset).toHaveBeenCalledOnce()
+})

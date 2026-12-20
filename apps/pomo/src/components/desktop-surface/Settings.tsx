@@ -1,15 +1,50 @@
 import {usePDisplayPreferences} from 'src/features/focus-room-display-preferences'
 
 import * as m from '@paraglide/message'
-import {Show} from 'solid-js'
+import {createEffect, createSignal, Show} from 'solid-js'
+import {
+  createDesktopContentSurfaceSynchronizer,
+  getDesktopErrorMessage,
+} from 'src/features/desktop-mode'
 
 import {SceneToolbar} from '../p-studio/Toolbar'
 import {DesktopSurfaceFrame} from './Frame'
 import {useDesktopSettingsState} from './use-settings-state'
 
 export const DesktopSettings = () => {
-  const displayPreferences = usePDisplayPreferences()
   const settings = useDesktopSettingsState({isHandoffOwner: true})
+  const [surfaceError, setSurfaceError] = createSignal<string | null>(null)
+  let synchronizeSurfaces: ReturnType<typeof createDesktopContentSurfaceSynchronizer> | undefined
+  const synchronizeSavedVisibility = () => {
+    if (synchronizeSurfaces === undefined) {
+      return
+    }
+    setSurfaceError(null)
+    synchronizeSurfaces(
+      () => settings.desktopMode.mode() === 'desktop' && !settings.desktopMode.isChanging(),
+    ).then(
+      () => setSurfaceError(null),
+      (error: unknown) => {
+        console.error('Failed to synchronize desktop content windows', error)
+        setSurfaceError(getDesktopErrorMessage(error))
+      },
+    )
+  }
+  const displayPreferences = usePDisplayPreferences(synchronizeSavedVisibility)
+  createEffect(() => {
+    if (!displayPreferences.isReady() || settings.desktopMode.isChanging()) {
+      return
+    }
+    const visibility = {
+      playerVisible: displayPreferences.playerVisible(),
+      pomodoroVisible: displayPreferences.pomodoroVisible(),
+    }
+    if (synchronizeSurfaces === undefined) {
+      synchronizeSurfaces = createDesktopContentSurfaceSynchronizer(visibility)
+    } else {
+      synchronizeSavedVisibility()
+    }
+  })
 
   return (
     <DesktopSurfaceFrame
@@ -24,7 +59,7 @@ export const DesktopSettings = () => {
           background={settings.background}
           canUseGyroscope={settings.canUseGyroscope()}
           desktopMode={settings.desktopMode.mode()}
-          desktopModeError={settings.desktopMode.error()}
+          desktopModeError={settings.desktopMode.error() ?? surfaceError()}
           gaze={settings.gaze()}
           isDesktopModeChanging={settings.desktopMode.isChanging()}
           isSceneTransitioning={false}

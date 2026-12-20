@@ -14,6 +14,7 @@ export const SScrollRoot = <T extends ValidComponent>(props: SScrollRootProps<T>
   const scrollValue = createMemo(() => {
     const state = nativeScrollState()
     const showXBar = state.scrollWidth > state.containerWidth
+    const showYBar = state.scrollHeight > state.containerHeight
 
     const percentX =
       showXBar && state.scrollLeft > 0
@@ -21,8 +22,9 @@ export const SScrollRoot = <T extends ValidComponent>(props: SScrollRootProps<T>
         : 0
 
     const percentY =
-      state.scrollTop > 0 ? state.scrollTop / (state.scrollHeight - state.containerHeight) : 0
-    const showYBar = state.scrollHeight > state.containerHeight
+      showYBar && state.scrollTop > 0
+        ? state.scrollTop / (state.scrollHeight - state.containerHeight)
+        : 0
 
     return {
       ...state,

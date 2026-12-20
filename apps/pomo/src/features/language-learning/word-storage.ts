@@ -44,6 +44,9 @@ export const readLanguageLearningWords = (
 ): ReadonlyArray<LanguageLearningWord> =>
   deduplicateLanguageLearningWords(getCollectionStorage(options).read())
 
+const readWordsForUpdate = (options?: LanguageLearningStorageOptions) =>
+  deduplicateLanguageLearningWords(getCollectionStorage(options).readForUpdate())
+
 export const writeLanguageLearningWords = (
   values: ReadonlyArray<LanguageLearningWord>,
   options?: LanguageLearningStorageOptions,
@@ -54,7 +57,7 @@ export const appendLanguageLearningWords = (
   values: ReadonlyArray<string>,
   options?: LanguageLearningStorageOptions,
 ): AppendLanguageLearningWordsResult => {
-  const storedWords = readLanguageLearningWords(options)
+  const storedWords = readWordsForUpdate(options)
   const existingValues = storedWords
     .filter((word) => word.language === language)
     .map((word) => word.value)
@@ -88,7 +91,7 @@ export const deleteLanguageLearningWords = (
 ): void => {
   const selectedValues = new Set(values.map(normalizeLanguageLearningWordValue))
   writeLanguageLearningWords(
-    readLanguageLearningWords(options).filter(
+    readWordsForUpdate(options).filter(
       (word) =>
         word.language !== language ||
         !selectedValues.has(normalizeLanguageLearningWordValue(word.value)),
@@ -121,7 +124,7 @@ export const setLanguageLearningWordsMemorized = (
 ): void => {
   const selectedValues = new Set(options.values.map(normalizeLanguageLearningWordValue))
   writeLanguageLearningWords(
-    readLanguageLearningWords(storageOptions).map((word) =>
+    readWordsForUpdate(storageOptions).map((word) =>
       word.language === options.language &&
       selectedValues.has(normalizeLanguageLearningWordValue(word.value))
         ? {...word, memorized: options.memorized}

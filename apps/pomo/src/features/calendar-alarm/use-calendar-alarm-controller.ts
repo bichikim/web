@@ -10,6 +10,7 @@ import {
   memoryMemoDeletion,
   updateMemoryMemos,
 } from '../memory-assist'
+import {getActiveExactReminderTime} from '../memory-assist/schedule'
 import {createCalendarAlarmSaver} from './create-calendar-alarm-saver'
 const CALENDAR_ALARM_ID_PREFIX = 'calendar-alarm:'
 const ALL_DAY_ALARM_TIME = '09:00:00'
@@ -95,14 +96,17 @@ export const useCalendarAlarmController = (
   const storedMemo = createMemo(() => usableMemos().find((memo) => memo.id === alarmId()))
   const legacyAlarm = createMemo(() => {
     const legacyMemoId = getLegacyMemoId(props.event())
+    const now = props.clock().getTime()
     return (
       legacyMemoId !== undefined &&
-      usableMemos().some((memo) => memo.id === legacyMemoId && memo.nextExactReminderAt !== null)
+      usableMemos().some(
+        (memo) => memo.id === legacyMemoId && getActiveExactReminderTime(memo, now) !== null,
+      )
     )
   })
   const activeAlarm = createMemo(() => {
-    const nextExactReminderAt = storedMemo()?.nextExactReminderAt
-    return nextExactReminderAt !== null && nextExactReminderAt !== undefined
+    const memo = storedMemo()
+    return memo !== undefined && getActiveExactReminderTime(memo, props.clock().getTime()) !== null
   })
 
   const resetFields = () => {

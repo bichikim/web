@@ -4,6 +4,8 @@ import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {expect, it, vi} from 'vitest'
 import {createGame} from '../../game/create'
+import {decodeSave} from '../../game/save'
+import {COLONY_DEVELOPMENT_STATE_VERSION} from '../../game/save-versions'
 import {STATE_VERSION} from '../../game/types'
 import {createJourneyStore} from '../journey-store'
 import {createJourneyTimeline} from '../journey-timeline'
@@ -68,6 +70,32 @@ it('should restore a paused journey with immediate staffing and only valid saved
     expect(restored.state.planets[0].population).toBe(home.population)
     store.save(token, restored)
     expect(store.load(token)?.revision).toBe(restored.revision)
+  } finally {
+    vi.unstubAllEnvs()
+    rmSync(directory, {force: true, recursive: true})
+  }
+})
+
+it('should migrate the development allowance in a legacy journey like a local save', () => {
+  const directory = mkdtempSync(join(tmpdir(), 'to-the-x-journey-development-'))
+  vi.stubEnv('TO_THE_X_SESSION_DIR', directory)
+  try {
+    const store = createJourneyStore(false)
+    const timeline = createJourneyTimeline(initial, 0)
+    const created = store.create('127.0.0.1', () => timeline)
+    if (created.kind !== 'created') {
+      throw new Error('Expected initial journey')
+    }
+    const [home, ...rest] = initial.planets
+    const state = {
+      ...initial,
+      planets: [{...home, maxSpace: home.maxSpace + 30}, ...rest],
+      version: COLONY_DEVELOPMENT_STATE_VERSION - 1,
+    }
+    writeFileSync(join(directory, readdirSync(directory)[0]), JSON.stringify({...timeline, state}))
+    const expected = decodeSave(JSON.stringify(state))?.planets[0]?.maxSpace
+    expect(expected).toBeDefined()
+    expect(store.load(created.token)?.state.planets[0]?.maxSpace).toBe(expected)
   } finally {
     vi.unstubAllEnvs()
     rmSync(directory, {force: true, recursive: true})

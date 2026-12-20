@@ -25,6 +25,8 @@ const errorMessage = (error: unknown): string => {
       return '캡처하지 못했습니다. macOS 설정에서 화면 기록 권한을 확인해 주세요.'
     case 'capture_unsupported':
       return '영역 캡처는 현재 macOS에서 지원합니다. 이미지 열기를 이용해 주세요.'
+    case 'upscale_failed':
+      return '이미지를 확대하지 못했습니다. 다시 시도해 주세요.'
     case 'save_failed':
       return '저장하지 못했습니다. 저장 위치와 쓰기 권한을 확인해 주세요.'
     case 'unavailable':

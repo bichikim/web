@@ -18,10 +18,12 @@ const calendarTokensSchema: z.ZodType<CalendarTokens> = z.object({
   refreshToken: z.string().min(1).nullable(),
 })
 
-export interface TokenVault {
-  readonly open: (ciphertext: string) => CalendarTokens
-  readonly seal: (tokens: CalendarTokens) => string
+interface CalendarVault<Value> {
+  readonly open: (ciphertext: string) => Value
+  readonly seal: (value: Value) => string
 }
+
+export type TokenVault = CalendarVault<CalendarTokens>
 
 const readKey = (encodedKey: string): Buffer => {
   const key = Buffer.from(encodedKey, 'base64')
@@ -33,8 +35,10 @@ const readKey = (encodedKey: string): Buffer => {
   return key
 }
 
-/** Creates an authenticated token vault backed by AES-256-GCM. */
-export const createTokenVault = (encodedKey: string): TokenVault => {
+export const createCalendarVault = <Value>(
+  encodedKey: string,
+  schema: z.ZodType<Value>,
+): CalendarVault<Value> => {
   const key = readKey(encodedKey)
 
   return {
@@ -62,18 +66,16 @@ export const createTokenVault = (encodedKey: string): TokenVault => {
           decipher.final(),
         ]).toString('utf8')
 
-        return calendarTokensSchema.parse(JSON.parse(plaintext))
+        return schema.parse(JSON.parse(plaintext))
       } catch (cause: unknown) {
         throw new TypeError('Calendar token ciphertext is invalid', {cause})
       }
     },
-    seal: (tokens) => {
+    seal: (value) => {
+      const plaintext = JSON.stringify(schema.parse(value))
       const initializationVector = randomBytes(INITIALIZATION_VECTOR_BYTES)
       const cipher = createCipheriv(ALGORITHM, key, initializationVector)
-      const encrypted = Buffer.concat([
-        cipher.update(JSON.stringify(calendarTokensSchema.parse(tokens)), 'utf8'),
-        cipher.final(),
-      ])
+      const encrypted = Buffer.concat([cipher.update(plaintext, 'utf8'), cipher.final()])
 
       return [
         VERSION,
@@ -84,3 +86,7 @@ export const createTokenVault = (encodedKey: string): TokenVault => {
     },
   }
 }
+
+/** Creates an authenticated token vault backed by AES-256-GCM. */
+export const createTokenVault = (encodedKey: string): TokenVault =>
+  createCalendarVault(encodedKey, calendarTokensSchema)

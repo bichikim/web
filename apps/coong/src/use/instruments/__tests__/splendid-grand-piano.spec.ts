@@ -263,16 +263,9 @@ describe('createSplendidGrandPiano', () => {
     })
 
     expect(piano.stop).toHaveBeenCalledOnce()
-    expect(piano.play).toHaveBeenNthCalledWith(1, {
-      channelName: 0,
+    expect(piano.play).toHaveBeenCalledExactlyOnceWith({
+      channels: [[{note: 'C4'}], [{note: 'E4'}]],
       id: 'song',
-      notes: [{note: 'C4'}],
-      totalDuration: 10,
-    })
-    expect(piano.play).toHaveBeenNthCalledWith(2, {
-      channelName: 1,
-      id: 'song',
-      notes: [{note: 'E4'}],
       totalDuration: 10,
     })
     expect(root.state()).toMatchObject({leftTime: 10, playedTime: 0, playingId: 'song'})
@@ -323,7 +316,13 @@ describe('createSplendidGrandPiano', () => {
     expect(stateChangeListener).toBeDefined()
     ;(stateChangeListener as EventListener)({target: audioContext} as unknown as Event)
 
-    expect(root.state()).toMatchObject({playingId: '', suspended: false})
+    expect(root.state()).toMatchObject({
+      leftTime: 0,
+      playedTime: 0,
+      playingId: '',
+      suspended: false,
+      totalDuration: 0,
+    })
     root.dispose()
   })
 

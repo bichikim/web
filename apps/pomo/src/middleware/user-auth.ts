@@ -27,7 +27,7 @@ export const handleUserAuthRequest = async (input: UserAuthRequest): Promise<Res
   try {
     const sessionResponse = await getAuthSession(input.request, {provider: 'neon'})
 
-    if (sessionResponse.access === 'invalid') {
+    if (sessionResponse.access === 'anonymous' || sessionResponse.access === 'invalid') {
       appendSetCookies(input.responseHeaders, sessionResponse.setCookies)
       return new Response('Authentication is unavailable', {
         headers: input.responseHeaders,

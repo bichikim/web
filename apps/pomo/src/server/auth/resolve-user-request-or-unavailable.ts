@@ -13,13 +13,23 @@ export type ResolvedUserRequest =
   | {readonly kind: 'ok'; readonly identity: UserRequestIdentity}
   | {readonly kind: 'unavailable'; readonly response: Response}
 
-/** Resolves a user or returns a private unavailable response for identity storage failures. */
+/** Resolves a user or returns a private unavailable response when authentication cannot be resolved. */
 export const resolveUserRequestOrUnavailable = async (
   request: Request,
   options: ResolveUserRequestOrUnavailableOptions,
 ): Promise<ResolvedUserRequest> => {
   try {
-    return {identity: await resolveUserRequest(request), kind: 'ok'}
+    const identity = await resolveUserRequest(request)
+    if (identity.access === 'invalid') {
+      return {
+        kind: 'unavailable',
+        response: noStoreJson(
+          {error: 'authentication_unavailable'},
+          {cookies: identity.cookies, status: HTTP_SERVICE_UNAVAILABLE},
+        ),
+      }
+    }
+    return {identity, kind: 'ok'}
   } catch (error: unknown) {
     if (!isUserRequestResolutionError(error)) {
       throw error

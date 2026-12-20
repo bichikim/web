@@ -1,5 +1,5 @@
-import {type Accessor, createEffect, createSignal} from 'solid-js'
-import {useResizeObserver} from 'src/hooks/use-resize-observer'
+import {type Accessor, createEffect, createSignal, onCleanup} from 'solid-js'
+import {observeScrollViewport} from '@winter-love/solid-use/scroll-viewport'
 
 export interface HorizontalScrollHintsOptions {
   readonly target: Accessor<HTMLElement | null | undefined>
@@ -20,9 +20,13 @@ export const useHorizontalScrollHints = (options: HorizontalScrollHintsOptions) 
         element.scrollLeft + element.clientWidth < element.scrollWidth - 1,
     )
   }
-  const resize = useResizeObserver({onResize: update, target: options.target})
-  resize.start()
-  createEffect(update)
+  createEffect(() => {
+    const viewport = options.target()
+    update()
+    if (viewport !== null && viewport !== undefined) {
+      onCleanup(observeScrollViewport(viewport, update))
+    }
+  })
   const scrollByPage = (direction: -1 | 1) => {
     const element = options.target()
     element?.scrollBy({

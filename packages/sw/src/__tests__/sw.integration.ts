@@ -4,7 +4,7 @@ import path from 'node:path'
 import vm from 'node:vm'
 import ts from '@typescript/typescript6'
 import {describe, expect, it} from 'vitest'
-import {generateSW} from '../index'
+import {generateSW} from '..'
 
 const compileServiceWorkerTemplate = async (appFiles: string[] = ['/file.txt']) => {
   const modules = new Set<string>()
@@ -299,6 +299,38 @@ describe('service worker e2e', () => {
 
     expect(fetchCalls).toHaveLength(1)
     expect(appCache.get('https://example.com/image.png')?.status).toBe(200)
+  })
+
+  it('should fall back to a precached bundle during HTTP 503 and pass document errors through', async () => {
+    const scriptUrl = 'https://example.com/app.js'
+    const documentUrl = 'https://example.com/index.html'
+    const sw = createServiceWorkerContext(
+      async () => new Response('upstream unavailable', {status: 503}),
+    )
+    vm.runInNewContext(await compileServiceWorkerTemplate(['/app.js', '/index.html']), sw.context)
+    sw.cacheStorage.set(
+      'coong-cache-v1',
+      new Map([
+        [scriptUrl, new Response('cached script')],
+        [documentUrl, new Response('cached document')],
+      ]),
+    )
+    const dispatchFetch = (destination: 'document' | 'script', url: string) => {
+      let response: Promise<Response> | undefined
+      sw.listeners.get('fetch')?.({
+        request: {destination, headers: new Headers(), method: 'GET', url},
+        respondWith: (promise: Promise<Response>) => {
+          response = promise
+        },
+        waitUntil: () => undefined,
+      })
+      return response
+    }
+
+    const script = await dispatchFetch('script', scriptUrl)
+    const document = await dispatchFetch('document', documentUrl)
+    expect(await script?.text()).toBe('cached script')
+    expect(document?.status).toBe(503)
   })
 
   it('should not cache html fallback responses for subresources', async () => {

@@ -11,14 +11,22 @@ describe('createInitialPlaybackState', () => {
   it('should select the first track from the shuffled playlist', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0)
 
-    expect(createInitialPlaybackState({trackCount: 3})).toEqual({
+    expect(createInitialPlaybackState({shuffleEnabled: true, trackCount: 3})).toEqual({
       currentIndex: 1,
       queue: [2, 0],
     })
   })
 
   it('should provide an empty state when the playlist has no tracks', () => {
-    expect(createInitialPlaybackState({trackCount: 0})).toEqual({
+    expect(createInitialPlaybackState({shuffleEnabled: true, trackCount: 0})).toEqual({
+      currentIndex: 0,
+      queue: [],
+    })
+  })
+
+  it('should start at the first track when shuffle is disabled', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0)
+    expect(createInitialPlaybackState({shuffleEnabled: false, trackCount: 3})).toEqual({
       currentIndex: 0,
       queue: [],
     })

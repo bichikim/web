@@ -57,8 +57,8 @@ export const PictureDiaryReadPage = (props: PictureDiaryReadPageProps) => (
                   <span aria-hidden="true" class="i-tabler-pencil w-4 h-4" />
                 </button>
               </Show>
-              <Show when={props.onDelete}>
-                {(onDelete) => (
+              <Show keyed when={props.onDelete === undefined ? undefined : entry().id}>
+                {(entryId) => (
                   <HConfirmButton
                     accessibleLabel={m.picture_diary_delete_entry({
                       date: formatPageDate(entry().date),
@@ -72,7 +72,7 @@ export const PictureDiaryReadPage = (props: PictureDiaryReadPageProps) => (
                         {m.picture_diary_delete_confirm()}
                       </span>
                     }
-                    onConfirm={() => onDelete()(entry().id)}
+                    onConfirm={() => props.onDelete?.(entryId)}
                     reserveSpace={false}
                   >
                     <span aria-hidden="true" class="i-tabler-x w-4 h-4" />

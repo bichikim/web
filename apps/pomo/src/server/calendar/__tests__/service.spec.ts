@@ -48,37 +48,47 @@ beforeEach(() => {
   challengeMocks.createCodeChallenge.mockReturnValue('challenge')
 })
 
-it('should persist an OAuth challenge before returning the provider authorization URL', async () => {
-  vi.mocked(repository.createOauthState).mockResolvedValue(undefined)
-  const service = createCalendarService({
-    now: () => new Date('2026-09-04T10:00:00.000Z'),
-    providerFor,
-    repository,
-    vault,
-  })
+const deploymentId = '0198c000-68c3-7d2b-0000-2c00000005ec'
 
-  await expect(
-    service.beginConnection({
+it.each([
+  [undefined, 'state-token'],
+  [{kind: 'toss'}, 'toss.state-token'],
+  [{deploymentId, kind: 'toss-private'}, `toss-private.${deploymentId}.state-token`],
+] as const)(
+  'should bind OAuth state to the owner for %j before returning the provider URL',
+  async (tossTarget, state) => {
+    vi.mocked(repository.createOauthState).mockResolvedValue(undefined)
+    const service = createCalendarService({
+      now: () => new Date('2026-09-04T10:00:00.000Z'),
+      providerFor,
+      repository,
+      vault,
+    })
+
+    await expect(
+      service.beginConnection({
+        provider: 'google',
+        redirectUri: 'https://pomofi.io/api/calendar/callback/google',
+        tossTarget,
+        userId: 'user-1',
+      }),
+    ).resolves.toBe('https://accounts.google.com/authorize')
+    expect(challengeMocks.createCodeChallenge).toHaveBeenCalledWith('verifier')
+    expect(repository.createOauthState).toHaveBeenCalledWith({
+      codeVerifier: 'verifier',
+      expiresAt: new Date('2026-09-04T10:10:00.000Z'),
       provider: 'google',
       redirectUri: 'https://pomofi.io/api/calendar/callback/google',
+      stateHash: `hash:${state}`,
       userId: 'user-1',
-    }),
-  ).resolves.toBe('https://accounts.google.com/authorize')
-  expect(challengeMocks.createCodeChallenge).toHaveBeenCalledWith('verifier')
-  expect(repository.createOauthState).toHaveBeenCalledWith({
-    codeVerifier: 'verifier',
-    expiresAt: new Date('2026-09-04T10:10:00.000Z'),
-    provider: 'google',
-    redirectUri: 'https://pomofi.io/api/calendar/callback/google',
-    stateHash: 'hash:state-token',
-    userId: 'user-1',
-  })
-  expect(googleProvider.createAuthorizationUrl).toHaveBeenCalledWith({
-    codeChallenge: 'challenge',
-    redirectUri: 'https://pomofi.io/api/calendar/callback/google',
-    state: 'state-token',
-  })
-})
+    })
+    expect(googleProvider.createAuthorizationUrl).toHaveBeenCalledWith({
+      codeChallenge: 'challenge',
+      redirectUri: 'https://pomofi.io/api/calendar/callback/google',
+      state,
+    })
+  },
+)
 
 it('should exchange one consumed OAuth state and store encrypted account tokens', async () => {
   vi.mocked(repository.consumeOauthState).mockResolvedValue({
@@ -103,12 +113,18 @@ it('should exchange one consumed OAuth state and store encrypted account tokens'
   })
 
   await expect(
-    service.completeConnection({code: 'code', provider: 'google', state: 'state-token'}),
+    service.completeConnection({
+      code: 'code',
+      provider: 'google',
+      state: 'state-token',
+      userId: 'user-1',
+    }),
   ).resolves.toBe(true)
   expect(repository.consumeOauthState).toHaveBeenCalledWith(
     'google',
     'hash:state-token',
     new Date('2026-09-04T10:00:00.000Z'),
+    'user-1',
   )
   expect(repository.saveConnection).toHaveBeenCalledWith({
     accountLabel: 'person@example.com',

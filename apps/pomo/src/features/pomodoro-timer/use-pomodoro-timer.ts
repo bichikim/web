@@ -444,7 +444,7 @@ export const usePomodoroTimer = (props: UsePomodoroTimerProps = {}): PomodoroTim
     })
     applyState(stopPomodoroTimer(synchronizedState, currentConfig, {now: currentTime}))
   }
-  const remainingSeconds = createMemo(() => getPomodoroRemainingSeconds(state(), now()))
+  const remainingSeconds = createMemo(() => getPomodoroRemainingSeconds(state(), now(), config()))
   const progress = createMemo(() => getPomodoroProgress(state(), now(), config()))
 
   return {

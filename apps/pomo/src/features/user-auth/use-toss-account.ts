@@ -1,5 +1,5 @@
 import {useAction, useNavigate, useSubmission} from '@solidjs/router'
-import {createEffect, createSignal, onCleanup} from 'solid-js'
+import {createSignal, onCleanup} from 'solid-js'
 
 import * as m from '@paraglide/message'
 
@@ -76,12 +76,6 @@ export const useTossAccount = (): TossAccountController => {
     isActive = false
   })
 
-  createEffect(() => {
-    if (authentication.state().kind === 'unavailable') {
-      setErrorMessage(m.account_toss_session_failed())
-    }
-  })
-
   const onLogin = async () => {
     setErrorMessage(null)
     setSuccessMessage(null)
@@ -132,7 +126,10 @@ export const useTossAccount = (): TossAccountController => {
 
   return {
     email,
-    errorMessage,
+    errorMessage: () =>
+      authentication.state().kind === 'unavailable'
+        ? m.account_toss_session_failed()
+        : errorMessage(),
     isAuthenticated: () => authentication.session()?.provider === 'toss',
     isLoading: () => authentication.state().kind === 'checking',
     isSubmitting: () =>

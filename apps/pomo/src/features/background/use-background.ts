@@ -48,7 +48,7 @@ const getSupportedExtensionKind = (name: string): MediaKind | null => {
 
 const getCandidateMediaKind = (file: File): MediaKind | null => {
   const extensionKind = getSupportedExtensionKind(file.name)
-  if (file.type === '') {
+  if (file.type === '' || file.type === 'application/octet-stream') {
     return extensionKind
   }
   const mimeKind = file.type.startsWith('image/')

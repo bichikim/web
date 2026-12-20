@@ -71,6 +71,10 @@ export const SSliderHandle = <T extends ValidComponent>(props: SSliderHandleProp
 
     const {size} = elementValue()
     const {type: barType, containerPosition, containerSize} = sliderContext.value()
+    const travel = containerSize - size
+    if (travel <= 0) {
+      return
+    }
     const {x: currentX, y: currentY} = payload.currentPoint
     const {x: relativeX, y: relativeY} = payload.relativePoint
 
@@ -79,10 +83,10 @@ export const SSliderHandle = <T extends ValidComponent>(props: SSliderHandleProp
         ? currentX - relativeX - containerPosition
         : currentY - relativeY - containerPosition,
       0,
-      containerSize - size,
+      travel,
     )
 
-    sliderContext.setPercent(position / (containerSize - size))
+    sliderContext.setPercent(position / travel)
   })
 
   const style = useStyles(() => [handleStyle(), innerProps.style])

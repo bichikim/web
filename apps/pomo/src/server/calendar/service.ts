@@ -12,6 +12,7 @@ import {createOpaqueToken, hashOpaqueToken} from 'src/server/utils/token'
 
 import type {CalendarConnectionRecord, CalendarRepository} from '../repositories/calendar'
 import {createCodeChallenge} from './create-code-challenge'
+import type {TossCalendarTarget} from './oauth-state'
 import type {CalendarProvider, CalendarProviderTokens} from './providers/types'
 import type {TokenVault} from './token-vault'
 
@@ -40,6 +41,7 @@ interface CreateCalendarServiceOptions {
 interface BeginCalendarConnectionOptions {
   readonly provider: CalendarProviderId
   readonly redirectUri: string
+  readonly tossTarget?: TossCalendarTarget
   readonly userId: string
 }
 
@@ -47,6 +49,7 @@ interface CompleteCalendarConnectionOptions {
   readonly code: string
   readonly provider: CalendarProviderId
   readonly state: string
+  readonly userId: string
 }
 
 type ListCalendarEventsOptions = CalendarEventLookup & {
@@ -180,7 +183,12 @@ export const createCalendarService = (options: CreateCalendarServiceOptions): Ca
 
   return {
     beginConnection: async (beginOptions) => {
-      const state = createOpaqueToken()
+      const {tossTarget} = beginOptions
+      const returnPrefix = tossTarget === undefined ? '' : `${tossTarget.kind}.`
+      const deploymentPrefix =
+        tossTarget?.kind === 'toss-private' ? `${tossTarget.deploymentId}.` : ''
+      const randomState = createOpaqueToken()
+      const state = `${returnPrefix}${deploymentPrefix}${randomState}`
       const codeVerifier = createOpaqueToken()
       const codeChallenge = createCodeChallenge(codeVerifier)
       await options.repository.createOauthState({
@@ -202,6 +210,7 @@ export const createCalendarService = (options: CreateCalendarServiceOptions): Ca
         completeOptions.provider,
         hashOpaqueToken(completeOptions.state),
         now(),
+        completeOptions.userId,
       )
 
       if (oauthState === null) {

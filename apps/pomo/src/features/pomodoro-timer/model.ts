@@ -94,12 +94,19 @@ export const createPomodoroTimerState = (
   config: PomodoroTimerConfig = POMODORO_TIMER_CONFIG,
 ): PomodoroTimerState => createIdleState('focus', 0, config)
 
-export const getPomodoroRemainingSeconds = (state: PomodoroTimerState, now: number) => {
+export const getPomodoroRemainingSeconds = (
+  state: PomodoroTimerState,
+  now: number,
+  config: PomodoroTimerConfig = POMODORO_TIMER_CONFIG,
+) => {
   if (state.status !== 'running') {
     return state.remainingSeconds
   }
 
-  return Math.max(0, Math.ceil((state.endsAt - now) / MILLISECONDS_PER_SECOND))
+  return Math.min(
+    getPomodoroPhaseDuration(state.phase, config),
+    Math.max(0, Math.ceil((state.endsAt - now) / MILLISECONDS_PER_SECOND)),
+  )
 }
 
 export const advancePomodoroTimer = (
@@ -213,7 +220,7 @@ export const pausePomodoroTimer = (
 
   return {
     ...getStateBase(synchronizedState),
-    remainingSeconds: getPomodoroRemainingSeconds(synchronizedState, now),
+    remainingSeconds: getPomodoroRemainingSeconds(synchronizedState, now, config),
     status: 'paused',
   }
 }
@@ -228,7 +235,7 @@ export const stopPomodoroTimer = (
   if (options.preserveRemainingProgress) {
     return {
       ...getStateBase(state),
-      remainingSeconds: getPomodoroRemainingSeconds(state, now),
+      remainingSeconds: getPomodoroRemainingSeconds(state, now, config),
       status: 'idle',
     }
   }
@@ -249,7 +256,7 @@ export const getPomodoroProgress = (
   config: PomodoroTimerConfig = POMODORO_TIMER_CONFIG,
 ) => {
   const duration = getPomodoroPhaseDuration(state.phase, config)
-  const remaining = getPomodoroRemainingSeconds(state, now)
+  const remaining = getPomodoroRemainingSeconds(state, now, config)
 
   return clampUnit((duration - remaining) / duration, {fallback: 0})
 }

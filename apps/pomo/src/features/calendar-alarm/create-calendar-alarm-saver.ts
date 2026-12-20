@@ -35,6 +35,7 @@ const editCalendarAlarm = (memo: MemoryMemo, options: CalendarAlarmSaveOptions):
     now: options.now,
     random: options.random,
     recallMode: 'none',
+    skipElapsedAdvanceOnRearm: true,
     text: matchesGeneratedText ? generatedText : memo.text,
   })
   if (!matchesGeneratedText) {

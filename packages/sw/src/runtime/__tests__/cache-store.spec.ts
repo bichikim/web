@@ -54,6 +54,26 @@ describe('createCacheStore', () => {
     expect(Object.keys(metadata).sort()).toEqual([firstRequest.url, secondRequest.url])
   })
 
+  it('should account for precache entries when trimming older caches without metadata', async () => {
+    const app = new Request('https://example.com/app.js')
+    const orphan = new Request('https://example.com/other.js')
+    const cache = await cacheStorage.open(CACHE_NAME)
+    await cache.put(app, new Response('app'))
+    await cache.put(orphan, new Response('other'))
+
+    const store = createCacheStore(
+      createOptions({appFileUrls: new Set([app.url]), cacheMaxEntries: 1}),
+    )
+    await store.put(
+      new Request('https://example.com/runtime.js'),
+      new Response('runtime'),
+      'script',
+    )
+
+    expect((await cache.keys()).map(({url}) => url)).toEqual([app.url])
+    expect(Object.keys(await readMetadata(cacheStorage))).toEqual([app.url])
+  })
+
   it('should remove an expired response and its metadata', async () => {
     vi.useFakeTimers()
     vi.setSystemTime(new Date('2026-01-01T00:00:00.000Z'))

@@ -6,6 +6,7 @@ import {requestAdminMagicLink} from '../../admin-auth/magic-link'
 import {signOutAdminSession} from '../../admin-auth/session'
 import {requestUserMagicLink} from '../../user-auth/magic-link'
 import {signOutWebSession} from '../../user-auth/web-session'
+import {publishWebAccountSignedOut} from '../web-sign-out'
 
 const calendarMocks = vi.hoisted(() => ({clearCalendarMonthCache: vi.fn()}))
 
@@ -15,6 +16,7 @@ vi.mock('../../admin-auth/session', () => ({signOutAdminSession: vi.fn()}))
 vi.mock('../../user-auth/magic-link', () => ({requestUserMagicLink: vi.fn()}))
 vi.mock('../../user-auth/web-session', () => ({signOutWebSession: vi.fn()}))
 vi.mock('../../calendar', () => calendarMocks)
+vi.mock('../web-sign-out', () => ({publishWebAccountSignedOut: vi.fn()}))
 
 import {
   requestAccountMagicLinkAction,
@@ -69,6 +71,7 @@ describe('sign-out actions', () => {
       status: 'signed-out',
     })
     expect(calendarMocks.clearCalendarMonthCache).toHaveBeenCalledOnce()
+    expect(publishWebAccountSignedOut).toHaveBeenCalledOnce()
     await expect(signOutAdminSessionAction(new URLSearchParams())).resolves.toEqual({
       status: 'rejected',
     })
@@ -81,5 +84,6 @@ describe('sign-out actions', () => {
       status: 'unavailable',
     })
     expect(calendarMocks.clearCalendarMonthCache).not.toHaveBeenCalled()
+    expect(publishWebAccountSignedOut).not.toHaveBeenCalled()
   })
 })

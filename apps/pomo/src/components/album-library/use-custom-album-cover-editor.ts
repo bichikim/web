@@ -53,8 +53,9 @@ export const useCustomAlbumCoverEditor = (
     }
 
     props.onErrorMessage(null)
+    const genericMime = selectedFile.type === '' || selectedFile.type === 'application/octet-stream'
     const hasImageExtensionWithoutMime =
-      selectedFile.type === '' && /\.(?:jpe?g|png|webp)$/iu.test(selectedFile.name)
+      genericMime && /\.(?:jpe?g|png|webp)$/iu.test(selectedFile.name)
     const isImageCandidate = selectedFile.type.startsWith('image/') || hasImageExtensionWithoutMime
     if (!isImageCandidate || selectedFile.size <= 0) {
       props.onErrorMessage(m.album_custom_error_cover_invalid())

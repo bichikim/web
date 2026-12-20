@@ -105,7 +105,7 @@ export const useChartCamera = (props: UseChartCameraProps) => {
     pointers.set(pointer, point)
     return true
   }
-  const move = (pointer: number, point: CameraPoint): boolean => {
+  const move = (pointer: number, point: CameraPoint, unitsPerPixel = 1): boolean => {
     const previous = pointers.get(pointer)
     if (!props.enabled() || previous === undefined) {
       return false
@@ -123,7 +123,10 @@ export const useChartCamera = (props: UseChartCameraProps) => {
       return true
     }
     const active = dragging()
-    if (active || Math.hypot(point.x - origin.x, point.y - origin.y) >= DRAG_THRESHOLD) {
+    if (
+      active ||
+      Math.hypot(point.x - origin.x, point.y - origin.y) >= DRAG_THRESHOLD * unitsPerPixel
+    ) {
       const from = active ? previous : origin
       suppressed = true
       setDragging(true)

@@ -16,6 +16,7 @@ import {
 } from '../../focus-room-display-preferences'
 import {
   applyDesktopMode,
+  createDesktopContentSurfaceSynchronizer,
   finishDesktopModeTransition,
   prepareDesktopModeTransition,
   shouldHandoffDesktopModeOwner,
@@ -59,6 +60,36 @@ afterEach(() => {
 })
 
 describe('applyDesktopMode', () => {
+  it('should apply saved visibility changes even when toggled while a native close is pending', async () => {
+    const synchronize = createDesktopContentSurfaceSynchronizer({
+      playerVisible: true,
+      pomodoroVisible: true,
+    })
+    const closed = Promise.withResolvers<void>()
+    vi.mocked(closeControlSurface).mockReturnValueOnce(closed.promise)
+
+    await writePDisplayPreferences({...DEFAULT_P_DISPLAY_PREFERENCES, playerVisible: false})
+    const hiding = synchronize(() => true)
+    await vi.waitFor(() =>
+      expect(closeControlSurface).toHaveBeenCalledWith({label: 'desktop-player'}),
+    )
+
+    await writePDisplayPreferences({
+      ...DEFAULT_P_DISPLAY_PREFERENCES,
+      playerVisible: true,
+      pomodoroVisible: false,
+    })
+    const showing = synchronize(() => true)
+    expect(openControlSurface).not.toHaveBeenCalled()
+    closed.resolve()
+    await Promise.all([hiding, showing])
+
+    expect(openControlSurface).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({label: 'desktop-player'}),
+    )
+    expect(closeControlSurface).toHaveBeenLastCalledWith({label: 'desktop-pomodoro'})
+  })
+
   it('should restore the normal window before controller cleanup', async () => {
     await expect(applyDesktopMode('normal')).resolves.toBe(false)
     expect(restoreBackgroundContent).not.toHaveBeenCalled()

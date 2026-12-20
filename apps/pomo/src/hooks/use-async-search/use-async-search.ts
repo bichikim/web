@@ -24,6 +24,8 @@ export interface UseAsyncSearchProps<Item> {
   readonly delayMs?: number
   /** Minimum trimmed query length. Defaults to 1. */
   readonly minLength?: number
+  /** Maximum trimmed query length. */
+  readonly maxLength?: number
   readonly query: Accessor<string>
   readonly search: (query: string, signal: AbortSignal) => Promise<ReadonlyArray<Item>>
 }
@@ -90,6 +92,10 @@ export const useAsyncSearch = <Item>(
       }
       if (normalizedQuery.length < (props.minLength ?? 1)) {
         setInputStatus('input-required')
+        return
+      }
+
+      if (normalizedQuery.length > (props.maxLength ?? Infinity)) {
         return
       }
 

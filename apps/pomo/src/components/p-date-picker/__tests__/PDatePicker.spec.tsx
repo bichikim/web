@@ -99,3 +99,14 @@ it('should preserve every date button while moving focus within the same month',
   expect(screen.getByRole('button', {name: '2026-10-16'})).toHaveAttribute('tabindex', '0')
   expect(screen.getByRole('button', {name: '2026-10-15'})).toHaveAttribute('tabindex', '-1')
 })
+
+it('should move the open calendar to a new controlled value', () => {
+  const [value, setValue] = createSignal('2026-02-17')
+  render(() => <PDatePicker label="날짜" value={value()} />)
+  fireEvent.click(screen.getByRole('button', {name: '날짜: 2026-02-17'}))
+
+  setValue('2026-07-07')
+
+  expect(screen.queryByRole('button', {name: '2026-02-17'})).not.toBeInTheDocument()
+  expect(screen.getByRole('button', {name: '2026-07-07'})).toHaveAttribute('tabindex', '0')
+})

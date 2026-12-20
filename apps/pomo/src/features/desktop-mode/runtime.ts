@@ -1,5 +1,9 @@
-import {readPDisplayPreferences} from 'src/features/focus-room-display-preferences'
+import {
+  type PDisplayPreferences,
+  readPDisplayPreferences,
+} from 'src/features/focus-room-display-preferences'
 import {getBackgroundRepository} from 'src/features/background'
+import {createSerialTaskQueue} from 'src/utils/create-serial-task-queue'
 
 import {type DesktopMode} from 'src/features/desktop-mode/is-desktop-mode'
 import {isDesktopBackgroundMode, readDesktopMode} from './model'
@@ -25,6 +29,7 @@ const getDesktopWorkArea = (): DesktopWorkArea => {
 
 const CONTENT_SURFACE_LABELS = ['desktop-player', 'desktop-pomodoro'] as const
 const SETTINGS_SURFACE_LABEL = 'desktop-settings'
+const contentSurfaceQueue = createSerialTaskQueue()
 
 const getSurfaceApi = () => import('@winter-love/desktop-surface')
 
@@ -160,6 +165,48 @@ const closeSurfaces = async (labels: ReadonlyArray<string>): Promise<void> => {
   }
 }
 
+type ContentVisibility = Pick<PDisplayPreferences, 'playerVisible' | 'pomodoroVisible'>
+const contentVisibilityKeys = {
+  'desktop-player': 'playerVisible',
+  'desktop-pomodoro': 'pomodoroVisible',
+} as const satisfies Record<(typeof CONTENT_SURFACE_LABELS)[number], keyof ContentVisibility>
+
+export const createDesktopContentSurfaceSynchronizer = (initial: ContentVisibility) => {
+  const applied = {...initial}
+  return (isDesktopActive: () => boolean): Promise<void> =>
+    contentSurfaceQueue.run(async () => {
+      const preferences = await readPDisplayPreferences()
+      if (!isDesktopActive()) {
+        return
+      }
+      const {closeControlSurface, openControlSurface} = await getSurfaceApi()
+      const surfaces = getControlSurfaceOptions(getDesktopWorkArea())
+      const results = await Promise.allSettled(
+        surfaces.map(async (surface) => {
+          if (surface.label === SETTINGS_SURFACE_LABEL || !isDesktopActive()) {
+            return
+          }
+          const key = contentVisibilityKeys[surface.label]
+          if (preferences[key] === applied[key]) {
+            return
+          }
+          if (preferences[key]) {
+            await openControlSurface(surface)
+          } else {
+            await closeControlSurface({label: surface.label})
+          }
+          applied[key] = preferences[key]
+        }),
+      )
+      const failures = results.flatMap((result) =>
+        result.status === 'rejected' ? [result.reason] : [],
+      )
+      if (failures.length > 0) {
+        throw new AggregateError(failures, 'Desktop content windows could not be updated')
+      }
+    })
+}
+
 const restoreNormalMode = async (): Promise<void> => {
   const {restoreSurface} = await getSurfaceApi()
   await restoreSurface({label: BACKGROUND_LABEL})
@@ -170,13 +217,8 @@ const enterDesktopMode = async (): Promise<boolean> => {
     await getSurfaceApi()
 
   const preferences = await readPDisplayPreferences()
-  const visibility = {
-    'desktop-player': preferences.playerVisible,
-    'desktop-pomodoro': preferences.pomodoroVisible,
-    'desktop-settings': true,
-  }
   const surfaces = getControlSurfaceOptions(getDesktopWorkArea()).filter(
-    ({label}) => visibility[label],
+    ({label}) => label === SETTINGS_SURFACE_LABEL || preferences[contentVisibilityKeys[label]],
   )
 
   try {
@@ -331,7 +373,7 @@ export const synchronizeDesktopBackground = async (): Promise<void> => {
 /** Persists content-owned state by closing player and timer surfaces before mode publication. */
 export const prepareDesktopModeTransition = async (mode: DesktopMode): Promise<void> => {
   if (mode !== 'desktop') {
-    await closeSurfaces(CONTENT_SURFACE_LABELS)
+    await contentSurfaceQueue.run(() => closeSurfaces(CONTENT_SURFACE_LABELS))
   }
 }
 

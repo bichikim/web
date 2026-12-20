@@ -1,6 +1,5 @@
 /** @vitest-environment jsdom */
 import {cleanup, renderHook} from '@solidjs/testing-library'
-import {createSignal} from 'solid-js'
 import {afterEach, expect, it} from 'vitest'
 import type {PictureDiaryStroke} from 'src/features/picture-diary'
 import {useDrawingHistory} from '../use-history'
@@ -11,45 +10,27 @@ it('should restore the exact styled strokes after clearing and clear them again 
   const initial: ReadonlyArray<PictureDiaryStroke> = [
     {color: 'blue', points: [{x: 0.5, y: 0.5}], thickness: 'thick'},
   ]
-  const {result} = renderHook(() => {
-    const [strokes, setStrokes] = createSignal(initial)
-    const history = useDrawingHistory({
-      onChange: setStrokes,
-      get strokes() {
-        return strokes()
-      },
-    })
-    return {history, strokes}
-  })
+  const {result} = renderHook(() => useDrawingHistory({strokes: initial}))
 
-  result.history.clear()
+  result.clear()
   expect(result.strokes()).toEqual([])
-  result.history.undo()
+  result.undo()
   expect(result.strokes()).toBe(initial)
-  result.history.redo()
+  result.redo()
   expect(result.strokes()).toEqual([])
 })
 
 it('should retain the drawing limit of 200 captures', () => {
-  const {result} = renderHook(() => {
-    const [strokes, setStrokes] = createSignal<ReadonlyArray<PictureDiaryStroke>>([])
-    const history = useDrawingHistory({
-      onChange: setStrokes,
-      get strokes() {
-        return strokes()
-      },
-    })
-    return {history, setStrokes, strokes}
-  })
+  const {result} = renderHook(() => useDrawingHistory({strokes: []}))
   for (let index = 0; index < 201; index += 1) {
-    result.history.begin()
-    result.setStrokes([{points: [{x: index / 201, y: 0.5}]}])
+    result.begin()
+    result.change([{points: [{x: index / 201, y: 0.5}]}])
   }
   for (let index = 0; index < 200; index += 1) {
-    result.history.undo()
+    result.undo()
   }
   expect(result.strokes()).toEqual([{points: [{x: 0, y: 0.5}]}])
-  expect(result.history.canUndo()).toBe(false)
+  expect(result.canUndo()).toBe(false)
 })
 
 it('should preserve optional change callbacks for read-only callers', () => {

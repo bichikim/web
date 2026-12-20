@@ -93,6 +93,7 @@ export const useWorkspaceLayout = (props: UseWorkspaceLayoutProps) => {
   }
   const signature = createMemo(() => props.controls.profile()?.signature)
   createEffect(signature, (signature) => {
+    setError(null)
     if (signature === undefined) {
       return setRestoredSignature(undefined)
     }

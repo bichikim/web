@@ -16,9 +16,9 @@ const pointFromEvent = (event: MouseEvent & {currentTarget: HTMLDivElement}) => 
   }
 }
 export const createChartInput = (options: ChartInputOptions) => {
-  const point = (event: ChartPointer | ChartWheel) => {
+  const unitsPerPixel = () => options.unitsPerPixel?.() ?? 1
+  const point = (event: ChartPointer | ChartWheel, units = unitsPerPixel()) => {
     const position = pointFromEvent(event)
-    const units = options.unitsPerPixel?.() ?? 1
     return {x: position.x * units, y: position.y * units}
   }
   const handleWheel = (event: ChartWheel) => {
@@ -44,8 +44,9 @@ export const createChartInput = (options: ChartInputOptions) => {
     }
   }
   const handlePointerMove = (event: ChartPointer) => {
+    const units = unitsPerPixel()
     if (
-      options.camera.move(event.pointerId, point(event)) &&
+      options.camera.move(event.pointerId, point(event, units), units) &&
       !event.currentTarget.hasPointerCapture(event.pointerId)
     ) {
       event.currentTarget.setPointerCapture(event.pointerId)

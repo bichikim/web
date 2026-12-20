@@ -13,6 +13,7 @@ export const useRuntimeProfile = (document: Accessor<PuppetDocument | undefined>
   const [profile, setProfile] = createSignal<RuntimeProfile>()
   const [error, setError] = createSignal<string | null>(null)
   createEffect(document, (current) => {
+    setError(null)
     if (current === undefined) {
       setProfile(undefined)
       return
