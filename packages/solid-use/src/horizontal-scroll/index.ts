@@ -1,4 +1,5 @@
 import {type Accessor, createEffect, createSignal, onCleanup, untrack} from 'solid-js'
+import {observeScrollViewport} from '../scroll-viewport'
 
 const DEFAULT_PAGE_RATIO = 0.8
 const EDGE_TOLERANCE = 1
@@ -75,44 +76,7 @@ export const useHorizontalScroll = (
     if (element === null) {
       return
     }
-    const resizeObserver =
-      typeof globalThis.ResizeObserver === 'undefined'
-        ? undefined
-        : new globalThis.ResizeObserver(measure)
-    const observed = new Set<Element>()
-    const observeContent = () => {
-      const targets = new Set<Element>([element, ...element.children])
-      for (const target of observed) {
-        if (!targets.has(target)) {
-          resizeObserver?.unobserve(target)
-          observed.delete(target)
-        }
-      }
-      for (const target of targets) {
-        if (!observed.has(target)) {
-          resizeObserver?.observe(target)
-          observed.add(target)
-        }
-      }
-    }
-    observeContent()
-    const mutationObserver =
-      typeof globalThis.MutationObserver === 'undefined'
-        ? undefined
-        : new globalThis.MutationObserver(() => {
-            observeContent()
-            measure()
-          })
-    mutationObserver?.observe(element, {
-      attributes: true,
-      characterData: true,
-      childList: true,
-      subtree: true,
-    })
-    onCleanup(() => {
-      resizeObserver?.disconnect()
-      mutationObserver?.disconnect()
-    })
+    onCleanup(observeScrollViewport(element, measure))
   })
 
   return {
