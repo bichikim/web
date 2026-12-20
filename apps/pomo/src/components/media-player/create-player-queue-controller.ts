@@ -26,7 +26,7 @@ export interface CreatePlayerQueueControllerOptions {
   readonly isPlaying: Accessor<boolean>
   readonly isQueueControlled: Accessor<boolean>
   readonly onPlaybackRevisionChange: () => void
-  readonly order: Pick<PlaybackOrder, 'clearShuffleQueue' | 'resetOrder'>
+  readonly order: Pick<PlaybackOrder, 'clearShuffleQueue' | 'resetOrder' | 'shuffleEnabled'>
   readonly prepareTrackChange: (shouldResume: boolean, trackId: string) => void
   readonly persistTrackQueue: (tracks: readonly PTrack[], entryIds: readonly string[]) => void
   readonly playback: Pick<Playback, 'invalidate' | 'stop'>
@@ -174,7 +174,10 @@ const initializeQueuePlayback = (
     : createLegacyPlaylistEntryIds(trackIds)
   const fallbackIndex =
     storedPlayback === null
-      ? createInitialPlaybackState({trackCount: nextTracks.length}).currentIndex
+      ? createInitialPlaybackState({
+          shuffleEnabled: options.order.shuffleEnabled(),
+          trackCount: nextTracks.length,
+        }).currentIndex
       : options.readCurrentIndex()
   const restoration = resolvePlaybackRestore({
     fallbackIndex,

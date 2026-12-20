@@ -55,14 +55,10 @@ export interface PlayerController extends PlayerState {
   readonly stop: Playback['stop']
 }
 
-const clampTrackIndex = (index: number, trackCount: number) =>
-  clamp(index, 0, Math.max(trackCount - 1, 0))
-
 /** 음악 목록, 곡 선택·반복·셔플 정책, 저장된 재생 위치 복원과 미리듣기를 조율한다. */
 // oxlint-disable-next-line eslint/max-lines-per-function, eslint/max-statements -- Transport, persistence, and lifecycle callbacks remain coordinated here; playlist queue mutations are extracted to create-player-queue-controller.
 export const usePlayerController = (props: UsePlayerControllerProps): PlayerController => {
   const initialTracks = untrack(() => props.tracks ?? [])
-  const initialState = createInitialPlaybackState({trackCount: initialTracks.length})
   const [loadedTracks, setLoadedTracks] = createSignal<readonly PTrack[]>(initialTracks)
   const [loadedEntryIds, setLoadedEntryIds] = createSignal<readonly string[]>(
     createLegacyPlaylistEntryIds(initialTracks.map((track) => track.id)),
@@ -70,8 +66,10 @@ export const usePlayerController = (props: UsePlayerControllerProps): PlayerCont
   const [isPlaylistLoading, setIsPlaylistLoading] = createSignal(props.tracks === undefined)
   const [isPreparing, setIsPreparing] = createSignal(false)
   const tracks = () => props.tracks ?? loadedTracks()
-  const [currentIndexValue, setCurrentIndex] = createSignal(initialState.currentIndex)
-  const currentIndex = createMemo(() => clampTrackIndex(currentIndexValue(), tracks().length))
+  const [currentIndexValue, setCurrentIndex] = createSignal(0)
+  const currentIndex = createMemo(() =>
+    clamp(currentIndexValue(), 0, Math.max(tracks().length - 1, 0)),
+  )
   const queueEntryIds = createMemo(() => {
     const currentTracks = tracks()
     const entryIds = loadedEntryIds()
@@ -158,7 +156,7 @@ export const usePlayerController = (props: UsePlayerControllerProps): PlayerCont
   const order = usePlaybackOrder({
     createShuffleQueue,
     currentIndex,
-    initialQueue: initialState.queue,
+    initialQueue: [],
     onRestart: () => restartCurrentTrack(),
     onSelect: (options) => selectTrack(options),
     onStop: () => {
@@ -166,6 +164,23 @@ export const usePlayerController = (props: UsePlayerControllerProps): PlayerCont
       playback.onPause()
     },
     trackCount: () => tracks().length,
+  })
+  let initializedControlledTrack = false
+  createEffect(() => {
+    const trackCount = props.tracks?.length ?? 0
+    if (initializedControlledTrack || trackCount === 0 || !order.shufflePreferenceReady()) {
+      return
+    }
+
+    initializedControlledTrack = true
+    if (playbackRevision === 0) {
+      const initial = createInitialPlaybackState({
+        shuffleEnabled: order.shuffleEnabled(),
+        trackCount,
+      })
+      setCurrentIndex(initial.currentIndex)
+      untrack(order.resetOrder)
+    }
   })
   const handleStorageError = (error: unknown) => {
     const notifyError = props.onError
@@ -427,10 +442,14 @@ export const usePlayerController = (props: UsePlayerControllerProps): PlayerCont
     onError: handleAudioError,
     onLoad: queueController.onLoad,
     onLoadSettled: () => setIsPlaylistLoading(false),
-    onRestore: queueController.initializePlayback,
+    onRestore: (restoredTracks, storedPlayback, entryIds) => {
+      initializedControlledTrack = true
+      queueController.initializePlayback(restoredTracks, storedPlayback, entryIds)
+    },
     playbackRevision: () => playbackRevision,
     queueRevision: queueController.queueRevision,
     savedPlaylist,
+    shufflePreferenceReady: order.shufflePreferenceReady,
     tracks,
   })
 

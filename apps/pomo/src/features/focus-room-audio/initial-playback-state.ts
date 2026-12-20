@@ -1,6 +1,7 @@
 import {createShuffleQueue} from './shuffle-queue'
 
 export interface CreateInitialPlaybackStateOptions {
+  readonly shuffleEnabled: boolean
   readonly trackCount: number
 }
 
@@ -12,7 +13,7 @@ export interface InitialPlaybackState {
 export const createInitialPlaybackState = (
   options: CreateInitialPlaybackStateOptions,
 ): InitialPlaybackState => {
-  const queue = createShuffleQueue({trackCount: options.trackCount})
+  const queue = options.shuffleEnabled ? createShuffleQueue({trackCount: options.trackCount}) : []
 
   return {currentIndex: queue.shift() ?? 0, queue}
 }

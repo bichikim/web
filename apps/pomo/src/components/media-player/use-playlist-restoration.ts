@@ -17,6 +17,8 @@ export interface PlaylistLoad {
 export interface UsePlaylistRestorationProps {
   /** 저장된 재생 목록이다. null이면 초기 저장소 복원 완료를 기다린다. */
   readonly savedPlaylist: Accessor<PlaylistPreference | null>
+  /** 셔플 설정을 읽어 초기 곡을 정할 수 있는지 나타낸다. */
+  readonly shufflePreferenceReady: Accessor<boolean>
   /** 현재 사용 가능한 트랙으로, 외부 제어 목록의 재생 상태 복원에도 사용한다. */
   readonly tracks: Accessor<readonly PTrack[]>
   /** true이면 호출자가 큐를 소유하므로 저장 목록 대신 재생 상태만 복원한다. */
@@ -44,6 +46,12 @@ export interface UsePlaylistRestorationProps {
 /** 목록과 저장된 재생 상태를 불러오고, 사용자 조작 이후의 오래된 복원과 종료 후 적용을 막는다. */
 export const usePlaylistRestoration = (props: UsePlaylistRestorationProps): void => {
   const playlist = Promise.withResolvers<PlaylistPreference | null>()
+  const shuffleReady = Promise.withResolvers<void>()
+  createEffect(() => {
+    if (props.shufflePreferenceReady()) {
+      shuffleReady.resolve()
+    }
+  })
   createEffect(() => {
     const saved = props.savedPlaylist()
     if (saved !== null) {
@@ -123,8 +131,8 @@ export const usePlaylistRestoration = (props: UsePlaylistRestorationProps): void
 
     const playlistRequest = playlist.promise
 
-    loadPTrackQueueSource({signal: request.signal})
-      .then((source) => {
+    Promise.all([loadPTrackQueueSource({signal: request.signal}), shuffleReady.promise])
+      .then(([source]) => {
         if (disposed) {
           return
         }
@@ -173,6 +181,7 @@ export const usePlaylistRestoration = (props: UsePlaylistRestorationProps): void
   onCleanup(() => {
     disposed = true
     playlist.resolve(null)
+    shuffleReady.resolve()
     request.abort()
   })
 }

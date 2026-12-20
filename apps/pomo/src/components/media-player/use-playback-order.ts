@@ -36,6 +36,7 @@ export interface PlaybackOrder {
   readonly canNavigatePreviousTrack: Accessor<boolean>
   readonly repeatMode: Accessor<RepeatMode>
   readonly shuffleEnabled: Accessor<boolean>
+  readonly shufflePreferenceReady: Accessor<boolean>
   readonly resetOrder: () => void
   readonly clearShuffleQueue: () => void
   readonly selectChosenTrack: (index: number) => void
@@ -364,6 +365,7 @@ export const usePlaybackOrder = (props: UsePlaybackOrderProps): PlaybackOrder =>
     selectNextTrack,
     selectPreviousTrack,
     shuffleEnabled,
+    shufflePreferenceReady: () => savedShuffleEnabled() !== null,
     toggleRepeatMode,
     toggleShuffle,
   }

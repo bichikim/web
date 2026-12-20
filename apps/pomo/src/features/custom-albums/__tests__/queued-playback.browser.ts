@@ -102,7 +102,7 @@ it('preserves queue and preview snapshots after same-ID save and fresh read', as
       isPlaying: () => false,
       isQueueControlled: () => false,
       onPlaybackRevisionChange: vi.fn(),
-      order: {clearShuffleQueue: vi.fn(), resetOrder: vi.fn()},
+      order: {clearShuffleQueue: vi.fn(), resetOrder: vi.fn(), shuffleEnabled: () => false},
       persistTrackQueue: vi.fn(),
       playback: {invalidate: vi.fn(), stop: vi.fn()},
       playbackPersistence: {

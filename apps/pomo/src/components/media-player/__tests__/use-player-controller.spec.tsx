@@ -59,6 +59,21 @@ const FOURTH_TRACK = {
   title: 'Track 4',
 } as const satisfies PTrack
 
+it.each([
+  {shuffle: false, track: TRACK},
+  {shuffle: true, track: NEXT_TRACK},
+])(
+  'should honor persisted shuffle=$shuffle when no playback is saved',
+  async ({shuffle, track}) => {
+    vi.spyOn(Math, 'random').mockReturnValue(0)
+    localStorage.setItem('pomo:music-shuffle:v1', JSON.stringify(shuffle))
+    const {controller} = renderControlledController([TRACK, NEXT_TRACK, THIRD_TRACK])
+
+    await vi.waitFor(() => expect(controller.shuffleEnabled()).toBe(shuffle))
+    await vi.waitFor(() => expect(controller.currentTrack()).toBe(track))
+  },
+)
+
 const readStoredPlayback = () =>
   JSON.parse(localStorage.getItem(PLAYBACK_STORAGE_KEY) ?? 'null') as {
     readonly isPlaying: boolean

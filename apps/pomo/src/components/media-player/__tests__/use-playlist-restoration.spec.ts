@@ -49,6 +49,7 @@ it('should restore controlled playback after a revision changes while tracks are
       playbackRevision: () => playbackRevision,
       queueRevision: () => 0,
       savedPlaylist: () => null,
+      shufflePreferenceReady: () => true,
       tracks,
     })
     return () => undefined
@@ -84,6 +85,7 @@ it('should skip controlled playback when revision changes after tracks are ready
       playbackRevision: () => playbackRevision,
       queueRevision: () => 0,
       savedPlaylist: () => null,
+      shufflePreferenceReady: () => true,
       tracks,
     })
     return () => undefined

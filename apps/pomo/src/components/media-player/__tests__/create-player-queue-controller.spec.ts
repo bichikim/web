@@ -37,6 +37,7 @@ const createHarness = (
     order: {
       clearShuffleQueue: vi.fn(),
       resetOrder: vi.fn(),
+      shuffleEnabled: () => false,
     },
     persistTrackQueue,
     playback: {
