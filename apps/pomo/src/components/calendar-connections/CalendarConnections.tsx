@@ -9,9 +9,18 @@ import {
 } from '../../features/calendar'
 import {useAuth} from '../../features/auth/AuthProvider'
 import {CalendarProviderActions} from './ProviderActions'
+import {useConsentRefresh} from './use-consent-refresh'
 
 interface CalendarConnectionsProps {
   readonly onConnectionsChange?: () => void
+}
+
+const toggleSettingsPopover = (popover: HTMLElement | undefined) => {
+  if (popover?.matches(':popover-open')) {
+    popover.hidePopover()
+  } else {
+    popover?.showPopover()
+  }
 }
 
 export const CalendarConnections = (props: CalendarConnectionsProps) => {
@@ -24,28 +33,25 @@ export const CalendarConnections = (props: CalendarConnectionsProps) => {
   const [errorMessage, setErrorMessage] = createSignal<string | null>(null)
   const [pendingAction, setPendingAction] = createSignal<string | null>(null)
   const [popoverElement, setPopoverElement] = createSignal<HTMLElement>()
-
-  const togglePopover = () => {
-    const popover = popoverElement()
-    if (popover === undefined) {
-      return
-    }
-
-    if (popover.matches(':popover-open')) {
-      popover.hidePopover()
-      return
-    }
-
-    popover.showPopover()
-  }
+  const consentRefresh = useConsentRefresh({
+    connections,
+    isAuthenticated: () => authentication.state().kind === 'authenticated',
+    onChange: () => props.onConnectionsChange?.(),
+    refetch,
+  })
 
   const connect = async (provider: CalendarConnection['provider']) => {
+    if (pendingAction() !== null) {
+      return
+    }
     setConfirmingId(null)
     setPendingAction(provider)
     setErrorMessage(null)
+    consentRefresh.begin()
     try {
       await authorizeCalendarConnection(provider)
     } catch (error: unknown) {
+      consentRefresh.cancel()
       console.error('Failed to open calendar authorization', error)
       setErrorMessage(m.calendar_connections_failed())
     } finally {
@@ -54,6 +60,9 @@ export const CalendarConnections = (props: CalendarConnectionsProps) => {
   }
 
   const disconnect = async (connection: CalendarConnection) => {
+    if (pendingAction() !== null) {
+      return
+    }
     if (confirmingId() !== connection.id) {
       setConfirmingId(connection.id)
       return
@@ -76,13 +85,15 @@ export const CalendarConnections = (props: CalendarConnectionsProps) => {
 
   const handleSettingsClick = (event: MouseEvent) => {
     event.preventDefault()
-    togglePopover()
+    toggleSettingsPopover(popoverElement())
   }
 
   const handlePopoverToggle = (event: ToggleEvent) => {
     if (event.newState === 'closed') {
       setConfirmingId(null)
       setErrorMessage(null)
+    } else {
+      consentRefresh.refresh()
     }
   }
 

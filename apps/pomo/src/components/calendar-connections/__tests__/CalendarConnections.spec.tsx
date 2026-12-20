@@ -82,6 +82,31 @@ it('should keep the provider pending until the consent handoff finishes', async 
   expect(screen.queryByRole('alert')).not.toBeInTheDocument()
 })
 
+it('should refresh the calendar after returning from consent and only invalidate on a change', async () => {
+  const onConnectionsChange = vi.fn()
+  const list = vi.mocked(listCalendarConnections)
+  list.mockResolvedValue([])
+  render(() => <CalendarConnections onConnectionsChange={onConnectionsChange} />)
+  const button = await screen.findByRole('button', {name: 'Google Calendar 연결'})
+  fireEvent.click(button)
+  await waitFor(() => expect(button).toBeEnabled())
+
+  globalThis.dispatchEvent(new Event('focus'))
+  await waitFor(() => expect(list).toHaveBeenCalledTimes(2))
+  expect(onConnectionsChange).not.toHaveBeenCalled()
+  await screen.findByRole('button', {name: 'Google Calendar 연결'})
+
+  list.mockResolvedValue([
+    {accountLabel: 'person@example.com', id: 'connection-1', provider: 'google'},
+  ])
+  document.dispatchEvent(new Event('visibilitychange'))
+  globalThis.dispatchEvent(new Event('focus'))
+
+  expect(await screen.findByText('person@example.com')).toBeInTheDocument()
+  expect(list).toHaveBeenCalledTimes(3)
+  expect(onConnectionsChange).toHaveBeenCalledOnce()
+})
+
 it('should clear a failed consent handoff when retrying and release pending state', async () => {
   const retry = Promise.withResolvers<void>()
   vi.mocked(listCalendarConnections).mockResolvedValue([])

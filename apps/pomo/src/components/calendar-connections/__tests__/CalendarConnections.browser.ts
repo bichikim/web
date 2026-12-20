@@ -96,3 +96,32 @@ it('should clear a failed connection attempt when reopening the settings popover
   await expect.element(page.getByRole('button', {name: 'Google Calendar 연결'})).toBeVisible()
   await expect.element(page.getByRole('alert')).not.toBeInTheDocument()
 })
+
+it('should show the new connection when reopening the consent popover', async () => {
+  overwriteGetLocale(() => 'ko')
+  const session = {kind: 'authenticated', provider: 'toss'} as const
+  vi.mocked(useAuth).mockReturnValue({session: () => session, state: () => session})
+  vi.mocked(listCalendarConnections).mockResolvedValue([])
+  vi.mocked(authorizeCalendarConnection).mockResolvedValue()
+  const onConnectionsChange = vi.fn()
+  const view = render(() => createComponent(CalendarConnections, {onConnectionsChange}))
+  const popover = view.container.querySelector<HTMLElement>('[popover]')!
+  const settings = page.getByRole('button', {name: '캘린더 연결 설정'})
+  const connect = page.getByRole('button', {name: 'Google Calendar 연결'})
+
+  await settings.click()
+  await connect.click()
+  await expect.element(connect).toBeEnabled()
+  await userEvent.keyboard('{Escape}')
+  await expect.poll(() => popover.matches(':popover-open')).toBe(false)
+
+  vi.mocked(listCalendarConnections).mockResolvedValue([
+    {accountLabel: 'person@example.com', id: 'connection-1', provider: 'google'},
+  ])
+  await settings.click()
+
+  await expect
+    .element(page.getByRole('button', {name: 'person@example.com 연결 해제'}))
+    .toBeVisible()
+  expect(onConnectionsChange).toHaveBeenCalledOnce()
+})
