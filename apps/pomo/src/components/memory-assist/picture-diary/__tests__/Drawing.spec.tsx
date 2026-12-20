@@ -216,3 +216,19 @@ it('should capture a whole multi-point gesture as one undo entry', () => {
   fireEvent.click(screen.getByRole('button', {name: '다시 실행'}))
   expect(canvas.querySelector('polyline')?.getAttribute('points')?.split(' ')).toHaveLength(3)
 })
+
+it('should commit an erased drawing only after confirming the modal', async () => {
+  const onChange = vi.fn()
+  render(() => <PictureDiaryDrawing strokes={[{points: [{x: 0.5, y: 0.5}]}]} onChange={onChange} />)
+  const open = () => fireEvent.click(screen.getByRole('button', {name: '그림 그리기'}))
+  open()
+  fireEvent.click(screen.getByRole('button', {name: '그림 지우기'}))
+  fireEvent.click(screen.getByRole('button', {name: '닫기'}))
+  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+  expect(onChange).not.toHaveBeenCalled()
+
+  open()
+  fireEvent.click(screen.getByRole('button', {name: '그림 지우기'}))
+  fireEvent.click(screen.getByRole('button', {name: '완료'}))
+  expect(onChange).toHaveBeenCalledExactlyOnceWith([])
+})
