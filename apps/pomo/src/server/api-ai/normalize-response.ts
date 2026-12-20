@@ -9,7 +9,8 @@ export const normalizeResponse = (response: Response): ApiAiResponse => {
   if (response.status === undefined) {
     throw new TypeError('AI provider response has no status')
   }
-  const outputText = response.output
+  const output = response.output ?? []
+  const outputText = output
     .flatMap((item) =>
       item.type === 'message'
         ? item.content.flatMap((content) => (content.type === 'output_text' ? [content.text] : []))
@@ -34,7 +35,7 @@ export const normalizeResponse = (response: Response): ApiAiResponse => {
     model: response.model,
     outputText,
     responseId: response.id,
-    searchSourceUrls: extractSearchSourceUrls(response.output),
+    searchSourceUrls: extractSearchSourceUrls(output),
     status: invalidCompletion ? 'failed' : response.status,
     tokenCount,
   }
