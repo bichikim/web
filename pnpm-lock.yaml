@@ -231,7 +231,7 @@ pnpmfileChecksum: sha256-g2BMt8/Oai/WjMrtIA305RlIOkSpDcdZ9J+xuvU7Oqs=
 patchedDependencies:
   '@kobalte/core@0.13.11': cf6d454621fe20fb0073f772486cdac9aca2a7556530d6de3e3b028f02234c29
   '@kobalte/core@2.0.0-alpha.5': f93286bc47f9561e383e94ec455087870667fd91a2b94105fc31de1ed695edb9
-  '@tonejs/midi@2.0.28': 131e3e34abb120f7bbd69bdcaa54ec6e3fb480c5b10837538d060cfd30a41d11
+  '@tonejs/midi@2.0.28': 37d48449b7ad8c18827773388baf6afc834e07bd9c3b06e7e0f5ace78a1b4384
   pixi.js@8.22.0: 98761e15826d4f86e8dea477aed8bc94f1f89532593aa71ae81a316a0499b22a
 
 importers:
@@ -503,7 +503,7 @@ importers:
         version: 2.105.1
       '@tonejs/midi':
         specifier: 'catalog:'
-        version: 2.0.28(patch_hash=131e3e34abb120f7bbd69bdcaa54ec6e3fb480c5b10837538d060cfd30a41d11)
+        version: 2.0.28(patch_hash=37d48449b7ad8c18827773388baf6afc834e07bd9c3b06e7e0f5ace78a1b4384)
       '@unocss/reset':
         specifier: 'catalog:'
         version: 66.7.5
@@ -1927,7 +1927,7 @@ importers:
     devDependencies:
       '@tonejs/midi':
         specifier: 'catalog:'
-        version: 2.0.28(patch_hash=131e3e34abb120f7bbd69bdcaa54ec6e3fb480c5b10837538d060cfd30a41d11)
+        version: 2.0.28(patch_hash=37d48449b7ad8c18827773388baf6afc834e07bd9c3b06e7e0f5ace78a1b4384)
       '@types/node':
         specifier: 'catalog:'
         version: 24.13.6
@@ -21678,7 +21678,7 @@ snapshots:
 
   '@tokenizer/token@0.3.0': {}
 
-  '@tonejs/midi@2.0.28(patch_hash=131e3e34abb120f7bbd69bdcaa54ec6e3fb480c5b10837538d060cfd30a41d11)':
+  '@tonejs/midi@2.0.28(patch_hash=37d48449b7ad8c18827773388baf6afc834e07bd9c3b06e7e0f5ace78a1b4384)':
     dependencies:
       array-flatten: 3.0.0
       midi-file: 1.2.4

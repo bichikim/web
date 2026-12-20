@@ -1,8 +1,15 @@
 diff --git a/src/Track.ts b/src/Track.ts
-index 8bdb59aa2886729d2186b615788982338a8277bd..85851fa6e889b320abd67625d334ed64ba53e73f 100644
 --- a/src/Track.ts
 +++ b/src/Track.ts
-@@ -96,6 +96,7 @@ export class Track {
+@@ -87,6 +87,7 @@
+ 				(event) => event.type === "noteOff"
+ 			) as (MidiNoteOffEvent & WithAbsoluteTime)[];
+ 
++			const matchedReleases = new Map<string, MidiNoteOffEvent & WithAbsoluteTime>();
+ 			while (noteOns.length) {
+ 				const currentNote = noteOns.shift();
+ 
+@@ -96,13 +97,17 @@
  				// Find the corresponding note off.
  				const offIndex = noteOffs.findIndex(
  					(note) =>
@@ -10,3 +17,16 @@ index 8bdb59aa2886729d2186b615788982338a8277bd..85851fa6e889b320abd67625d334ed64
  						note.noteNumber === currentNote.noteNumber &&
  						note.absoluteTime >= currentNote.absoluteTime
  				);
+ 
+-				if (offIndex !== -1) {
+-					// Once it's got the note off, add it.
+-					const noteOff = noteOffs.splice(offIndex, 1)[0];
++				const key = currentNote.channel + ":" + currentNote.noteNumber;
++				const noteOff =
++					offIndex === -1 ? matchedReleases.get(key) : noteOffs.splice(offIndex, 1)[0];
++				// A release can also end an overlapping note of the same pitch and channel.
++				if (noteOff && noteOff.absoluteTime >= currentNote.absoluteTime) {
++					matchedReleases.set(key, noteOff);
+ 
+ 					this.addNote({
+ 						durationTicks:
