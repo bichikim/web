@@ -1,5 +1,15 @@
 import {cva} from 'class-variance-authority'
-import {createEffect, createSignal, createUniqueId, For, JSX, Show, splitProps} from 'solid-js'
+import {
+  createEffect,
+  createSignal,
+  createUniqueId,
+  For,
+  JSX,
+  onCleanup,
+  Show,
+  splitProps,
+} from 'solid-js'
+import {observeScrollViewport} from '@winter-love/solid-use/scroll-viewport'
 import {MusicInfo, SFileItem} from './SFileItem'
 import {useMidiFileInput} from './midi-file-input'
 
@@ -137,8 +147,7 @@ export const SFileList = (props: SFileListProps) => {
     }
 
     updateScrollIndicators(_element)
-
-    return [innerProps.list, _element]
+    onCleanup(observeScrollViewport(_element, handleScroll))
   })
 
   return (
