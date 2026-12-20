@@ -11,6 +11,7 @@ export {
   type PDisplayPreferencesRepository,
   type PDisplayPreferencesStorage,
   readPDisplayPreferences,
+  readWebPDisplayPreferences,
   writePDisplayPreferences,
 } from './storage'
 export {usePDisplayPreferences} from './use-preferences'

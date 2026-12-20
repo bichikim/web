@@ -1,4 +1,4 @@
-import {createTossWebStorageAdapter} from 'src/utils/runtime-storage'
+import {createTossWebStorageAdapter, readWebStorageJson} from 'src/utils/runtime-storage'
 import {createAuthoritativePreferenceRepository} from '../authoritative-preference'
 import {z} from 'zod'
 
@@ -91,6 +91,10 @@ const runtimeRepository = createPDisplayPreferencesRepository({
 
 /** Reads focus-room display preferences from storage for the current runtime. */
 export const readPDisplayPreferences = () => runtimeRepository.read()
+
+/** Reads the latest desktop preference during synchronous webview teardown. */
+export const readWebPDisplayPreferences = () =>
+  readWebStorageJson(DISPLAY_PREFERENCES_STORAGE_KEY, parsePDisplayPreferences)
 
 /** Persists focus-room display preferences until the host app or browser data is removed. */
 export const writePDisplayPreferences = (preferences: PDisplayPreferences) =>

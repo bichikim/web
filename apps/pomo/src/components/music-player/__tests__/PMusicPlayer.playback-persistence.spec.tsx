@@ -82,6 +82,29 @@ describe('PMusicPlayer playback persistence', () => {
     )
   })
 
+  it('should persist stopped playback when a disabled player webview is hidden', async () => {
+    localStorage.setItem(
+      'pomo:focus-room-playback:v1',
+      JSON.stringify({isPlaying: true, positionSeconds: 0, savedAt: 1, trackId: 'three'}),
+    )
+    const [enabled, setEnabled] = createSignal(true)
+    render(() => <PMusicPlayer stopOnUnmount={!enabled()} tracks={TRACKS} />, {
+      wrapper: PreferenceProvider,
+    })
+
+    setEnabled(false)
+    globalThis.dispatchEvent(new Event('pagehide'))
+
+    await vi.waitFor(() =>
+      expect(JSON.parse(localStorage.getItem('pomo:focus-room-playback:v1') ?? '{}')).toMatchObject(
+        {
+          isPlaying: false,
+          trackId: 'three',
+        },
+      ),
+    )
+  })
+
   it('should preserve the saved track and stop restoration when disabled before storage resolves', async () => {
     localStorage.setItem(
       'pomo:focus-room-playback:v1',

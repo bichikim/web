@@ -1,4 +1,7 @@
-import {usePDisplayPreferences} from 'src/features/focus-room-display-preferences'
+import {
+  readWebPDisplayPreferences,
+  usePDisplayPreferences,
+} from 'src/features/focus-room-display-preferences'
 import {cx} from 'class-variance-authority'
 import {createSignal, onCleanup, onMount, untrack} from 'solid-js'
 import {usePSceneStyle} from '../../features/focus-room-animation'
@@ -48,6 +51,8 @@ export const DesktopPlayer = (props: DesktopPlayerProps) => {
     desktopMode.mode() === 'desktop' &&
     displayPreferences.isReady() &&
     displayPreferences.playerVisible()
+  const shouldStopOnExit = () =>
+    !displayPreferences.playerVisible() || readWebPDisplayPreferences()?.playerVisible === false
 
   const handlePlaybackActionsReady = (actions: MusicPlaybackActions | null) => {
     setPlaybackActions(actions)
@@ -100,6 +105,7 @@ export const DesktopPlayer = (props: DesktopPlayerProps) => {
           onExpandedChange={setExpanded}
           onPlaybackActionsReady={handlePlaybackActionsReady}
           sceneStyle={sceneStyle.sceneStyle()}
+          stopOnUnmount={shouldStopOnExit()}
         />
       </div>
     </DesktopSurfaceFrame>

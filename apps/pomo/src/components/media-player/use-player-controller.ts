@@ -522,24 +522,35 @@ export const usePlayerController = (props: UsePlayerControllerProps): PlayerCont
     playbackPersistence.persistPlaybackProgress()
   }
 
+  let stoppedForExit = false
+  const persistOnExit = () => {
+    if (stoppedForExit) {
+      return
+    }
+    if (!props.stopOnUnmount) {
+      persistCurrentPlayback()
+      return
+    }
+
+    stoppedForExit = true
+    const stopRestoredPlayback = playbackRevision === 0
+    playbackRevision += 1
+    clearPlaybackTransition()
+    playback.stop()
+    if (stopRestoredPlayback) {
+      stopPPlayback().catch(globalThis.reportError)
+    } else {
+      playbackPersistence.persistStoppedPlayback()
+    }
+  }
   if (typeof globalThis.addEventListener === 'function') {
-    useEvent(globalThis, 'pagehide', persistCurrentPlayback)
+    useEvent(globalThis, 'pagehide', persistOnExit)
   }
 
   const playbackSource = useTrackPlaybackSource({
     element: props.element,
     onBeforeDispose: () => {
-      if (props.stopOnUnmount) {
-        clearPlaybackTransition()
-        playback.stop()
-        if (playbackRevision === 0) {
-          stopPPlayback().catch(globalThis.reportError)
-        } else {
-          playbackPersistence.persistStoppedPlayback()
-        }
-      } else {
-        persistCurrentPlayback()
-      }
+      persistOnExit()
       destroyed = true
     },
     onError: playback.onError,
