@@ -34,6 +34,10 @@ export const useDeferredValue = <T>(options: DeferredValueOptions<T>) => {
     update({committed: next, pending: false, value: next})
   }
   const select = (next: T) => {
+    if (current.pending && Object.is(next, current.committed)) {
+      reset(next)
+      return
+    }
     if (
       Object.is(next, current.committed) ||
       typeof globalThis.requestAnimationFrame !== 'function'

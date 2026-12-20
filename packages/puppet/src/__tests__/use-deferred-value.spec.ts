@@ -87,3 +87,16 @@ test('should cancel pending work on reset and when its owner is disposed', () =>
   paint()
   expect(onCommit).not.toHaveBeenCalled()
 })
+
+test('should cancel a pending change when the committed value is selected again', () => {
+  const {dispose, onCommit, state} = setup()
+  state.select('pending')
+  state.select('old')
+  paint()
+  paint()
+
+  expect(state.value()).toBe('old')
+  expect(state.pending()).toBe(false)
+  expect(onCommit).not.toHaveBeenCalled()
+  dispose()
+})
