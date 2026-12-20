@@ -106,43 +106,28 @@ const getNextRepeatedExactReminderAt = (options: GetNextRepeatedExactReminderAtO
   return nextTime <= endTime ? new Date(nextTime).toISOString() : null
 }
 
-interface GetLastExactReminderScheduledAtOptions {
-  readonly firstExactReminderAt: string | null
-  readonly memo: MemoryMemo
-}
-
-const getLastExactReminderScheduledAt = (
-  options: GetLastExactReminderScheduledAtOptions,
-): string | null => {
-  const lastExactReminderEvent = options.memo.reminderEvents.findLast(
-    (event) => event.kind === 'exact',
-  )
-
-  if (lastExactReminderEvent !== undefined) {
-    return lastExactReminderEvent.scheduledAt
+const getLastExactReminderScheduledAt = (memo: MemoryMemo, first: string | null): string | null => {
+  const exact = memo.reminderEvents.findLast((event) => event.kind === 'exact')
+  if (exact !== undefined) {
+    return exact.scheduledAt
   }
 
-  const repeatIntervalMinutes = options.memo.exactReminderRepeatIntervalMinutes
-  if (options.firstExactReminderAt === null || repeatIntervalMinutes === null) {
+  const minutes = memo.exactReminderRepeatIntervalMinutes
+  if (first === null || minutes === null) {
     return null
   }
 
-  const firstScheduledTime = Date.parse(options.firstExactReminderAt)
-  const interval = repeatIntervalMinutes * MINUTE
-  let lastScheduledTime: number | null = null
-  let nextScheduledTime = firstScheduledTime
-
-  for (const deliveredAt of options.memo.reminderHistory.filter(
-    (time) => Date.parse(time) >= firstScheduledTime,
-  )) {
-    const elapsedIntervals = Math.floor(
-      Math.max(0, Date.parse(deliveredAt) - nextScheduledTime) / interval,
-    )
-    lastScheduledTime = nextScheduledTime
-    nextScheduledTime += (elapsedIntervals + 1) * interval
+  const interval = minutes * MINUTE
+  let next = Date.parse(first)
+  let last: number | null = null
+  for (const time of memo.reminderHistory) {
+    const delivered = Date.parse(time)
+    if (delivered >= next) {
+      last = next
+      next += (Math.floor((delivered - next) / interval) + 1) * interval
+    }
   }
-
-  return lastScheduledTime === null ? null : new Date(lastScheduledTime).toISOString()
+  return last === null ? null : new Date(last).toISOString()
 }
 
 const getWholeMinutes = (value: number, minimum: number) => Math.max(minimum, Math.trunc(value))
@@ -257,10 +242,10 @@ const getNextExactReminderAtAfterEdit = (
   }
 
   if (repeatIntervalMinutes !== options.memo.exactReminderRepeatIntervalMinutes) {
-    const lastExactReminderScheduledAt = getLastExactReminderScheduledAt({
+    const lastExactReminderScheduledAt = getLastExactReminderScheduledAt(
+      options.memo,
       firstExactReminderAt,
-      memo: options.memo,
-    })
+    )
     const scheduledAt =
       lastExactReminderScheduledAt ??
       (options.memo.exactReminderRepeatIntervalMinutes === null
