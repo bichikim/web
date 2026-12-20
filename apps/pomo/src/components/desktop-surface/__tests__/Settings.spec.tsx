@@ -18,6 +18,8 @@ import {useWeather, type WeatherLocation} from '../../../features/weather'
 import {SceneToolbar} from '../../p-studio/Toolbar'
 import {DesktopSettings} from '../Settings'
 
+const synchronizeSurfaces = vi.hoisted(() => vi.fn().mockResolvedValue(undefined))
+
 vi.mock('@solidjs/meta', () => ({Title: (props: {readonly children?: unknown}) => props.children}))
 vi.mock('../../../features/focus-room-animation', () => ({
   supportsPSceneGyroscope: vi.fn(),
@@ -31,6 +33,7 @@ vi.mock('../../../features/focus-room-scene-preferences', () => ({
 }))
 vi.mock('../../../features/screen-saver', () => ({useScreenSaver: vi.fn()}))
 vi.mock('../../../features/desktop-mode', () => ({
+  createDesktopContentSurfaceSynchronizer: () => synchronizeSurfaces,
   useDesktopMode: vi.fn(),
   useDesktopSceneSettingsPublisher: vi.fn(),
   useDesktopSurfaceSize: vi.fn(),
@@ -143,6 +146,38 @@ afterEach(() => {
   vi.useRealTimers()
   document.documentElement.style.removeProperty('background')
   document.body.style.removeProperty('background')
+})
+
+it('should apply native visibility after the settings preference is saved', () => {
+  render(() => (
+    <PreferenceProvider>
+      <DesktopSettings />
+    </PreferenceProvider>
+  ))
+  const [onSaved] = vi.mocked(usePDisplayPreferences).mock.calls[0]!
+  const [toolbarProps] = vi.mocked(SceneToolbar).mock.calls[0]!
+
+  toolbarProps.onPlayerVisibleChange?.(false)
+  expect(displayPreferences.onPlayerVisibleChange).toHaveBeenCalledWith(false)
+  expect(synchronizeSurfaces).not.toHaveBeenCalled()
+
+  onSaved?.()
+  expect(synchronizeSurfaces).toHaveBeenCalledExactlyOnceWith(expect.any(Function))
+})
+
+it('should apply visibility changes observed from the separate settings dialog', () => {
+  const [playerVisible, setPlayerVisible] = createSignal(true)
+  vi.mocked(usePDisplayPreferences).mockReturnValue({...displayPreferences, playerVisible})
+  render(() => (
+    <PreferenceProvider>
+      <DesktopSettings />
+    </PreferenceProvider>
+  ))
+  expect(synchronizeSurfaces).not.toHaveBeenCalled()
+
+  setPlayerVisible(false)
+
+  expect(synchronizeSurfaces).toHaveBeenCalledExactlyOnceWith(expect.any(Function))
 })
 it('should publish every setting change from the separate scene toolbar', () => {
   render(() => (

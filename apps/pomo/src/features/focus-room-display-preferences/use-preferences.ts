@@ -1,4 +1,5 @@
 import {usePreference} from 'src/hooks/use-preference'
+import {subscribeWebStorageChange} from 'src/utils/subscribe-web-storage-change'
 import {createParsedPreferenceStorage} from '../parsed-preference-storage'
 
 import {
@@ -17,6 +18,10 @@ const pDisplayPreferencesStorage = createParsedPreferenceStorage({
   invalidMessage: 'Invalid focus-room display preferences.',
   parse: parsePDisplayPreferences,
   read: () => readPDisplayPreferences(),
+  subscribe:
+    import.meta.env.VITE_POMO_IS_DESKTOP === 'true'
+      ? (onChange) => subscribeWebStorageChange({key: DISPLAY_PREFERENCES_STORAGE_KEY, onChange})
+      : undefined,
   write: (value) => writePDisplayPreferences(value),
 })
 
@@ -26,10 +31,11 @@ const updatePreference = (
 ): PDisplayPreferences => ({...preference, ...changes})
 
 /** Shares the persisted focus-room display preferences across mounted consumers. */
-export const usePDisplayPreferences = (): PDisplayPreferencesController => {
+export const usePDisplayPreferences = (onSaved?: () => void): PDisplayPreferencesController => {
   const [storedPreference, setStoredPreference] = usePreference({
     defaultValue: DEFAULT_P_DISPLAY_PREFERENCES,
     key: DISPLAY_PREFERENCES_STORAGE_KEY,
+    onSaved,
     parse: parsePDisplayPreferences,
     storage: pDisplayPreferencesStorage,
   })
