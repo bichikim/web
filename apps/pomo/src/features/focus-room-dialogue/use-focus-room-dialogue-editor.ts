@@ -36,6 +36,7 @@ import type {GeneratedDialogueAudio} from './generate-dialogue-audio'
 import {createPDialogueRepository} from './repository'
 import {MAXIMUM_DIALOGUE_TEXT_LENGTH, type PDialogue} from './schema'
 import {DEFAULT_DIALOGUE_MODEL_ID, DEFAULT_DIALOGUE_VOICE_ID} from './speech-defaults'
+import {useSpeechSelection} from './use-focus-room-dialogue-editor/speech-selection'
 
 const MAXIMUM_PROGRESS = 100
 
@@ -48,13 +49,6 @@ interface DialogueAudioRequest {
   readonly modelId: SupertonicModelId
   readonly text: string
   readonly voiceId: SupertonicVoiceId
-}
-
-const createSpeechSelection = () => {
-  const [language, setLanguage] = createSignal<SupertonicLanguage>(getAppLocale())
-  const [modelId, setModelId] = createSignal<SupertonicModelId>(DEFAULT_DIALOGUE_MODEL_ID)
-  const [voiceId, setVoiceId] = createSignal<SupertonicVoiceId>(DEFAULT_DIALOGUE_VOICE_ID)
-  return {language, modelId, setLanguage, setModelId, setVoiceId, voiceId}
 }
 
 const getGenerationKey = (
@@ -77,11 +71,15 @@ export const usePDialogueEditor = (props: UsePDialogueEditorProps): PDialogueEdi
   const {
     language,
     modelId,
+    selectLanguage,
     setLanguage: setLanguageSignal,
     setModelId: setModelIdSignal,
     setVoiceId: setVoiceIdSignal,
     voiceId,
-  } = createSpeechSelection()
+  } = useSpeechSelection({
+    dialogueId: props.dialogueId,
+    onLanguageChange: () => clearGeneratedAudio(m.dialogue_status_select_language()),
+  })
   const {
     abortOpusEncoding,
     audioUrl,
@@ -558,13 +556,6 @@ export const usePDialogueEditor = (props: UsePDialogueEditorProps): PDialogueEdi
       clearGeneratedAudio(m.dialogue_status_select_voice())
     }
   }
-  const setLanguage = (nextLanguage: SupertonicLanguage) => {
-    if (nextLanguage !== language()) {
-      setLanguageSignal(nextLanguage)
-      clearGeneratedAudio(m.dialogue_status_select_language())
-    }
-  }
-
   return {
     audioUrl,
     canGenerate,
@@ -580,7 +571,7 @@ export const usePDialogueEditor = (props: UsePDialogueEditorProps): PDialogueEdi
     regeneratingSegmentIndex,
     save,
     segments,
-    setLanguage,
+    setLanguage: selectLanguage,
     setModelId,
     setText: (nextText) => {
       setText(nextText)
