@@ -175,6 +175,12 @@ const FeedIssueList = (props: {readonly issues: ReturnType<PFeedController['issu
   </Show>
 )
 
+const listenToDialogue = (controller: PFeedController, dialogueId: string) => {
+  controller.listen(dialogueId).catch((error: unknown) => {
+    console.error('Failed to play saved feed dialogue.', error)
+  })
+}
+
 const filterSubscribedDialogues = (
   dialogues: ReturnType<PFeedController['dialogues']>,
   connectionIds: readonly string[] | undefined,
@@ -200,11 +206,6 @@ export const PFeedDialogueList = (props: PFeedDialogueListProps) => {
   const hiddenDialogueCount = () =>
     Math.max(0, subscribedDialogues().length - visibleDialogueCount())
   const nextDialogueCount = () => Math.min(DIALOGUE_PAGE_SIZE, hiddenDialogueCount())
-  const handleListen = (dialogueId: string) => {
-    props.controller.listen(dialogueId).catch((error: unknown) => {
-      console.error('Failed to play saved feed dialogue.', error)
-    })
-  }
   const cancelDelete = () => {
     deletion.cancel()
     setDeleteError(null)
@@ -274,7 +275,12 @@ export const PFeedDialogueList = (props: PFeedDialogueListProps) => {
                   </small>
                 </span>
                 <span class={CLASSES.feedSettingsDialogueActions}>
-                  <button onClick={() => handleListen(item().dialogue.id)} type="button">
+                  <button
+                    aria-busy={props.controller.isListening()}
+                    disabled={props.controller.isListening()}
+                    onClick={() => listenToDialogue(props.controller, item().dialogue.id)}
+                    type="button"
+                  >
                     {item().metadata.listenedAt === null
                       ? m.settings_feed_listen()
                       : m.settings_feed_listen_again()}
