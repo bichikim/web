@@ -18,9 +18,16 @@ export interface StrategyHandlers {
 }
 
 export interface StrategyOptions {
+  appFileUrls: ReadonlySet<string>
   cacheStore: CacheStore
   log: Logger
 }
+
+const BAD_GATEWAY = 502
+const SERVICE_UNAVAILABLE = 503
+const GATEWAY_TIMEOUT = 504
+const RETRYABLE_GATEWAY_STATUSES = new Set([BAD_GATEWAY, SERVICE_UNAVAILABLE, GATEWAY_TIMEOUT])
+const STATIC_BUNDLE_DESTINATIONS = new Set<CacheDestination>(['script', 'style', 'worker'])
 
 const getErrorMessage = (error: unknown) => (error instanceof Error ? error.message : String(error))
 
@@ -77,29 +84,39 @@ export const createStrategyHandlers = (options: StrategyOptions): StrategyHandle
     return unavailableResponse(request)
   }
 
+  const readNetworkFallback = async (request: Request, destination: CacheDestination) => {
+    try {
+      const cached = await options.cacheStore.get(request, destination)
+      if (cached) {
+        options.log('info', 'Served from cache after network error', {url: request.url})
+      }
+      return cached
+    } catch (error) {
+      options.log('error', 'Cache fallback also failed', {error: getErrorMessage(error)})
+      return undefined
+    }
+  }
+
   const fetchNetworkFirst = async (
     event: ServiceWorkerFetchEvent,
     destination: CacheDestination,
   ): Promise<Response> => {
+    const {request} = event
+    let response: Response
     try {
-      return await fetchAndCache(event, destination)
+      response = await fetchAndCache(event, destination)
     } catch (error) {
-      logNetworkError(event.request, error)
-
-      try {
-        const response = await options.cacheStore.get(event.request, destination)
-
-        if (response) {
-          options.log('info', 'Served from cache after network error', {url: event.request.url})
-
-          return response
-        }
-      } catch (cacheError) {
-        options.log('error', 'Cache fallback also failed', {error: getErrorMessage(cacheError)})
-      }
-
-      return unavailableResponse(event.request)
+      logNetworkError(request, error)
+      return (await readNetworkFallback(request, destination)) ?? unavailableResponse(request)
     }
+    if (
+      RETRYABLE_GATEWAY_STATUSES.has(response.status) &&
+      STATIC_BUNDLE_DESTINATIONS.has(destination) &&
+      options.appFileUrls.has(request.url)
+    ) {
+      return (await readNetworkFallback(request, destination)) ?? response
+    }
+    return response
   }
 
   const fetchCacheFirst = async (

@@ -68,6 +68,7 @@ describe('service worker entry', () => {
       log: mocks.log,
     })
     expect(mocks.createStrategyHandlers).toHaveBeenCalledWith({
+      appFileUrls: new Set(['https://example.com/app.js']),
       cacheStore: mocks.cacheStore,
       log: mocks.log,
     })

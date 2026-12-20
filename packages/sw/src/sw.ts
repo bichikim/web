@@ -40,6 +40,7 @@ const cacheStore = createCacheStore({
 })
 
 const strategyHandlers = createStrategyHandlers({
+  appFileUrls,
   cacheStore,
   log,
 })
