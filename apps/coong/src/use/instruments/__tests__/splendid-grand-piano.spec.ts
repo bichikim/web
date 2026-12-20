@@ -316,7 +316,13 @@ describe('createSplendidGrandPiano', () => {
     expect(stateChangeListener).toBeDefined()
     ;(stateChangeListener as EventListener)({target: audioContext} as unknown as Event)
 
-    expect(root.state()).toMatchObject({playingId: '', suspended: false})
+    expect(root.state()).toMatchObject({
+      leftTime: 0,
+      playedTime: 0,
+      playingId: '',
+      suspended: false,
+      totalDuration: 0,
+    })
     root.dispose()
   })
 
