@@ -2,6 +2,8 @@ import type {APIEvent} from '@solidjs/start/server'
 
 import {type CalendarProviderId, isCalendarProviderId} from 'src/features/calendar'
 import {getCalendarService} from 'src/server/calendar/runtime'
+import {readTossCalendarStateTarget} from 'src/server/calendar/oauth-state'
+import {createTossCalendarHandoffResponse} from 'src/server/calendar/toss-handoff'
 import {noStoreText} from 'src/server/http/response'
 import {appendSetCookies} from 'src/server/http/append-set-cookies'
 import {resolveUserRequestOrUnavailable} from 'src/server/auth/resolve-user-request-or-unavailable'
@@ -43,6 +45,19 @@ export const GET = async (event: APIEvent): Promise<Response> => {
   const state = url.searchParams.get('state')
   if (code === null || state === null || code.length === 0 || state.length === 0) {
     return redirectToAccount(event.request.url, 'invalid')
+  }
+
+  const tossTarget = readTossCalendarStateTarget(state)
+  if (tossTarget !== undefined) {
+    try {
+      return createTossCalendarHandoffResponse(tossTarget, {
+        code,
+        provider: event.params.provider,
+        state,
+      })
+    } catch {
+      return redirectToAccount(event.request.url, 'failed')
+    }
   }
 
   const resolved = await resolveUserRequestOrUnavailable(event.request, {

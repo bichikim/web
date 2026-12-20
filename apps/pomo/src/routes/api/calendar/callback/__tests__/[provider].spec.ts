@@ -16,6 +16,10 @@ vi.mock('src/server/auth/resolve-user-request', () => ({
   resolveUserRequest: dependencyMocks.resolveUserRequest,
 }))
 
+vi.mock('src/env', () => ({
+  env: {POMO_CALENDAR_TOKEN_ENCRYPTION_KEY: Buffer.alloc(32, 9).toString('base64')},
+}))
+
 import {GET} from '../[provider]'
 
 const createEvent = (provider: string, query: string): APIEvent =>
@@ -86,5 +90,38 @@ it('should require an active Pomo identity before completing consent', async () 
   const response = await GET(createEvent('google', 'code=code&state=state'))
 
   expect(response.headers.get('Location')).toContain('calendar=invalid')
+  expect(dependencyMocks.completeConnection).not.toHaveBeenCalled()
+})
+
+const deploymentId = '0198c000-68c3-7d2b-0000-2c00000005ec'
+
+it.each([
+  ['intoss', 'toss', null],
+  ['intoss-private', `toss-private.${deploymentId}`, deploymentId],
+])('should hand consent back to the authenticated %s app', async (scheme, target, expectedId) => {
+  dependencyMocks.resolveUserRequest.mockResolvedValueOnce({
+    access: 'anonymous',
+    cookies: [],
+    userId: null,
+  })
+  const code = 'sample-google-code'
+  const state = `${target}.${'s'.repeat(43)}`
+  const response = await GET(createEvent('google', `code=${code}&state=${state}`))
+
+  expect(response.status).toBe(200)
+  expect(response.headers.get('Referrer-Policy')).toBe('no-referrer')
+  const html = await response.text()
+  const href = /href="([^"]+)"/u.exec(html)?.[1]
+  expect(href).toBeDefined()
+  const link = new URL(href!.replaceAll('&amp;', '&'))
+  expect(link.protocol).toBe(`${scheme}:`)
+  expect(link.host).toBe('pomo-app')
+  expect(link.pathname).toBe('/account')
+  expect(link.searchParams.get('_deploymentId')).toBe(expectedId)
+  expect(JSON.parse(link.searchParams.get('queryParams')!)).toEqual({
+    calendarHandoff: expect.any(String),
+  })
+  expect(html).not.toContain(code)
+  expect(html).not.toContain(state)
   expect(dependencyMocks.completeConnection).not.toHaveBeenCalled()
 })

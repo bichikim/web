@@ -67,3 +67,26 @@ it('should return only the current user’s Google connection from the legacy ca
     },
   ])
 })
+
+it('should consume a calendar authorization only once and only for its owner', async () => {
+  const now = new Date('2026-12-20T07:00:00Z')
+  const stateHash = 'test-oauth-state-hash'
+  const redirectUri = 'https://www.pomofi.io/api/calendar/callback/google'
+  await calendarRepository.createOauthState({
+    codeVerifier: 'test-verifier',
+    expiresAt: new Date('2026-12-20T07:10:00Z'),
+    provider: 'google',
+    redirectUri,
+    stateHash,
+    userId: ownerId,
+  })
+
+  await expect(
+    calendarRepository.consumeOauthState('google', stateHash, now, anotherUserId),
+  ).resolves.toBeNull()
+  const consume = () => calendarRepository.consumeOauthState('google', stateHash, now, ownerId)
+  const results = await Promise.all([consume(), consume()])
+
+  expect(results).toContainEqual({codeVerifier: 'test-verifier', redirectUri, userId: ownerId})
+  expect(results.filter((result) => result === null)).toHaveLength(1)
+})

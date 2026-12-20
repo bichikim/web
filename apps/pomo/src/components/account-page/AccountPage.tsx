@@ -11,6 +11,7 @@ import * as m from '@paraglide/message'
 
 export interface AccountPageProps {
   readonly calendarConnectionFailed?: boolean
+  readonly calendarConnectionPending?: boolean
   readonly connectedCalendarProvider?: CalendarProviderId
 }
 
@@ -46,6 +47,11 @@ export const AccountPage = (props: AccountPageProps) => {
               <Show when={props.calendarConnectionFailed}>
                 <p class="mb-4 text-sm leading-6 text-danger" role="alert">
                   {m.calendar_connection_failed()}
+                </p>
+              </Show>
+              <Show when={props.calendarConnectionPending}>
+                <p class="mb-4 text-sm text-muted-foreground" role="status">
+                  {m.calendar_connections_loading()}
                 </p>
               </Show>
               {import.meta.env.VITE_POMO_IS_APPS_IN_TOSS === 'true' ? (

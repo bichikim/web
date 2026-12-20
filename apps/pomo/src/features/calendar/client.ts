@@ -5,6 +5,7 @@ import {apiJson, apiJsonRequest} from '../api-json'
 import {readStoredAppSession} from '../user-auth/app-session'
 import {createCalendarPromptContext} from './prompt'
 import {createCalendarQuery} from './query'
+import {isPrivateTossOrigin, tossDeploymentIdSchema} from './toss-return'
 import {CALENDAR_PROVIDERS, type CalendarEvent, type CalendarEventLookup} from './types'
 
 const MAXIMUM_PROMPT_EVENTS = 40
@@ -33,6 +34,7 @@ const calendarConnectionSchema: z.ZodType<CalendarConnection> = z.object({
 })
 const calendarConnectionsSchema = z.object({connections: z.array(calendarConnectionSchema)})
 const calendarAuthorizationSchema = z.object({authorizationUrl: z.url()})
+const completeCalendarAuthorizationSchema = z.object({provider: z.enum(CALENDAR_PROVIDERS)})
 
 const calendarEventSchema: z.ZodType<CalendarEvent> = z.object({
   accountLabel: z.string(),
@@ -83,14 +85,36 @@ export const listCalendarConnections = async (): Promise<ReadonlyArray<CalendarC
 
 export const createCalendarAuthorization = async (
   provider: CalendarConnection['provider'],
-): Promise<string> =>
+): Promise<string> => {
+  const path = `calendar/connect/${provider}`
+  const authorizationPath =
+    import.meta.env.VITE_POMO_IS_APPS_IN_TOSS === 'true' &&
+    isPrivateTossOrigin(globalThis.location.origin)
+      ? `${path}?${new URLSearchParams({
+          deploymentId: tossDeploymentIdSchema.parse(
+            (await import('@apps-in-toss/web-framework')).Environment.deploymentId,
+          ),
+        })}`
+      : path
+  const response = await apiJson(authorizationPath, {
+    ...(await createRequestOptions()),
+    method: 'POST',
+    responseSchema: calendarAuthorizationSchema,
+  })
+  return response.authorizationUrl
+}
+
+export const completeTossCalendarAuthorization = async (
+  handoff: string,
+): Promise<CalendarConnection['provider']> =>
   (
-    await apiJson(`calendar/connect/${provider}`, {
+    await apiJson('calendar/complete', {
       ...(await createRequestOptions()),
+      body: {handoff},
       method: 'POST',
-      responseSchema: calendarAuthorizationSchema,
+      responseSchema: completeCalendarAuthorizationSchema,
     })
-  ).authorizationUrl
+  ).provider
 
 export const deleteCalendarConnection = async (connectionId: string): Promise<void> => {
   const response = await apiJsonRequest(

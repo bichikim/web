@@ -18,10 +18,11 @@ vi.mock('src/server/calendar/runtime', () => ({
 
 import {POST} from '../[provider]'
 
-const createEvent = (provider: string): APIEvent =>
+const createEvent = (provider: string, headers?: HeadersInit, query = ''): APIEvent =>
   ({
     params: {provider},
-    request: new Request(`https://www.pomofi.io/api/calendar/connect/${provider}`, {
+    request: new Request(`https://www.pomofi.io/api/calendar/connect/${provider}${query}`, {
+      headers,
       method: 'POST',
     }),
   }) as unknown as APIEvent
@@ -63,6 +64,40 @@ it('should create an authorization URL for the authenticated user', async () => 
     redirectUri: 'https://www.pomofi.io/api/calendar/callback/google',
     userId: 'user-1',
   })
+})
+
+const deploymentId = '0198c000-68c3-7d2b-0000-2c00000005ec'
+
+it.each([
+  ['https://pomo-app.apps.tossmini.com', '', {kind: 'toss'}],
+  [
+    'https://pomo-app.private-apps.tossmini.com',
+    `?deploymentId=${deploymentId}`,
+    {deploymentId, kind: 'toss-private'},
+  ],
+])('should mark authenticated calendar starts from %s', async (origin, query, tossTarget) => {
+  const response = await POST(
+    createEvent('google', {Authorization: 'Bearer test-app-session', Origin: origin}, query),
+  )
+
+  expect(response.ok).toBe(true)
+  expect(dependencyMocks.beginConnection).toHaveBeenCalledWith({
+    provider: 'google',
+    redirectUri: 'https://www.pomofi.io/api/calendar/callback/google',
+    tossTarget,
+    userId: 'user-1',
+  })
+})
+
+it('should require the current deployment ID in the private Toss app', async () => {
+  const response = await POST(
+    createEvent('google', {
+      Authorization: 'Bearer test-app-session',
+      Origin: 'https://pomo-app.private-web.tossmini.com',
+    }),
+  )
+  expect(response.status).toBe(400)
+  expect(dependencyMocks.beginConnection).not.toHaveBeenCalled()
 })
 
 it('should report when the Neon session is invalid', async () => {
