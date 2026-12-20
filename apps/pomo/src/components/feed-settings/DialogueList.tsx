@@ -122,6 +122,8 @@ const HOUR_MS = MINUTES_PER_HOUR * MINUTE_MS
 const DIALOGUE_PAGE_SIZE = 20
 
 export interface PFeedDialogueListProps {
+  /** 구독 중인 피드 ID로 표시 목록을 제한한다. 생략하면 전달된 대화를 모두 보여 준다. */
+  readonly connectionIds?: readonly string[]
   readonly controller: PFeedController
 }
 
@@ -172,17 +174,29 @@ const FeedIssueList = (props: {readonly issues: ReturnType<PFeedController['issu
   </Show>
 )
 
+const filterSubscribedDialogues = (
+  dialogues: ReturnType<PFeedController['dialogues']>,
+  connectionIds: readonly string[] | undefined,
+) => {
+  if (connectionIds === undefined) {
+    return dialogues
+  }
+  const subscribedIds = new Set(connectionIds)
+  return dialogues.filter(({metadata}) => subscribedIds.has(metadata.feedConnectionId))
+}
+
 export const PFeedDialogueList = (props: PFeedDialogueListProps) => {
   const [visibleDialogueCount, setVisibleDialogueCount] = createSignal(DIALOGUE_PAGE_SIZE)
   const deletion = usePendingDeleteConfirmation()
   const [deleteError, setDeleteError] = createSignal<string | null>(null)
   const [refreshButton, setRefreshButton] = createSignal<HTMLButtonElement>()
   const [dialogueList, setDialogueList] = createSignal<HTMLUListElement>()
-  const visibleDialogues = createMemo(() =>
-    props.controller.dialogues().slice(0, visibleDialogueCount()),
+  const subscribedDialogues = createMemo(() =>
+    filterSubscribedDialogues(props.controller.dialogues(), props.connectionIds),
   )
+  const visibleDialogues = createMemo(() => subscribedDialogues().slice(0, visibleDialogueCount()))
   const hiddenDialogueCount = () =>
-    Math.max(0, props.controller.dialogues().length - visibleDialogueCount())
+    Math.max(0, subscribedDialogues().length - visibleDialogueCount())
   const nextDialogueCount = () => Math.min(DIALOGUE_PAGE_SIZE, hiddenDialogueCount())
   const handleListen = (dialogueId: string) => {
     props.controller.listen(dialogueId).catch((error: unknown) => {
@@ -218,7 +232,7 @@ export const PFeedDialogueList = (props: PFeedDialogueListProps) => {
     <>
       <div class={CLASSES.feedSettingsListHeading}>
         <h4 id="pomo-feed-dialogues-title">{m.settings_feed_dialogues()}</h4>
-        <span>{m.settings_count({count: props.controller.dialogues().length})}</span>
+        <span>{m.settings_count({count: subscribedDialogues().length})}</span>
         <button
           class={CLASSES.feedSettingsRefresh}
           onClick={() => props.controller.syncNow()}
@@ -230,7 +244,7 @@ export const PFeedDialogueList = (props: PFeedDialogueListProps) => {
         </button>
       </div>
       <Show
-        when={props.controller.dialogues().length > 0}
+        when={subscribedDialogues().length > 0}
         fallback={<p class={CLASSES.feedSettingsEmpty}>{m.settings_feed_empty()}</p>}
       >
         <ul

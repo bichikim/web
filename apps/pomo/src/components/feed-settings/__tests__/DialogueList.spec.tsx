@@ -385,6 +385,18 @@ it('should preserve the feed dialogue control and focus when listened metadata c
   expect(document.activeElement).toBe(nextButton)
 })
 
+it('should hide an unsubscribed feed’s dialogue without deleting the saved item', () => {
+  const {controller, onDeleteDialogue} = createController()
+  const [connectionIds, setConnectionIds] = createSignal<readonly string[]>(['feed-1'])
+  render(() => <PFeedDialogueList connectionIds={connectionIds()} controller={controller} />)
+
+  expect(screen.getByText('새 피드 소식')).toBeVisible()
+  setConnectionIds([])
+  expect(screen.queryByText('새 피드 소식')).not.toBeInTheDocument()
+  expect(controller.dialogues()).toEqual([FEED_DIALOGUE])
+  expect(onDeleteDialogue).not.toHaveBeenCalled()
+})
+
 it('should move focus to the next remaining dialogue after keyboard deletion', async () => {
   const next = {
     ...FEED_DIALOGUE,
