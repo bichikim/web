@@ -11,6 +11,7 @@ import {
   setLanguageLearningWordsMemorized,
   writeLanguageLearningWords,
 } from '..'
+import {LANGUAGE_LEARNING_WORDS_STORAGE_KEY} from '../word-storage'
 
 const createStorage = (): LanguageLearningStorage => {
   const values = new Map<string, string>()
@@ -389,4 +390,22 @@ it('should display only the first saved copy when legacy storage contains case v
 
   expect(readLanguageLearningWords({storage})).toEqual([original])
   expect(storage.getItem(key)).toBe(persisted)
+})
+
+it('should preserve the stored words when a malformed item prevents updates', () => {
+  const storage = createStorage()
+  const stored = JSON.stringify([
+    {
+      createdAt: '2026-09-04T00:00:00.000Z',
+      language: 'en',
+      memorized: false,
+      value: 'apple',
+      version: 1,
+    },
+    {value: 'broken'},
+  ])
+  storage.setItem(LANGUAGE_LEARNING_WORDS_STORAGE_KEY, stored)
+
+  expect(() => appendLanguageLearningWords('en', ['pear'], {storage})).toThrow()
+  expect(storage.getItem(LANGUAGE_LEARNING_WORDS_STORAGE_KEY)).toBe(stored)
 })
