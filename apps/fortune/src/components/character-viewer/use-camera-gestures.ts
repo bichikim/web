@@ -65,18 +65,23 @@ export const useCameraGestures = (props: UseCameraGesturesProps) => {
     }
   }
 
+  const releasePointer = (pointerId: number) => {
+    const viewport = props.viewport()
+    if (viewport?.hasPointerCapture(pointerId)) {
+      viewport.releasePointerCapture(pointerId)
+    }
+  }
+
   const handlePointerEnd = (event: PointerEvent) => {
     pointers.delete(event.pointerId)
     setDragging(pointers.size > 0)
-    const viewport = props.viewport()
-    if (viewport?.hasPointerCapture(event.pointerId)) {
-      viewport.releasePointerCapture(event.pointerId)
-    }
+    releasePointer(event.pointerId)
   }
 
   const handleLeave = () => props.onLeave()
 
   const handleBlur = () => {
+    pointers.forEach((_, pointerId) => releasePointer(pointerId))
     pointers.clear()
     setDragging(false)
     handleLeave()
