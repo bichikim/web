@@ -242,16 +242,16 @@ describe('PSwipeTrackItem', () => {
     expect(button.closest('li')?.style.getPropertyValue('--pomo-swipe-offset')).toBe('0px')
   })
 
-  it('should provide the Delete key as a gesture alternative', () => {
+  it.each(['Delete', 'Backspace'])('should provide %s as a gesture alternative', (key) => {
     const {button, onRemove} = renderTrack()
 
     fireEvent.keyDown(button, {key: 'Enter'})
     expect(onRemove).not.toHaveBeenCalled()
 
-    fireEvent.keyDown(button, {key: 'Delete'})
+    fireEvent.keyDown(button, {key})
 
     expect(onRemove).toHaveBeenCalledOnce()
-    expect(button.getAttribute('aria-keyshortcuts')).toBe('Delete')
+    expect(button.getAttribute('aria-keyshortcuts')).toBe('Delete Backspace')
   })
 
   it('should render the current track without removal affordances', () => {

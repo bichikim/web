@@ -41,7 +41,16 @@ export const PSwipeTrackItem = (props: PSwipeTrackItemProps) => {
     props.onSelect()
   }
   const handleKeyDown: JSX.EventHandler<HTMLButtonElement, KeyboardEvent> = (event) => {
-    if (event.key !== 'Delete' || !removable()) {
+    if (
+      (event.key !== 'Delete' && event.key !== 'Backspace') ||
+      !removable() ||
+      event.isComposing ||
+      event.repeat ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.altKey ||
+      event.shiftKey
+    ) {
       return
     }
     event.preventDefault()
@@ -82,7 +91,7 @@ export const PSwipeTrackItem = (props: PSwipeTrackItemProps) => {
 
       <button
         aria-current={props.current ? 'true' : undefined}
-        aria-keyshortcuts={removable() ? 'Delete' : undefined}
+        aria-keyshortcuts={removable() ? 'Delete Backspace' : undefined}
         aria-label={accessibleName()}
         class={cx(
           TRACK_CLASSES,
