@@ -32,7 +32,7 @@ describe('SSliderHandle bug hunt', () => {
     vi.spyOn(handle, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 200, 20))
 
     fireEvent.pointerDown(handle, {clientX: 50, clientY: 10, offsetX: 50, offsetY: 10})
-    fireEvent.pointerMove(globalThis, {clientX: 120, clientY: 10})
+    fireEvent.pointerMove(globalThis.window, {clientX: 120, clientY: 10})
 
     const valueNow = handle.getAttribute('aria-valuenow')
     expect(valueNow).not.toBe('NaN')
