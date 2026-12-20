@@ -255,6 +255,7 @@ export interface LanguageLearningWordPronunciationState {
   readonly pendingWord: () => LanguageLearningWord | null
   readonly remove: (word: LanguageLearningWord) => void
   readonly request: (word: LanguageLearningWord) => void
+  readonly resetRequest: () => void
 }
 
 // oxlint-disable-next-line eslint/max-lines-per-function -- Owns one pronunciation request lifecycle and its reactive state.
@@ -496,5 +497,10 @@ export const useLanguageLearningWordPronunciation = (): LanguageLearningWordPron
     pendingWord: () => pendingRequest()?.word ?? null,
     remove,
     request,
+    resetRequest: () => {
+      cancelActiveRequest()
+      setAutoplayKey(null)
+      setError(null)
+    },
   }
 }
