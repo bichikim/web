@@ -38,6 +38,7 @@ export interface StartOptions {
 
 export interface PlayOptions {
   channelName?: string | number
+  channels?: readonly (readonly SampleStart[])[]
   id: string
   notes?: SampleStart[]
   totalDuration: number
@@ -98,55 +99,46 @@ export const createSplendidGrandPianoExtended = (
     } as any)
   }
 
-  const play = (payload: PlayOptions) => {
-    const {notes, id, channelName} = payload
-
-    if (!notes) {
-      return
+  const schedule = (payload: PlayOptions, offset: number) => {
+    const {channelName, channels, id, notes} = payload
+    const scheduleChannel = (notes: readonly SampleStart[], channelName?: string | number) => {
+      for (const note of notes) {
+        const time = (note.time ?? 0) - offset
+        if (time >= 0) {
+          start({...note, time}, {channelName, id})
+        }
+      }
     }
-
-    _piano.stop()
-    // 유저 트리거에 의한 audio context 활설화를 위하여
-    _piano.context.resume()
-    _startedAt = _piano.context.currentTime
-    _currentPlay = payload
-    _suspendedTime = null
-
-    for (const note of notes) {
-      start(note, {channelName, id, isUserStart: false})
+    if (channels !== undefined) {
+      channels.forEach(scheduleChannel)
+    } else if (notes !== undefined) {
+      scheduleChannel(notes, channelName)
     }
   }
 
-  const resume = (time?: number) => {
-    const suspendedTime = time ?? _suspendedTime
-    const {notes} = _currentPlay ?? {}
-
-    if (suspendedTime === null) {
+  const play = (payload: PlayOptions) => {
+    if (payload.notes === undefined && payload.channels === undefined) {
       return
     }
-    _startedAt = _piano.context.currentTime - suspendedTime
+    _piano.stop()
+    _piano.context.resume()
+    _currentPlay = payload
     _suspendedTime = null
+    _startedAt = _piano.context.currentTime
+    schedule(payload, 0)
+  }
 
-    if (!notes) {
+  const resume = (time?: number) => {
+    if (_currentPlay === undefined) {
       return
     }
-
-    const leftNotesIndex = notes.findIndex((note) => {
-      return suspendedTime < (note.time ?? 0)
-    })
-
-    if (leftNotesIndex !== -1) {
-      const leftNotes = notes.slice(leftNotesIndex).map((note) => {
-        return {
-          ...note,
-          time: (note.time ?? 0) - suspendedTime,
-        }
-      })
-
-      for (const note of leftNotes) {
-        start(note)
-      }
+    const offset = time ?? _suspendedTime
+    if (offset === null) {
+      return
     }
+    _startedAt = _piano.context.currentTime - offset
+    _suspendedTime = null
+    schedule(_currentPlay, offset)
   }
 
   const suspend = (time?: number) => {

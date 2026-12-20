@@ -27,7 +27,7 @@ import {noteMatchMap} from './key-match'
 
 export type SampleStart = Parameters<DrumMachine['start']>[0]
 
-export interface PlayOptions extends Omit<PlayOptionsExtended, 'notes'> {
+export interface PlayOptions extends Omit<PlayOptionsExtended, 'channels' | 'notes'> {
   id: string
   midi?: SampleStart[][]
   totalDuration: number
@@ -311,16 +311,7 @@ export const createSplendidGrandPiano = (
 
     stop()
 
-    const piano = getPlayAblePiano()
-
-    for (const [channelName, notes] of midi.entries()) {
-      piano.play({
-        channelName,
-        id,
-        notes,
-        totalDuration,
-      })
-    }
+    getPlayAblePiano().play({channels: midi, id, totalDuration})
 
     setState((prev) => ({
       ...prev,
