@@ -39,6 +39,12 @@ export const useAnimatedBackground = (props: UseAnimatedBackgroundProps) => {
       let active: Player | null = null
       let viewport: PuppetViewport | null = null
       let configured = false
+      let renderedFrame = false
+      const publishReady = () => {
+        if (configured && renderedFrame && !cancellation.signal.aborted) {
+          setReady(true)
+        }
+      }
       const fit = () => {
         if (active === null || viewport === null) {
           return
@@ -55,6 +61,7 @@ export const useAnimatedBackground = (props: UseAnimatedBackgroundProps) => {
         active.resize()
         configured = true
         active.setViewCamera(camera)
+        publishReady()
       }
       const load = async () => {
         const response = await fetch(sourceUrl, {
@@ -74,9 +81,8 @@ export const useAnimatedBackground = (props: UseAnimatedBackgroundProps) => {
           document: prepared.document,
           motionId: 'ambient',
           onFrame: () => {
-            if (configured && !cancellation.signal.aborted) {
-              setReady(true)
-            }
+            renderedFrame = true
+            publishReady()
           },
           resizeTo: host,
           resolution:
