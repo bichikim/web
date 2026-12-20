@@ -46,7 +46,12 @@ export const useDrag = (
 
   let currentPoint: {x: number; y: number} = {x: 0, y: 0}
 
+  let pointerId: number | undefined
   const onPointerDown = (event: PointerEvent) => {
+    if (pointDown()) {
+      return
+    }
+    ;({pointerId} = event)
     const parentPosition = parentElementAccessor()?.getBoundingClientRect() ?? {x: 0, y: 0}
 
     const points: StartPoints = {
@@ -82,11 +87,13 @@ export const useDrag = (
     })
   }
 
-  useEvent(toggleValue(getWindow, pointDown, null), 'pointerup', onMoveEnd)
-  useEvent(toggleValue(getWindow, pointDown, null), 'mouseup', onMoveEnd)
-  useEvent(toggleValue(getWindow, pointDown, null), 'touchend', onMoveEnd)
-  useEvent(toggleValue(getWindow, pointDown, null), 'pointercancel', onMoveEnd)
-  useEvent(toggleValue(getWindow, pointDown, null), 'touchcancel', onMoveEnd)
+  const endPointer = (event: PointerEvent) => {
+    if (event.pointerId === pointerId) {
+      onMoveEnd()
+    }
+  }
+  useEvent(toggleValue(getWindow, pointDown, null), 'pointerup', endPointer)
+  useEvent(toggleValue(getWindow, pointDown, null), 'pointercancel', endPointer)
   useEvent(toggleValue(getWindow, pointDown, null), 'blur', onMoveEnd)
 
   const onMove = (x: number, y: number) => {
@@ -101,14 +108,10 @@ export const useDrag = (
     })
   }
 
-  useEvent(toggleValue(getWindow, pointDown, null), 'touchmove', (event) => {
-    const [firstPoint] = event.changedTouches
-
-    onMove(firstPoint.clientX, firstPoint.clientY)
-  })
-
   useEvent(toggleValue(getWindow, pointDown, null), 'pointermove', (event) => {
-    onMove(event.clientX, event.clientY)
+    if (event.pointerId === pointerId) {
+      onMove(event.clientX, event.clientY)
+    }
   })
 
   return {onPointerDown}
