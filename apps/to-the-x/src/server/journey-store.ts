@@ -15,6 +15,8 @@ import {applyResearch} from '../game/apply-research'
 import {LEGACY_JOURNEY_DAY, monthMilliseconds} from '../game/journey-time'
 import {MAXIMUM_PENDING_ORDERS} from '../game/orders'
 import {normalizeWorkforce} from '../game/facility-workforce'
+import {restoreColonyDevelopment, restoreHomeDevelopment} from '../game/generation/development-area'
+import {COLONY_DEVELOPMENT_STATE_VERSION} from '../game/save-versions'
 import {clearRetiredTrainingPauses, isRetiredTrainingTask} from '../game/restore-task-pauses'
 import {type GameState, type Order, type ResourceId, STATE_VERSION} from '../game/types'
 import {type JourneyTimeline, rescaleJourneyCalendar, setDevelopmentSpeed} from './journey-timeline'
@@ -78,7 +80,11 @@ const restoreJourneyState = (
   const staffed = migrated
     ? clearRetiredTrainingPauses({...state, planets: state.planets.map(normalizeWorkforce)})
     : state
-  const researched = applyResearch(staffed)
+  const developed =
+    saved.version < COLONY_DEVELOPMENT_STATE_VERSION
+      ? restoreColonyDevelopment(staffed)
+      : restoreHomeDevelopment(staffed)
+  const researched = applyResearch(developed)
   const removed = retained.length !== saved.orders.length
   return {
     pausedOrders:
