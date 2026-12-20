@@ -6,6 +6,7 @@ import {cx} from 'class-variance-authority'
 import {createMemo, createSignal, For, Show} from 'solid-js'
 
 import type {PFeedController} from '../../features/focus-room-feed'
+import {isSupportedFeedUrl} from '../../features/focus-room-feed/schema'
 import * as m from '@paraglide/message'
 import {getLocale} from '@paraglide/runtime'
 
@@ -165,9 +166,11 @@ const FeedIssueList = (props: {readonly issues: ReturnType<PFeedController['issu
               <strong>{item.itemTitle}</strong>
               <small>{getFeedIssueMessage(item)}</small>
             </span>
-            <a href={item.sourceUrl} rel="noreferrer" target="_blank">
-              {m.settings_feed_open_source()}
-            </a>
+            <Show when={isSupportedFeedUrl(item.sourceUrl)}>
+              <a href={item.sourceUrl} rel="noreferrer" target="_blank">
+                {m.settings_feed_open_source()}
+              </a>
+            </Show>
           </li>
         )}
       </For>

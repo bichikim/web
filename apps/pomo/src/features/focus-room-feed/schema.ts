@@ -12,7 +12,7 @@ export type FeedVoiceId = typeof DEFAULT_FEED_VOICE_ID | SupertonicVoiceId
 const feedVoiceIdSchema = z.custom<FeedVoiceId>(
   (value) => value === DEFAULT_FEED_VOICE_ID || isSupertonicVoiceId(value),
 )
-const isSupportedFeedUrl = (value: string) => {
+export const isSupportedFeedUrl = (value: string) => {
   try {
     const url = new URL(value)
     return url.protocol === 'http:' || url.protocol === 'https:'

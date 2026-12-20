@@ -86,7 +86,8 @@ const resolveUrl = (value: string, baseUrl: string) => {
   }
 
   try {
-    return new URL(value, baseUrl).href
+    const {href, protocol} = new URL(value, baseUrl)
+    return protocol === 'http:' || protocol === 'https:' ? href : ''
   } catch {
     return ''
   }
