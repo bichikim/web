@@ -50,6 +50,25 @@ describe('createChartInput', () => {
     dispose()
   })
 
+  it('should preserve small tap movements at a narrow chart fit', () => {
+    const {camera, dispose} = createRoot((dispose) => ({
+      camera: useChartCamera({enabled: () => true, scope: () => 'map'}),
+      dispose,
+    }))
+    const input = createChartInput({camera, enabled: () => true, unitsPerPixel: () => 2})
+    const surface = createSurface()
+    input.onPointerDown(pointerEvent(surface, 1, 70))
+    input.onPointerMove(pointerEvent(surface, 1, 73))
+    flush()
+    expect(camera.canSelect()).toBe(true)
+    expect(surface.hasPointerCapture(1)).toBe(false)
+    input.onPointerMove(pointerEvent(surface, 1, 76))
+    flush()
+    expect(camera.canSelect()).toBe(false)
+    expect(surface.hasPointerCapture(1)).toBe(true)
+    dispose()
+  })
+
   it('should prevent page scrolling only while the interactive map handles the wheel', () => {
     const {camera, dispose} = createRoot((dispose) => ({
       camera: useChartCamera({enabled: () => true, scope: () => 's-0'}),
