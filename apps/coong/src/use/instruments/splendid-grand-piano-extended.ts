@@ -69,7 +69,7 @@ export const createSplendidGrandPianoExtended = (
   options: SplendidGrandPianoOptions = {},
 ): SplendidGrandPianoExtended => {
   let _currentPlay: PlayOptions | undefined
-  let _suspendedTime = 0
+  let _suspendedTime: number | null = null
   let _startedAt = 0
 
   const storage = new CacheStorage()
@@ -110,6 +110,7 @@ export const createSplendidGrandPianoExtended = (
     _piano.context.resume()
     _startedAt = _piano.context.currentTime
     _currentPlay = payload
+    _suspendedTime = null
 
     for (const note of notes) {
       start(note, {channelName, id, isUserStart: false})
@@ -120,8 +121,11 @@ export const createSplendidGrandPianoExtended = (
     const suspendedTime = time ?? _suspendedTime
     const {notes} = _currentPlay ?? {}
 
+    if (suspendedTime === null) {
+      return
+    }
     _startedAt = _piano.context.currentTime - suspendedTime
-    _suspendedTime = 0
+    _suspendedTime = null
 
     if (!notes) {
       return
@@ -146,14 +150,15 @@ export const createSplendidGrandPianoExtended = (
   }
 
   const suspend = (time?: number) => {
-    _suspendedTime = time ?? _piano.context.currentTime - _startedAt
-
-    return _piano.stop()
+    if (_currentPlay !== undefined) {
+      _suspendedTime = time ?? _suspendedTime ?? _piano.context.currentTime - _startedAt
+      _piano.stop()
+    }
   }
 
   const stop = (payload?: SampleStart) => {
     _currentPlay = undefined
-    _suspendedTime = 0
+    _suspendedTime = null
     _startedAt = 0
     _piano.stop(payload)
   }
@@ -175,7 +180,7 @@ export const createSplendidGrandPianoExtended = (
   }
 
   const seek = (time: number) => {
-    const isSuspended = _suspendedTime > 0
+    const isSuspended = _suspendedTime !== null
 
     if (isSuspended) {
       suspend(time)
@@ -186,7 +191,9 @@ export const createSplendidGrandPianoExtended = (
   }
 
   const getPlayedTime = () => {
-    return _piano.context.currentTime - _startedAt
+    return _currentPlay === undefined
+      ? 0
+      : (_suspendedTime ?? _piano.context.currentTime - _startedAt)
   }
 
   const getLeftTime = () => {
