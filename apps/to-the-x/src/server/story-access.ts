@@ -9,7 +9,7 @@ const LOCAL_DAILY_LIMIT = 10
 const countSchema = z.number().int().nonnegative()
 const budgetSchema = z.object({
   count: countSchema,
-  day: z.string(),
+  day: z.iso.date(),
   journeys: z.record(z.string().regex(/^[0-9a-f]{64}$/u), countSchema).optional(),
 })
 const digest = (token: string) => createHash('sha256').update(token).digest('hex')
@@ -28,12 +28,29 @@ interface JourneyBudget {
   readonly limit: number
 }
 
+const readBudget = (path: string) => {
+  if (!existsSync(path)) {
+    return undefined
+  }
+  const contents = readFileSync(path, 'utf8')
+  try {
+    const record = budgetSchema.safeParse(JSON.parse(contents))
+    return record.success ? record.data : null
+  } catch {
+    return null
+  }
+}
+
 const reserveBudget = (path: string, limit: number, journey?: JourneyBudget) => {
   // This server and its journey store use a single process per data directory.
   const [day] = new Date().toISOString().split('T')
-  const prior = existsSync(path)
-    ? budgetSchema.parse(JSON.parse(readFileSync(path, 'utf8')))
-    : undefined
+  const prior = readBudget(path)
+  if (prior === null) {
+    console.error('Story generation denied because a budget record is invalid', {
+      provider: journey === undefined ? 'local' : 'paid',
+    })
+    return false
+  }
   const current = prior?.day === day ? prior : undefined
   const count = current?.count ?? 0
   const journeyCount = journey === undefined ? 0 : (current?.journeys?.[journey.key] ?? 0)
