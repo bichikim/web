@@ -106,11 +106,11 @@ export function useRoomRecovery(options: UseRoomRecoveryOptions) {
     }
   }
 
-  async function open(action: RoomAction, linkKey?: string): Promise<void> {
-    if (linkKey === undefined && (entering() || options.busy())) {
+  async function open(action: RoomAction): Promise<void> {
+    if (entering() || options.busy()) {
       return
     }
-    const key = linkKey ?? playerKey()
+    const key = playerKey()
     const code = (action === 'join' && key !== null ? roomCodeFromUrl() : options.code())
       .trim()
       .toUpperCase()
@@ -142,7 +142,7 @@ export function useRoomRecovery(options: UseRoomRecoveryOptions) {
       setHandoff(handoffFromUrl())
       setPlayerKey(key)
       if (changed) {
-        open('join', key)
+        open('join')
       }
     }
     globalThis.addEventListener('hashchange', syncLinks)
