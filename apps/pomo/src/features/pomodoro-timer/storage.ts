@@ -17,12 +17,10 @@ const durationSchema = z.preprocess(
 )
 const stateBaseSchema = {
   completedFocusSessions: z.preprocess(normalizeStoredInteger, z.number().int().nonnegative()),
-  longBreakFocusSessions: z
-    .number()
-    .int()
-    .nonnegative()
-    .max(POMODORO_TIMER_LIMITS.maxFocusSessions)
-    .optional(),
+  longBreakFocusSessions: z.preprocess(
+    normalizeStoredInteger,
+    z.number().int().nonnegative().max(POMODORO_TIMER_LIMITS.maxFocusSessions).optional(),
+  ),
   phase: phaseSchema,
 }
 
