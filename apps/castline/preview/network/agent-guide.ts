@@ -16,6 +16,7 @@ import {
 } from '../duel/catalog'
 import {spellPhases} from '../duel/prepare'
 import {spellSummary} from '../duel/spell-summary'
+import {roomOrigin} from './transport'
 
 interface Invite {
   readonly code: string
@@ -29,13 +30,11 @@ export function serveGuide(
   response: ServerResponse,
   code?: string,
 ): void {
-  const host = request.headers.host ?? '127.0.0.1'
-  const scheme = 'encrypted' in request.socket && request.socket.encrypted ? 'https' : 'http'
   response.writeHead(httpOk, {
     'cache-control': 'no-cache',
     'content-type': 'text/markdown; charset=utf-8',
   })
-  response.end(agentGuide(code ? {code, url: `${scheme}://${host}/?room=${code}`} : undefined))
+  response.end(agentGuide(code ? {code, url: `${roomOrigin(request)}/?room=${code}`} : undefined))
 }
 
 const rules = `## MCP 연결

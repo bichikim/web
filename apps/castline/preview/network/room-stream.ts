@@ -41,11 +41,13 @@ export function seatConnected(room: Room, side: Side, now: number): boolean {
   const token = room.seats.controller(side)
   return (
     token !== undefined &&
-    (hasActiveAgent(room, token, now) || [...room.peers[side].values()].includes(token))
+    (hasActiveAgent(room, token, now) ||
+      [...room.peers[side].values()].includes(token) ||
+      [...room.leases.values()].some((lease) => lease.token === token && lease.expires > now))
   )
 }
 
-function connectedSeats(room: Room, now: number): RoomSnapshot['connected'] {
+export function connectedSeats(room: Room, now: number): RoomSnapshot['connected'] {
   return {
     opponent: seatConnected(room, 'opponent', now),
     wizard: seatConnected(room, 'wizard', now),
@@ -118,8 +120,11 @@ export function snapshot(
   }
 }
 
-const streamPayload = (room: Room, seat?: RoomTicket): string =>
-  `data: ${JSON.stringify(snapshot(room, seat, room.history, presencePublication(room).sent))}\n\n`
+export const streamPayload = (
+  room: Room,
+  seat?: RoomTicket,
+  connected = presencePublication(room).sent,
+): string => `data: ${JSON.stringify(snapshot(room, seat, room.history, connected))}\n\n`
 
 interface ControlAudience {
   readonly side: Side

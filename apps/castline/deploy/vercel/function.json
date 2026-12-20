@@ -1,0 +1,7 @@
+{
+  "handler": "vercel.mjs",
+  "runtime": "nodejs24.x",
+  "launcherType": "Nodejs",
+  "maxDuration": 60,
+  "supportsResponseStreaming": true
+}

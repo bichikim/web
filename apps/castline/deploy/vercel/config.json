@@ -1,0 +1,19 @@
+{
+  "version": 3,
+  "routes": [
+    {
+      "src": "^/(api/(?:rooms|watch)(?:/.*)?|mcp|agent\\.md)$",
+      "dest": "/api/castline-room",
+      "transforms": [{"type": "request.path", "op": "set", "args": "/$1"}]
+    },
+    {
+      "src": "/(.*)",
+      "headers": {
+        "content-security-policy": "frame-ancestors 'self'",
+        "x-frame-options": "SAMEORIGIN"
+      },
+      "continue": true
+    },
+    {"handle": "filesystem"}
+  ]
+}

@@ -11,11 +11,11 @@ import {type Room} from './types'
 const ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'
 const CODE_LENGTH = 6
 const WATCH_KEY_BYTES = 24
-const MAX_ROOMS = 256
+export const MAX_ROOMS = 256
 const ROOM_LIFETIME_MS = 43_200_000
-const WAITING_ROOM_LIFETIME_MS = 300_000
-const MAX_WAITING_PER_CALLER = 8
-const MAX_ROOMS_PER_CALLER = 24
+export const WAITING_ROOM_LIFETIME_MS = 300_000
+export const MAX_WAITING_PER_CALLER = 8
+export const MAX_ROOMS_PER_CALLER = 24
 
 function hasPlayerStream(room: Room): boolean {
   return SIDES.some((side) => room.peers[side].size > 0)
@@ -34,8 +34,47 @@ function expired(room: Room, now: number): boolean {
   return idleFor(room, now, played ? ROOM_LIFETIME_MS : WAITING_ROOM_LIFETIME_MS)
 }
 
-const makeCode = (): string =>
+export function roomExpiry(room: Room): number {
+  const retention =
+    room.history.length > 0 || room.replays.available ? ROOM_LIFETIME_MS : WAITING_ROOM_LIFETIME_MS
+  return (
+    Math.max(
+      room.lastActiveAt,
+      ...room.agents.values(),
+      ...[...room.leases.values()].filter(({token}) => token !== null).map(({expires}) => expires),
+    ) + retention
+  )
+}
+
+export const makeCode = (): string =>
   Array.from(randomBytes(CODE_LENGTH), (byte) => ALPHABET[byte % ALPHABET.length]).join('')
+
+export function newRoom(code: string, now: number, creator: string, readTime = Date.now): Room {
+  return {
+    agents: new Map(),
+    changes: new RoomChanges(),
+    code,
+    creator,
+    duel: createDuel(),
+    handoffs: {},
+    history: [],
+    lastActiveAt: now,
+    lastProgressAt: now,
+    leases: new Map(),
+    match: 1,
+    orders: {},
+    peers: {opponent: new Map(), wizard: new Map()},
+    pending: new Set(),
+    readTime,
+    replays: new ReplayArchive(),
+    revision: 0,
+    scripts: {},
+    seats: new RoomSeats(code),
+    strategies: {},
+    watchers: new Set(),
+    watchKey: randomBytes(WATCH_KEY_BYTES).toString('base64url'),
+  }
+}
 
 export class Rooms {
   private readonly rooms = new Map<string, Room>()
@@ -78,29 +117,7 @@ export class Rooms {
       code = makeCode()
     }
 
-    const room: Room = {
-      agents: new Map(),
-      changes: new RoomChanges(),
-      code,
-      creator,
-      duel: createDuel(),
-      handoffs: {},
-      history: [],
-      lastActiveAt: now,
-      lastProgressAt: now,
-      match: 1,
-      orders: {},
-      peers: {opponent: new Map(), wizard: new Map()},
-      pending: new Set(),
-      readTime: this.readTime,
-      replays: new ReplayArchive(),
-      revision: 0,
-      scripts: {},
-      seats: new RoomSeats(code),
-      strategies: {},
-      watchers: new Set(),
-      watchKey: randomBytes(WATCH_KEY_BYTES).toString('base64url'),
-    }
+    const room = newRoom(code, now, creator, this.readTime)
     const host = room.seats.handoff('wizard')
     this.rooms.set(code, room)
     return host

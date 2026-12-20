@@ -5,7 +5,7 @@ import {type Side} from '../duel/types'
 import {type HostResourceBudget} from './host-resource-budget'
 import {type ReplaySummary} from './protocol'
 import {type ReplayArchive} from './replay'
-import {callerNetwork, json, jsonHeaders} from './transport'
+import {json, jsonHeaders, roomCaller} from './transport'
 
 const MAX_CACHED_REPLAYS_PER_SIDE = 16
 const MAX_CACHED_REPLAY_BYTES = 256 * 1_024
@@ -37,7 +37,7 @@ export class ReplayResponses {
       return
     }
 
-    const caller = callerNetwork(response.req.socket.remoteAddress)
+    const caller = roomCaller(response.req)
     const release = this.resources.reserve(caller, 'download')
     if (release === null) {
       json(response, 429, {message: replayReadLimited})

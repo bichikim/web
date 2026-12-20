@@ -24,6 +24,15 @@ export type SeatClaim =
 
 type SeatAdmissions = Partial<Record<Side, readonly number[]>>
 
+export interface SavedSeats {
+  readonly controllers: Partial<Record<Side, string>>
+  readonly invitation?: string
+  readonly readers: readonly RoomTicket[]
+  readonly recoveries: SeatAdmissions
+  readonly recoveryKeys: Partial<Record<Side, string>>
+  readonly transfers: SeatAdmissions
+}
+
 function admit(
   admissions: SeatAdmissions,
   side: Side,
@@ -46,7 +55,32 @@ export class RoomSeats {
   private readonly transfers: SeatAdmissions = {}
   private readonly recoveries: SeatAdmissions = {}
 
-  constructor(private readonly code: string) {}
+  constructor(
+    private readonly code: string,
+    saved?: SavedSeats,
+  ) {
+    if (saved) {
+      this.invitation = saved.invitation
+      Object.assign(this.controllers, saved.controllers)
+      Object.assign(this.recoveries, saved.recoveries)
+      Object.assign(this.recoveryKeys, saved.recoveryKeys)
+      Object.assign(this.transfers, saved.transfers)
+      for (const seat of saved.readers) {
+        this.readers.set(seat.token, seat)
+      }
+    }
+  }
+
+  save(): SavedSeats {
+    return {
+      controllers: this.controllers,
+      invitation: this.invitation,
+      readers: [...this.readers.values()],
+      recoveries: this.recoveries,
+      recoveryKeys: this.recoveryKeys,
+      transfers: this.transfers,
+    }
+  }
 
   invitationKey(): string | undefined {
     return this.invitation

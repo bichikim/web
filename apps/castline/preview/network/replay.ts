@@ -16,7 +16,7 @@ export interface ReplaySelection {
   readonly limit?: number
 }
 
-interface RecordedMatch {
+export interface RecordedMatch {
   readonly analysis: Partial<Record<Side, {readonly token: string; readonly expires: number}>>
   readonly match: ReplaySummary
   readonly phases: readonly RecordedPhase[]
@@ -36,7 +36,15 @@ export function recordedLog({packet, scripts}: RecordedPhase, side?: Side): LogR
 }
 
 export class ReplayArchive {
-  private matches: RecordedMatch[] = []
+  private matches: RecordedMatch[]
+
+  constructor(saved: readonly RecordedMatch[] = []) {
+    this.matches = [...saved]
+  }
+
+  records(): readonly RecordedMatch[] {
+    return this.matches
+  }
 
   get available(): boolean {
     return this.matches.length > 0
