@@ -140,8 +140,10 @@ export const RandomEventSettings = () => {
     initial: DEFAULT_RANDOM_EVENT_SETTINGS,
   })
 
-  const handlePreferenceError = (error: unknown) => {
-    const isSaveError = edited
+  const handlePreferenceError: NonNullable<
+    Parameters<typeof createRandomEventPreferenceOptions>[0]
+  >['onStorageError'] = (error, context) => {
+    const isSaveError = context.operation === 'write'
     const settled = isSaveError ? saveQueue.settle(false) : null
     logPreferenceError(isSaveError, error)
 
@@ -174,8 +176,8 @@ export const RandomEventSettings = () => {
   }
   const [storedSettings, setStoredSettings] = usePreference(
     createRandomEventPreferenceOptions({
-      onError: handlePreferenceError,
       onSaved: handlePreferenceSaved,
+      onStorageError: handlePreferenceError,
     }),
   )
   const isLoading = () => storedSettings() === null
