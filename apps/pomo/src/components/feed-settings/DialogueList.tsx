@@ -1,3 +1,4 @@
+import {useMinuteClock} from 'src/hooks/use-minute-clock'
 import {usePendingDeleteConfirmation} from 'src/hooks/use-pending-delete-confirmation'
 import {formatMediumDateTime} from 'src/utils/format-medium-date-time'
 import {KeyedList} from '../keyed-list'
@@ -130,8 +131,8 @@ export interface PFeedDialogueListProps {
 const formatPublishedAt = (value: string) =>
   formatMediumDateTime(value, getLocale() === 'ko' ? 'ko-KR' : 'en-US')
 
-const formatRemaining = (value: string) => {
-  const remainingMilliseconds = Date.parse(value) - Date.now()
+const formatRemaining = (value: string, now: number) => {
+  const remainingMilliseconds = Date.parse(value) - now
   if (remainingMilliseconds <= 0) {
     return m.settings_feed_cleanup_next()
   }
@@ -195,6 +196,7 @@ export const PFeedDialogueList = (props: PFeedDialogueListProps) => {
     filterSubscribedDialogues(props.controller.dialogues(), props.connectionIds),
   )
   const visibleDialogues = createMemo(() => subscribedDialogues().slice(0, visibleDialogueCount()))
+  const now = useMinuteClock(() => visibleDialogues().length > 0)
   const hiddenDialogueCount = () =>
     Math.max(0, subscribedDialogues().length - visibleDialogueCount())
   const nextDialogueCount = () => Math.min(DIALOGUE_PAGE_SIZE, hiddenDialogueCount())
@@ -268,7 +270,7 @@ export const PFeedDialogueList = (props: PFeedDialogueListProps) => {
                         ? m.settings_feed_not_listened()
                         : m.settings_feed_listened()}
                     </span>{' '}
-                    · {formatRemaining(item().metadata.expiresAt)}
+                    · {formatRemaining(item().metadata.expiresAt, now())}
                   </small>
                 </span>
                 <span class={CLASSES.feedSettingsDialogueActions}>
