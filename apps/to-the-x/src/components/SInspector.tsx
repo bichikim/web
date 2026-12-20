@@ -61,12 +61,26 @@ const useObservationGroups = (props: SInspectorProps) => {
   )
   return groups
 }
+const activeSection = (
+  host: HTMLElement,
+  tabs: readonly ObservationTab[],
+  sections: ReadonlyMap<ObservationTab, HTMLElement>,
+): ObservationTab => {
+  const offset = Math.ceil(host.scrollTop)
+  const bottom =
+    host.scrollHeight > host.clientHeight && offset + host.clientHeight >= host.scrollHeight
+  const current = bottom
+    ? tabs.at(-1)
+    : tabs.findLast((tab) => (sections.get(tab)?.offsetTop ?? Infinity) <= offset)
+  return current ?? 'overview'
+}
 export const SInspector = (props: SInspectorProps) => {
   const [tab, setTab] = createSignal<ObservationTab>('overview')
   const [element, setElement] = createSignal<HTMLDivElement>()
   const prefix = createUniqueId()
   const sections = new Map<ObservationTab, HTMLElement>()
   const groups = useObservationGroups(props)
+  const tabIds = createMemo(() => groups().map(({id}) => id))
   const active = createMemo(() =>
     groups().some((entry) => entry.id === tab()) ? tab() : 'overview',
   )
@@ -91,20 +105,30 @@ export const SInspector = (props: SInspectorProps) => {
     if (host === undefined) {
       return
     }
-    const entries = groups()
-    const bottom = Math.ceil(host.scrollTop + host.clientHeight) >= host.scrollHeight
-    const current = bottom
-      ? entries.at(-1)
-      : entries.findLast(
-          (entry) => (sections.get(entry.id)?.offsetTop ?? Infinity) <= Math.ceil(host.scrollTop),
-        )
-    setTab(current?.id ?? 'overview')
+    setTab(activeSection(host, tabIds(), sections))
   }
   createEffect(
     () => [identity(), element()] as const,
     ([, host]) => {
       setTab('overview')
       host?.scrollTo({behavior: 'instant', top: 0})
+    },
+  )
+  createEffect(
+    () => [element(), tabIds()] as const,
+    ([host, ids]) => {
+      if (host === undefined || typeof globalThis.ResizeObserver === 'undefined') {
+        return
+      }
+      const observer = new ResizeObserver(handleScroll)
+      observer.observe(host)
+      ids.forEach((id) => {
+        const section = sections.get(id)
+        if (section !== undefined) {
+          observer.observe(section)
+        }
+      })
+      return () => observer.disconnect()
     },
   )
   return (
