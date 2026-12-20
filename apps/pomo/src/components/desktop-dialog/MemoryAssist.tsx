@@ -8,7 +8,6 @@ import type {CalendarMonthView} from '../calendar-month/use-month'
 import {PMemoryAssistTabList} from '../memory-assist/TabList'
 import {PLoadingStatus} from '../p-loading-status/PLoadingStatus'
 import {DesktopDialogFrame} from './Frame'
-import {getLocale} from '@paraglide/runtime'
 import {useTarotReading, useTarotSpeech} from '../../features/tarot'
 import {useSajuReading} from '../../features/saju'
 
@@ -23,7 +22,7 @@ const close = () => {
 }
 
 export const DesktopMemoryAssistDialog = () => {
-  const tarot = useTarotReading({locale: getLocale})
+  const tarot = useTarotReading({locale: getAppLocale})
   const saju = useSajuReading()
   const tarotSpeech = useTarotSpeech({
     locale: getAppLocale,
