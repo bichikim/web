@@ -104,9 +104,11 @@ export const createFeatureRequest = async (
 }
 
 export const voteFeatureRequest = async (requestId: string): Promise<VoteFeatureRequestResult> => {
+  const options = await createRequestOptions()
   const response = await apiJsonRequest(`feature-requests/${encodeURIComponent(requestId)}/vote`, {
-    ...(await createRequestOptions()),
+    ...options,
     method: 'POST',
+    recheckWebSessionOnUnauthorized: options.credentials === 'include',
   })
 
   if (response.status === HTTP_UNAUTHORIZED) {
