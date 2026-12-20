@@ -8,6 +8,7 @@ import {createCalendarQuery} from './query'
 import {CALENDAR_PROVIDERS, type CalendarEvent, type CalendarEventLookup} from './types'
 
 const MAXIMUM_PROMPT_EVENTS = 40
+const HTTP_NOT_FOUND = 404
 
 export interface CalendarConnection {
   readonly accountLabel: string
@@ -100,7 +101,7 @@ export const deleteCalendarConnection = async (connectionId: string): Promise<vo
     },
   )
 
-  if (!response.ok) {
+  if (!response.ok && response.status !== HTTP_NOT_FOUND) {
     throw new Error(`Calendar connection deletion failed with status ${response.status}`)
   }
 }
