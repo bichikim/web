@@ -2,12 +2,12 @@ import {isGroupControlled} from '../../tracking/is-group-controlled'
 import {createEffect, createSignal, untrack} from 'solid-js'
 import {EditorButton, EditorSelect} from '@winter-love/puppet/editor'
 import {MAPPING_INPUTS, type ParameterMapping} from '../../tracking/types'
-import {getInputNode, TRACKING_LABELS} from '../../tracking/tracking-inputs'
+import {TRACKING_LABELS} from '../../tracking/tracking-inputs'
 import {useMappingGraph} from './context'
-import type {GraphConnection} from './resolve-connection'
+import type {ReplaceConnectionOptions} from './resolve-connection'
 interface ConnectionFormProps {
   readonly mapping: ParameterMapping
-  readonly onConnect: (connection: GraphConnection) => void
+  readonly onConnect: (connection: ReplaceConnectionOptions) => boolean
   readonly onClose: () => void
 }
 export const ConnectionForm = (props: ConnectionFormProps) => {
@@ -34,19 +34,15 @@ export const ConnectionForm = (props: ConnectionFormProps) => {
     },
   )
   const apply = () => {
-    const target = parameter()
-    const existing = props.mapping
-    props.onConnect({
-      source: getInputNode(input()),
-      sourceHandle: input(),
-      target: `mapping:${existing.parameterId}`,
-    })
-    props.onConnect({
-      source: `mapping:${existing.parameterId}`,
-      target: 'parameters',
-      targetHandle: target,
-    })
-    props.onClose()
+    if (
+      props.onConnect({
+        input: input(),
+        parameterId: parameter(),
+        previousId: props.mapping.parameterId,
+      })
+    ) {
+      props.onClose()
+    }
   }
   const handleInputChange = (value: string) => {
     const selected = MAPPING_INPUTS.find((candidate) => candidate === value)

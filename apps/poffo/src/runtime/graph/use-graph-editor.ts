@@ -16,11 +16,34 @@ import {
 
 import type {PuppetParameter} from '@winter-love/puppet/player'
 import type {RuntimeControls} from '../use-runtime-controls'
-import {type GraphConnection, resolveConnection} from './resolve-connection'
+import type {RuntimeProfile} from '../../tracking/types'
+import {
+  type GraphConnection,
+  type ReplaceConnectionOptions,
+  resolveConnection,
+  resolveConnectionReplacement,
+} from './resolve-connection'
 interface UseGraphEditorProps {
   readonly parameters: ReadonlyArray<PuppetParameter>
   readonly controls: RuntimeControls
 }
+type ConnectionResult = NonNullable<ReturnType<typeof resolveConnection>>
+const updateProfileConnection = (
+  profile: RuntimeProfile,
+  result: ConnectionResult,
+): RuntimeProfile => ({
+  ...profile,
+  drafts: profile.drafts?.filter((id) => id !== result.previousId),
+  mappings: [
+    ...profile.mappings.filter(
+      (mapping) =>
+        mapping.parameterId !== result.previousId &&
+        mapping.parameterId !== result.mapping.parameterId,
+    ),
+    result.mapping,
+  ],
+})
+
 export const useGraphEditor = (props: UseGraphEditorProps) => {
   const [selectedEdge, setSelectedEdge] = createSignal<string | null>(null)
   const [extraPorts, setExtraPorts] = createSignal<string[]>([])
@@ -70,17 +93,16 @@ export const useGraphEditor = (props: UseGraphEditorProps) => {
       ),
     )
   })
+  const connectionContext = () => ({
+    groups: props.controls.profile()?.groups ?? [],
+    mappings: visible(),
+    parameters: props.parameters,
+  })
   const resolve = (connection: GraphConnection) =>
-    resolveConnection({
-      connection,
-      groups: props.controls.profile()?.groups ?? [],
-      mappings: props.controls.profile()?.mappings ?? [],
-      parameters: props.parameters,
-    })
-  const handleConnect = (connection: GraphConnection) => {
-    const result = resolve(connection)
+    resolveConnection({...connectionContext(), connection})
+  const commitConnection = (result: ConnectionResult) => {
     const profile = props.controls.profile()
-    if (result !== undefined && profile !== undefined) {
+    if (profile !== undefined) {
       deletion.revealCard(`mapping:${result.mapping.parameterId}`)
       if (result.previousId !== undefined && result.previousId !== result.mapping.parameterId) {
         setNodes((draft) => {
@@ -90,20 +112,26 @@ export const useGraphEditor = (props: UseGraphEditorProps) => {
           }
         })
       }
-      props.controls.updateProfile({
-        ...profile,
-        drafts: profile.drafts?.filter((id) => id !== result.previousId),
-        mappings: [
-          ...profile.mappings.filter(
-            (mapping) =>
-              mapping.parameterId !== result.previousId &&
-              mapping.parameterId !== result.mapping.parameterId,
-          ),
-          result.mapping,
-        ],
-      })
+      props.controls.updateProfile(updateProfileConnection(profile, result))
+    }
+  }
+  const handleConnect = (connection: GraphConnection) => {
+    const result = resolve(connection)
+    if (result !== undefined) {
+      commitConnection(result)
     }
     setRevision((value) => value + 1)
+  }
+  const replaceConnection = (replacement: ReplaceConnectionOptions) => {
+    const result = resolveConnectionReplacement({...connectionContext(), ...replacement})
+    if (result === undefined) {
+      return false
+    }
+    if (result !== null) {
+      commitConnection(result)
+      setSelectedEdge(null)
+    }
+    return true
   }
   const disconnect = (identifiers: ReadonlyArray<string>) => {
     const profile = props.controls.profile()
@@ -160,6 +188,7 @@ export const useGraphEditor = (props: UseGraphEditorProps) => {
     nodes,
     portOptions: () => ports().options,
     removeCard: deletion.removeCard,
+    replaceConnection,
     resolve,
     selectEdge: (event: {edge: Edge}) => setSelectedEdge(event.edge.id),
     selectedMapping,

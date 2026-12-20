@@ -110,7 +110,7 @@ export const MappingGraph = (props: MappingGraphProps) => {
           {(mapping) => (
             <ConnectionForm
               mapping={mapping()}
-              onConnect={graph.handleConnect}
+              onConnect={graph.replaceConnection}
               onClose={() => setEditingConnection(false)}
             />
           )}
