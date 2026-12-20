@@ -1,4 +1,5 @@
 import {canBlockProjectile, otherSide} from '../duel/board'
+import {projectileImpactDamage} from '../duel/combat'
 import {TRAPS} from '../duel/catalog'
 import {findSpell} from '../duel/prepare'
 import {type Duel, type Side} from '../duel/types'
@@ -58,7 +59,7 @@ export function tacticContext(duel: Duel, side: Side) {
       .filter((spell) => spell.target.side === side)
       .map((spell) => ({
         blockable: canBlockProjectile(spell),
-        damage: spell.damage,
+        damage: projectileImpactDamage(duel, spell),
         direction: spell.direction,
         element: spell.element,
         id: spell.uid,
