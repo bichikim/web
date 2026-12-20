@@ -317,6 +317,7 @@ export const setupStudio = () => {
     return (
       <div
         data-motion-input={props.motionInput}
+        data-motion-mode={props.motionMode}
         data-time={props.time}
         data-viseme={props.viseme}
         data-weather={props.weatherCondition}
