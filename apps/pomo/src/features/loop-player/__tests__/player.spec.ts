@@ -79,6 +79,62 @@ afterEach(() => {
   vi.clearAllMocks()
 })
 
+it('should time out both metadata loads once, 30 seconds after the player starts loading', async () => {
+  const status = vi.fn()
+  const ready = vi.fn()
+  const player = createLoopPlayer('blob:audio', status, ready)
+  media[1].duration = Number.NaN
+  media[0].onloadedmetadata?.()
+
+  expect(vi.getTimerCount()).toBe(1)
+  await vi.advanceTimersByTimeAsync(29_999)
+  expect(status).not.toHaveBeenCalled()
+  expect(ready).not.toHaveBeenCalled()
+  await vi.advanceTimersByTimeAsync(1)
+
+  expect(status).toHaveBeenCalledExactlyOnceWith(expect.any(String), false)
+  expect(close).toHaveBeenCalledOnce()
+  expect(media.every((element) => element.removeAttribute.mock.calls.length === 1)).toBe(true)
+  media[1].duration = 120
+  media[1].onloadedmetadata?.()
+  media[1].onerror?.()
+  expect(ready).not.toHaveBeenCalled()
+  expect(status).toHaveBeenCalledOnce()
+  await player.close()
+})
+
+it('should cancel the deadline and report readiness once after both metadata events', async () => {
+  const ready = vi.fn()
+  const status = vi.fn()
+  const player = createLoopPlayer('blob:audio', status, ready)
+
+  media[0].onloadedmetadata?.()
+  media[0].onloadedmetadata?.()
+  expect(ready).not.toHaveBeenCalled()
+  media[1].onloadedmetadata?.()
+  media[1].onloadedmetadata?.()
+  expect(ready).toHaveBeenCalledExactlyOnceWith(120)
+  expect(vi.getTimerCount()).toBe(0)
+
+  await vi.advanceTimersByTimeAsync(30_000)
+  expect(status).not.toHaveBeenCalled()
+  await player.close()
+})
+
+it.each(['media error', 'close'])('should cancel the metadata deadline on %s', async (reason) => {
+  const status = vi.fn()
+  const player = createLoopPlayer('blob:audio', status, vi.fn())
+  if (reason === 'media error') {
+    media[0].onerror?.()
+  } else {
+    await player.close()
+  }
+  expect(vi.getTimerCount()).toBe(0)
+  await vi.advanceTimersByTimeAsync(30_000)
+  expect(status).toHaveBeenCalledTimes(reason === 'media error' ? 1 : 0)
+  await player.close()
+})
+
 it('should request media playback before awaiting an audio-context resume', async () => {
   deferContextResume = true
   const player = createLoopPlayer('blob:audio', vi.fn(), vi.fn())
@@ -226,8 +282,10 @@ it('should seek while stopped without autoplay and wrap an end-position seek to 
   await player.close()
 })
 
-it('should use time updates without timers and ignore inactive or early updates', async () => {
+it('should use time updates without timers after loading and ignore inactive or early updates', async () => {
   const player = createLoopPlayer('blob:audio', vi.fn(), vi.fn())
+  media[0].onloadedmetadata?.()
+  media[1].onloadedmetadata?.()
   await player.play()
   expect(vi.getTimerCount()).toBe(0)
   media[1].currentTime = 119

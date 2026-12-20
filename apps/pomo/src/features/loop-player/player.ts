@@ -1,6 +1,8 @@
 import {getExceptionMessage} from 'src/features/error-detail'
 import {DEFAULT_CONNECTION_SECONDS} from '../sound-generation/connection'
 
+const METADATA_TIMEOUT_MS = 30_000
+
 export interface LoopPlayback {
   /** 위치 이동 후에도 재생 중이면 true를 반환합니다. */
   seek: (seconds: number) => Promise<boolean>
@@ -19,7 +21,7 @@ export function createLoopPlayer(
   onPosition?: (seconds: number) => void,
 ): LoopPlayback {
   const context = new AudioContext()
-  const audio = [createLoopAudio(url), createLoopAudio(url)]
+  const audio = [createLoopAudio(), createLoopAudio()]
   const {gains, masterGain} = connectPlayers(context, audio)
   let playing = false
   let revision = 0
@@ -33,11 +35,7 @@ export function createLoopPlayer(
     playing = false
     transitioning = false
     nextPlayback = null
-    for (const [index, element] of audio.entries()) {
-      element.pause()
-      gains[index].gain.cancelScheduledValues(context.currentTime)
-      gains[index].gain.setValueAtTime(0, context.currentTime)
-    }
+    silencePlayers(audio, gains, context.currentTime)
   }
   const fail = (cause: unknown) => {
     stop()
@@ -74,7 +72,6 @@ export function createLoopPlayer(
       }
     }
   }
-  observeAudio(audio, onReady, fail, () => closed)
   bindPlaybackEvents(audio, {
     current: () => current,
     ended: () => {
@@ -155,9 +152,15 @@ export function createLoopPlayer(
     }
     stop()
     closed = true
+    cancelMetadata()
     disconnectPlayers(audio, gains, masterGain)
     await context.close()
   }
+  const cancelMetadata = observeAudio(audio, url, {
+    onError: fail,
+    onReady,
+    onTimeout: () => closeTimedOutAudio(close, onStatus),
+  })
   return {close, play, seek, setVolume, stop}
 }
 
@@ -186,10 +189,9 @@ function bindPlaybackEvents(audio: HTMLAudioElement[], handlers: PlaybackEventHa
   })
 }
 
-function createLoopAudio(url: string): HTMLAudioElement {
+function createLoopAudio(): HTMLAudioElement {
   const element = new Audio()
   element.crossOrigin = 'anonymous'
-  element.src = url
   return element
 }
 
@@ -217,6 +219,18 @@ function disconnectPlayers(audio: HTMLAudioElement[], gains: GainNode[], masterG
   }
   gains.forEach((gain) => gain.disconnect())
   masterGain.disconnect()
+}
+
+function silencePlayers(
+  audio: readonly HTMLAudioElement[],
+  gains: readonly GainNode[],
+  now: number,
+) {
+  for (const [index, element] of audio.entries()) {
+    element.pause()
+    gains[index].gain.cancelScheduledValues(now)
+    gains[index].gain.setValueAtTime(0, now)
+  }
 }
 
 function validatePlayback(
@@ -276,24 +290,58 @@ function crossfade(context: AudioContext, active: GainNode, next: GainNode, rema
   next.gain.linearRampToValueAtTime(1, now + remaining)
 }
 
-function observeAudio(
-  audio: HTMLAudioElement[],
-  onReady: (duration: number) => void,
-  onError: (cause: unknown) => void,
-  isClosed: () => boolean,
+interface MetadataHandlers {
+  readonly onError: (cause: unknown) => void
+  readonly onReady: (duration: number) => void
+  readonly onTimeout: () => void
+}
+
+function closeTimedOutAudio(
+  close: LoopPlayback['close'],
+  onStatus: (message: string, playing: boolean) => void,
 ) {
-  for (const element of audio) {
+  close().catch((error: unknown) => console.error('Failed to close timed-out audio.', error))
+  onStatus('오디오 정보를 불러오는 시간이 초과되었어요.', false)
+}
+
+function observeAudio(audio: readonly HTMLAudioElement[], url: string, handlers: MetadataHandlers) {
+  let state: 'loading' | 'ready' | 'cancelled' = 'loading'
+  const pending = new Set(audio)
+  const cancel = () => {
+    state = 'cancelled'
+    clearTimeout(deadline)
+  }
+  const deadline = setTimeout(() => {
+    cancel()
+    handlers.onTimeout()
+  }, METADATA_TIMEOUT_MS)
+
+  audio.forEach((element) => {
     element.onloadedmetadata = () => {
-      if (!isClosed() && audio.every((item) => Number.isFinite(item.duration))) {
-        onReady(audio[0].duration)
+      if (state !== 'loading' || !Number.isFinite(element.duration)) {
+        return
+      }
+      pending.delete(element)
+      if (pending.size === 0) {
+        state = 'ready'
+        clearTimeout(deadline)
+        handlers.onReady(audio[0].duration)
       }
     }
     element.onerror = () => {
-      if (!isClosed()) {
-        onError(new Error('이 오디오 파일을 재생할 수 없습니다.'))
+      if (state === 'cancelled') {
+        return
       }
+      if (state === 'loading') {
+        cancel()
+      }
+      handlers.onError(new Error('이 오디오 파일을 재생할 수 없습니다.'))
     }
+  })
+  for (const element of audio) {
+    element.src = url
   }
+  return cancel
 }
 
 function getStartPosition(
