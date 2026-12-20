@@ -1,4 +1,4 @@
-import {useResizeObserver} from 'src/hooks/use-resize-observer'
+import {observeScrollViewport} from '@winter-love/solid-use/scroll-viewport'
 import {useAction, useSubmissions} from '@solidjs/router'
 import {createMemo, createSignal, For, onCleanup, onMount, Show} from 'solid-js'
 import {PTag} from '../p-tag/PTag'
@@ -89,11 +89,9 @@ export const PAlbumTrackList = (props: PAlbumTrackListProps) => {
     if (typeof ResizeObserver === 'undefined') {
       window.addEventListener('resize', updateOverflow)
       onCleanup(() => window.removeEventListener('resize', updateOverflow))
-      return
     }
 
-    const observer = useResizeObserver({onResize: updateOverflow, target: () => list})
-    observer.start()
+    onCleanup(observeScrollViewport(list, updateOverflow))
   })
 
   return (
