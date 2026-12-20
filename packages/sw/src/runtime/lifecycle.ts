@@ -8,6 +8,7 @@ export interface LifecycleOptions {
   cacheVersion: number
   log: Logger
   notifyClients: (message: Record<string, unknown>) => Promise<void>
+  precache: (files: ReadonlyArray<string>) => Promise<void>
 }
 
 type LifecycleMessage = {readonly type: 'CLEAR_CACHE'} | {readonly type: 'SKIP_WAITING'}
@@ -42,16 +43,11 @@ export const registerLifecycleHandlers = (options: LifecycleOptions): void => {
   }
 
   self.addEventListener('install', (event) => {
-    event.waitUntil(
-      caches.open(options.cacheName).then((cache) => {
-        options.log('info', 'Installing cache', {
-          files: options.appFiles.length,
-          version: options.cacheVersion,
-        })
-
-        return cache.addAll(options.appFiles)
-      }),
-    )
+    options.log('info', 'Installing cache', {
+      files: options.appFiles.length,
+      version: options.cacheVersion,
+    })
+    event.waitUntil(options.precache(options.appFiles))
   })
 
   self.addEventListener('activate', (event) => {

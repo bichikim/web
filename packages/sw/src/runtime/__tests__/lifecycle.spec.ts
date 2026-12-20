@@ -10,10 +10,9 @@ interface TestEvent {
 type TestListener = (event: TestEvent) => void
 
 describe('registerLifecycleHandlers', () => {
-  const addAll = vi.fn<(requests: RequestInfo[]) => Promise<void>>()
+  const precache = vi.fn<(files: readonly string[]) => Promise<void>>()
   const cacheDelete = vi.fn<(cacheName: string) => Promise<boolean>>()
   const cacheKeys = vi.fn<() => Promise<string[]>>()
-  const cacheOpen = vi.fn<(cacheName: string) => Promise<Pick<Cache, 'addAll'>>>()
   const claim = vi.fn<() => Promise<void>>()
   const listeners = new Map<string, TestListener>()
   const log = vi.fn<Logger>()
@@ -28,6 +27,7 @@ describe('registerLifecycleHandlers', () => {
     cacheVersion: 2,
     log,
     notifyClients,
+    precache,
   }
 
   const invokeWithWaitUntil = async (listener: TestListener, data?: unknown): Promise<void> => {
@@ -46,10 +46,9 @@ describe('registerLifecycleHandlers', () => {
   beforeEach(() => {
     listeners.clear()
     vi.clearAllMocks()
-    addAll.mockResolvedValue(undefined)
+    precache.mockResolvedValue(undefined)
     cacheDelete.mockResolvedValue(true)
     cacheKeys.mockResolvedValue([])
-    cacheOpen.mockResolvedValue({addAll})
     claim.mockResolvedValue(undefined)
     notifyClients.mockResolvedValue(undefined)
     skipWaiting.mockResolvedValue(undefined)
@@ -57,7 +56,6 @@ describe('registerLifecycleHandlers', () => {
     vi.stubGlobal('caches', {
       delete: cacheDelete,
       keys: cacheKeys,
-      open: cacheOpen,
     })
     vi.stubGlobal('self', {
       addEventListener: (type: string, listener: TestListener) => {
@@ -80,8 +78,7 @@ describe('registerLifecycleHandlers', () => {
     expect(installListener).toBeDefined()
     await invokeWithWaitUntil(installListener as TestListener)
 
-    expect(cacheOpen).toHaveBeenCalledWith(options.cacheName)
-    expect(addAll).toHaveBeenCalledWith(options.appFiles)
+    expect(precache).toHaveBeenCalledWith(options.appFiles)
     expect(log).toHaveBeenCalledWith('info', 'Installing cache', {files: 2, version: 2})
   })
 

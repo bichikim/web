@@ -37,6 +37,10 @@ export interface CacheStore {
   put: (request: Request, response: Response, destination: CacheDestination) => Promise<void>
 }
 
+interface ManagedCacheStore extends CacheStore {
+  precache: (files: ReadonlyArray<string>) => Promise<void>
+}
+
 const getUrlExtension = (url: string) => {
   const {pathname} = new URL(url)
   const lastSlashIndex = pathname.lastIndexOf('/')
@@ -114,7 +118,7 @@ const createMetadataEntry = (options: {
   priority: options.priority,
 })
 
-export const createCacheStore = (options: CacheStoreOptions): CacheStore => {
+export const createCacheStore = (options: CacheStoreOptions): ManagedCacheStore => {
   let metadataQueue = Promise.resolve()
 
   const runMetadataOperation = <T>(operation: () => Promise<T>): Promise<T> => {
@@ -135,18 +139,24 @@ export const createCacheStore = (options: CacheStoreOptions): CacheStore => {
   }
 
   const pruneMetadata = async (cache: Cache, metadata: CacheMetadata) => {
-    const existingUrls = new Set((await cache.keys()).map((request) => request.url))
+    const requests = await cache.keys()
     const nextMetadata: CacheMetadata = {}
 
-    for (const [url, entry] of Object.entries(metadata)) {
-      if (existingUrls.has(url)) {
-        nextMetadata[url] = entry
+    const now = Date.now()
+    for (const {url, destination} of requests) {
+      if (url !== options.cacheMetadataUrl) {
+        nextMetadata[url] =
+          metadata[url] ??
+          createMetadataEntry({
+            destination,
+            isNew: true,
+            now,
+            priority: resolvePriority(destination, url),
+          })
       }
     }
 
-    if (Object.keys(nextMetadata).length !== Object.keys(metadata).length) {
-      await writeMetadata(options.cacheMetadataName, options.cacheMetadataUrl, nextMetadata)
-    }
+    await writeMetadata(options.cacheMetadataName, options.cacheMetadataUrl, nextMetadata)
 
     return nextMetadata
   }
@@ -229,8 +239,6 @@ export const createCacheStore = (options: CacheStoreOptions): CacheStore => {
       }),
     }
 
-    await writeMetadata(options.cacheMetadataName, options.cacheMetadataUrl, nextMetadata)
-
     const prunedMetadata = await pruneMetadata(cache, nextMetadata)
     const freshMetadata = await removeExpiredEntries(cache, prunedMetadata)
 
@@ -286,5 +294,16 @@ export const createCacheStore = (options: CacheStoreOptions): CacheStore => {
     await runMetadataOperation(() => updateMetadata(cache, request.url, destination, true))
   }
 
-  return {get, put}
+  const precache = async (files: ReadonlyArray<string>) => {
+    const cache = await caches.open(options.cacheName)
+    await cache.addAll(files)
+    await runMetadataOperation(async () => {
+      const metadata = await readMetadata(options.cacheMetadataName, options.cacheMetadataUrl)
+      const populated = await pruneMetadata(cache, metadata)
+      const fresh = await removeExpiredEntries(cache, populated)
+      await trimCache(cache, fresh)
+    })
+  }
+
+  return {get, precache, put}
 }

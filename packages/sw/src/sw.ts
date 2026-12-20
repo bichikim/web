@@ -52,6 +52,7 @@ registerLifecycleHandlers({
   cacheVersion: runtimeConfig.cacheVersion,
   log,
   notifyClients,
+  precache: cacheStore.precache,
 })
 
 registerFetchHandler({
