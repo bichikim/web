@@ -22,12 +22,6 @@ export const POST = async (event: APIEvent): Promise<Response> => {
     return resolved.response
   }
   const {identity} = resolved
-  if (identity.access === 'invalid') {
-    return noStoreJson(
-      {error: 'authentication_unavailable'},
-      {cookies: identity.cookies, status: HTTP_SERVICE_UNAVAILABLE},
-    )
-  }
 
   if (identity.userId === null) {
     return noStoreJson(
