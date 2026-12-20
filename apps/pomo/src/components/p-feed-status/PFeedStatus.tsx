@@ -124,6 +124,7 @@ const createFeedStatusActions = (
     }
 
     const modelIds = pendingModelIds()
+    setHasRetryError(false)
     setIsRetrying(true)
     setDownloadSize(null)
     const result = await modelIds.reduce<Promise<ModelDownloadResult>>(
@@ -139,6 +140,7 @@ const createFeedStatusActions = (
     if (result.status === 'complete') {
       await retryRecovery()
     } else {
+      setHasRetryError(result.status !== 'cancelled')
       setIsRetrying(false)
     }
   }
