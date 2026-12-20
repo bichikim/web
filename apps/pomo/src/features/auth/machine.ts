@@ -1,3 +1,4 @@
+import {isEqual} from 'es-toolkit/predicate'
 import {type Accessor, createSignal} from 'solid-js'
 
 interface AnonymousAuthentication {
@@ -47,7 +48,7 @@ export const transitionAuthentication = (
     case 'resolve-anonymous':
       return {kind: 'anonymous'}
     case 'resolve-authenticated':
-      return event.session
+      return isEqual(state, event.session) ? state : event.session
     case 'resolve-unavailable':
       return {kind: 'unavailable'}
     case 'sign-out':
