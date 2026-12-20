@@ -48,11 +48,15 @@ export const LanguageLearningLibrary = () => {
           </PSettingsEmptyState>
         }
       >
-        <DialogueLibrary
-          entries={filteredEntries()}
-          onAfterDelete={(dialogue) => deleteLanguageLearningSentence(dialogue.id)}
-          textLineLimit="six"
-        />
+        <Show keyed when={language()}>
+          {(_language) => (
+            <DialogueLibrary
+              entries={filteredEntries()}
+              onAfterDelete={(dialogue) => deleteLanguageLearningSentence(dialogue.id)}
+              textLineLimit="six"
+            />
+          )}
+        </Show>
       </Show>
     </section>
   )
