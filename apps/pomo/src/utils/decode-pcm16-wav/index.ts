@@ -73,6 +73,9 @@ export const decodePcm16Wav = (
     return null
   }
   const frameCount = Math.floor(data.size / (channels * 2))
+  if (frameCount === 0) {
+    return null
+  }
   const samples = new Float32Array(frameCount * channels)
   for (let index = 0; index < samples.length; index += 1) {
     samples[index] = view.getInt16(data.offset + index * 2, true) / 32_768
