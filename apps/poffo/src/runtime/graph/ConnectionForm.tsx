@@ -1,5 +1,5 @@
 import {isGroupControlled} from '../../tracking/is-group-controlled'
-import {createSignal, untrack} from 'solid-js'
+import {createEffect, createSignal, untrack} from 'solid-js'
 import {EditorButton, EditorSelect} from '@winter-love/puppet/editor'
 import {MAPPING_INPUTS, type ParameterMapping} from '../../tracking/types'
 import {getInputNode, TRACKING_LABELS} from '../../tracking/tracking-inputs'
@@ -26,6 +26,13 @@ export const ConnectionForm = (props: ConnectionFormProps) => {
             ?.mappings.some((mapping) => mapping.parameterId === parameter.id)),
     )
   const [parameter, setParameter] = createSignal(untrack(() => props.mapping.parameterId))
+  createEffect(
+    () => ({input: props.mapping.input, parameterId: props.mapping.parameterId}),
+    (mapping) => {
+      setInput(mapping.input)
+      setParameter(mapping.parameterId)
+    },
+  )
   const apply = () => {
     const target = parameter()
     const existing = props.mapping
