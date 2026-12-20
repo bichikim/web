@@ -146,6 +146,7 @@ const handleNumberInputKeyDown = (
 
   if (
     event.defaultPrevented ||
+    event.isComposing ||
     !shouldStep ||
     event.altKey ||
     event.ctrlKey ||
