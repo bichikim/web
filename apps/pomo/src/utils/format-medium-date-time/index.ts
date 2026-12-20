@@ -4,7 +4,11 @@ const formatters = new Map<string, Intl.DateTimeFormat>()
 export const formatMediumDateTime = (value: string, locale: string): string => {
   let formatter = formatters.get(locale)
   if (formatter === undefined) {
-    formatter = new Intl.DateTimeFormat(locale, {dateStyle: 'medium', timeStyle: 'short'})
+    formatter = new Intl.DateTimeFormat(locale, {
+      dateStyle: 'medium',
+      hourCycle: 'h23',
+      timeStyle: 'short',
+    })
     formatters.set(locale, formatter)
   }
   return formatter.format(new Date(value))
