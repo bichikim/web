@@ -1,4 +1,6 @@
 /** @vitest-environment jsdom */
+import {createSignal} from 'solid-js'
+import type {PictureDiaryEntry} from 'src/features/picture-diary'
 import * as m from '@paraglide/message'
 import {cleanup, fireEvent, render, screen} from '@solidjs/testing-library'
 import {afterEach, expect, it, vi} from 'vitest'
@@ -32,4 +34,25 @@ it('should show the saved entry and forward editing and confirmed deletion', () 
     }),
   )
   expect(onDelete).toHaveBeenCalledWith('entry')
+})
+
+it('should require a fresh confirmation after changing the displayed entry', () => {
+  const [entry, setEntry] = createSignal<PictureDiaryEntry>(ENTRY)
+  const onDelete = vi.fn()
+  render(() => <PictureDiaryReadPage entry={entry()} onDelete={onDelete} side="current" />)
+
+  fireEvent.click(
+    screen.getByRole('button', {name: m.picture_diary_delete_entry({date: '2026. 09. 06.'})}),
+  )
+  setEntry({...ENTRY, date: '2026-09-07', id: 'next-entry'})
+  fireEvent.click(
+    screen.getByRole('button', {name: m.picture_diary_delete_entry({date: '2026. 09. 07.'})}),
+  )
+  expect(onDelete).not.toHaveBeenCalled()
+  fireEvent.click(
+    screen.getByRole('button', {
+      name: m.picture_diary_delete_confirm_label({date: '2026. 09. 07.'}),
+    }),
+  )
+  expect(onDelete).toHaveBeenCalledExactlyOnceWith('next-entry')
 })
