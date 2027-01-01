@@ -14,7 +14,7 @@ declare global {
 }
 
 const errorMessage = (error: unknown): string => {
-  switch (error) {
+  switch (error instanceof Error ? error.message : error) {
     case 'image_too_large':
       return '4배 결과가 4천만 픽셀을 넘습니다. 더 작은 영역을 캡처해 주세요.'
     case 'invalid_image':

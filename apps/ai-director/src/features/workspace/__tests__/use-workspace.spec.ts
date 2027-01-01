@@ -82,6 +82,30 @@ describe('useWorkspace', () => {
     },
   )
 
+  it('should suggest the desktop app when the bridge disappears before upscaling', async () => {
+    globalThis.window.__TAURI__ = {core: {invoke: vi.fn().mockResolvedValueOnce(original)}}
+    const workspace = setup()
+    await workspace.open(false)
+    delete globalThis.window.__TAURI__
+
+    await workspace.upscale()
+
+    expect(workspace.error()).toBe('데스크톱 앱에서 실행해 주세요.')
+    expect(workspace.original()).toEqual(original)
+    expect(workspace.busy()).toBe(false)
+    expect(workspace.processing()).toBe(false)
+  })
+
+  it('should keep the generic message for an unknown error', async () => {
+    const invoke = vi.fn().mockRejectedValueOnce(new Error('unexpected failure'))
+    globalThis.window.__TAURI__ = {core: {invoke}}
+    const workspace = setup()
+
+    await workspace.open(false)
+
+    expect(workspace.error()).toBe('작업을 완료하지 못했습니다. 다시 시도해 주세요.')
+  })
+
   it('should recover from native errors without replacing the original', async () => {
     const invoke = vi.fn().mockResolvedValueOnce(original).mockRejectedValueOnce('upscale_failed')
     globalThis.window.__TAURI__ = {core: {invoke}}
